@@ -322,10 +322,16 @@ abstract class Element extends Integration
         }
 
         // Pick from the available update attributes, depending on the identifier picked (e.g. `entryTypeId`, etc).
-        $updateAttributes = $this->getUpdateAttributes()[$identifier] ?? [];
+        $allUpdateAttributes = $this->getUpdateAttributes();
+        $updateAttributes = $allUpdateAttributes[$identifier] ?? [];
 
         // Check if configuring update, and find an existing element, depending on mapping
-        $updateElementValues = $this->getFieldMappingValues($submission, $this->updateElementMapping, $updateAttributes);
+        // Only use the attributes the integration offers, as mapping keys are applied to the element query.
+        // Some integrations key their attributes differently to the identifier, so fall back to all of them.
+        $allowedAttributes = $updateAttributes ?: array_merge(...array_values($allUpdateAttributes));
+        $updateElementMapping = array_intersect_key($this->updateElementMapping ?? [], array_flip(ArrayHelper::getColumn($allowedAttributes, 'handle')));
+
+        $updateElementValues = $this->getFieldMappingValues($submission, $updateElementMapping, $updateAttributes);
         $updateElementValues = array_filter($updateElementValues);
 
         // Something must be mapped in order to find an element, otherwise it'll just find any element for the criteria

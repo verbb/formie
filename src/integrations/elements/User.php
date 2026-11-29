@@ -281,7 +281,11 @@ class User extends Element
                 $user->setGroups($userGroups);
             }
 
-            $attributeValues = $this->getFieldMappingValues($submission, $this->attributeMapping, $this->getElementAttributes());
+            // Only set the attributes the integration offers, as mapping keys are set on the user directly
+            $elementAttributes = $this->getElementAttributes();
+            $attributeMapping = array_intersect_key($this->attributeMapping ?? [], array_flip(ArrayHelper::getColumn($elementAttributes, 'handle')));
+
+            $attributeValues = $this->getFieldMappingValues($submission, $attributeMapping, $elementAttributes);
 
             // Filter null values
             if (!$this->overwriteValues) {

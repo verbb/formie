@@ -43,9 +43,15 @@ class HtmlTag extends Model
         }
 
         $attributes = $config['attributes'] ?? [];
-        
+
+        // Provide support for Twig-in-config syntax for really complex stuff. Just for classes, and only
+        // those from the config itself. The tag's own classes can include form and field settings.
+        if (isset($attributes['class'])) {
+            $attributes['class'] = $this->_renderConfigClasses($attributes['class'], $context);
+        }
+
         // Check if we're wanting to reset classes.
-        if ($resetClass) { 
+        if ($resetClass) {
             $this->attributes['class'] = [];
         }
 
@@ -53,19 +59,6 @@ class HtmlTag extends Model
 
         // Filter nested arrays like classes
         $this->attributes = ArrayHelper::filterEmptyValues($this->attributes);
-
-        // Provide support for Twig-in-config syntax for really complex stuff. Just for classes.
-        $classes = $this->attributes['class'] ?? [];
-
-        if ($classes) {
-            foreach ($classes as $key => $class) {
-                if (strstr($class, '{{')) {
-                    $parsed = Craft::$app->getView()->renderString($class, $context);
-
-                    $this->attributes['class'][$key] = $parsed;
-                }
-            }
-        }
 
         // Any custom attributes (set in field settings, typically) should be retained and not reset
         if ($this->extraAttributes) {
@@ -76,6 +69,25 @@ class HtmlTag extends Model
         if ($this->extraClasses) {
             $this->attributes['class'][] = $this->extraClasses;
         }
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _renderConfigClasses(mixed $classes, array $context): mixed
+    {
+        if (is_string($classes)) {
+            return str_contains($classes, '{{') ? Craft::$app->getView()->renderString($classes, $context) : $classes;
+        }
+
+        if (is_array($classes)) {
+            foreach ($classes as $key => $class) {
+                $classes[$key] = $this->_renderConfigClasses($class, $context);
+            }
+        }
+
+        return $classes;
     }
 
 }
