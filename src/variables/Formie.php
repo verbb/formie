@@ -130,6 +130,11 @@ class Formie
             $position = $subField && $field->hasSubFields() ? $field->subFieldLabelPosition : $field->labelPosition;
             $position = $position ?: $form->settings->defaultLabelPosition;
 
+            // Positions are saved as class names with the form, so only create Formie positions
+            if (!is_string($position) || !is_a($position, PositionInterface::class, true)) {
+                return new AboveInput();
+            }
+
             if (!$position::supports($field) && $fallback = $position::fallback($field)) {
                 return new $fallback();
             }
@@ -145,6 +150,11 @@ class Formie
         // A hard error will be thrown if the position class doesn't exist
         try {
             $position = $field->instructionsPosition ?: $form->settings->defaultInstructionsPosition;
+
+            // Positions are saved as class names with the form, so only create Formie positions
+            if (!is_string($position) || !is_a($position, PositionInterface::class, true)) {
+                return new AboveInput();
+            }
 
             return new $position();
         } catch (Throwable $e) {
@@ -261,6 +271,7 @@ class Formie
 
             $item['url'] = UrlHelper::cpUrl('formie/settings/' . $handle);
         }
+
         unset($item);
 
         return $navItems;

@@ -368,6 +368,23 @@ abstract class Element extends Integration
         return $event->element;
     }
 
+    /**
+     * Keeps only the mapping keys the integration offers. Form editors save these mappings, and any other key
+     * would be set straight onto the element or its query, such as a user's `admin` flag or a query's `where`.
+     */
+    protected function getMappingForAttributes(?array $mapping, array $attributes): array
+    {
+        $handles = [];
+
+        foreach ($attributes as $attribute) {
+            if ($attribute instanceof IntegrationField && $attribute->handle !== null) {
+                $handles[] = $attribute->handle;
+            }
+        }
+
+        return array_intersect_key($mapping ?? [], array_flip($handles));
+    }
+
     protected function defineElementForPayload($elementType, $identifier, $submission, array $criteria = [])
     {
         $element = new $elementType();
@@ -381,7 +398,7 @@ abstract class Element extends Integration
         $updateAttributes = $this->getUpdateAttributes()[$identifier] ?? [];
 
         // Check if configuring update, and find an existing element, depending on mapping
-        $updateElementValues = $this->getFieldMappingValues($submission, $this->updateElementMapping, $updateAttributes);
+        $updateElementValues = $this->getFieldMappingValues($submission, $this->getMappingForAttributes($this->updateElementMapping, $updateAttributes), $updateAttributes);
         $updateElementValues = array_filter($updateElementValues);
 
         // Something must be mapped in order to find an element, otherwise it'll just find any element for the criteria

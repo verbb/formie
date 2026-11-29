@@ -43,9 +43,25 @@ class HtmlTag extends Model
         }
 
         $attributes = $config['attributes'] ?? [];
-        
+
+        // Provide support for Twig-in-config syntax for really complex stuff. Just for classes and style.
+        // Only theme config is rendered, as developers write it. Classes built from form and field settings are left as-is.
+        foreach (['class', 'style'] as $attribute) {
+            $items = $attributes[$attribute] ?? null;
+
+            if (is_string($items) && str_contains($items, '{{')) {
+                $attributes[$attribute] = Craft::$app->getView()->renderString($items, $context);
+            } elseif (is_array($items)) {
+                foreach ($items as $key => $item) {
+                    if (is_string($item) && str_contains($item, '{{')) {
+                        $attributes[$attribute][$key] = Craft::$app->getView()->renderString($item, $context);
+                    }
+                }
+            }
+        }
+
         // Check if we're wanting to reset classes.
-        if ($resetClass) { 
+        if ($resetClass) {
             $this->attributes['class'] = [];
         }
 
@@ -53,20 +69,6 @@ class HtmlTag extends Model
 
         // Filter nested arrays like classes
         $this->attributes = ArrayHelper::filterEmptyFalse($this->attributes);
-
-        // Provide support for Twig-in-config syntax for really complex stuff. Just for classes and style.
-        foreach (['class', 'style'] as $attribute) {
-            $items = $this->attributes[$attribute] ?? [];
-
-            if ($items) {
-                foreach ($items as $key => $item) {
-                    if (str_contains($item, '{{')) {
-                        $parsed = Craft::$app->getView()->renderString($item, $context);
-                        $this->attributes[$attribute][$key] = $parsed;
-                    }
-                }
-            }
-        }
 
         // Any custom attributes (set in field settings, typically) should be retained and not reset
         if ($this->extraAttributes) {

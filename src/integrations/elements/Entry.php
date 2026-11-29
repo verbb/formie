@@ -185,7 +185,7 @@ class Entry extends Element
     public function sendPayload(Submission $submission): IntegrationResponse|bool
     {
         $entriesService = Craft::$app->getEntries();
-        
+
         if (!$this->entryTypeSection || !str_contains($this->entryTypeSection, ':')) {
             Integration::error($this, Craft::t('formie', 'Unable to save element integration. No `entryTypeId`.'), true);
 
@@ -223,7 +223,8 @@ class Entry extends Element
                 $entry->authorId = $this->defaultAuthorId;
             }
 
-            $attributeValues = $this->getFieldMappingValues($submission, $this->attributeMapping, $this->getElementAttributes());
+            $elementAttributes = $this->getElementAttributes();
+            $attributeValues = $this->getFieldMappingValues($submission, $this->getMappingForAttributes($this->attributeMapping, $elementAttributes), $elementAttributes);
 
             // Filter null values
             if (!$this->overwriteValues) {
@@ -271,7 +272,7 @@ class Entry extends Element
             $endpoint = '';
             $method = '';
 
-            // Allow events to cancel sending - return as success            
+            // Allow events to cancel sending - return as success
             if (!$this->beforeSendPayload($submission, $endpoint, $entry, $method)) {
                 return true;
             }

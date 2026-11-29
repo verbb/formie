@@ -9,6 +9,9 @@
 - PayPal payments now check the authorized amount and currency against the field before capturing. PayPal captures held as pending are recorded as processing instead of successful.
 - Payments that take their amount from a Calculations field now work out the total on the server, and refuse the payment when the posted total doesn’t match. Totals changed in the browser, such as in `beforeEvaluate` or `afterEvaluate` events, are now refused.
 - The GraphQL `templateHtml` field now ignores values in its `options` argument that contain Twig.
+- Twig in `class` and `style` values is now only rendered when it comes from theme config, not from classes Formie builds from form and field settings.
+- Element integrations now ignore attribute and update mappings that aren’t one of the integration’s own attributes.
+- Label and instructions positions saved with a form or field now fall back to Above Input when they aren’t a Formie position.
 
 ### Fixed
 - Fixed a high-severity object injection vulnerability.
@@ -21,6 +24,7 @@
 - Fixed a high-severity payment verification vulnerability with Calculations field payment amounts.
 - Fixed a high-severity authorization vulnerability with User element integrations.
 - Fixed a high-severity template injection vulnerability with GraphQL.
+- Fixed a high-severity privilege escalation vulnerability.
 
 ## 3.2.0 - 2026-11-29
 

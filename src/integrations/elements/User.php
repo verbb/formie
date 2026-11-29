@@ -267,7 +267,8 @@ class User extends Element
                 $user->setGroups($userGroups);
             }
 
-            $attributeValues = $this->getFieldMappingValues($submission, $this->attributeMapping, $this->getElementAttributes());
+            $elementAttributes = $this->getElementAttributes();
+            $attributeValues = $this->getFieldMappingValues($submission, $this->getMappingForAttributes($this->attributeMapping, $elementAttributes), $elementAttributes);
 
             // Filter null values
             if (!$this->overwriteValues) {

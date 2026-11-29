@@ -187,7 +187,8 @@ class EventsEvent extends Element
             $event->siteId = $submission->siteId;
             $event->typeId = $eventType->id;
 
-            $attributeValues = $this->getFieldMappingValues($submission, $this->attributeMapping, $this->getElementAttributes());
+            $elementAttributes = $this->getElementAttributes();
+            $attributeValues = $this->getFieldMappingValues($submission, $this->getMappingForAttributes($this->attributeMapping, $elementAttributes), $elementAttributes);
 
             // Filter null values
             if (!$this->overwriteValues) {
@@ -199,7 +200,7 @@ class EventsEvent extends Element
                     if (isset($fieldValue[0])) {
                         $event->authorId = $fieldValue[0] ?? null;
                     }
-                } else if (in_array($eventFieldHandle, ['startDate', 'endDate', 'until'])) {
+                } elseif (in_array($eventFieldHandle, ['startDate', 'endDate', 'until'])) {
                     // Calendar expects dates as Carbon object, not DateTime
                     $event->{$eventFieldHandle} = new Carbon($fieldValue->format('Y-m-d H:i:s') ?? 'now', 'utc');
                 } else {
@@ -221,7 +222,7 @@ class EventsEvent extends Element
             $endpoint = '';
             $method = '';
 
-            // Allow events to cancel sending - return as success            
+            // Allow events to cancel sending - return as success
             if (!$this->beforeSendPayload($submission, $endpoint, $event, $method)) {
                 return true;
             }

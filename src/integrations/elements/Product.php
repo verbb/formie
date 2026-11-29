@@ -236,7 +236,8 @@ class Product extends Element
             $product->siteId = $submission->siteId;
             $product->typeId = $productType->id;
 
-            $attributeValues = $this->getFieldMappingValues($submission, $this->attributeMapping, $this->getElementAttributes());
+            $elementAttributes = $this->getElementAttributes();
+            $attributeValues = $this->getFieldMappingValues($submission, $this->getMappingForAttributes($this->attributeMapping, $elementAttributes), $elementAttributes);
 
             // Filter null values
             if (!$this->overwriteValues) {
@@ -271,7 +272,7 @@ class Product extends Element
             $endpoint = '';
             $method = '';
 
-            // Allow events to cancel sending - return as success            
+            // Allow events to cancel sending - return as success
             if (!$this->beforeSendPayload($submission, $endpoint, $product, $method)) {
                 return true;
             }
@@ -329,7 +330,7 @@ class Product extends Element
         return [Craft::$app->getUser()->getIdentity()];
     }
 
-    
+
     // Protected Methods
     // =========================================================================
 

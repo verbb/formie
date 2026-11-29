@@ -7,6 +7,7 @@ use verbb\formie\base\EmailMarketing;
 use verbb\formie\base\FieldInterface;
 use verbb\formie\base\Miscellaneous;
 use verbb\formie\base\NestedFieldInterface;
+use verbb\formie\base\PositionInterface;
 use verbb\formie\base\StorageInterface;
 use verbb\formie\elements\actions\DuplicateForm;
 use verbb\formie\elements\conditions\FormCondition;
@@ -28,6 +29,7 @@ use verbb\formie\models\HtmlTag;
 use verbb\formie\models\Notification;
 use verbb\formie\models\Settings;
 use verbb\formie\models\Status;
+use verbb\formie\positions\AboveInput;
 use verbb\formie\records\Form as FormRecord;
 use verbb\formie\services\Statuses;
 
@@ -1224,7 +1226,9 @@ class Form extends Element
         }
 
         if ($key === 'form') {
-            $defaultLabelPosition = new $this->settings->defaultLabelPosition();
+            // Positions are saved as class names with the form, so only create Formie positions
+            $defaultLabelPositionClass = $this->settings->defaultLabelPosition;
+            $defaultLabelPosition = is_string($defaultLabelPositionClass) && is_a($defaultLabelPositionClass, PositionInterface::class, true) ? new $defaultLabelPositionClass() : new AboveInput();
 
             return new HtmlTag('form', [
                 'id' => $this->getFormId(),
