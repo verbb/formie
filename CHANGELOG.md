@@ -25,6 +25,7 @@
 - Fixed a high-severity authorization vulnerability with User element integrations.
 - Fixed a high-severity template injection vulnerability with GraphQL.
 - Fixed a high-severity privilege escalation vulnerability.
+- Fixed the Events element integration failing when mapping an event’s start date, end date or repeat end date.
 
 ## 3.2.0 - 2026-11-29
 
