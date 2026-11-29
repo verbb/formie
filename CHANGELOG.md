@@ -19,7 +19,7 @@
 - Fixed a high-severity object injection vulnerability.
 - Fixed a high-severity cross-site scripting vulnerability.
 - Fixed multiple high-severity authorization vulnerabilities.
-- Fixed GoCardless payments never completing the redirect flow or creating a payment.
+- Fixed GoCardless forms never taking a payment. The payment is now created when the visitor returns from GoCardless after submitting the form. GoCardless checkouts started before updating need to be started again.
 
 ## 2.2.43 - 2026-11-21
 
