@@ -7,7 +7,7 @@
 - Paddle payments are now confirmed with Paddle before the submission completes. A transaction must be paid in the field’s currency and cover the field’s amount.
 - Stripe subscriptions now only complete a submission once Stripe reports them as active or trialing, or while the first payment from a slow payment method such as SEPA Direct Debit, Bacs or ACH is still processing.
 - PayPal payments now check the authorized amount and currency against the field before capturing. PayPal captures held as pending are recorded as processing instead of successful.
-- Payments that take their amount from a Calculations field now work out the total on the server, and refuse the payment when the posted total doesn’t match. Totals changed in the browser, such as in `beforeEvaluate` or `afterEvaluate` events, are now refused.
+- Payments that take their amount from a Calculations field now check the total against the server’s own answer when the formula is plain arithmetic on fields such as Number, Dropdown and Radio, and refuse the payment when they don’t match. Other formulas keep using the browser’s total. Sites that change these totals in the browser, such as in `beforeEvaluate` or `afterEvaluate` events, can turn the check off with the new `verifyCalculatedPaymentAmounts` setting.
 - The GraphQL `templateHtml` field now ignores values in its `options` argument that contain Twig.
 - Twig in `class` and `style` values is now only rendered when it comes from theme config, not from classes Formie builds from form and field settings.
 - Element integrations now ignore attribute and update mappings that aren’t one of the integration’s own attributes.

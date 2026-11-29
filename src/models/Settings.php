@@ -22,7 +22,7 @@ class Settings extends Model
 
     public const SPAM_BEHAVIOUR_SUCCESS = 'showSuccess';
     public const SPAM_BEHAVIOUR_MESSAGE = 'showMessage';
-    
+
     public const SUBMISSION_SIDEBAR_FORM_ORDER_DATE_CREATED_DESC = 'dateCreatedDesc';
     public const SUBMISSION_SIDEBAR_FORM_ORDER_DATE_CREATED_ASC = 'dateCreatedAsc';
     public const SUBMISSION_SIDEBAR_FORM_ORDER_TITLE_ASC = 'titleAsc';
@@ -73,6 +73,7 @@ class Settings extends Model
     public string|array $submissionsBehaviour = 'all';
     public string $submissionSidebarFormOrder = self::SUBMISSION_SIDEBAR_FORM_ORDER_DATE_CREATED_DESC;
     public bool $allowLegacySignatureImageUrls = true;
+    public bool $verifyCalculatedPaymentAmounts = true;
 
     // Sent Notifications
     public bool $sentNotifications = true;
@@ -137,12 +138,14 @@ class Settings extends Model
         if ($this->sendEmailAlerts) {
             if (empty($this->alertEmails)) {
                 $this->addError($attribute, Craft::t('formie', 'You must enter at least one name and email.'));
+
                 return;
             }
 
             foreach ($this->alertEmails as $fromNameEmail) {
                 if ($fromNameEmail[0] === '' || $fromNameEmail[1] === '') {
                     $this->addError($attribute, Craft::t('formie', 'The name and email cannot be blank.'));
+
                     return;
                 }
 
@@ -150,6 +153,7 @@ class Settings extends Model
 
                 if (!$emailValidator->validate($fromNameEmail[1])) {
                     $this->addError($attribute, Craft::t('formie', 'An invalid email was entered.'));
+
                     return;
                 }
             }
@@ -231,10 +235,10 @@ class Settings extends Model
 
     public function getAbsoluteDefaultExportFolder(): ?string
     {
-        $path = Craft::getAlias( $this->defaultExportFolder );
+        $path = Craft::getAlias($this->defaultExportFolder);
         $exportFolder = FileHelper::normalizePath($path);
         FileHelper::createDirectory($exportFolder);
-     
+
         return $exportFolder;
     }
 }

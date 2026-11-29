@@ -2,6 +2,8 @@
 namespace verbb\formie\fields;
 
 use verbb\formie\base\Field;
+use verbb\formie\base\FieldInterface;
+use verbb\formie\base\NestedField;
 use verbb\formie\base\SingleNestedFieldInterface;
 use verbb\formie\base\SubFieldInterface;
 use verbb\formie\elements\Submission;
@@ -124,7 +126,7 @@ class Calculations extends Field implements PreviewableFieldInterface
      * Works out this field's value from the submission, the same way the front-end script does. The browser posts its
      * own answer, so payment amounts use this instead. Returns null when the formula can't be evaluated.
      */
-    public function getServerValue(Submission $submission, int $depth = 0): mixed
+    public function getServerValue(Submission $submission, int $depth = 0, array $overrides = []): mixed
     {
         // Calculations can read other Calculations fields, so guard against loops
         if ($depth > 10) {
@@ -137,16 +139,15 @@ class Calculations extends Field implements PreviewableFieldInterface
             return null;
         }
 
-        preg_match_all('/{field:(.*?[^}])}/m', RichTextHelper::getHtmlContent($this->formula), $matches);
-
         $variables = [];
 
-        foreach (array_unique($matches[1] ?? []) as $fieldPath) {
+        foreach ($this->_getFieldPaths() as $fieldPath) {
             $variableKey = 'field_' . str_replace('.', '_', $fieldPath);
             $fieldType = $formula['variables'][$variableKey]['type'] ?? null;
+            $value = array_key_exists($fieldPath, $overrides) ? $overrides[$fieldPath] : $submission->getFieldValue($fieldPath);
 
             // The script sets a missing field's variable to an empty string
-            $variables[$variableKey] = $fieldType ? $this->_getServerVariableValue($submission, $fieldPath, $fieldType, $depth) : '';
+            $variables[$variableKey] = $fieldType ? $this->_getServerVariableValue($submission, $fieldPath, $fieldType, $value, $depth) : '';
         }
 
         // Match the script's `formatVariables()`: numeric strings become numbers
@@ -191,6 +192,82 @@ class Calculations extends Field implements PreviewableFieldInterface
         }
 
         return $result;
+    }
+
+    /**
+     * Whether the server can work out the same answer as the script for this formula. That's plain arithmetic on fields
+     * whose values read the same on both sides. Other formulas (element, date or multi-select fields, comparisons,
+     * functions) keep using the browser's answer, so forms that relied on them keep working.
+     */
+    public function canVerifyServerValue(Submission $submission, int $depth = 0): bool
+    {
+        if ($depth > 10) {
+            return false;
+        }
+
+        $formula = $this->getFormula();
+        $fieldPaths = $this->_getFieldPaths();
+
+        if (!$formula['formula'] || !$fieldPaths) {
+            return false;
+        }
+
+        // Numbers, variables, brackets and `+ - * / **` only. `%` differs between PHP and the script for decimals.
+        $operators = preg_replace('/\bfield_[A-Za-z0-9_]+\b/', '', $formula['formula']);
+
+        if (!preg_match('/^[0-9.\s+\-*\/()]*$/', (string)$operators)) {
+            return false;
+        }
+
+        // The script adds numbers but joins text with `+`, while PHP always adds. Text values only match with number formatting,
+        // which turns numeric text into numbers first, or in formulas without `+`.
+        $textValuesMatch = $this->formatting === 'number' || !str_contains($formula['formula'], '+');
+
+        foreach ($fieldPaths as $fieldPath) {
+            $field = $this->getFieldForPath($submission, $fieldPath);
+
+            if ($field instanceof Number || $field instanceof Agree) {
+                continue;
+            }
+
+            if (($field instanceof Radio || $field instanceof SingleLineText || $field instanceof Hidden || ($field instanceof Dropdown && !$field->multi)) && $textValuesMatch) {
+                continue;
+            }
+
+            if ($field instanceof self && $textValuesMatch && $field->prefix === '' && $field->suffix === '' && $field->canVerifyServerValue($submission, $depth + 1)) {
+                continue;
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * The fields this formula reads, keyed by their path such as `group.quantity`.
+     */
+    public function getFormulaFields(Submission $submission): array
+    {
+        $fields = [];
+
+        foreach ($this->_getFieldPaths() as $fieldPath) {
+            $fields[$fieldPath] = $this->getFieldForPath($submission, $fieldPath);
+        }
+
+        return $fields;
+    }
+
+    public function getFieldForPath(Submission $submission, string $fieldPath): ?FieldInterface
+    {
+        $handles = explode('.', $fieldPath);
+        $field = $submission->getForm()?->getFieldByHandle(array_shift($handles));
+
+        foreach ($handles as $handle) {
+            $field = $field instanceof NestedField ? $field->getFieldByHandle($handle) : null;
+        }
+
+        return $field;
     }
 
     public function getSettingGqlTypes(): array
@@ -399,10 +476,15 @@ class Calculations extends Field implements PreviewableFieldInterface
         return null;
     }
 
-    private function _getServerVariableValue(Submission $submission, string $fieldPath, string $fieldType, int $depth): mixed
+    private function _getFieldPaths(): array
     {
-        $value = $submission->getFieldValue($fieldPath);
+        preg_match_all('/{field:(.*?[^}])}/m', RichTextHelper::getHtmlContent($this->formula), $matches);
 
+        return array_values(array_unique($matches[1] ?? []));
+    }
+
+    private function _getServerVariableValue(Submission $submission, string $fieldPath, string $fieldType, mixed $value, int $depth): mixed
+    {
         // Read values the way the script reads the inputs
         if ($fieldType === Number::class) {
             return is_numeric($value) ? $value + 0 : 0;

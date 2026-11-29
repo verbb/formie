@@ -37,6 +37,7 @@ return [
         'queuePriority' => null,
         'redirectUri' => null,
         'allowLegacySignatureImageUrls' => true,
+        'verifyCalculatedPaymentAmounts' => true,
 
         // Sent Notifications
         'sentNotifications' => true,
@@ -94,6 +95,7 @@ return [
 - `queuePriority` - Set the queue job priority, to determine if it should run with a different priority compared to other jobs. Default to the [Craft default](https://craftcms.com/docs/4.x/extend/queue-jobs.html#specifying-priority) of `1024`.
 - `redirectUri` - Overrides the OAuth redirect URI for integration connections. When omitted, Formie uses a site URL (`formie/integrations/callback`), or an action URL when Craft’s `headlessMode` is enabled. Environment variables are supported.
 - `allowLegacySignatureImageUrls` - Whether unsigned Signature image URLs remain available for submissions created before field-scoped access tokens were introduced. Disable only if images in previously sent email notifications no longer need to load.
+- `verifyCalculatedPaymentAmounts` - Whether payments that take their amount from a Calculations field check the total against the server’s own answer, and refuse the payment when they don’t match. The check applies to formulas made of plain arithmetic on fields such as Number, Dropdown and Radio. Disable it only if your site changes Calculations totals in the browser, such as in `beforeEvaluate` or `afterEvaluate` events, because visitors can then change what they pay.
 
 ### Sent Notifications
 - `sentNotifications` - Whether to enable Sent Notifications functionality.

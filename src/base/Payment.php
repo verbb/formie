@@ -1,6 +1,7 @@
 <?php
 namespace verbb\formie\base;
 
+use verbb\formie\Formie;
 use verbb\formie\base\Integration;
 use verbb\formie\elements\Submission;
 use verbb\formie\fields\Calculations;
@@ -242,7 +243,9 @@ abstract class Payment extends Integration
         } elseif ($amountType === Payment::VALUE_TYPE_DYNAMIC) {
             if ($calculationsField = $this->_getAmountCalculationsField($submission)) {
                 // A Calculations field is worked out in the browser, so charge the server's answer, not the posted one
-                return $this->_getNumericAmount($calculationsField->getServerValue($submission), $calculationsField) ?? 0.0;
+                return $this->_getVerifiedCalculatedAmount($submission, $calculationsField)
+                    ?? $this->_getNumericAmount($calculationsField->getServerValue($submission), $calculationsField)
+                    ?? 0.0;
             }
 
             // Payment calculations should always use the submitted/raw field value, not the
@@ -267,15 +270,8 @@ abstract class Payment extends Integration
             return true;
         }
 
-        $fieldPath = $this->_getAmountFieldPath() ?? '';
-        $expected = $this->_getNumericAmount($calculationsField->getServerValue($submission), $calculationsField);
-        $posted = $this->_getNumericAmount($submission->getFieldValue($fieldPath), $calculationsField);
-
-        // Rounded totals can differ from the browser's by one unit of the last decimal place. The server's answer is charged either way.
-        $tolerance = $calculationsField->formatting === 'number' ? (10 ** -($calculationsField->decimals ?: 0)) + 0.000001 : 0.005;
-
-        if ($expected === null || $posted === null || abs($expected - $posted) > $tolerance) {
-            Integration::error($this, 'Payment amount for “' . $fieldPath . '” does not match the calculated total.');
+        if ($this->_getVerifiedCalculatedAmount($submission, $calculationsField) === null) {
+            Integration::error($this, 'Payment amount for “' . $this->_getAmountFieldPath() . '” does not match the calculated total.');
 
             $this->addFieldError($submission, Craft::t('formie', 'The payment amount doesn’t match the calculated total.'));
 
@@ -507,7 +503,8 @@ abstract class Payment extends Integration
 
     private function _getAmountCalculationsField(Submission $submission): ?Calculations
     {
-        if ($this->getFieldSetting('amountType') !== self::VALUE_TYPE_DYNAMIC) {
+        // Sites that change Calculations totals in the browser can turn the server check off
+        if ($this->getFieldSetting('amountType') !== self::VALUE_TYPE_DYNAMIC || !Formie::$plugin->getSettings()->verifyCalculatedPaymentAmounts) {
             return null;
         }
 
@@ -526,7 +523,50 @@ abstract class Payment extends Integration
             $field = $field instanceof NestedField ? $field->getFieldByHandle($handle) : null;
         }
 
-        return $field instanceof Calculations ? $field : null;
+        // Formulas the server can't work out the same way as the script keep the browser's answer
+        return $field instanceof Calculations && $field->canVerifyServerValue($submission) ? $field : null;
+    }
+
+    /**
+     * Returns the server's answer that matches the posted total, or null when none does.
+     */
+    private function _getVerifiedCalculatedAmount(Submission $submission, Calculations $field): ?float
+    {
+        $posted = $this->_getNumericAmount($submission->getFieldValue($this->_getAmountFieldPath() ?? ''), $field);
+
+        if ($posted === null) {
+            return null;
+        }
+
+        // A field hidden by conditions is cleared on the server, but the browser still reads what's left in its input.
+        // Accept the answer with those fields empty or at their default, as the browser could show either.
+        $hiddenFields = [];
+
+        foreach ($field->getFormulaFields($submission) as $fieldPath => $formulaField) {
+            if ($formulaField && $formulaField->isConditionallyHidden($submission)) {
+                $hiddenFields[$fieldPath] = $formulaField;
+            }
+        }
+
+        $variants = [[]];
+
+        if ($hiddenFields) {
+            $variants[] = array_map(fn() => null, $hiddenFields);
+            $variants[] = array_map(fn($hiddenField) => $hiddenField->defaultValue, $hiddenFields);
+        }
+
+        // Rounded totals can differ from the browser's by one unit of the last decimal place
+        $tolerance = $field->formatting === 'number' ? (10 ** -($field->decimals ?: 0)) + 0.000001 : 0.005;
+
+        foreach ($variants as $overrides) {
+            $expected = $this->_getNumericAmount($field->getServerValue($submission, 0, $overrides), $field);
+
+            if ($expected !== null && abs($expected - $posted) <= $tolerance) {
+                return $expected;
+            }
+        }
+
+        return null;
     }
 
     private function _getNumericAmount(mixed $value, Calculations $field): ?float
