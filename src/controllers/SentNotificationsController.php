@@ -21,6 +21,18 @@ class SentNotificationsController extends Controller
     // Public Methods
     // =========================================================================
 
+    public function beforeAction($action): bool
+    {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        // Sent notifications hold submission content, so every action needs the same permission as the section
+        $this->requirePermission('formie-viewSentNotifications');
+
+        return true;
+    }
+
     public function actionIndex(): Response
     {
         $this->getView()->registerAssetBundle(CpAsset::class);
@@ -31,6 +43,7 @@ class SentNotificationsController extends Controller
     public function actionSettings(): Response
     {
         $this->requireAdmin(false);
+
         /* @var Settings $settings */
         $settings = Formie::$plugin->getSettings();
 
@@ -90,6 +103,7 @@ class SentNotificationsController extends Controller
 
     public function actionResend(): Response
     {
+        $this->requirePostRequest();
         $this->requireAcceptsJson();
 
         $request = $this->request;
@@ -157,6 +171,7 @@ class SentNotificationsController extends Controller
 
     public function actionBulkResend(): Response
     {
+        $this->requirePostRequest();
         $this->requireAcceptsJson();
 
         $request = $this->request;

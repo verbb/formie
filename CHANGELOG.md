@@ -17,7 +17,7 @@
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity object injection vulnerability.
 - Fixed a high-severity cross-site scripting vulnerability.
-- Fixed a high-severity authorization vulnerability.
+- Fixed multiple high-severity authorization vulnerabilities.
 - Fixed GoCardless payments never completing the redirect flow or creating a payment.
 
 ## 2.2.43 - 2026-11-21
