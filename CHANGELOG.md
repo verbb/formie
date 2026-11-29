@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+### Changed
+- Request query parameters added to form redirect URLs are now always appended as plain values.
+
 ### Fixed
+- Fixed a critical-severity template injection vulnerability.
 - Fixed a moderate-severity authorization vulnerability. (GHSA-q6g7-g2wg-h43h)
 
 ## 1.6.47 - 2024-11-15

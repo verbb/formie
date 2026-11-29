@@ -10,6 +10,7 @@ use verbb\formie\elements\db\FormQuery;
 use verbb\formie\gql\interfaces\FieldInterface;
 use verbb\formie\helpers\ArrayHelper;
 use verbb\formie\helpers\HandleHelper;
+use verbb\formie\helpers\UrlHelper;
 use verbb\formie\models\FieldLayout;
 use verbb\formie\models\FieldLayoutPage;
 use verbb\formie\models\FormSettings;
@@ -31,7 +32,6 @@ use craft\errors\MissingComponentException;
 use craft\helpers\Json;
 use craft\helpers\MigrationHelper;
 use craft\helpers\StringHelper;
-use craft\helpers\UrlHelper;
 use craft\models\FieldLayout as CraftFieldLayout;
 use craft\validators\HandleValidator;
 use craft\web\View;
@@ -248,6 +248,7 @@ class Form extends Element
         $rules[] = [
             'handle', function($attribute, $params, Validator $validator) {
                 $query = static::find()->handle($this->$attribute);
+
                 if ($this->id) {
                     $query = $query->id("not {$this->id}");
                 }
@@ -1192,16 +1193,17 @@ class Form extends Element
         // Allow settings to statically set the redirect URL (from templates)
         if ($this->settings->redirectUrl) {
             $url = $this->settings->redirectUrl;
-        } else if ($this->settings->submitAction == 'entry' && $this->getRedirectEntry()) {
+        } elseif ($this->settings->submitAction == 'entry' && $this->getRedirectEntry()) {
             $url = $this->getRedirectEntry()->url;
-        } else if ($this->settings->submitAction == 'url') {
+        } elseif ($this->settings->submitAction == 'url') {
             // Parse Twig
             $url = Craft::$app->getView()->renderString($this->settings->submitActionUrl);
         }
 
-        // Add any query params to the URL automatically (think utm)
+        // Add any query params to the URL automatically (think utm). They're appended as encoded
+        // literals, because the URL is rendered as an object template once the submission is saved.
         if ($url && $request->getIsSiteRequest()) {
-            $url = UrlHelper::url($url, $request->getQueryStringWithoutPath());
+            $url = UrlHelper::appendRequestQueryString(UrlHelper::url($url));
         }
 
         // Handle any UTF characters defined in the URL and encode them properly
@@ -1528,6 +1530,7 @@ class Form extends Element
                 $validates = false;
 
                 $this->addError('notifications.' . $notification->handle, $notification->getErrors());
+
                 break;
             }
         }
@@ -1553,6 +1556,7 @@ class Form extends Element
                 foreach ($this->getNotifications() as $notification) {
                     if ($notification->hasErrors()) {
                         $hasErrors = true;
+
                         break;
                     }
                 }
@@ -1642,6 +1646,7 @@ class Form extends Element
 
         $i = 0;
         $handle = $this->handle;
+
         while (Form::find()->handle($handle)->exists()) {
             $i++;
             $handle = $this->handle . $i;
