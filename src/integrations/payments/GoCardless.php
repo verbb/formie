@@ -2,9 +2,11 @@
 namespace verbb\formie\integrations\payments;
 
 use verbb\formie\Formie;
+use verbb\formie\base\FormField;
 use verbb\formie\base\Integration;
 use verbb\formie\base\Payment;
 use verbb\formie\elements\Submission;
+use verbb\formie\events\ModifyPaymentCurrencyOptionsEvent;
 use verbb\formie\events\ModifyPaymentPayloadEvent;
 use verbb\formie\events\PaymentReceiveWebhookEvent;
 use verbb\formie\fields\formfields;
@@ -13,20 +15,19 @@ use verbb\formie\helpers\SchemaHelper;
 use verbb\formie\helpers\Variables;
 use verbb\formie\models\IntegrationField;
 use verbb\formie\models\Payment as PaymentModel;
+use verbb\formie\models\Plan;
 
 use Craft;
 use craft\helpers\App;
+use craft\helpers\DateTimeHelper;
 use craft\helpers\Json;
 use craft\helpers\StringHelper;
 use craft\helpers\UrlHelper;
 use craft\web\Response;
 
-use Money\Currencies\ISOCurrencies;
-use Money\Currency;
+use yii\base\Event;
 
 use GuzzleHttp\Client;
-use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\RequestException;
 
 use Throwable;
 use Exception;
@@ -37,7 +38,6 @@ class GoCardless extends Payment
     // =========================================================================
 
     public const EVENT_MODIFY_PAYLOAD = 'modifyPayload';
-    public const EVENT_RECEIVE_WEBHOOK = 'receiveWebhook';
 
 
     // Static Methods
@@ -47,7 +47,7 @@ class GoCardless extends Payment
     {
         return Craft::t('formie', 'GoCardless');
     }
-
+    
 
     // Properties
     // =========================================================================
@@ -156,13 +156,11 @@ class GoCardless extends Payment
             $payment->status = PaymentModel::STATUS_REDIRECT;
             $payment->redirectUrl = Craft::$app->getRequest()->getReferrer();
 
-            // Create the Formie payment record before starting the GoCardless redirect flow.
+            // Create the payment immediately so we can pass a reference to the Mollie payment
             Formie::$plugin->getPayments()->savePayment($payment);
 
-            $sessionToken = StringHelper::UUID();
-
             $payload = [
-                'session_token' => $sessionToken,
+                'session_token' => StringHelper::UUID(),
                 'success_redirect_url' => $this->getReturnUrl([
                     'paymentUid' => $payment->uid,
                 ]),
@@ -184,13 +182,6 @@ class GoCardless extends Payment
             // Redirect via the front-end for a nicer UX than just a sudden redirect away.
             $response = $this->request('POST', 'redirect_flows', ['json' => ['redirect_flows' => $event->payload]]);
             $flow = $response['redirect_flows'] ?? [];
-
-            // Persist session token and redirect flow id so we can complete the flow when the customer returns.
-            $payment->response = [
-                'sessionToken' => $sessionToken,
-                'redirectFlow' => $flow,
-            ];
-            Formie::$plugin->getPayments()->savePayment($payment);
 
             $submission->getForm()->addFrontEndJsEvents([
                 'event' => 'FormiePaymentGoCardlessRedirect',
@@ -244,7 +235,9 @@ class GoCardless extends Payment
 
             foreach ($events as $event) {
                 $resourceType = $event['resource_type'] ?? '';
+                $action = $event['action'] ?? '';
                 $resourceId = $event['links']['payment'] ?? null;
+                $metadata = $event['metadata'] ?? [];
 
                 // Only process payment events (ignore mandates, refunds, etc.)
                 if ($resourceType !== 'payments' || !$resourceId) {
@@ -259,19 +252,38 @@ class GoCardless extends Payment
 
                 if (!$formiePaymentId) {
                     Integration::error($this, 'Missing `formiePaymentId` in GoCardless metadata.');
-
                     continue;
                 }
 
-                $payment = Formie::$plugin->getPayments()->getPaymentById((int)$formiePaymentId);
+                $payment = Formie::$plugin->getPayments()->getPaymentById($formiePaymentId);
 
                 if (!$payment) {
                     Integration::error($this, "No Formie payment found for ID: {$formiePaymentId}");
-
                     continue;
                 }
 
-                $this->_syncFormiePaymentFromGoCardlessPayment($payment, $gcPayment);
+                // Update status based on GoCardless payment status
+                $status = $gcPayment['status'] ?? '';
+
+                switch ($status) {
+                    case 'confirmed':
+                        $payment->status = PaymentModel::STATUS_SUCCESS;
+                        break;
+                    case 'failed':
+                    case 'cancelled':
+                        $payment->status = PaymentModel::STATUS_FAILED;
+                        break;
+                    case 'pending_submission':
+                    case 'submitted':
+                    default:
+                        $payment->status = PaymentModel::STATUS_PENDING;
+                        break;
+                }
+
+                $payment->reference = $gcPayment['id'];
+                $payment->response = $gcPayment;
+
+                Formie::$plugin->getPayments()->savePayment($payment);
             }
 
             if ($this->hasEventHandlers(self::EVENT_RECEIVE_WEBHOOK)) {
@@ -289,105 +301,48 @@ class GoCardless extends Payment
         return $response;
     }
 
-    public function getTransaction(PaymentModel $payment): void
-    {
-        if (!$payment->reference) {
-            throw new Exception(Craft::t('formie', 'Missing GoCardless payment reference.'));
-        }
-
-        if (
-            $payment->status === PaymentModel::STATUS_SUCCESS ||
-            $payment->status === PaymentModel::STATUS_FAILED
-        ) {
-            return;
-        }
-
-        $gcPayment = $this->request('GET', "payments/{$payment->reference}")['payments'] ?? [];
-
-        if (!$gcPayment) {
-            throw new Exception(Craft::t('formie', 'Unable to load GoCardless payment.'));
-        }
-
-        $this->_syncFormiePaymentFromGoCardlessPayment($payment, $gcPayment);
-    }
-
     public function getTransactionStatus(PaymentModel $payment): void
     {
+        $payment->status = PaymentModel::STATUS_PENDING;
+
+        Formie::$plugin->getPayments()->savePayment($payment);
+
+        // Redirect back to the form and submit
         $submission = $payment->getSubmission();
-        $request = Craft::$app->getRequest();
-
-        // GoCardless payment already created — refresh from API and let the status page poll.
-        if (is_string($payment->reference) && str_starts_with($payment->reference, 'PM')) {
-            try {
-                $this->getTransaction($payment);
-            } catch (Throwable $e) {
-                Integration::error($this, Craft::t('formie', 'Unable to refresh GoCardless payment: “{message}”.', [
-                    'message' => $e->getMessage(),
-                ]));
-            }
-
-            return;
-        }
-
-        $redirectFlowId = $request->getQueryParam('redirect_flow_id');
-        $sessionToken = is_array($payment->response) ? ($payment->response['sessionToken'] ?? null) : null;
 
         if (!$submission) {
-            Integration::error($this, 'GoCardless return URL missing submission for payment.');
-
             return;
         }
 
-        $this->setField($payment->getField());
+        $submission->isIncomplete = false;
+        Craft::$app->getElements()->saveElement($submission, false);
 
-        if (!$redirectFlowId || !$sessionToken) {
-            $this->_failGoCardlessReturn(
-                $payment,
-                $submission,
-                Craft::t('formie', 'Your payment could not be confirmed. Please return to the form and try again.')
-            );
+        // Fire any notifications/integrations
+        Formie::$plugin->getSubmissions()->sendNotifications($submission);
+        Formie::$plugin->getSubmissions()->triggerIntegrations($submission);
 
-            return;
-        }
+        $form = $submission->getForm();
 
-        $mandateId = null;
+        Formie::$plugin->getService()->setFlash($form->id, 'submitted', true);
+        $url = '';
 
-        try {
-            $completedFlow = $this->_completeGoCardlessRedirectFlow($payment, $redirectFlowId, $sessionToken);
-            $mandateId = $completedFlow['links']['mandate'] ?? null;
-
-            if (!$mandateId) {
-                throw new Exception(Craft::t('formie', 'GoCardless did not return a mandate for this payment.'));
+        // Handle heading back to the form and either redirecting to the form's redirect or show a message
+        if ($form->settings->submitAction == 'message' || $form->settings->submitAction == 'reload') {
+            if ($form->settings->submitAction == 'message') {
+                Formie::$plugin->getService()->setNotice($form->id, $form->settings->getSubmitActionMessage($submission));
             }
 
-            $this->_persistMandateAfterRedirectFlowComplete($payment, $completedFlow, $mandateId);
+            // When reloading the page, provide a `submission` variable to pick up on the finalise submission
+            Craft::$app->getUrlManager()->setRouteParams([
+                'submission' => $submission,
+            ]);
 
-            $gcPayment = $this->_createGoCardlessPaymentForMandate($payment, $submission, $mandateId);
-            $this->_syncFormiePaymentFromGoCardlessPayment($payment, $gcPayment);
-        } catch (Throwable $e) {
-            Integration::error($this, Craft::t('formie', 'GoCardless payment error: “{message}” {file}:{line}. Context: “{context}”. Response: “{response}”.', [
-                'message' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-                'context' => Json::encode([
-                    'paymentId' => $payment->id,
-                    'paymentUid' => $payment->uid,
-                    'submissionId' => $submission->id,
-                    'amount' => $payment->amount,
-                    'currency' => $payment->currency,
-                    'redirectFlowId' => $redirectFlowId,
-                    'mandateId' => $mandateId,
-                    'statusCode' => $this->_getGoCardlessExceptionStatusCode($e),
-                ]),
-                'response' => $this->_getGoCardlessExceptionResponse($e),
-            ]));
-
-            $this->_failGoCardlessReturn(
-                $payment,
-                $submission,
-                Craft::t('formie', 'We could not complete your Direct Debit payment. Please try again or contact support.')
-            );
+            $url = $payment->redirectUrl;
+        } else {
+            $url = $form->getRedirectUrl(false, false);
         }
+
+        Craft::$app->getResponse()->redirect($url)->send();
     }
 
     public function fetchConnection(): bool
@@ -464,7 +419,7 @@ class GoCardless extends Payment
         return [
             SchemaHelper::variableTextField([
                 'label' => Craft::t('formie', 'Payment Description'),
-                'help' => Craft::t('formie', 'Enter a description for this payment, to appear against the transaction in your GoCardless account, and on the customer bank statement where supported.'),
+                'help' => Craft::t('formie', 'Enter a description for this payment, to appear against the transaction in your Mollie account, and on the payment receipt sent to the customer.'),
                 'name' => 'paymentDescription',
                 'variables' => 'plainTextVariables',
             ]),
@@ -529,7 +484,7 @@ class GoCardless extends Payment
             ]),
         ];
     }
-
+    
 
     // Protected Methods
     // =========================================================================
@@ -549,7 +504,7 @@ class GoCardless extends Payment
             ],
         ]);
     }
-
+    
 
     // Private Methods
     // =========================================================================
@@ -609,205 +564,6 @@ class GoCardless extends Payment
                     $payload['metadata'][$label] = Variables::getParsedValue($value, $submission, $submission->getForm());
                 }
             }
-        }
-    }
-
-    private function _syncFormiePaymentFromGoCardlessPayment(PaymentModel $payment, array $gcPayment): void
-    {
-        $status = $gcPayment['status'] ?? '';
-
-        $payment->reference = $gcPayment['id'] ?? $payment->reference;
-
-        switch ($status) {
-            case 'confirmed':
-            case 'paid_out':
-            case 'pending_submission':
-            case 'submitted':
-                $payment->status = PaymentModel::STATUS_SUCCESS;
-
-                break;
-            case 'failed':
-            case 'cancelled':
-            case 'charged_back':
-            case 'customer_approval_denied':
-                $payment->status = PaymentModel::STATUS_FAILED;
-
-                break;
-            default:
-                $payment->status = PaymentModel::STATUS_PENDING;
-
-                break;
-        }
-
-        $existing = is_array($payment->response) ? $payment->response : [];
-        $preserved = [];
-
-        foreach (['sessionToken', 'redirectFlow', 'completedRedirectFlow', 'mandateId'] as $key) {
-            if (isset($existing[$key])) {
-                $preserved[$key] = $existing[$key];
-            }
-        }
-
-        $payment->response = array_merge($preserved, $gcPayment);
-
-        Formie::$plugin->getPayments()->savePayment($payment);
-    }
-
-    private function _completeGoCardlessRedirectFlow(PaymentModel $payment, string $redirectFlowId, string $sessionToken): array
-    {
-        $existing = is_array($payment->response) ? $payment->response : [];
-
-        if (!empty($existing['completedRedirectFlow']['links']['mandate'])) {
-            return $existing['completedRedirectFlow'];
-        }
-
-        try {
-            $apiResponse = $this->request('POST', "redirect_flows/{$redirectFlowId}/actions/complete", [
-                'json' => [
-                    'data' => [
-                        'session_token' => $sessionToken,
-                    ],
-                ],
-                'headers' => [
-                    'Idempotency-Key' => substr($payment->uid . '-rf-complete', 0, 120),
-                ],
-            ]);
-        } catch (Throwable $e) {
-            if ($this->_goCardlessErrorIsRedirectFlowAlreadyCompleted($e)) {
-                $mandateId = $existing['mandateId'] ?? null;
-
-                if ($mandateId) {
-                    return ['links' => ['mandate' => $mandateId]];
-                }
-            }
-
-            throw $e;
-        }
-
-        $flow = $apiResponse['redirect_flows'] ?? $apiResponse['redirect_flow'] ?? [];
-
-        if (empty($flow['links']['mandate'])) {
-            throw new Exception(Craft::t('formie', 'GoCardless did not return a mandate for this payment.'));
-        }
-
-        return $flow;
-    }
-
-    private function _goCardlessErrorIsRedirectFlowAlreadyCompleted(Throwable $e): bool
-    {
-        if (!$e instanceof ClientException) {
-            return false;
-        }
-
-        try {
-            $body = Json::decode((string)$e->getResponse()->getBody());
-            $errors = $body['error']['errors'] ?? [];
-
-            foreach ($errors as $error) {
-                if (($error['reason'] ?? '') === 'redirect_flow_already_completed') {
-                    return true;
-                }
-            }
-        } catch (Throwable) {
-            return false;
-        }
-
-        return false;
-    }
-
-    private function _persistMandateAfterRedirectFlowComplete(PaymentModel $payment, array $completedFlow, string $mandateId): void
-    {
-        $prev = is_array($payment->response) ? $payment->response : [];
-        $payment->response = array_merge($prev, [
-            'completedRedirectFlow' => $completedFlow,
-            'mandateId' => $mandateId,
-        ]);
-        $payment->status = PaymentModel::STATUS_PENDING;
-
-        Formie::$plugin->getPayments()->savePayment($payment);
-    }
-
-    private function _createGoCardlessPaymentForMandate(PaymentModel $payment, Submission $submission, string $mandateId): array
-    {
-        $currency = (string)$payment->currency;
-        $amountMinor = $this->_amountToMinorUnits((float)$payment->amount, $currency);
-
-        if ($amountMinor < 1) {
-            throw new Exception(Craft::t('formie', 'The payment amount is too small for GoCardless.'));
-        }
-
-        $payload = [
-            'amount' => $amountMinor,
-            'currency' => strtoupper($currency),
-            'metadata' => [
-                'formiePaymentId' => (string)$payment->id,
-            ],
-            'links' => [
-                'mandate' => $mandateId,
-            ],
-        ];
-
-        $apiResponse = $this->request('POST', 'payments', [
-            'json' => ['payments' => $payload],
-            'headers' => [
-                'Idempotency-Key' => substr($payment->uid . '-pm-create', 0, 120),
-            ],
-        ]);
-
-        $gcPayment = $apiResponse['payments'] ?? [];
-
-        if (!$gcPayment || empty($gcPayment['id'])) {
-            throw new Exception(Craft::t('formie', 'GoCardless did not return a payment resource.'));
-        }
-
-        return $gcPayment;
-    }
-
-    private function _failGoCardlessReturn(PaymentModel $payment, Submission $submission, string $message): void
-    {
-        $payment->status = PaymentModel::STATUS_FAILED;
-        $payment->message = $message;
-
-        Formie::$plugin->getPayments()->savePayment($payment);
-
-        $form = $submission->getForm();
-        Formie::$plugin->getService()->setError($form->id, $message);
-
-        $url = $payment->redirectUrl ?: UrlHelper::siteUrl();
-
-        Craft::$app->getResponse()->redirect($url)->send();
-    }
-
-    private function _getGoCardlessExceptionStatusCode(Throwable $e): ?int
-    {
-        if ($e instanceof RequestException && $e->hasResponse()) {
-            return $e->getResponse()->getStatusCode();
-        }
-
-        return null;
-    }
-
-    private function _getGoCardlessExceptionResponse(Throwable $e): ?string
-    {
-        if ($e instanceof RequestException && $e->hasResponse()) {
-            return (string)$e->getResponse()->getBody();
-        }
-
-        return null;
-    }
-
-    private function _amountToMinorUnits(float $amount, string $currencyCode): int
-    {
-        $currencyCode = strtoupper($currencyCode);
-
-        try {
-            $currencies = new ISOCurrencies();
-            $currency = new Currency($currencyCode);
-            $subunit = $currencies->subunitFor($currency);
-
-            return (int)round($amount * (10 ** $subunit));
-        } catch (Throwable) {
-            return (int)round($amount * 100);
         }
     }
 }
