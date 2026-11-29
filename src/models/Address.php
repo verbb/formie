@@ -67,9 +67,6 @@ class Address extends Model implements FieldValueInterface
             }
         }
 
-        // Only declared attributes are accepted, so `on …` and `as …` keys can't attach event handlers or behaviours
-        $config = array_intersect_key($config, array_flip($this->attributes()));
-
         parent::__construct($config);
     }
 
