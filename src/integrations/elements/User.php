@@ -140,14 +140,14 @@ class User extends Element
                                 $attributes[] = new IntegrationField([
                                     'handle' => $addressField->attribute . '__' . $layoutElement->attribute,
                                     'name' => Craft::t('formie', '{addressLabel}: {label}', [
-                                        'addressLabel' => $addressField->label(), 
+                                        'addressLabel' => $addressField->label(),
                                         'label' => $layoutElement->label(),
                                     ]),
                                     'type' => $this->getFieldTypeForField(get_class($layoutElement)),
                                     'sourceType' => get_class($layoutElement),
                                     'required' => $layoutElement->required,
                                 ]);
-                            } else if ($layoutElement instanceof CustomField) {
+                            } elseif ($layoutElement instanceof CustomField) {
                                 $field = $layoutElement->getField();
 
                                 $attributes[] = new IntegrationField([
@@ -226,6 +226,23 @@ class User extends Element
             $generalConfig = Craft::$app->getConfig()->getGeneral();
 
             $user = $this->getElementForPayload(UserElement::class, 'users', $submission);
+
+            // An existing account is matched from submitted values, so it can only be updated by that
+            // user, or by someone who can edit users. Otherwise a stranger could change its details.
+            if ($user->id && !$this->_canUpdateExistingUser($user)) {
+                $passwordField = $this->_getPasswordField($submission);
+
+                // Still remove the submitted password, which is never kept on the submission
+                if ($passwordField) {
+                    $submission->setFieldValue($passwordField->handle, '');
+                    Craft::$app->getElements()->saveElement($submission, false);
+                }
+
+                Integration::error($this, Craft::t('formie', 'Unable to update existing user “{id}” for “{type}” element integration. Existing users can only be updated by themselves, or by a user with permission to edit users.', [
+                    'id' => $user->id,
+                    'type' => $this->handle,
+                ]), true);
+            }
 
             // If a new user, set as pending
             if (!$user->id) {
@@ -371,7 +388,7 @@ class User extends Element
                             'error' => Json::encode($user->getErrors()),
                         ]), true);
 
-                        return false;
+                    return false;
                 }
             }
 
@@ -491,6 +508,30 @@ class User extends Element
 
             $user->{$userFieldHandle} = $fieldValue;
         }
+    }
+
+    private function _canUpdateExistingUser(UserElement $user): bool
+    {
+        $actorId = null;
+
+        // Queued integrations record who made the submission, as there's no logged-in user in the queue
+        if ($queueJob = $this->getQueueJob()) {
+            $actorId = $queueJob->actorId ?? null;
+        } elseif (!Craft::$app->getRequest()->getIsConsoleRequest()) {
+            $actorId = Craft::$app->getUser()->getId();
+        }
+
+        if (!$actorId) {
+            return false;
+        }
+
+        if ((int)$actorId === (int)$user->id) {
+            return true;
+        }
+
+        $actor = Craft::$app->getUsers()->getUserById($actorId);
+
+        return $actor && $actor->can('editUsers');
     }
 
     private function _getPasswordField($submission)

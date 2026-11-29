@@ -257,9 +257,13 @@ class Submissions extends Component
             $integration->populateContext();
 
             if ($settings->useQueueForIntegrations) {
+                // Record who made the submission, so integrations can check it once there's no session
+                $actorId = Craft::$app->getRequest()->getIsConsoleRequest() ? null : Craft::$app->getUser()->getId();
+
                 Queue::push(new TriggerIntegration([
                     'submissionId' => $submission->id,
                     'integration' => $integration,
+                    'actorId' => $actorId,
                 ]), $settings->queuePriority);
             } else {
                 $this->sendIntegrationPayload($integration, $submission);

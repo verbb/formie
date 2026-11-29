@@ -2,10 +2,14 @@
 
 ## Unreleased
 
+### Changed
+- User element integrations now only update an existing user when the submission is made by that user, or by a user with permission to edit users.
+
 ### Fixed
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity object injection vulnerability.
 - Fixed a high-severity cross-site scripting vulnerability.
+- Fixed a high-severity authorization vulnerability.
 
 ## 2.2.43 - 2026-11-21
 
