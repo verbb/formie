@@ -3,8 +3,8 @@
 ## Unreleased
 
 ### Changed
-- User element integrations set to update existing users now only update an account when the submission is made by that user, or by a user with permission to edit users. Other submissions that match an existing account no longer change it, and the integration logs an error instead.
-- Paddle payments are now confirmed with Paddle before the submission completes. A transaction must be paid in the field’s currency and cover the field’s amount, and the Paddle API key needs permission to read transactions.
+- User element integrations set to update existing users now only update an account when the submission is made by that user, or by a user with permission to edit users. Other submissions that match an existing account no longer change it, and the integration logs an error instead. Let the queue finish before updating, because integrations queued by the previous version can’t update existing users.
+- Paddle payments are now confirmed with Paddle before the submission completes. A transaction must be paid in the field’s currency and cover the field’s amount, and the Paddle API key needs permission to read transactions. Prices lowered in the `modifyPayload` event are refused.
 - Stripe payments now check that the confirmed payment matches the amount and currency Formie created it with, including changes made in the `modifySinglePayload` event.
 - Stripe subscriptions now only complete a submission once Stripe reports them as active or trialing, or while the first payment from a slow payment method such as SEPA Direct Debit, Bacs or ACH is still processing.
 - PayPal payments now check the authorized amount and currency against the field before capturing, and authorizations still pending review at PayPal are refused. PayPal captures held as pending are recorded as processing instead of successful.
