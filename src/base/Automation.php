@@ -100,9 +100,10 @@ abstract class Automation extends Integration
 
     protected function getEndpointUrl(string $url, Submission $submission): bool|string|null
     {
-        $url = Formie::$plugin->getTemplates()->renderSandboxedObjectTemplate($url, $submission, autoescape: false);
+        // Resolve .env references before adding submission values, so a `${NAME}` reference in submitted content isn't expanded
+        $url = App::parseEnv($url);
 
-        return App::parseEnv($url);
+        return Formie::$plugin->getTemplates()->renderSandboxedObjectTemplate((string)$url, $submission, autoescape: false);
     }
 
     protected function getWebhookUrl($url, Submission $submission): bool|string|null

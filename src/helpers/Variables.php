@@ -301,10 +301,11 @@ class Variables
             return $matches[0];
         }, $value);
 
-        // Parse each variable on it's own to handle .env vars
-        foreach ($variables as $key => $variable) {
-            if (is_string($variable)) {
-                $variables[$key] = App::parseEnv($variable);
+        // Resolve .env references in admin-configured variables only. Field values and the summaries built from
+        // them are submitted content, and Craft expands `${NAME}` anywhere in a string, so they're never parsed.
+        foreach (['formName', 'systemEmail', 'systemReplyTo', 'systemName', 'siteName', 'siteUrl'] as $key) {
+            if (isset($variables[$key]) && is_string($variables[$key])) {
+                $variables[$key] = App::parseEnv($variables[$key]);
             }
         }
 

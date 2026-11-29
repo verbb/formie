@@ -548,7 +548,9 @@ class Emails extends Component
 
     private function _getFilteredString(string $string): string
     {
-        $string = trim(App::parseEnv(trim($string)));
+        // Settings resolve .env references before field values are added, so the rendered string isn't parsed again.
+        // Craft expands `${NAME}` anywhere in a string, which would include submitted content.
+        $string = trim($string);
 
         // Strip out any emoji's
         $string = trim(StringHelper::replaceMb4($string, ''));
@@ -587,8 +589,13 @@ class Emails extends Component
             // Strip out any emoji's
             $email = trim(StringHelper::replaceMb4($email, ''));
 
-            // Handle .env variables
-            $email = App::parseEnv(trim($email));
+            // Handle .env variables and aliases that make up a whole address, such as `$ADMIN_EMAIL`. A `${NAME}` reference
+            // inside a value isn't expanded, as rendered addresses can include submitted content.
+            $email = trim($email);
+
+            if (preg_match('/^(\$[A-Za-z_][A-Za-z0-9_]*|@[A-Za-z0-9_\-]+)$/', $email)) {
+                $email = App::parseEnv($email);
+            }
 
             // Lowercase emails, just in case
             $email = strtolower(trim($email));
