@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Changed
-- User element integrations now only update an existing user when the submission is made by that user, or by a user with permission to edit users.
+- User element integrations now only update an existing user when the submission is made by that user, or by a user with permission to edit users. Guest submissions that match an existing user are logged and skipped. Let the queue finish before updating, as integration jobs queued earlier can’t update existing users.
 - GraphQL `templateHtml` options no longer support Twig in theme config values.
 - Opayo 3D Secure payments must now match the submission, field and amount before a submission completes.
 - Stripe subscriptions must now belong to the submission, and be active or have their first payment processing, before it completes.
