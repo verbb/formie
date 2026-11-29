@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- User element integrations set to update existing users now only update an account when the submission is made by that user, or by a user with permission to edit users. Other submissions that match an existing account no longer change it, and the integration logs an error instead.
 - Paddle payments are now confirmed with Paddle before the submission completes. A transaction must be paid in the field’s currency and cover the field’s amount.
 - Stripe subscriptions now only complete a submission once Stripe reports them as active or trialing. A subscription still waiting on a slow payment method, such as SEPA Direct Debit, shows a payment error instead.
 - PayPal payments now check the authorized amount and currency against the field before capturing. PayPal captures held as pending are recorded as processing instead of successful.
@@ -17,6 +18,7 @@
 - Fixed a high-severity payment verification vulnerability with Stripe payments.
 - Fixed a high-severity payment verification vulnerability with PayPal payments.
 - Fixed a high-severity payment verification vulnerability with Calculations field payment amounts.
+- Fixed a high-severity authorization vulnerability with User element integrations.
 
 ## 3.2.0 - 2026-11-29
 

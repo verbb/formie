@@ -546,6 +546,7 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
 
             if ($field->required && $value === '') {
                 $this->addError($attribute, Craft::t('formie', '{name} must be mapped.', ['name' => $field->name]));
+
                 return;
             }
         }
@@ -719,6 +720,9 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
         $this->context = [
             'referrer' => $request->getReferrer(),
             'ipAddress' => $request->getUserIP(),
+
+            // Record who made the submission, so integrations can check it once there's no session
+            'actorId' => $request->getIsConsoleRequest() ? null : Craft::$app->getUser()->getId(),
         ];
     }
 
