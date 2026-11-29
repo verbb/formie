@@ -84,7 +84,8 @@ class Emails extends Component
 
         // Don't fall back on Craft settings here, that'll be site-resolved in `Craft::$app->getMailer()->send()`
         $fromEmail = Variables::getParsedValue((string)$notification->from, $submission, $form, $notification, false, true);
-        $fromName = Variables::getParsedValue((string)$notification->fromName, $submission, $form, $notification, false, true);
+        // Resolve .env references in the setting itself, before any field values are added
+        $fromName = Variables::getParsedValue((string)App::parseEnv((string)$notification->fromName), $submission, $form, $notification, false, true);
 
         $fromEmail = $this->_getParsedEmails($fromEmail)[0] ?? null;
         $fromName = $this->_getFilteredString($fromName);
@@ -224,7 +225,8 @@ class Emails extends Component
 
         // Subject:
         try {
-            $subject = Variables::getParsedValue((string)$notification->subject, $submission, $form, $notification, false, true);
+            // Resolve .env references in the setting itself, before any field values are added
+            $subject = Variables::getParsedValue((string)App::parseEnv((string)$notification->subject), $submission, $form, $notification, false, true);
             $subject = $this->_getFilteredString($subject);
 
             $newEmail->setSubject($subject);
