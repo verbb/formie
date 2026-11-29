@@ -5,6 +5,7 @@
 ### Fixed
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity object injection vulnerability.
+- Fixed a high-severity cross-site scripting vulnerability.
 
 ## 2.2.43 - 2026-11-21
 
