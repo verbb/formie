@@ -9,6 +9,7 @@
 - Stripe subscriptions must now be active and belong to the submission before it completes.
 - PayPal payments now check the authorized amount and currency before capturing.
 - Paddle payments are now confirmed with Paddle before a submission completes. The API key needs permission to read transactions.
+- Submissions and sent notifications now check Formie permissions when Craft’s element actions view or delete them.
 
 ### Fixed
 - Fixed a high-severity template injection vulnerability.

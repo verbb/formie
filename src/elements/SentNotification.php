@@ -86,7 +86,7 @@ class SentNotification extends Element
                 if (!in_array($form->id, $ids)) {
                     continue;
                 }
-            } else if ($ids === 0) {
+            } elseif ($ids === 0) {
                 continue;
             }
 
@@ -216,7 +216,7 @@ class SentNotification extends Element
 
     // Properties
     // =========================================================================
-    
+
     public ?int $id = null;
     public ?string $title = null;
     public ?string $formId = null;
@@ -259,12 +259,12 @@ class SentNotification extends Element
         // Just in case we try and render the element before a `dateCreated` exists
         return $this->dateCreated?->format('M j, Y H:i:s A') ?? parent::__toString();
     }
-    
+
     public function canView(User $user): bool
     {
-        return true;
+        return $user->can('formie-viewSentNotifications');
     }
-    
+
     public function canSave(User $user): bool
     {
         return false;
@@ -272,7 +272,7 @@ class SentNotification extends Element
 
     public function canDelete(User $user): bool
     {
-        return true;
+        return $user->can('formie-viewSentNotifications');
     }
 
     public function getCpEditUrl(): ?string

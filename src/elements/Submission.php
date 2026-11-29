@@ -341,12 +341,12 @@ class Submission extends Element
 
     public function canView(User $user): bool
     {
-        return true;
+        return $this->_canManageSubmission($user);
     }
 
     public function canDelete(User $user): bool
     {
-        return true;
+        return $this->_canManageSubmission($user);
     }
 
     public function getStatus(): ?string
@@ -1247,6 +1247,18 @@ class Submission extends Element
 
     // Private methods
     // =========================================================================
+
+    private function _canManageSubmission(User $user): bool
+    {
+        // Match the Formie permissions used for the submissions index, as Craft's element actions rely on these checks
+        if ($user->can('formie-editSubmissions')) {
+            return true;
+        }
+
+        $form = $this->getForm();
+
+        return $form && $user->can('formie-manageSubmission:' . $form->uid);
+    }
 
     private function _removeDisabledNestedValues(?FormFieldInterface $field, mixed $value): mixed
     {
