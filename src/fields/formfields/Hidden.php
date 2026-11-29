@@ -49,6 +49,8 @@ class Hidden extends FormField implements PreviewableFieldInterface
     public $cookieName;
     public $columnType;
 
+    private $_populatedDefault = false;
+
 
     // Public Methods
     // =========================================================================
@@ -63,27 +65,27 @@ class Hidden extends FormField implements PreviewableFieldInterface
         if (!Craft::$app->getRequest()->getIsConsoleRequest()) {
             if ($this->defaultOption === 'dateUs') {
                 $this->defaultValue = DateTimeHelper::toDateTime(new DateTime())->format('m/d/Y');
-            } else if ($this->defaultOption === 'dateInt') {
+            } elseif ($this->defaultOption === 'dateInt') {
                 $this->defaultValue = DateTimeHelper::toDateTime(new DateTime())->format('d/m/Y');
-            } else if ($this->defaultOption === 'userAgent') {
+            } elseif ($this->defaultOption === 'userAgent') {
                 $this->defaultValue = $request->getUserAgent();
-            } else if ($this->defaultOption === 'referUrl') {
+            } elseif ($this->defaultOption === 'referUrl') {
                 $this->defaultValue = $request->getReferrer();
-            } else if ($this->defaultOption === 'currentUrl') {
+            } elseif ($this->defaultOption === 'currentUrl') {
                 $this->defaultValue = $request->getAbsoluteUrl();
-            } else if ($this->defaultOption === 'currentUrlNoQueryString') {
+            } elseif ($this->defaultOption === 'currentUrlNoQueryString') {
                 $this->defaultValue = UrlHelper::stripQueryString($request->getAbsoluteUrl());
-            } else if ($this->defaultOption === 'userId') {
+            } elseif ($this->defaultOption === 'userId') {
                 $this->defaultValue = $currentUser->id ?? null;
-            } else if ($this->defaultOption === 'username') {
+            } elseif ($this->defaultOption === 'username') {
                 $this->defaultValue = $currentUser->username ?? null;
-            } else if ($this->defaultOption === 'userEmail') {
+            } elseif ($this->defaultOption === 'userEmail') {
                 $this->defaultValue = $currentUser->email ?? null;
-            } else if ($this->defaultOption === 'userIp') {
+            } elseif ($this->defaultOption === 'userIp') {
                 $this->defaultValue = $request->getUserIP();
-            } else if ($this->defaultOption === 'query' && $this->queryParameter) {
+            } elseif ($this->defaultOption === 'query' && $this->queryParameter) {
                 $this->defaultValue = $request->getParam($this->queryParameter);
-            } else if ($this->defaultOption === 'cookie' && $this->cookieName) {
+            } elseif ($this->defaultOption === 'cookie' && $this->cookieName) {
                 $this->defaultValue = $_COOKIE[$this->cookieName] ?? '';
             }
         }
@@ -130,14 +132,19 @@ class Hidden extends FormField implements PreviewableFieldInterface
                 $element = $element->owner;
             }
 
-            // Check if there's no value been added on the front-end, and use the default value
-            if ($value === '') {
-                $value = $this->defaultValue;
-            }
+            // Only the admin-authored default is parsed for variables. The front end posts that default
+            // back unchanged, so it's parsed when the value is empty or still matches it. Anything else
+            // came from the request and is stored as plain text, never evaluated.
+            $defaultValue = (string)$this->defaultValue;
 
-            // Prevent users using long-hand Twig `{{` to prevent injection execution
-            $value = str_replace(['{{', '}}'], ['{', '}'], $value);
-            $value = Variables::getParsedValue($value, $element);
+            if ($value === '' || $value === $defaultValue) {
+                // Prevent users using long-hand Twig `{{` to prevent injection execution
+                $value = str_replace(['{{', '}}'], ['{', '}'], $defaultValue);
+                $value = Variables::getParsedValue($value, $element);
+            } elseif (is_array($value)) {
+                // Arrays were previously reduced to an empty string when parsed, so keep that
+                $value = '';
+            }
 
             // Immediately update the value for the element, so integrations use the up-to-date value
             if ($element) {
@@ -201,9 +208,28 @@ class Hidden extends FormField implements PreviewableFieldInterface
     /**
      * @inheritDoc
      */
+    public function populateValue($value)
+    {
+        parent::populateValue($value);
+
+        // Populated values come from templates or GraphQL arguments, so they're never rendered as Twig
+        $this->_populatedDefault = true;
+    }
+
+    /**
+     * @inheritDoc
+     */
     public function getFrontEndInputOptions(Form $form, $value, array $options = null): array
     {
         $inputOptions = parent::getFrontEndInputOptions($form, $value, $options);
+
+        // Only an admin-authored custom default is rendered. Request-derived defaults (query string,
+        // cookie, user agent, URLs) and populated values are used as literal text.
+        if ($this->defaultOption !== 'custom' || $this->_populatedDefault) {
+            $inputOptions['defaultValue'] = $this->defaultValue;
+
+            return $inputOptions;
+        }
 
         try {
             $defaultValue = Craft::$app->getView()->renderString(

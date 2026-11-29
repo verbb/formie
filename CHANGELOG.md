@@ -4,9 +4,10 @@
 
 ### Changed
 - Request query parameters added to form redirect URLs are now always appended as plain values.
+- Hidden fields now only parse their own default value for variables. Submitted, populated and request-based values are used as entered.
 
 ### Fixed
-- Fixed a critical-severity template injection vulnerability.
+- Fixed two critical-severity template injection vulnerabilities.
 - Fixed a moderate-severity authorization vulnerability. (GHSA-q6g7-g2wg-h43h)
 
 ## 1.6.47 - 2024-11-15
