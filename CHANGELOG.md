@@ -6,6 +6,7 @@
 - User element integrations now only update an existing user when the submission is made by that user, or by a user with permission to edit users.
 - GraphQL `templateHtml` options no longer support Twig in theme config values.
 - Opayo 3D Secure payments must now match the submission, field and amount before a submission completes.
+- Stripe subscriptions must now be active and belong to the submission before it completes.
 
 ### Fixed
 - Fixed a high-severity template injection vulnerability.

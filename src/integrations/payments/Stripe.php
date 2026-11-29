@@ -162,7 +162,7 @@ class Stripe extends Payment
 
         if ($type === self::PAYMENT_TYPE_SINGLE) {
             $result = $this->processSinglePayment($submission);
-        } else if ($type === self::PAYMENT_TYPE_SUBSCRIPTION) {
+        } elseif ($type === self::PAYMENT_TYPE_SUBSCRIPTION) {
             $result = $this->processSubscriptionPayment($submission);
         }
 
@@ -186,23 +186,33 @@ class Stripe extends Payment
         try {
             // Are we come back from a 3DS verification? Update the payment, skip everything else (already done)
             if ($subscriptionId) {
+                if (!is_string($subscriptionId)) {
+                    throw new Exception('Invalid Stripe subscription.');
+                }
+
                 $stripeSubscription = $this->getStripe()->subscriptions->retrieve($subscriptionId);
 
-                if ($stripeSubscription) {
-                    $subscription = Formie::$plugin->getSubscriptions()->getSubscriptionByReference($stripeSubscription->id);
+                if (!$stripeSubscription) {
+                    throw new Exception('Unable to find Stripe subscription by "' . $subscriptionId . '".');
+                }
 
-                    if ($subscription) {
-                        $subscription->reference = $stripeSubscription->id;
-                        $subscription->subscriptionData = $stripeSubscription->toArray();
+                $subscription = Formie::$plugin->getSubscriptions()->getSubscriptionByReference($stripeSubscription->id);
 
-                        $this->_setSubscriptionStatusData($subscription, $stripeSubscription);
+                // The subscription must have been created for this submission and field
+                if (!$subscription || !$submission->id || (int)$subscription->submissionId !== (int)$submission->id || (int)$subscription->fieldId !== (int)$field->id || (int)$subscription->integrationId !== (int)$this->id) {
+                    throw new Exception('Unable to find subscription by "' . $stripeSubscription->id . '".');
+                }
 
-                        Formie::$plugin->getSubscriptions()->saveSubscription($subscription);
-                    } else {
-                        Integration::error($this, 'Unable to find subscription by "' . $stripeSubscription->id . '".');
-                    }
-                } else {
-                    Integration::error($this, 'Unable to find Stripe subscription by "' . $subscriptionId . '".');
+                $subscription->reference = $stripeSubscription->id;
+                $subscription->subscriptionData = $stripeSubscription->toArray();
+
+                $this->_setSubscriptionStatusData($subscription, $stripeSubscription);
+
+                Formie::$plugin->getSubscriptions()->saveSubscription($subscription);
+
+                // Only complete the submission once Stripe has taken the first payment
+                if (!in_array($stripeSubscription->status, [StripeSubscription::STATUS_ACTIVE, StripeSubscription::STATUS_TRIALING], true)) {
+                    throw new Exception('The subscription payment has not been completed.');
                 }
 
                 return true;
@@ -532,19 +542,19 @@ class Stripe extends Payment
             try {
                 if ($data['type'] === StripeEvent::CUSTOMER_SUBSCRIPTION_CREATED) {
                     $this->handleSubscriptionCreated($data);
-                } else if ($data['type'] === StripeEvent::CUSTOMER_SUBSCRIPTION_DELETED) {
+                } elseif ($data['type'] === StripeEvent::CUSTOMER_SUBSCRIPTION_DELETED) {
                     $this->handleSubscriptionExpired($data);
-                } else if ($data['type'] === StripeEvent::CUSTOMER_SUBSCRIPTION_UPDATED) {
+                } elseif ($data['type'] === StripeEvent::CUSTOMER_SUBSCRIPTION_UPDATED) {
                     $this->handleSubscriptionUpdated($data);
-                } else if ($data['type'] === StripeEvent::INVOICE_CREATED) {
+                } elseif ($data['type'] === StripeEvent::INVOICE_CREATED) {
                     $this->handleInvoiceCreated($data);
-                } else if ($data['type'] === StripeEvent::INVOICE_PAYMENT_FAILED) {
+                } elseif ($data['type'] === StripeEvent::INVOICE_PAYMENT_FAILED) {
                     $this->handleInvoiceFailed($data);
-                } else if ($data['type'] === StripeEvent::INVOICE_PAYMENT_SUCCEEDED) {
+                } elseif ($data['type'] === StripeEvent::INVOICE_PAYMENT_SUCCEEDED) {
                     $this->handleInvoiceSucceeded($data);
-                } else if ($data['type'] === StripeEvent::PLAN_DELETED) {
+                } elseif ($data['type'] === StripeEvent::PLAN_DELETED) {
                     $this->handlePlanDeleted($data);
-                } else if ($data['type'] === StripeEvent::PLAN_UPDATED) {
+                } elseif ($data['type'] === StripeEvent::PLAN_UPDATED) {
                     $this->handlePlanUpdated($data);
                 }
             } catch (Throwable $e) {
