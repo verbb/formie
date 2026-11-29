@@ -27,6 +27,10 @@ class Name extends Model
 
     public function __construct(array $config = [])
     {
+        // Only declared attributes are accepted. Field values arrive straight from requests, and Yii would
+        // otherwise treat config keys such as `on …` and `as …` as event handlers and behaviours to attach.
+        $config = array_intersect_key($config, array_flip($this->attributes()));
+
         // Prefix should use the label, not value given it's a dropdown
         $prefixOptions = NameField::getPrefixOptions();
 
