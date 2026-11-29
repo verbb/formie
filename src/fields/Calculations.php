@@ -23,7 +23,13 @@ use craft\helpers\Json;
 use GraphQL\Type\Definition\Type;
 
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
+use Symfony\Component\ExpressionLanguage\Node\BinaryNode;
+use Symfony\Component\ExpressionLanguage\Node\ConstantNode;
+use Symfony\Component\ExpressionLanguage\Node\NameNode;
+use Symfony\Component\ExpressionLanguage\Node\Node;
+use Symfony\Component\ExpressionLanguage\Node\UnaryNode;
 
+use InvalidArgumentException;
 use Stringable;
 use Throwable;
 
@@ -169,7 +175,10 @@ class Calculations extends Field implements PreviewableFieldInterface
                 }
             };
 
-            $result = $expressionLanguage->evaluate($formula['formula'], $variables);
+            // Symfony parses the formula the same way as the script's port of it. Evaluate it with the script's rules,
+            // where empty values count as 0 in arithmetic and `+` joins text, as PHP's operators would refuse or differ.
+            $nodes = $expressionLanguage->parse($formula['formula'], array_keys($variables))->getNodes();
+            $result = $this->_evaluateScriptNode($nodes, $variables);
         } catch (Throwable $e) {
             return null;
         }
@@ -180,11 +189,13 @@ class Calculations extends Field implements PreviewableFieldInterface
                 $result = array_sum($result);
             }
 
-            if (!is_numeric($result) || !is_finite((float)$result)) {
+            $result = $this->_toScriptNumber($result);
+
+            if (!is_finite($result)) {
                 return null;
             }
 
-            return $this->prefix . number_format((float)$result, $this->decimals ?: 0, '.', '') . $this->suffix;
+            return $this->prefix . $this->_toScriptFixed($result, $this->decimals ?: 0) . $this->suffix;
         }
 
         if (is_float($result) && !is_finite($result)) {
@@ -212,10 +223,11 @@ class Calculations extends Field implements PreviewableFieldInterface
             return false;
         }
 
-        // Numbers, variables, brackets and `+ - * / **` only. `%` differs between PHP and the script for decimals.
+        // Numbers, variables, brackets and `+ - * /` only. `%` differs between PHP and the script for decimals, and the
+        // script can't evaluate `**`.
         $operators = preg_replace('/\bfield_[A-Za-z0-9_]+\b/', '', $formula['formula']);
 
-        if (!preg_match('/^[0-9.\s+\-*\/()]*$/', (string)$operators)) {
+        if (!preg_match('/^[0-9.\s+\-*\/()]*$/', (string)$operators) || str_contains((string)$operators, '**')) {
             return false;
         }
 
@@ -525,6 +537,155 @@ class Calculations extends Field implements PreviewableFieldInterface
         }
 
         return '';
+    }
+
+    /**
+     * Evaluates the arithmetic allowed by `canVerifyServerValue()` with JavaScript's operator rules.
+     */
+    private function _evaluateScriptNode(Node $node, array $variables): mixed
+    {
+        if ($node instanceof ConstantNode) {
+            return $node->attributes['value'];
+        }
+
+        if ($node instanceof NameNode) {
+            return $variables[$node->attributes['name']] ?? null;
+        }
+
+        if ($node instanceof UnaryNode) {
+            $value = $this->_toScriptNumber($this->_evaluateScriptNode($node->nodes['node'], $variables));
+
+            return match ($node->attributes['operator']) {
+                '-' => -$value,
+                '+' => $value,
+                default => throw new InvalidArgumentException('Unsupported operator.'),
+            };
+        }
+
+        if ($node instanceof BinaryNode) {
+            $left = $this->_evaluateScriptNode($node->nodes['left'], $variables);
+            $right = $this->_evaluateScriptNode($node->nodes['right'], $variables);
+            $operator = $node->attributes['operator'];
+
+            // `+` joins the two as text when either is text, otherwise it adds
+            if ($operator === '+' && (is_string($left) || is_string($right))) {
+                return $this->_toScriptString($left) . $this->_toScriptString($right);
+            }
+
+            $left = $this->_toScriptNumber($left);
+            $right = $this->_toScriptNumber($right);
+
+            return match ($operator) {
+                '+' => $left + $right,
+                '-' => $left - $right,
+                '*' => $left * $right,
+                '/' => fdiv($left, $right),
+                default => throw new InvalidArgumentException('Unsupported operator.'),
+            };
+        }
+
+        throw new InvalidArgumentException('Unsupported expression.');
+    }
+
+    private function _toScriptNumber(mixed $value): float
+    {
+        if (is_bool($value)) {
+            return $value ? 1.0 : 0.0;
+        }
+
+        if ($value === null) {
+            return 0.0;
+        }
+
+        if (is_int($value) || is_float($value)) {
+            return (float)$value;
+        }
+
+        if (is_string($value)) {
+            $value = trim($value);
+
+            if ($value === '') {
+                return 0.0;
+            }
+
+            return is_numeric($value) ? (float)$value : NAN;
+        }
+
+        return NAN;
+    }
+
+    /**
+     * Matches JavaScript's `toFixed()`, which rounds the exact binary value, so 1.005 gives 1.00 where PHP's rounding gives 1.01.
+     */
+    private function _toScriptFixed(float $value, int $decimals): string
+    {
+        $decimals = max(0, min($decimals, 20));
+
+        // The exact decimal expansion of the stored value, with plenty of digits past the rounding point
+        $digits = sprintf('%.' . ($decimals + 25) . 'F', abs($value));
+        [$whole, $fraction] = explode('.', $digits);
+        $number = ltrim($whole . substr($fraction, 0, $decimals), '0') ?: '0';
+
+        // Round half up on the digit after the last kept one, carrying through the digit string
+        if ((int)$fraction[$decimals] >= 5) {
+            $number = $this->_incrementDigits($number);
+        }
+
+        $number = str_pad($number, $decimals + 1, '0', STR_PAD_LEFT);
+        $result = $decimals ? substr($number, 0, -$decimals) . '.' . substr($number, -$decimals) : $number;
+
+        return ($value < 0 && trim($result, '0.') !== '' ? '-' : '') . $result;
+    }
+
+    private function _incrementDigits(string $digits): string
+    {
+        for ($i = strlen($digits) - 1; $i >= 0; $i--) {
+            if ($digits[$i] !== '9') {
+                $digits[$i] = (string)((int)$digits[$i] + 1);
+
+                return $digits;
+            }
+
+            $digits[$i] = '0';
+        }
+
+        return '1' . $digits;
+    }
+
+    private function _toScriptString(mixed $value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        if (is_bool($value)) {
+            return $value ? 'true' : 'false';
+        }
+
+        if ($value === null) {
+            return 'null';
+        }
+
+        if (is_int($value)) {
+            return (string)$value;
+        }
+
+        $value = (float)$value;
+
+        if (is_nan($value)) {
+            return 'NaN';
+        }
+
+        if (is_infinite($value)) {
+            return $value > 0 ? 'Infinity' : '-Infinity';
+        }
+
+        // Whole numbers have no decimal point in JavaScript, and others use the shortest form that reads back the same
+        if (floor($value) === $value && abs($value) < 1e15) {
+            return (string)(int)$value;
+        }
+
+        return var_export($value, true);
     }
 
     private function _toNumberIfNumeric(mixed $value): mixed
