@@ -59,7 +59,7 @@ class Opayo extends Payment
     {
         return Craft::t('formie', 'Opayo');
     }
-    
+
     public static function toOpayoAmount(float $amount, string $currency): float
     {
         if (in_array(strtoupper($currency), self::ZERO_DECIMAL_CURRENCIES)) {
@@ -77,7 +77,7 @@ class Opayo extends Payment
 
         return $amount * 0.01;
     }
-    
+
 
     // Properties
     // =========================================================================
@@ -182,7 +182,7 @@ class Opayo extends Payment
         // Allow events to cancel sending
         if (!$this->beforeProcessPayment($submission)) {
             return true;
-        }        
+        }
 
         // Get the amount from the field, which handles dynamic fields
         $amount = $this->getAmount($submission);
@@ -198,13 +198,24 @@ class Opayo extends Payment
 
             // Check if we've returned from a 3DS challenge. We've already captured the payment, and recorded the successful payment.
             if ($opayo3DSComplete) {
-                // Verify that we indeed have a verified payment - just in case people are trying to send through _any_ value
-                if (Formie::$plugin->getPayments()->getPaymentByReference($opayo3DSComplete)) {
+                // Verify that we indeed have a verified payment - just in case people are trying to send through _any_ value.
+                // It must have been confirmed by the 3DS callback, and be for this submission, field and amount.
+                $payment = is_string($opayo3DSComplete) ? Formie::$plugin->getPayments()->getPaymentByReference($opayo3DSComplete) : null;
+
+                $isVerified = $payment
+                    && $payment->status === PaymentModel::STATUS_SUCCESS
+                    && (int)$payment->integrationId === (int)$this->id
+                    && (int)$payment->fieldId === (int)$field->id
+                    && $submission->id && (int)$payment->submissionId === (int)$submission->id
+                    && strtoupper((string)$payment->currency) === strtoupper((string)$currency)
+                    && abs((float)$payment->amount - self::fromOpayoAmount($amount, (string)$currency)) < 0.001;
+
+                if ($isVerified) {
                     // We can return true here to allow the form to continue with the submission process
                     return true;
-                } else {
-                    throw new Exception('Unable to find payment by "' . $opayo3DSComplete . '".');
                 }
+
+                throw new Exception('Unable to find a completed payment for this submission.');
             }
 
             if (!$opayoTokenId || !is_string($opayoTokenId)) {
@@ -313,7 +324,7 @@ class Opayo extends Payment
             Integration::apiError($this, $e, $this->throwApiError);
 
             $this->addFieldError($submission, Craft::t('formie', $e->getMessage()));
-            
+
             $payment = new PaymentModel();
             $payment->integrationId = $this->id;
             $payment->submissionId = $submission->id;
@@ -363,7 +374,7 @@ class Opayo extends Payment
 
             return $callbackResponse;
         }
-        
+
         $response = [];
         $responseData = [];
 
@@ -471,7 +482,7 @@ class Opayo extends Payment
                         }
                     }
                 }
-                
+
                 $payment->integrationId = $this->id;
                 $payment->submissionId = $submissionId;
                 $payment->fieldId = $fieldId;
@@ -716,7 +727,7 @@ class Opayo extends Payment
         return $event->rows;
     }
 
-    
+
     // Protected Methods
     // =========================================================================
 
@@ -762,7 +773,7 @@ class Opayo extends Payment
             $integrationField->type = IntegrationField::TYPE_STRING;
 
             $email = $this->getMappedFieldValue($billingEmail, $submission, $integrationField);
-            
+
             // Only set if we have a valid email
             if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $payload['customerEMail'] = $email;

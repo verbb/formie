@@ -5,10 +5,12 @@
 ### Changed
 - User element integrations now only update an existing user when the submission is made by that user, or by a user with permission to edit users.
 - GraphQL `templateHtml` options no longer support Twig in theme config values.
+- Opayo 3D Secure payments must now match the submission, field and amount before a submission completes.
 
 ### Fixed
 - Fixed a high-severity template injection vulnerability.
 - Fixed a high-severity privilege escalation vulnerability.
+- Fixed a high-severity payment verification vulnerability.
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity object injection vulnerability.
 - Fixed a high-severity cross-site scripting vulnerability.
