@@ -1089,6 +1089,12 @@ class SubmissionsController extends Controller
             if (!$submission) {
                 throw new BadRequestHttpException("No submission exists with the ID \"$submissionId\"");
             }
+
+            // Public submissions can only continue the in-progress submission held in the visitor's own
+            // session for this form. Submission IDs are sequential, so the ID alone proves nothing.
+            if ($isPublicSubmission && !$form->isSessionSubmission($submission)) {
+                throw new ForbiddenHttpException('User is not permitted to perform this action');
+            }
         } else {
             $submission = new Submission();
         }
