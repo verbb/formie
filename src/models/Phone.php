@@ -34,6 +34,17 @@ class Phone extends Model
     // =========================================================================
 
     /**
+     * Only declared attributes are accepted. Field values arrive straight from requests, and Yii would
+     * otherwise treat config keys such as `on …` and `as …` as event handlers and behaviours to attach.
+     */
+    public function __construct($config = [])
+    {
+        $config = is_array($config) ? array_intersect_key($config, array_flip($this->attributes())) : [];
+
+        parent::__construct($config);
+    }
+
+    /**
      * Returns the formatted phone number.
      *
      * @return string
@@ -51,7 +62,7 @@ class Phone extends Model
                     $countryString = $this->country ? '(' . $this->country . ') ' : '';
 
                     return $countryString . (string)$this->number;
-                } else if ($this->country) {
+                } elseif ($this->country) {
                     return Craft::t('formie', '({country}) Not provided.', [
                         'country' => $this->country,
                     ]);

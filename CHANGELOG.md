@@ -10,6 +10,7 @@
 ### Fixed
 - Fixed two critical-severity template injection vulnerabilities.
 - Fixed a critical-severity information disclosure vulnerability.
+- Fixed a high-severity object injection vulnerability.
 - Fixed a moderate-severity authorization vulnerability. (GHSA-q6g7-g2wg-h43h)
 
 ## 1.6.47 - 2024-11-15
