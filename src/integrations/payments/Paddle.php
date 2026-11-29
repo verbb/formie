@@ -47,7 +47,7 @@ class Paddle extends Payment
     {
         return Craft::t('formie', 'Paddle');
     }
-    
+
 
     // Properties
     // =========================================================================
@@ -200,16 +200,22 @@ class Paddle extends Payment
                 throw new Exception("Invalid checkout data: {$paddleCheckoutData}.");
             }
 
-            // If we have checkout data, that means everything has been successful
-            $payment = new PaymentModel();
-            $payment->integrationId = $this->id;
-            $payment->submissionId = $submission->id;
-            $payment->fieldId = $field->id;
-            $payment->amount = $amount;
-            $payment->currency = $currency;
+            // Checkout data comes from the browser, so confirm the transaction with Paddle before completing
+            try {
+                $payment = $this->_getVerifiedPayment($submission, $paddleCheckoutData, $amount, (string)$currency);
+            } catch (Throwable $e) {
+                Integration::error($this, Craft::t('formie', 'Payment error: “{message}” {file}:{line}', [
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                ]));
+
+                $this->addFieldError($submission, Craft::t('formie', 'Unable to process payment.'));
+
+                return false;
+            }
+
             $payment->status = PaymentModel::STATUS_SUCCESS;
-            $payment->reference = $paddleCheckoutData['id'] ?? '';
-            $payment->response = $paddleCheckoutData;
 
             Formie::$plugin->getPayments()->savePayment($payment);
 
@@ -218,7 +224,7 @@ class Paddle extends Payment
 
         // Otherwise, something has gone wrong...
         $this->addFieldError($submission, Craft::t('formie', 'Unable to process payment.'));
-        
+
         $payment = new PaymentModel();
         $payment->integrationId = $this->id;
         $payment->submissionId = $submission->id;
@@ -366,7 +372,7 @@ class Paddle extends Payment
             ]),
         ];
     }
-    
+
 
     // Protected Methods
     // =========================================================================
@@ -440,6 +446,64 @@ class Paddle extends Payment
             }
         }
 
+    }
+
+    private function _getVerifiedPayment(Submission $submission, array $checkoutData, float $amount, string $currency): PaymentModel
+    {
+        $field = $this->getField();
+        $payments = Formie::$plugin->getPayments();
+        $transactionId = $checkoutData['transaction_id'] ?? null;
+
+        if (!is_string($transactionId) || !preg_match('/^txn_[A-Za-z0-9]+$/', $transactionId)) {
+            throw new Exception('Missing Paddle transaction ID.');
+        }
+
+        // A transaction can only complete one payment
+        if ($payments->getPaymentByReference($transactionId)) {
+            throw new Exception("Paddle transaction {$transactionId} has already been used.");
+        }
+
+        $transaction = $this->request('GET', 'transactions/' . $transactionId)['data'] ?? [];
+
+        if (!in_array($transaction['status'] ?? null, ['paid', 'completed'], true)) {
+            throw new Exception("Paddle transaction {$transactionId} has not been paid.");
+        }
+
+        if (strtoupper((string)($transaction['currency_code'] ?? '')) !== strtoupper($currency)) {
+            throw new Exception("Paddle transaction {$transactionId} currency does not match.");
+        }
+
+        // Compare the prices charged against the amount, so discounts and tax don't affect the check
+        $total = 0;
+
+        foreach ($transaction['items'] ?? [] as $item) {
+            $total += (int)($item['price']['unit_price']['amount'] ?? 0) * (int)($item['quantity'] ?? 0);
+        }
+
+        if ($total !== (int)round($amount * 100)) {
+            throw new Exception("Paddle transaction {$transactionId} amount does not match.");
+        }
+
+        // The transaction must be for the pending payment created for this submission when checkout started
+        $paymentId = $transaction['custom_data']['formiePaymentUId'] ?? null;
+        $payment = is_numeric($paymentId) ? $payments->getPaymentById((int)$paymentId) : null;
+
+        if (
+            !$payment ||
+            $payment->status !== PaymentModel::STATUS_PENDING ||
+            (int)$payment->integrationId !== (int)$this->id ||
+            (int)$payment->fieldId !== (int)$field->id ||
+            !$submission->id || (int)$payment->submissionId !== (int)$submission->id
+        ) {
+            throw new Exception("Paddle transaction {$transactionId} does not match this submission.");
+        }
+
+        $payment->amount = $amount;
+        $payment->currency = $currency;
+        $payment->reference = $transactionId;
+        $payment->response = $transaction;
+
+        return $payment;
     }
 
     private function _getOrCreateProducts(Submission $submission): mixed

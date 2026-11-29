@@ -8,6 +8,7 @@
 - Opayo 3D Secure payments must now match the submission, field and amount before a submission completes.
 - Stripe subscriptions must now be active and belong to the submission before it completes.
 - PayPal payments now check the authorized amount and currency before capturing.
+- Paddle payments are now confirmed with Paddle before a submission completes. The API key needs permission to read transactions.
 
 ### Fixed
 - Fixed a high-severity template injection vulnerability.
