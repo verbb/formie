@@ -306,8 +306,6 @@ class IntegrationsController extends Controller
      */
     public function actionDisconnect(): Response
     {
-        $this->requirePostRequest();
-
         $request = Craft::$app->getRequest();
         $session = Craft::$app->getSession();
 
