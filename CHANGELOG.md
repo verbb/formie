@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a high-severity object injection vulnerability.
+
 ## 3.2.0 - 2026-11-29
 
 ### Fixed

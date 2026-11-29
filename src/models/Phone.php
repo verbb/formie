@@ -57,6 +57,10 @@ class Phone extends Model implements FieldValueInterface, EncodableInterface
             unset($config['countryName']);
         }
 
+        // Only declared attributes are accepted. Field values arrive straight from requests, and Yii would
+        // otherwise treat config keys such as `on …` and `as …` as event handlers and behaviours to attach.
+        $config = array_intersect_key($config, array_flip($this->attributes()));
+
         parent::__construct($config);
     }
 
@@ -133,11 +137,11 @@ class Phone extends Model implements FieldValueInterface, EncodableInterface
     {
         // Avoid modifying the original
         $value = clone $this;
-        
+
         if (str_contains($value->number, 'base64:')) {
             $value->number = StringHelper::decdec($value->number);
-        } 
-        
+        }
+
         return $value;
     }
 
