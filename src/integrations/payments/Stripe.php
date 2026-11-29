@@ -210,8 +210,9 @@ class Stripe extends Payment
 
                 Formie::$plugin->getSubscriptions()->saveSubscription($subscription);
 
-                // Only complete the submission once Stripe has taken the first payment
-                if (!in_array($stripeSubscription->status, [StripeSubscription::STATUS_ACTIVE, StripeSubscription::STATUS_TRIALING], true)) {
+                // Only complete the submission once Stripe has taken the first payment, or is still clearing it
+                // for slower methods like SEPA Direct Debit, Bacs or ACH.
+                if (!in_array($stripeSubscription->status, [StripeSubscription::STATUS_ACTIVE, StripeSubscription::STATUS_TRIALING], true) && !$this->_isSubscriptionPaymentProcessing($stripeSubscription)) {
                     throw new Exception('The subscription payment has not been completed.');
                 }
 
@@ -1074,6 +1075,24 @@ class Stripe extends Payment
 
     // Private Methods
     // =========================================================================
+
+    private function _isSubscriptionPaymentProcessing(StripeSubscription $stripeSubscription): bool
+    {
+        if ($stripeSubscription->status !== StripeSubscription::STATUS_INCOMPLETE) {
+            return false;
+        }
+
+        $invoiceId = is_string($stripeSubscription->latest_invoice) ? $stripeSubscription->latest_invoice : ($stripeSubscription->latest_invoice->id ?? null);
+
+        if (!$invoiceId) {
+            return false;
+        }
+
+        $invoice = $this->getStripe()->invoices->retrieve($invoiceId, ['expand' => ['payment_intent']]);
+
+        return $invoice->subscription === $stripeSubscription->id
+            && ($invoice->payment_intent->status ?? null) === PaymentIntent::STATUS_PROCESSING;
+    }
 
     private function _getOrCreatePlan(Submission $submission): mixed
     {
