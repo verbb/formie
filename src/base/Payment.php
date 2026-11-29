@@ -3,6 +3,7 @@ namespace verbb\formie\base;
 
 use verbb\formie\base\Integration;
 use verbb\formie\elements\Submission;
+use verbb\formie\fields\Calculations;
 use verbb\formie\events\ModifyPaymentCurrencyOptionsEvent;
 use verbb\formie\events\PaymentIntegrationProcessEvent;
 use verbb\formie\events\PaymentCallbackEvent;
@@ -50,6 +51,9 @@ abstract class Payment extends Integration
 
     public const VALUE_TYPE_FIXED = 'fixed';
     public const VALUE_TYPE_DYNAMIC = 'dynamic';
+
+    // Currency symbols stripped from dynamic amounts
+    private const CURRENCY_SYMBOLS = ['$', '€', '£', '¥', '₣', '₹', '₻', '₽', '₾', '₺', '₼', '₸', '฿', '원', '₫', '₱', '₳', '₵'];
 
 
     // Static Methods
@@ -236,17 +240,49 @@ abstract class Payment extends Integration
         if ($amountType === Payment::VALUE_TYPE_FIXED) {
             $amount = $amountFixed;
         } elseif ($amountType === Payment::VALUE_TYPE_DYNAMIC) {
+            if ($calculationsField = $this->_getAmountCalculationsField($submission)) {
+                // A Calculations field is worked out in the browser, so charge the server's answer, not the posted one
+                return $this->_getNumericAmount($calculationsField->getServerValue($submission), $calculationsField) ?? 0.0;
+            }
+
             // Payment calculations should always use the submitted/raw field value, not the
             // formatted variable output (which can be an option label for choice fields).
             $amount = Variables::getParsedValue($amountVariable, $submission, $submission->getForm(), null, false, true);
 
             // Just in case there's a currency symbol in the value
-            $symbols = ['$','€','£','¥','₣','₹','₻','₽','₾','₺','₼','₸','฿','원','₫','₱','₳','₵'];
-
-            $amount = str_replace($symbols, '', $amount);
+            $amount = str_replace(self::CURRENCY_SYMBOLS, '', $amount);
         }
 
         return (float)$amount;
+    }
+
+    /**
+     * Checks a Calculations field used for the amount against the server's answer, so a changed total is refused.
+     */
+    public function verifyCalculatedAmount(Submission $submission): bool
+    {
+        $calculationsField = $this->_getAmountCalculationsField($submission);
+
+        if (!$calculationsField) {
+            return true;
+        }
+
+        $fieldPath = $this->_getAmountFieldPath() ?? '';
+        $expected = $this->_getNumericAmount($calculationsField->getServerValue($submission), $calculationsField);
+        $posted = $this->_getNumericAmount($submission->getFieldValue($fieldPath), $calculationsField);
+
+        // Rounded totals can differ from the browser's by one unit of the last decimal place. The server's answer is charged either way.
+        $tolerance = $calculationsField->formatting === 'number' ? (10 ** -($calculationsField->decimals ?: 0)) + 0.000001 : 0.005;
+
+        if ($expected === null || $posted === null || abs($expected - $posted) > $tolerance) {
+            Integration::error($this, 'Payment amount for “' . $fieldPath . '” does not match the calculated total.');
+
+            $this->addFieldError($submission, Craft::t('formie', 'The payment amount doesn’t match the calculated total.'));
+
+            return false;
+        }
+
+        return true;
     }
 
     public function getCurrency(Submission $submission): ?string
@@ -453,5 +489,65 @@ abstract class Payment extends Integration
         }
 
         return $event->isValid;
+    }
+
+    // Private Methods
+    // =========================================================================
+
+    private function _getAmountFieldPath(): ?string
+    {
+        $amountVariable = trim((string)$this->getFieldSetting('amountVariable'));
+
+        if (preg_match('/^\{field[:.]([a-zA-Z0-9_.]+)\}$/', $amountVariable, $matches)) {
+            return $matches[1];
+        }
+
+        return null;
+    }
+
+    private function _getAmountCalculationsField(Submission $submission): ?Calculations
+    {
+        if ($this->getFieldSetting('amountType') !== self::VALUE_TYPE_DYNAMIC) {
+            return null;
+        }
+
+        $fieldPath = $this->_getAmountFieldPath();
+        $form = $submission->getForm();
+
+        if (!$fieldPath || !$form) {
+            return null;
+        }
+
+        // Follow nested handles such as `group.total`
+        $handles = explode('.', $fieldPath);
+        $field = $form->getFieldByHandle(array_shift($handles));
+
+        foreach ($handles as $handle) {
+            $field = $field instanceof NestedField ? $field->getFieldByHandle($handle) : null;
+        }
+
+        return $field instanceof Calculations ? $field : null;
+    }
+
+    private function _getNumericAmount(mixed $value, Calculations $field): ?float
+    {
+        if (!is_scalar($value)) {
+            return null;
+        }
+
+        $value = trim((string)$value);
+
+        // Formatted totals include the field's prefix and suffix, and may include a currency symbol
+        if ($field->prefix !== '' && str_starts_with($value, $field->prefix)) {
+            $value = substr($value, strlen($field->prefix));
+        }
+
+        if ($field->suffix !== '' && str_ends_with($value, $field->suffix)) {
+            $value = substr($value, 0, -strlen($field->suffix));
+        }
+
+        $value = trim(str_replace(self::CURRENCY_SYMBOLS, '', $value));
+
+        return is_numeric($value) ? (float)$value : null;
     }
 }

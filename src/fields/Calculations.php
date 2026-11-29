@@ -4,6 +4,9 @@ namespace verbb\formie\fields;
 use verbb\formie\base\Field;
 use verbb\formie\base\SingleNestedFieldInterface;
 use verbb\formie\base\SubFieldInterface;
+use verbb\formie\elements\Submission;
+use verbb\formie\fields\data\MultiOptionsFieldData;
+use verbb\formie\fields\data\OptionData;
 use verbb\formie\gql\types\generators\FieldAttributeGenerator;
 use verbb\formie\helpers\Html;
 use verbb\formie\helpers\RichTextHelper;
@@ -16,6 +19,11 @@ use craft\base\PreviewableFieldInterface;
 use craft\helpers\Json;
 
 use GraphQL\Type\Definition\Type;
+
+use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
+
+use Stringable;
+use Throwable;
 
 class Calculations extends Field implements PreviewableFieldInterface
 {
@@ -102,6 +110,7 @@ class Calculations extends Field implements PreviewableFieldInterface
         // replace `.` characters outside of this string of course
         $formula = preg_replace_callback('/({.*?})/', function($matches) {
             $string = $matches[1] ?? '';
+
             return str_replace(['.', ':', '{', '}'], ['_', '_', '', ''], $string);
         }, $formula);
 
@@ -109,6 +118,79 @@ class Calculations extends Field implements PreviewableFieldInterface
             'formula' => $formula,
             'variables' => $variables,
         ];
+    }
+
+    /**
+     * Works out this field's value from the submission, the same way the front-end script does. The browser posts its
+     * own answer, so payment amounts use this instead. Returns null when the formula can't be evaluated.
+     */
+    public function getServerValue(Submission $submission, int $depth = 0): mixed
+    {
+        // Calculations can read other Calculations fields, so guard against loops
+        if ($depth > 10) {
+            return null;
+        }
+
+        $formula = $this->getFormula();
+
+        if (!$formula['formula']) {
+            return null;
+        }
+
+        preg_match_all('/{field:(.*?[^}])}/m', RichTextHelper::getHtmlContent($this->formula), $matches);
+
+        $variables = [];
+
+        foreach (array_unique($matches[1] ?? []) as $fieldPath) {
+            $variableKey = 'field_' . str_replace('.', '_', $fieldPath);
+            $fieldType = $formula['variables'][$variableKey]['type'] ?? null;
+
+            // The script sets a missing field's variable to an empty string
+            $variables[$variableKey] = $fieldType ? $this->_getServerVariableValue($submission, $fieldPath, $fieldType, $depth) : '';
+        }
+
+        // Match the script's `formatVariables()`: numeric strings become numbers
+        if ($this->formatting === 'number') {
+            foreach ($variables as $key => $value) {
+                if (is_array($value)) {
+                    $variables[$key] = array_map(fn($item) => $this->_toNumberIfNumeric($item), $value);
+                } else {
+                    $variables[$key] = $this->_toNumberIfNumeric($value);
+                }
+            }
+        }
+
+        try {
+            // The script registers no functions, so don't offer PHP's `constant()` or `enum()` either
+            $expressionLanguage = new class () extends ExpressionLanguage {
+                protected function registerFunctions(): void
+                {
+                }
+            };
+
+            $result = $expressionLanguage->evaluate($formula['formula'], $variables);
+        } catch (Throwable $e) {
+            return null;
+        }
+
+        // Match the script's `formatValue()`
+        if ($this->formatting === 'number') {
+            if (is_array($result)) {
+                $result = array_sum($result);
+            }
+
+            if (!is_numeric($result) || !is_finite((float)$result)) {
+                return null;
+            }
+
+            return $this->prefix . number_format((float)$result, $this->decimals ?: 0, '.', '') . $this->suffix;
+        }
+
+        if (is_float($result) && !is_finite($result)) {
+            return null;
+        }
+
+        return $result;
     }
 
     public function getSettingGqlTypes(): array
@@ -255,7 +337,7 @@ class Calculations extends Field implements PreviewableFieldInterface
                 'aria-describedby' => $this->instructions ? "{$id}-instructions" : null,
             ], $this->getInputAttributes());
         }
-        
+
         return parent::defineHtmlTag($key, $context);
     }
 
@@ -315,5 +397,56 @@ class Calculations extends Field implements PreviewableFieldInterface
         }
 
         return null;
+    }
+
+    private function _getServerVariableValue(Submission $submission, string $fieldPath, string $fieldType, int $depth): mixed
+    {
+        $value = $submission->getFieldValue($fieldPath);
+
+        // Read values the way the script reads the inputs
+        if ($fieldType === Number::class) {
+            return is_numeric($value) ? $value + 0 : 0;
+        }
+
+        if ($fieldType === Checkboxes::class) {
+            $values = [];
+
+            if ($value instanceof MultiOptionsFieldData || is_array($value)) {
+                foreach ($value as $option) {
+                    $values[] = $option instanceof OptionData ? (string)$option->value : (string)$option;
+                }
+            }
+
+            return $values ?: '';
+        }
+
+        if ($fieldType === Agree::class) {
+            return (bool)$value;
+        }
+
+        // Another Calculations input holds its formatted result, which the script reads as text
+        if ($fieldType === self::class) {
+            $form = $submission->getForm();
+            $field = $form && !str_contains($fieldPath, '.') ? $form->getFieldByHandle($fieldPath) : null;
+
+            if ($field instanceof self) {
+                $value = $field->getServerValue($submission, $depth + 1);
+            }
+        }
+
+        if ($value instanceof OptionData) {
+            return (string)$value->value;
+        }
+
+        if (is_scalar($value) || $value instanceof Stringable) {
+            return is_bool($value) ? ($value ? 'true' : 'false') : (string)$value;
+        }
+
+        return '';
+    }
+
+    private function _toNumberIfNumeric(mixed $value): mixed
+    {
+        return is_string($value) && trim($value) !== '' && is_numeric(trim($value)) ? trim($value) + 0 : $value;
     }
 }

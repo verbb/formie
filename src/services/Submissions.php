@@ -329,7 +329,8 @@ class Submissions extends Component
                     // Set the payment field on the integration, for ease-of-use
                     $paymentIntegration->setField($field);
 
-                    if (!$paymentIntegration->processPayment($submission)) {
+                    // Refuse a payment whose Calculations total was changed in the browser, before anything is charged
+                    if (!$paymentIntegration->verifyCalculatedAmount($submission) || !$paymentIntegration->processPayment($submission)) {
                         // Because payment processing happens after a submission has been completed, and an error has occurred,
                         // switch the submission back to incomplete and re-save to prevent it from completing normally.
                         $submission->isIncomplete = true;
