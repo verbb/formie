@@ -4,6 +4,7 @@
 
 ### Changed
 - Paddle payments are now confirmed with Paddle before the submission completes. A transaction must be paid in the field’s currency and cover the field’s amount.
+- Stripe subscriptions now only complete a submission once Stripe reports them as active or trialing, so a subscription paid by a slow method such as SEPA Direct Debit stays incomplete until the payment clears.
 
 ### Fixed
 - Fixed a high-severity object injection vulnerability.
@@ -11,6 +12,7 @@
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity payment verification vulnerability with Paddle payments.
 - Fixed a high-severity payment verification vulnerability with Opayo payments.
+- Fixed a high-severity payment verification vulnerability with Stripe payments.
 
 ## 3.2.0 - 2026-11-29
 

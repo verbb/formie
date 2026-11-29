@@ -142,7 +142,7 @@ class Stripe extends Payment
 
         if ($currencyType === Payment::VALUE_TYPE_FIXED) {
             $currency = strtolower($currencyFixed);
-        } else if ($currencyType === Payment::VALUE_TYPE_DYNAMIC) {
+        } elseif ($currencyType === Payment::VALUE_TYPE_DYNAMIC) {
             $currency = $currencyVariable;
         }
 
@@ -154,7 +154,7 @@ class Stripe extends Payment
 
         if ($amountType === Payment::VALUE_TYPE_FIXED) {
             $amount = self::toStripeAmount((float)$amountFixed, $currency);
-        } else if ($amountType === Payment::VALUE_TYPE_DYNAMIC) {
+        } elseif ($amountType === Payment::VALUE_TYPE_DYNAMIC) {
             $amount = $amountVariable;
         }
 
@@ -233,7 +233,7 @@ class Stripe extends Payment
 
         if ($type === self::PAYMENT_TYPE_SINGLE) {
             $result = $this->processSinglePayment($submission);
-        } else if ($type === self::PAYMENT_TYPE_SUBSCRIPTION) {
+        } elseif ($type === self::PAYMENT_TYPE_SUBSCRIPTION) {
             $result = $this->processSubscriptionPayment($submission);
         }
 
@@ -261,6 +261,15 @@ class Stripe extends Payment
 
                 if ($stripeSubscription) {
                     $subscription = Formie::$plugin->getSubscriptions()->getSubscriptionByReference($stripeSubscription->id);
+
+                    // The subscription must be the one created for this submission, and confirmed with Stripe
+                    if ($subscription && !$this->_isRecordForSubmission($subscription, $submission)) {
+                        throw new Exception('Subscription "' . $stripeSubscription->id . '" does not belong to this submission.');
+                    }
+
+                    if ($subscription && !in_array($stripeSubscription->status, ['active', 'trialing'], true)) {
+                        throw new Exception('Unable to confirm subscription "' . $stripeSubscription->status . '".');
+                    }
 
                     if ($subscription) {
                         $subscription->reference = $stripeSubscription->id;
@@ -394,6 +403,11 @@ class Stripe extends Payment
                 if ($paymentIntent) {
                     if ($this->_isProcessablePaymentIntentStatus($paymentIntent->status)) {
                         $payment = Formie::$plugin->getPayments()->getPaymentByReference($paymentIntent->id);
+
+                        // The payment must be the one created for this submission, for the amount Stripe confirmed
+                        if ($payment && !$this->_isPaymentIntentForPayment($paymentIntent, $payment, $submission)) {
+                            throw new Exception('Payment intent "' . $paymentIntent->id . '" does not match this submission’s payment.');
+                        }
 
                         if ($payment) {
                             $payment->status = $this->_getPaymentStatusFromPaymentIntentStatus($paymentIntent->status);
@@ -587,6 +601,11 @@ class Stripe extends Payment
                 throw new NotFoundHttpException('Payment Intent ' . $paymentIntentId . ' not found');
             }
 
+            // The return URL names the submission and payment separately, so they must belong together
+            if (!$this->_isPaymentIntentForPayment($paymentIntent, $payment, $submission)) {
+                throw new Exception('Payment Intent ' . $paymentIntentId . ' does not match the submission’s payment');
+            }
+
             if (!$this->_isProcessablePaymentIntentStatus($paymentIntent->status)) {
                 $payment->status = PaymentModel::STATUS_FAILED;
                 $payment->reference = $paymentIntentId;
@@ -629,7 +648,7 @@ class Stripe extends Payment
 
                     // Trigger any integrations
                     Formie::$plugin->getSubmissions()->triggerIntegrations($event->submission);
-                } else if ($submission->isSpam && $settings->spamEmailNotifications) {
+                } elseif ($submission->isSpam && $settings->spamEmailNotifications) {
                     // Special-case for wanting to send emails for spam
                     Formie::$plugin->getSubmissions()->sendNotifications($event->submission);
                 }
@@ -691,27 +710,27 @@ class Stripe extends Payment
             try {
                 if ($data['type'] === StripeEvent::CUSTOMER_SUBSCRIPTION_CREATED) {
                     $this->handleSubscriptionCreated($data);
-                } else if ($data['type'] === StripeEvent::CUSTOMER_SUBSCRIPTION_DELETED) {
+                } elseif ($data['type'] === StripeEvent::CUSTOMER_SUBSCRIPTION_DELETED) {
                     $this->handleSubscriptionExpired($data);
-                } else if ($data['type'] === StripeEvent::CUSTOMER_SUBSCRIPTION_UPDATED) {
+                } elseif ($data['type'] === StripeEvent::CUSTOMER_SUBSCRIPTION_UPDATED) {
                     $this->handleSubscriptionUpdated($data);
-                } else if ($data['type'] === StripeEvent::INVOICE_CREATED) {
+                } elseif ($data['type'] === StripeEvent::INVOICE_CREATED) {
                     $this->handleInvoiceCreated($data);
-                } else if ($data['type'] === StripeEvent::INVOICE_PAYMENT_FAILED) {
+                } elseif ($data['type'] === StripeEvent::INVOICE_PAYMENT_FAILED) {
                     $this->handleInvoiceFailed($data);
-                } else if ($data['type'] === StripeEvent::INVOICE_PAYMENT_SUCCEEDED) {
+                } elseif ($data['type'] === StripeEvent::INVOICE_PAYMENT_SUCCEEDED) {
                     $this->handleInvoiceSucceeded($data);
-                } else if ($data['type'] === StripeEvent::PLAN_DELETED) {
+                } elseif ($data['type'] === StripeEvent::PLAN_DELETED) {
                     $this->handlePlanDeleted($data);
-                } else if ($data['type'] === StripeEvent::PLAN_UPDATED) {
+                } elseif ($data['type'] === StripeEvent::PLAN_UPDATED) {
                     $this->handlePlanUpdated($data);
-                } else if ($data['type'] === StripeEvent::PAYMENT_INTENT_CANCELED) {
+                } elseif ($data['type'] === StripeEvent::PAYMENT_INTENT_CANCELED) {
                     $this->handlePaymentIntent($data);
-                } else if ($data['type'] === StripeEvent::PAYMENT_INTENT_PAYMENT_FAILED) {
+                } elseif ($data['type'] === StripeEvent::PAYMENT_INTENT_PAYMENT_FAILED) {
                     $this->handlePaymentIntent($data);
-                } else if ($data['type'] === self::STRIPE_EVENT_PAYMENT_INTENT_PROCESSING) {
+                } elseif ($data['type'] === self::STRIPE_EVENT_PAYMENT_INTENT_PROCESSING) {
                     $this->handlePaymentIntent($data);
-                } else if ($data['type'] === StripeEvent::PAYMENT_INTENT_SUCCEEDED) {
+                } elseif ($data['type'] === StripeEvent::PAYMENT_INTENT_SUCCEEDED) {
                     $this->handlePaymentIntent($data);
                 }
             } catch (Throwable $e) {
@@ -1217,6 +1236,31 @@ class Stripe extends Payment
 
     // Private Methods
     // =========================================================================
+
+    private function _isRecordForSubmission(PaymentModel|Subscription $record, Submission $submission): bool
+    {
+        if ((int)$record->integrationId !== (int)$this->id || !$submission->id || (int)$record->submissionId !== (int)$submission->id) {
+            return false;
+        }
+
+        // Return URL callbacks don't have a field set, but the submission ties the record to the form
+        $field = $this->getField();
+
+        return !$field || (int)$record->fieldId === (int)$field->id;
+    }
+
+    private function _isPaymentIntentForPayment(mixed $paymentIntent, PaymentModel $payment, Submission $submission): bool
+    {
+        if (!$this->_isRecordForSubmission($payment, $submission) || !$payment->currency) {
+            return false;
+        }
+
+        // Payments record the amount in the currency's major unit, while Stripe uses its smallest unit
+        $expectedAmount = (int)self::toStripeAmount($payment->amount, $payment->currency);
+
+        return strtolower((string)$paymentIntent->currency) === strtolower($payment->currency)
+            && (int)$paymentIntent->amount === $expectedAmount;
+    }
 
     private function _isProcessablePaymentIntentStatus(?string $status): bool
     {
