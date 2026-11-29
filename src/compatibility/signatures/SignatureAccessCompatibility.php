@@ -54,7 +54,8 @@ trait SignatureAccessCompatibility
     {
         $submissionUid = trim($submissionUid);
 
-        if ($submissionUid === '' || $fieldId <= 0 || !Formie::$plugin->getSettings()->allowLegacySignatureImageUrls) {
+        // The UID is the only secret in an unsigned URL, and Craft's UID criterion also accepts search operators.
+        if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i', $submissionUid) || $fieldId <= 0 || !Formie::$plugin->getSettings()->allowLegacySignatureImageUrls) {
             return null;
         }
 
@@ -73,6 +74,7 @@ trait SignatureAccessCompatibility
         foreach ($form?->getFields() ?? [] as $candidate) {
             if ((int)$candidate->id === $fieldId) {
                 $field = $candidate;
+
                 break;
             }
         }

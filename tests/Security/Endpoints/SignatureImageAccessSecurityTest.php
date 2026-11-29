@@ -135,6 +135,11 @@ it('allows unsigned historical URLs only for explicitly grandfathered submission
             'fieldId' => $form->getFieldByHandle('name')->id,
         ]))->toBeNull();
 
+    // Only the exact UID identifies the submission.
+    foreach ([substr($legacySubmission->uid, 0, 2) . '*', '*', $legacySubmission->uid . ',' . $legacySubmission->uid, 'not ' . str_repeat('0', 8) . '-0000-0000-0000-' . str_repeat('0', 12)] as $submissionUid) {
+        expect(signatureImageResponse(['submissionUid' => $submissionUid, 'fieldId' => $field->id]))->toBeNull();
+    }
+
     $settings = Formie::$plugin->getSettings();
     $previous = $settings->allowLegacySignatureImageUrls;
     $settings->allowLegacySignatureImageUrls = false;
