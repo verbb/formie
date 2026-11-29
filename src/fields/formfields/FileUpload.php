@@ -7,6 +7,7 @@ use verbb\formie\base\FormFieldInterface;
 use verbb\formie\base\FormFieldTrait;
 use verbb\formie\base\RelationFieldTrait;
 use verbb\formie\elements\Form;
+use verbb\formie\elements\NestedFieldRow;
 use verbb\formie\elements\Submission;
 use verbb\formie\gql\types\input\FileUploadInputType;
 use verbb\formie\helpers\SchemaHelper;
@@ -115,6 +116,7 @@ class FileUpload extends CraftAssets implements FormFieldInterface
     public function getValue(ElementInterface $element)
     {
         $values = [];
+
         foreach ($element->getFieldValue($this->handle)->all() as $asset) {
             /* @var Asset $asset */
             $values[] = $asset->filename;
@@ -482,10 +484,13 @@ class FileUpload extends CraftAssets implements FormFieldInterface
         $uploadedFiles = $this->_getUploadedFiles($element);
 
         if ($uploadedFiles) {
-            // Get any already saved assets to delete later
+            // Get any already saved assets to delete later. Only assets stored on this submission are
+            // replaced, never another asset whose ID was added to the value.
             $value = $element->getFieldValue($this->handle);
+            $submission = $element instanceof NestedFieldRow ? $element->getOwner() : $element;
+            $savedAssetIds = $submission instanceof Submission ? Formie::$plugin->getSubmissions()->getSavedFileUploadAssetIds($submission) : [];
 
-            $this->_assetsToDelete = $value->ids();
+            $this->_assetsToDelete = array_values(array_intersect(array_map('intval', $value->ids()), $savedAssetIds));
         }
 
         // Check if there are any invalid assets, likely done by bots. This is where the POST
@@ -638,6 +643,7 @@ class FileUpload extends CraftAssets implements FormFieldInterface
     {
         for ($i = 0; ($size / 1024) > 0.9; $i++, $size /= 1024) {
         }
+
         return round($size, $precision) . ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'][$i];
     }
 

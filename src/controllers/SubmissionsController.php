@@ -39,8 +39,8 @@ class SubmissionsController extends Controller
     // Constants
     // =========================================================================
 
-    const EVENT_BEFORE_SUBMISSION_REQUEST = 'beforeSubmissionRequest';
-    const EVENT_AFTER_SUBMISSION_REQUEST = 'afterSubmissionRequest';
+    public const EVENT_BEFORE_SUBMISSION_REQUEST = 'beforeSubmissionRequest';
+    public const EVENT_AFTER_SUBMISSION_REQUEST = 'afterSubmissionRequest';
 
 
     // Protected Properties
@@ -218,7 +218,7 @@ class SubmissionsController extends Controller
         $form = Form::find()->handle($formHandle)->one();
 
         // Get the submission, or create a new one
-        $submission = $this->_populateSubmission($form, null);
+        $submission = $this->_populateSubmission($form, null, false);
         $form = $submission->form;
 
         // Check against permissions to save at all, or per-form
@@ -259,7 +259,7 @@ class SubmissionsController extends Controller
             if ($goToPageId = $request->getParam('goToPageId')) {
                 $goingBack = true;
                 $nextPage = ArrayHelper::firstWhere($form->getPages(), 'id', $goToPageId);
-            } else if ($goingBack) {
+            } elseif ($goingBack) {
                 $nextPage = $form->getPreviousPage(null, $submission);
             }
 
@@ -385,6 +385,7 @@ class SubmissionsController extends Controller
     public function actionSubmit()
     {
         $this->requirePostRequest();
+
         $request = Craft::$app->getRequest();
         $goingBack = false;
 
@@ -444,7 +445,7 @@ class SubmissionsController extends Controller
         if (is_numeric($goToPageId)) {
             $goingBack = true;
             $nextPage = ArrayHelper::firstWhere($form->getPages(), 'id', $goToPageId);
-        } else if ($goingBack) {
+        } elseif ($goingBack) {
             $nextPage = $form->getPreviousPage(null, $submission);
         }
 
@@ -688,6 +689,7 @@ class SubmissionsController extends Controller
     public function actionClearSubmission()
     {
         $this->requirePostRequest();
+
         $request = Craft::$app->getRequest();
 
         $handle = $request->getRequiredBodyParam('handle');
@@ -758,7 +760,7 @@ class SubmissionsController extends Controller
 
         return $this->redirectToPostedUrl($submission);
     }
-    
+
     /**
      * @inheritDoc
      */
@@ -785,7 +787,7 @@ class SubmissionsController extends Controller
 
         return $this->runAction('edit-submission', $variables);
     }
-    
+
     /**
      * @inheritDoc
      */
@@ -814,7 +816,7 @@ class SubmissionsController extends Controller
             'footHtml' => $view->getBodyHtml(),
         ]);
     }
-    
+
     /**
      * @inheritDoc
      */
@@ -850,14 +852,14 @@ class SubmissionsController extends Controller
         Formie::$plugin->getSubmissions()->sendNotificationEmail($notification, $submission);
 
         $message = Craft::t('formie', 'Email Notification was sent successfully.');
-        
+
         Craft::$app->getSession()->setNotice($message);
 
         return $this->asJson([
             'success' => true,
         ]);
     }
-    
+
     /**
      * @inheritDoc
      */
@@ -910,7 +912,7 @@ class SubmissionsController extends Controller
         Formie::$plugin->getSubmissions()->sendIntegrationPayload($resolvedIntegration, $submission);
 
         $message = Craft::t('formie', 'Integration was run successfully.');
-        
+
         Craft::$app->getSession()->setNotice($message);
 
         return $this->asJson([
@@ -939,11 +941,12 @@ class SubmissionsController extends Controller
                 foreach ($origins as $origin) {
                     if (in_array($origin, $generalConfig->allowedGraphqlOrigins)) {
                         $headers->setDefault('Access-Control-Allow-Origin', $origin);
+
                         break;
                     }
                 }
             }
-        } else if ($generalConfig->allowedGraphqlOrigins !== false) {
+        } elseif ($generalConfig->allowedGraphqlOrigins !== false) {
             $headers->setDefault('Access-Control-Allow-Origin', '*');
         }
 
@@ -955,6 +958,7 @@ class SubmissionsController extends Controller
         if ($this->request->getIsOptions()) {
             $this->response->format = Response::FORMAT_RAW;
             $this->response->data = '';
+
             return $this->response;
         }
 
@@ -964,7 +968,7 @@ class SubmissionsController extends Controller
 
     // Private Methods
     // =========================================================================
-    
+
     /**
      * @inheritDoc
      */
@@ -1027,6 +1031,7 @@ class SubmissionsController extends Controller
             // Make sure they were requesting a valid site
             /** @var Site $site */
             $site = $variables['site'];
+
             if (!in_array($site->id, $variables['siteIds'], false)) {
                 throw new ForbiddenHttpException('User not permitted to edit content in this site');
             }
@@ -1063,7 +1068,7 @@ class SubmissionsController extends Controller
     /**
      * @inheritDoc
      */
-    private function _populateSubmission($form, $isIncomplete = true)
+    private function _populateSubmission($form, $isIncomplete = true, $isPublicSubmission = true)
     {
         $request = Craft::$app->getRequest();
 
@@ -1071,7 +1076,7 @@ class SubmissionsController extends Controller
         $submissionId = $this->_getTypedParam('submissionId', 'id');
         $siteId = $this->_getTypedParam('siteId', 'id');
         $userParam = $request->getParam('user');
-        
+
         if ($submissionId) {
             // Allow fetching spammed submissions for multi-step forms, where its been flagged as spam
             // already, but we want to complete the form submission.
@@ -1096,6 +1101,11 @@ class SubmissionsController extends Controller
         Craft::$app->getContent()->populateElementContent($submission);
         $submission->setFieldValuesFromRequest($this->_namespace);
         $submission->setFieldParamNamespace($this->_namespace);
+
+        // Public submissions can only keep their own uploaded files, never another asset's ID
+        if ($isPublicSubmission) {
+            Formie::$plugin->getSubmissions()->removeUnownedFileUploadAssets($submission);
+        }
 
         // Only ever set for a brand-new submission
         if (!$submission->id && $form->settings->collectIp) {

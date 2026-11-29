@@ -8,6 +8,7 @@ use verbb\formie\models\Settings;
 
 use Craft;
 use craft\base\Element;
+use craft\elements\Asset;
 use craft\gql\base\ElementMutationResolver;
 use craft\helpers\Db;
 use craft\helpers\Json;
@@ -71,6 +72,13 @@ class SubmissionResolver extends ElementMutationResolver
         }
 
         $submission = $this->populateElementWithData($submission, $arguments, $resolveInfo);
+
+        // An asset ID must be a file already on the submission, or one this schema could have uploaded itself
+        Formie::$plugin->getSubmissions()->removeUnownedFileUploadAssets($submission, function(Asset $asset) {
+            $volumeUid = $asset->getVolume()->uid;
+
+            return Gql::canSchema("volumes.$volumeUid", 'create') || Gql::canSchema("volumes.$volumeUid", 'save');
+        });
 
         // TODO: refactor by combining this from the submit controller...
 
