@@ -2,10 +2,14 @@
 
 ## Unreleased
 
+### Changed
+- Paddle payments are now confirmed with Paddle before the submission completes. A transaction must be paid in the field’s currency and cover the field’s amount.
+
 ### Fixed
 - Fixed a high-severity object injection vulnerability.
 - Fixed a high-severity cross-site scripting vulnerability.
 - Fixed a high-severity information disclosure vulnerability.
+- Fixed a high-severity payment verification vulnerability with Paddle payments.
 
 ## 3.2.0 - 2026-11-29
 
