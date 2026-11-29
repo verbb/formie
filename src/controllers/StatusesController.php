@@ -3,7 +3,6 @@ namespace verbb\formie\controllers;
 
 use Craft;
 use craft\helpers\Json;
-use craft\web\Controller;
 
 use Throwable;
 use yii\web\HttpException;
@@ -12,7 +11,7 @@ use yii\web\Response;
 use verbb\formie\Formie;
 use verbb\formie\models\Status;
 
-class StatusesController extends Controller
+class StatusesController extends AdminController
 {
     // Public Methods
     // =========================================================================
@@ -64,6 +63,7 @@ class StatusesController extends Controller
     public function actionSave()
     {
         $this->requirePostRequest();
+
         $request = Craft::$app->getRequest();
 
         $id = $request->getBodyParam('id');
@@ -102,6 +102,7 @@ class StatusesController extends Controller
     {
         $this->requirePostRequest();
         $this->requireAcceptsJson();
+
         $ids = Json::decode(Craft::$app->getRequest()->getRequiredBodyParam('ids'));
 
         if ($success = Formie::$plugin->getStatuses()->reorderStatuses($ids)) {

@@ -12,14 +12,13 @@ use craft\db\Table;
 use craft\helpers\Console;
 use craft\helpers\Json;
 use craft\helpers\StringHelper;
-use craft\web\Controller;
 use craft\web\UploadedFile;
 
 use yii\helpers\Markdown;
 use yii\web\HttpException;
 use yii\web\Response;
 
-class ImportExportController extends Controller
+class ImportExportController extends AdminController
 {
     // Public Methods
     // =========================================================================
@@ -140,6 +139,8 @@ class ImportExportController extends Controller
      */
     public function actionImportComplete()
     {
+        $this->requirePostRequest();
+
         $request = Craft::$app->getRequest();
         $filename = $request->getParam('filename');
         $formAction = $request->getParam('formAction');

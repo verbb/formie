@@ -5,13 +5,12 @@ use verbb\formie\Formie;
 use verbb\formie\models\Settings;
 
 use Craft;
-use craft\web\Controller;
 use craft\errors\MissingComponentException;
 
 use yii\web\BadRequestHttpException;
 use yii\web\Response;
 
-class SettingsController extends Controller
+class SettingsController extends AdminController
 {
     // Public Methods
     // =========================================================================

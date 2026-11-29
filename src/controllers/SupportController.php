@@ -15,7 +15,6 @@ use craft\helpers\FileHelper;
 use craft\helpers\Json;
 use craft\helpers\StringHelper;
 use craft\i18n\Locale;
-use craft\web\Controller;
 use craft\web\UploadedFile;
 use craft\web\View;
 
@@ -30,7 +29,7 @@ use ZipArchive;
 
 use GuzzleHttp\Exception\RequestException;
 
-class SupportController extends Controller
+class SupportController extends AdminController
 {
     // Public Methods
     // =========================================================================

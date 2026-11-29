@@ -14,6 +14,7 @@ use craft\helpers\UrlHelper;
 use craft\web\Controller;
 
 use yii\web\BadRequestHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\web\HttpException;
 use yii\web\Response;
 
@@ -25,7 +26,7 @@ class IntegrationsController extends Controller
     // Constants
     // =========================================================================
 
-    const EVENT_AFTER_OAUTH_CALLBACK = 'afterOauthCallback';
+    public const EVENT_AFTER_OAUTH_CALLBACK = 'afterOauthCallback';
 
     // Properties
     // =========================================================================
@@ -37,6 +38,27 @@ class IntegrationsController extends Controller
 
     // Public Methods
     // =========================================================================
+
+    /**
+     * @inheritdoc
+     */
+    public function beforeAction($action)
+    {
+        // The OAuth callback returns from the provider, and checks the session it started in
+        if ($action->id !== 'callback') {
+            if (in_array($action->id, ['form-settings', 'check-connection'], true)) {
+                // The form builder refreshes integration settings for users who can edit forms
+                $this->requireCpRequest();
+
+                $this->_requireFormAuthoringPermission();
+            } else {
+                // Integrations are managed in Formie's settings, which are admin-only
+                $this->requireAdmin(false);
+            }
+        }
+
+        return parent::beforeAction($action);
+    }
 
     /**
      * Saves an integration.
@@ -284,6 +306,8 @@ class IntegrationsController extends Controller
      */
     public function actionDisconnect(): Response
     {
+        $this->requirePostRequest();
+
         $request = Craft::$app->getRequest();
         $session = Craft::$app->getSession();
 
@@ -338,6 +362,29 @@ class IntegrationsController extends Controller
 
     // Private Methods
     // =========================================================================
+
+    private function _requireFormAuthoringPermission()
+    {
+        $user = Craft::$app->getUser();
+
+        if ($user->checkPermission('formie-createForms') || $user->checkPermission('formie-editForms')) {
+            return;
+        }
+
+        $identity = $user->getIdentity();
+
+        if ($identity && $identity->id) {
+            $permissions = Craft::$app->getUserPermissions()->getPermissionsByUserId($identity->id);
+
+            foreach ($permissions as $permission) {
+                if (strpos(strtolower($permission), 'formie-manageform:') === 0) {
+                    return;
+                }
+            }
+        }
+
+        throw new ForbiddenHttpException('User is not permitted to perform this action');
+    }
 
     /**
      * @inheritDoc

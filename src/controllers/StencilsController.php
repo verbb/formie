@@ -5,7 +5,6 @@ use Craft;
 use craft\helpers\ArrayHelper;
 use craft\helpers\DateTimeHelper;
 use craft\helpers\Json;
-use craft\web\Controller;
 
 use verbb\formie\Formie;
 use verbb\formie\helpers\HandleHelper;
@@ -17,7 +16,7 @@ use Throwable;
 use yii\web\HttpException;
 use yii\web\Response;
 
-class StencilsController extends Controller
+class StencilsController extends AdminController
 {
     // Public Methods
     // =========================================================================
@@ -121,6 +120,7 @@ class StencilsController extends Controller
     public function actionSave()
     {
         $this->requirePostRequest();
+
         $request = Craft::$app->getRequest();
         $notificationsConfig = null;
         $form = null;

@@ -793,6 +793,7 @@ class SubmissionsController extends Controller
      */
     public function actionGetSendNotificationModalContent()
     {
+        $this->requirePostRequest();
         $this->requireAcceptsJson();
 
         $request = Craft::$app->getRequest();
@@ -801,6 +802,12 @@ class SubmissionsController extends Controller
         $submission = Submission::find()
             ->id($request->getParam('id'))
             ->one();
+
+        if (!$submission) {
+            throw new BadRequestHttpException('Submission not found.');
+        }
+
+        $this->_requireSubmissionPermission($submission);
 
         $notifications = $submission->getForm()->getNotifications();
 
@@ -822,6 +829,7 @@ class SubmissionsController extends Controller
      */
     public function actionSendNotification()
     {
+        $this->requirePostRequest();
         $this->requireAcceptsJson();
 
         $request = Craft::$app->getRequest();
@@ -849,6 +857,8 @@ class SubmissionsController extends Controller
             return $this->asErrorJson($error);
         }
 
+        $this->_requireSubmissionPermission($submission);
+
         Formie::$plugin->getSubmissions()->sendNotificationEmail($notification, $submission);
 
         $message = Craft::t('formie', 'Email Notification was sent successfully.');
@@ -865,6 +875,7 @@ class SubmissionsController extends Controller
      */
     public function actionRunIntegration()
     {
+        $this->requirePostRequest();
         $this->requireAcceptsJson();
 
         $request = Craft::$app->getRequest();
@@ -881,6 +892,8 @@ class SubmissionsController extends Controller
 
             return $this->asErrorJson($error);
         }
+
+        $this->_requireSubmissionPermission($submission);
 
         $form = $submission->getForm();
 
@@ -1068,6 +1081,26 @@ class SubmissionsController extends Controller
     /**
      * @inheritDoc
      */
+    /**
+     * Sending notifications and running integrations from the control panel needs permission to manage
+     * the submission, so front-end users can't trigger them.
+     */
+    private function _requireSubmissionPermission($submission)
+    {
+        $user = Craft::$app->getUser();
+        $form = $submission->getForm();
+
+        if ($user->checkPermission('formie-editSubmissions')) {
+            return;
+        }
+
+        if ($form && $user->checkPermission('formie-manageSubmission:' . $form->uid)) {
+            return;
+        }
+
+        throw new ForbiddenHttpException('User is not permitted to perform this action');
+    }
+
     private function _populateSubmission($form, $isIncomplete = true, $isPublicSubmission = true)
     {
         $request = Craft::$app->getRequest();

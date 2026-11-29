@@ -5,7 +5,6 @@ use Craft;
 use craft\errors\MissingComponentException;
 use craft\errors\ShellCommandException;
 use craft\helpers\App;
-use craft\web\Controller;
 
 use Solspace\Freeform\Freeform;
 use verbb\formie\migrations\MigrateFreeform;
@@ -14,7 +13,7 @@ use barrelstrength\sproutforms\elements\Form as SproutFormsForm;
 
 use yii\base\Exception;
 
-class MigrationsController extends Controller
+class MigrationsController extends AdminController
 {
     // Public Methods
     // =========================================================================

@@ -4,7 +4,6 @@ namespace verbb\formie\controllers;
 use Craft;
 use craft\errors\MissingComponentException;
 use craft\helpers\Json;
-use craft\web\Controller;
 
 use yii\base\ErrorException;
 use yii\base\Exception;
@@ -21,7 +20,7 @@ use verbb\formie\models\FormTemplate;
 
 use Throwable;
 
-class FormTemplatesController extends Controller
+class FormTemplatesController extends AdminController
 {
     // Public Methods
     // =========================================================================
@@ -132,6 +131,7 @@ class FormTemplatesController extends Controller
     {
         $this->requirePostRequest();
         $this->requireAcceptsJson();
+
         $ids = Json::decode(Craft::$app->getRequest()->getRequiredBodyParam('ids'));
 
         if ($success = Formie::$plugin->getFormTemplates()->reorderTemplates($ids)) {

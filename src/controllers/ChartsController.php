@@ -22,6 +22,8 @@ class ChartsController extends ElementIndexesController
      */
     public function actionGetSubmissionsData(): Response
     {
+        $this->requirePermission('formie-viewSubmissions');
+
         $request = Craft::$app->getRequest();
 
         $startDateParam = $request->getRequiredBodyParam('startDate');
@@ -33,14 +35,16 @@ class ChartsController extends ElementIndexesController
 
         $intervalUnit = ChartHelper::getRunChartIntervalUnit($startDate, $endDate);
 
+        // The criteria configure an element query, so drop any keys that would attach behaviors or events
         $criteria = $request->getParam('criteria');
+        $criteria = is_array($criteria) ? $this->_cleanseCriteria($criteria) : [];
 
         // There must be a better way to do this?
         $checkParams = ['isIncomplete', 'isSpam', 'trashed', 'drafts'];
 
         foreach ($checkParams as $param) {
             if (isset($criteria[$param])) {
-                $criteria[$param] = filter_var($criteria[$param], FILTER_VALIDATE_BOOLEAN);;
+                $criteria[$param] = filter_var($criteria[$param], FILTER_VALIDATE_BOOLEAN);
             }
         }
 
@@ -71,5 +75,30 @@ class ChartsController extends ElementIndexesController
             'scale' => $intervalUnit,
             'localeDefinition' => [],
         ]);
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    /**
+     * Removes `on …` and `as …` keys at any depth, matching Craft's `Component::cleanseConfig()`,
+     * which only exists from Craft 3.9.4.
+     */
+    private function _cleanseCriteria(array $criteria): array
+    {
+        foreach ($criteria as $key => $value) {
+            if (is_string($key) && (strncmp($key, 'on ', 3) === 0 || strncmp($key, 'as ', 3) === 0)) {
+                unset($criteria[$key]);
+
+                continue;
+            }
+
+            if (is_array($value)) {
+                $criteria[$key] = $this->_cleanseCriteria($value);
+            }
+        }
+
+        return $criteria;
     }
 }

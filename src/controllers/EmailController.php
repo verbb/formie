@@ -10,10 +10,23 @@ use Craft;
 use craft\helpers\StringHelper;
 use craft\web\Controller;
 
+use yii\web\ForbiddenHttpException;
+
 class EmailController extends Controller
 {
     // Public Methods
     // =========================================================================
+
+    /**
+     * @inheritdoc
+     */
+    public function beforeAction($action)
+    {
+        // Email previews and test sends belong to the form builder, never front-end sessions
+        $this->requireCpRequest();
+
+        return parent::beforeAction($action);
+    }
 
     /**
      * @inheritdoc
@@ -122,12 +135,22 @@ class EmailController extends Controller
 
         // If a stencil, creata a fake form
         if (!$formId) {
+            // Stencils are edited in Formie's settings, which are admin-only
+            $this->requireAdmin(false);
+
             $form = new Form();
             $stencil = Formie::$plugin->getStencils()->getStencilByHandle($handle);
 
             Formie::$plugin->getStencils()->applyStencil($form, $stencil);
         } else {
             $form = Formie::$plugin->getForms()->getFormById($formId);
+
+            // Only users who can edit this form can preview or test its notifications
+            $user = Craft::$app->getUser();
+
+            if (!$form || (!$user->checkPermission('formie-editForms') && !$user->checkPermission('formie-manageForm:' . $form->uid))) {
+                throw new ForbiddenHttpException('User is not permitted to perform this action');
+            }
         }
 
         // Create a fake submission for this form.

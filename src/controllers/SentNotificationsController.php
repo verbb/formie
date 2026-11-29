@@ -12,12 +12,28 @@ use craft\web\Controller;
 
 use yii\validators\EmailValidator;
 use yii\web\HttpException;
+use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
 class SentNotificationsController extends Controller
 {
     // Public Methods
     // =========================================================================
+
+    /**
+     * @inheritdoc
+     */
+    public function beforeAction($action)
+    {
+        // Sent notifications hold submission content, so every action needs the CP permission to view them
+        if ($action->id === 'settings') {
+            $this->requireAdmin(false);
+        } else {
+            $this->requirePermission('formie-viewSentNotifications');
+        }
+
+        return parent::beforeAction($action);
+    }
 
     /**
      * @inheritDoc
@@ -96,6 +112,7 @@ class SentNotificationsController extends Controller
      */
     public function actionResend()
     {
+        $this->requirePostRequest();
         $this->requireAcceptsJson();
 
         $request = Craft::$app->getRequest();
@@ -166,6 +183,7 @@ class SentNotificationsController extends Controller
      */
     public function actionBulkResend()
     {
+        $this->requirePostRequest();
         $this->requireAcceptsJson();
 
         $request = Craft::$app->getRequest();

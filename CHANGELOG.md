@@ -8,12 +8,15 @@
 - The Summary field's refresh request now only returns the summary for the visitor's own in-progress submission.
 - User element integrations now only update an existing user when the submission is made by that user, or by a user with permission to edit users.
 - In-progress multi-page submissions can now only be continued from the visitor session that started them.
+- Formie's settings, template, stencil, status, import/export, migration and integration actions now require an admin account.
+- Email notification previews and test emails now require permission to edit the form. Sent notification actions require the “View sent notifications” permission.
+- Sending notifications and running integrations for a submission from the control panel now require permission to manage that submission.
 
 ### Fixed
 - Fixed two critical-severity template injection vulnerabilities.
 - Fixed a critical-severity information disclosure vulnerability.
 - Fixed a high-severity object injection vulnerability.
-- Fixed three high-severity authorization vulnerabilities.
+- Fixed multiple high-severity authorization vulnerabilities.
 - Fixed a moderate-severity authorization vulnerability. (GHSA-q6g7-g2wg-h43h)
 
 ## 1.6.47 - 2024-11-15

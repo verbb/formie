@@ -3,7 +3,6 @@ namespace verbb\formie\controllers;
 
 use Craft;
 use craft\errors\MissingComponentException;
-use craft\web\Controller;
 use craft\helpers\Json;
 
 use yii\base\ErrorException;
@@ -20,7 +19,7 @@ use verbb\formie\Formie;
 use verbb\formie\helpers\FileHelper;
 use verbb\formie\models\EmailTemplate;
 
-class EmailTemplatesController extends Controller
+class EmailTemplatesController extends AdminController
 {
     // Public Methods
     // =========================================================================
@@ -119,6 +118,7 @@ class EmailTemplatesController extends Controller
     {
         $this->requirePostRequest();
         $this->requireAcceptsJson();
+
         $ids = Json::decode(Craft::$app->getRequest()->getRequiredBodyParam('ids'));
 
         if ($success = Formie::$plugin->getEmailTemplates()->reorderTemplates($ids)) {
