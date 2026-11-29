@@ -42,7 +42,7 @@ class PayPal extends Payment
     {
         return Craft::t('formie', 'PayPal');
     }
-    
+
 
     // Properties
     // =========================================================================
@@ -116,11 +116,27 @@ class PayPal extends Payment
             $fieldValue = $this->getPaymentFieldValue($submission);
             $authId = $fieldValue['paypalAuthId'] ?? null;
 
-            if (!$authId) {
+            if (!$authId || !is_string($authId)) {
                 throw new Exception('Missing Authorization ID for payment.');
             }
 
+            $authId = rawurlencode($authId);
+
+            // The order is created in the browser, so check what PayPal authorized before capturing it
+            $authorization = $this->request('GET', "v2/payments/authorizations/{$authId}");
+
+            if (($authorization['status'] ?? null) !== 'CREATED' || !$this->_isPayPalAmount($authorization, $amount, $currency)) {
+                throw new Exception('Authorization does not match the payment amount.');
+            }
+
             $response = $this->request('POST', "v2/payments/authorizations/{$authId}/capture");
+
+            // Pending captures (such as those held for review) keep completing the submission as before
+            $captureStatus = $response['status'] ?? null;
+
+            if (!in_array($captureStatus, ['COMPLETED', 'PENDING'], true) || !$this->_isPayPalAmount($response, $amount, $currency)) {
+                throw new Exception('Capture does not match the payment amount.');
+            }
 
             $payment = new PaymentModel();
             $payment->integrationId = $this->id;
@@ -128,7 +144,7 @@ class PayPal extends Payment
             $payment->fieldId = $field->id;
             $payment->amount = $amount;
             $payment->currency = $currency;
-            $payment->status = PaymentModel::STATUS_SUCCESS;
+            $payment->status = $captureStatus === 'COMPLETED' ? PaymentModel::STATUS_SUCCESS : PaymentModel::STATUS_PROCESSING;
             $payment->reference = $response['id'] ?? '';
             $payment->response = $response;
 
@@ -149,7 +165,7 @@ class PayPal extends Payment
             // Provide a client-friendly error, rather than expose the full error
             $message = (strlen($e->getMessage()) > 30) ? substr($e->getMessage(), 0, 30) . '...' : '';
             $this->addFieldError($submission, Craft::t('formie', 'A payment error has occurred “{message}”.', ['message' => $message]));
-            
+
             $payment = new PaymentModel();
             $payment->integrationId = $this->id;
             $payment->submissionId = $submission->id;
@@ -363,7 +379,7 @@ class PayPal extends Payment
             ]),
         ];
     }
-    
+
 
     // Protected Methods
     // =========================================================================
@@ -405,5 +421,22 @@ class PayPal extends Payment
                 'Content-Type' => 'application/json',
             ],
         ], $options));
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _isPayPalAmount(mixed $response, float $amount, ?string $currency): bool
+    {
+        $value = $response['amount']['value'] ?? null;
+        $currencyCode = $response['amount']['currency_code'] ?? null;
+
+        if (!is_numeric($value) || !is_string($currencyCode) || strtoupper($currencyCode) !== strtoupper((string)$currency)) {
+            return false;
+        }
+
+        // Compare in cents to avoid float precision issues
+        return (int)round((float)$value * 100) === (int)round($amount * 100);
     }
 }

@@ -5,6 +5,7 @@
 ### Changed
 - Paddle payments are now confirmed with Paddle before the submission completes. A transaction must be paid in the field’s currency and cover the field’s amount.
 - Stripe subscriptions now only complete a submission once Stripe reports them as active or trialing. A subscription still waiting on a slow payment method, such as SEPA Direct Debit, shows a payment error instead.
+- PayPal payments now check the authorized amount and currency against the field before capturing. PayPal captures held as pending are recorded as processing instead of successful.
 
 ### Fixed
 - Fixed a high-severity object injection vulnerability.
@@ -13,6 +14,7 @@
 - Fixed a high-severity payment verification vulnerability with Paddle payments.
 - Fixed a high-severity payment verification vulnerability with Opayo payments.
 - Fixed a high-severity payment verification vulnerability with Stripe payments.
+- Fixed a high-severity payment verification vulnerability with PayPal payments.
 
 ## 3.2.0 - 2026-11-29
 
