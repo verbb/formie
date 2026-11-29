@@ -41,7 +41,7 @@ class PayPal extends Payment
     {
         return Craft::t('formie', 'PayPal');
     }
-    
+
 
     // Properties
     // =========================================================================
@@ -138,11 +138,37 @@ class PayPal extends Payment
             $fieldValue = $this->getPaymentFieldValue($submission);
             $authId = $fieldValue['paypalAuthId'] ?? null;
 
-            if (!$authId) {
+            if (!$authId || !is_string($authId) || !preg_match('/^[A-Za-z0-9_-]+$/', $authId)) {
                 throw new Exception('Missing Authorization ID for payment.');
             }
 
-            $response = $this->request('POST', "v2/payments/authorizations/{$authId}/capture");
+            // The order is created in the browser, so check what was actually authorized before capturing it
+            $expectedValue = $this->_formatAmount($amount, (string)$currency);
+            $authorization = $this->request('GET', "v2/payments/authorizations/{$authId}");
+            $authorizedCurrency = $authorization['amount']['currency_code'] ?? null;
+            $authorizedValue = $authorization['amount']['value'] ?? null;
+
+            if (($authorization['status'] ?? null) !== 'CREATED') {
+                throw new Exception('The payment authorization is not available to capture.');
+            }
+
+            if (!is_string($authorizedCurrency) || strtoupper($authorizedCurrency) !== strtoupper((string)$currency) || !is_numeric($authorizedValue) || $this->_formatAmount((float)$authorizedValue, (string)$currency) !== $expectedValue) {
+                throw new Exception('The authorized payment amount does not match.');
+            }
+
+            $response = $this->request('POST', "v2/payments/authorizations/{$authId}/capture", [
+                'json' => [
+                    'amount' => [
+                        'currency_code' => $authorizedCurrency,
+                        'value' => $expectedValue,
+                    ],
+                    'final_capture' => true,
+                ],
+            ]);
+
+            if (!in_array($response['status'] ?? null, ['COMPLETED', 'PENDING'], true)) {
+                throw new Exception('The payment could not be captured.');
+            }
 
             $payment = new PaymentModel();
             $payment->integrationId = $this->id;
@@ -169,7 +195,7 @@ class PayPal extends Payment
             Integration::apiError($this, $e, $this->throwApiError);
 
             $this->addFieldError($submission, Craft::t('formie', $e->getMessage()));
-            
+
             $payment = new PaymentModel();
             $payment->integrationId = $this->id;
             $payment->submissionId = $submission->id;
@@ -383,7 +409,7 @@ class PayPal extends Payment
             ]),
         ];
     }
-    
+
 
     // Protected Methods
     // =========================================================================
@@ -416,5 +442,17 @@ class PayPal extends Payment
                 'Content-Type' => 'application/json',
             ],
         ], $options));
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _formatAmount(float $amount, string $currency): string
+    {
+        // PayPal doesn't allow decimals for these currencies
+        $decimals = in_array(strtoupper($currency), ['HUF', 'JPY', 'TWD'], true) ? 0 : 2;
+
+        return number_format($amount, $decimals, '.', '');
     }
 }
