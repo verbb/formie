@@ -191,6 +191,23 @@ class User extends Element
 
             $user = $this->getElementForPayload(UserElement::class, $submission);
 
+            // An existing account is matched from submitted values, so it can only be updated by that
+            // user, or by someone who can edit users. Otherwise a stranger could change its details.
+            if ($user->id && !$this->_canUpdateExistingUser($user)) {
+                $passwordField = $this->_getPasswordField($submission);
+
+                // Still remove the submitted password, which is never kept on the submission
+                if ($passwordField) {
+                    $submission->setFieldValue($passwordField->handle, '');
+                    Craft::$app->getElements()->saveElement($submission, false);
+                }
+
+                Integration::error($this, Craft::t('formie', 'Unable to update existing user “{id}” for “{type}” element integration. Existing users can only be updated by themselves, or by a user with permission to edit users.', [
+                    'id' => $user->id,
+                    'type' => $this->handle,
+                ]), true);
+            }
+
             // If a new user, set as pending
             if (!$user->id) {
                 $user->pending = true;
@@ -381,6 +398,30 @@ class User extends Element
 
             $user->{$userFieldHandle} = $fieldValue;
         }
+    }
+
+    private function _canUpdateExistingUser($user): bool
+    {
+        $actorId = null;
+
+        // Queued integrations record who made the submission, as there's no logged-in user in the queue
+        if ($queueJob = $this->getQueueJob()) {
+            $actorId = $queueJob->actorId ?? null;
+        } elseif (!Craft::$app->getRequest()->getIsConsoleRequest()) {
+            $actorId = Craft::$app->getUser()->getId();
+        }
+
+        if (!$actorId) {
+            return false;
+        }
+
+        if ((int)$actorId === (int)$user->id) {
+            return true;
+        }
+
+        $actor = Craft::$app->getUsers()->getUserById($actorId);
+
+        return $actor && $actor->can('editUsers');
     }
 
     private function _getPasswordField($submission)

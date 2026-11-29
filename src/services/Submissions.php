@@ -46,14 +46,14 @@ class Submissions extends Component
     // Constants
     // =========================================================================
 
-    const EVENT_BEFORE_SUBMISSION = 'beforeSubmission';
-    const EVENT_BEFORE_INCOMPLETE_SUBMISSION = 'beforeIncompleteSubmission';
-    const EVENT_AFTER_SUBMISSION = 'afterSubmission';
-    const EVENT_AFTER_INCOMPLETE_SUBMISSION = 'afterIncompleteSubmission';
-    const EVENT_BEFORE_SPAM_CHECK = 'beforeSpamCheck';
-    const EVENT_AFTER_SPAM_CHECK = 'afterSpamCheck';
-    const EVENT_BEFORE_SEND_NOTIFICATION = 'beforeSendNotification';
-    const EVENT_BEFORE_TRIGGER_INTEGRATION = 'beforeTriggerIntegration';
+    public const EVENT_BEFORE_SUBMISSION = 'beforeSubmission';
+    public const EVENT_BEFORE_INCOMPLETE_SUBMISSION = 'beforeIncompleteSubmission';
+    public const EVENT_AFTER_SUBMISSION = 'afterSubmission';
+    public const EVENT_AFTER_INCOMPLETE_SUBMISSION = 'afterIncompleteSubmission';
+    public const EVENT_BEFORE_SPAM_CHECK = 'beforeSpamCheck';
+    public const EVENT_AFTER_SPAM_CHECK = 'afterSpamCheck';
+    public const EVENT_BEFORE_SEND_NOTIFICATION = 'beforeSendNotification';
+    public const EVENT_BEFORE_TRIGGER_INTEGRATION = 'beforeTriggerIntegration';
 
 
     // Public Methods
@@ -70,6 +70,7 @@ class Submissions extends Component
     {
         /* @var Submission $submission */
         $submission = Craft::$app->getElements()->getElementById($submissionId, Submission::class, $siteId);
+
         return $submission;
     }
 
@@ -146,7 +147,7 @@ class Submissions extends Component
 
                 // Trigger any integrations
                 $this->triggerIntegrations($event->submission);
-            } else if ($submission->isSpam && $settings->spamEmailNotifications) {
+            } elseif ($submission->isSpam && $settings->spamEmailNotifications) {
                 // Special-case for wanting to send emails for spam
                 $this->sendNotifications($event->submission);
             }
@@ -229,9 +230,13 @@ class Submissions extends Component
             $integration->ipAddress = Craft::$app->getRequest()->getUserIP();
 
             if ($settings->useQueueForIntegrations) {
+                // Record who made the submission, so integrations can check it once there's no session
+                $actorId = Craft::$app->getRequest()->getIsConsoleRequest() ? null : Craft::$app->getUser()->getId();
+
                 Craft::$app->getQueue()->push(new TriggerIntegration([
                     'submissionId' => $submission->id,
                     'integration' => $integration,
+                    'actorId' => $actorId,
                 ]));
             } else {
                 $this->sendIntegrationPayload($integration, $submission);
@@ -769,9 +774,9 @@ class Submissions extends Component
                     if ($field->displayType === 'checkboxes') {
                         $values = $faker->randomElement($field->options)['value'] ?? '';
                         $fieldContent[$field->handle] = [$values];
-                    } else if ($field->displayType === 'dropdown' || $field->displayType === 'radio') {
+                    } elseif ($field->displayType === 'dropdown' || $field->displayType === 'radio') {
                         $fieldContent[$field->handle] = $faker->randomElement($field->options)['value'] ?? '';
-                    } else if ($field->displayType === 'hidden') {
+                    } elseif ($field->displayType === 'hidden') {
                         $fieldContent[$field->handle] = $faker->email;
                     }
 

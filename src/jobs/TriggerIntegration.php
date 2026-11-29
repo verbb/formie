@@ -19,6 +19,7 @@ class TriggerIntegration extends BaseJob
     public $submissionId;
     public $payload;
     public $integration;
+    public $actorId;
 
 
     // Public Methods
