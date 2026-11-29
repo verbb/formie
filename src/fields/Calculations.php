@@ -132,7 +132,7 @@ class Calculations extends Field implements PreviewableFieldInterface
      * Works out this field's value from the submission, the same way the front-end script does. The browser posts its
      * own answer, so payment amounts use this instead. Returns null when the formula can't be evaluated.
      */
-    public function getServerValue(Submission $submission, int $depth = 0, array $overrides = []): mixed
+    public function getServerValue(Submission $submission, int $depth = 0): mixed
     {
         // Calculations can read other Calculations fields, so guard against loops
         if ($depth > 10) {
@@ -150,7 +150,7 @@ class Calculations extends Field implements PreviewableFieldInterface
         foreach ($this->_getFieldPaths() as $fieldPath) {
             $variableKey = 'field_' . str_replace('.', '_', $fieldPath);
             $fieldType = $formula['variables'][$variableKey]['type'] ?? null;
-            $value = array_key_exists($fieldPath, $overrides) ? $overrides[$fieldPath] : $submission->getFieldValue($fieldPath);
+            $value = $submission->getFieldValue($fieldPath);
 
             // The script sets a missing field's variable to an empty string
             $variables[$variableKey] = $fieldType ? $this->_getServerVariableValue($submission, $fieldPath, $fieldType, $value, $depth) : '';
@@ -207,8 +207,9 @@ class Calculations extends Field implements PreviewableFieldInterface
 
     /**
      * Whether the server can work out the same answer as the script for this formula. That's plain arithmetic on fields
-     * whose values read the same on both sides. Other formulas (element, date or multi-select fields, comparisons,
-     * functions) keep using the browser's answer, so forms that relied on them keep working.
+     * whose values read the same on both sides, none of them hidden by conditions. Other formulas (element, date or
+     * multi-select fields, comparisons, functions, hidden fields) keep using the browser's answer, so forms that relied
+     * on them keep working.
      */
     public function canVerifyServerValue(Submission $submission, int $depth = 0): bool
     {
@@ -236,6 +237,11 @@ class Calculations extends Field implements PreviewableFieldInterface
         $textValuesMatch = $this->formatting === 'number' || !str_contains($formula['formula'], '+');
 
         foreach ($fieldPaths as $fieldPath) {
+            // The browser keeps reading a hidden field's input, so its answer can differ from the server's
+            if ($this->_isFieldPathConditionallyHidden($submission, $fieldPath)) {
+                return false;
+            }
+
             $field = $this->getFieldForPath($submission, $fieldPath);
 
             if ($field instanceof Number || $field instanceof Agree) {
@@ -254,20 +260,6 @@ class Calculations extends Field implements PreviewableFieldInterface
         }
 
         return true;
-    }
-
-    /**
-     * The fields this formula reads, keyed by their path such as `group.quantity`.
-     */
-    public function getFormulaFields(Submission $submission): array
-    {
-        $fields = [];
-
-        foreach ($this->_getFieldPaths() as $fieldPath) {
-            $fields[$fieldPath] = $this->getFieldForPath($submission, $fieldPath);
-        }
-
-        return $fields;
     }
 
     public function getFieldForPath(Submission $submission, string $fieldPath): ?FieldInterface
@@ -493,6 +485,24 @@ class Calculations extends Field implements PreviewableFieldInterface
         preg_match_all('/{field:(.*?[^}])}/m', RichTextHelper::getHtmlContent($this->formula), $matches);
 
         return array_values(array_unique($matches[1] ?? []));
+    }
+
+    private function _isFieldPathConditionallyHidden(Submission $submission, string $fieldPath): bool
+    {
+        // Check each field along a path such as `group.quantity`, as a hidden Group hides the fields inside it
+        $handles = explode('.', $fieldPath);
+        $field = $submission->getForm()?->getFieldByHandle(array_shift($handles));
+
+        while ($field) {
+            if ($field->isConditionallyHidden($submission)) {
+                return true;
+            }
+
+            $handle = array_shift($handles);
+            $field = $handle !== null && $field instanceof NestedField ? $field->getFieldByHandle($handle) : null;
+        }
+
+        return false;
     }
 
     private function _getServerVariableValue(Submission $submission, string $fieldPath, string $fieldType, mixed $value, int $depth): mixed

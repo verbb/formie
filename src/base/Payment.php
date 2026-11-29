@@ -528,7 +528,7 @@ abstract class Payment extends Integration
     }
 
     /**
-     * Returns the server's answer that matches the posted total, or null when none does.
+     * Returns the server's answer when it matches the posted total, or null when it doesn't.
      */
     private function _getVerifiedCalculatedAmount(Submission $submission, Calculations $field): ?float
     {
@@ -538,32 +538,13 @@ abstract class Payment extends Integration
             return null;
         }
 
-        // A field hidden by conditions is cleared on the server, but the browser still reads what's left in its input.
-        // Accept the answer with those fields empty or at their default, as the browser could show either.
-        $hiddenFields = [];
-
-        foreach ($field->getFormulaFields($submission) as $fieldPath => $formulaField) {
-            if ($formulaField && $formulaField->isConditionallyHidden($submission)) {
-                $hiddenFields[$fieldPath] = $formulaField;
-            }
-        }
-
-        $variants = [[]];
-
-        if ($hiddenFields) {
-            $variants[] = array_map(fn() => null, $hiddenFields);
-            $variants[] = array_map(fn($hiddenField) => $hiddenField->defaultValue, $hiddenFields);
-        }
+        $expected = $this->_getNumericAmount($field->getServerValue($submission), $field);
 
         // Rounded totals can differ from the browser's by one unit of the last decimal place
         $tolerance = $field->formatting === 'number' ? (10 ** -($field->decimals ?: 0)) + 0.000001 : 0.005;
 
-        foreach ($variants as $overrides) {
-            $expected = $this->_getNumericAmount($field->getServerValue($submission, 0, $overrides), $field);
-
-            if ($expected !== null && abs($expected - $posted) <= $tolerance) {
-                return $expected;
-            }
+        if ($expected !== null && abs($expected - $posted) <= $tolerance) {
+            return $expected;
         }
 
         return null;
