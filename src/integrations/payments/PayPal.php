@@ -131,11 +131,12 @@ class PayPal extends Payment
 
             $response = $this->request('POST', "v2/payments/authorizations/{$authId}/capture");
 
-            // Pending captures (such as those held for review) keep completing the submission as before
+            // Pending captures (such as those held for review) keep completing the submission as before. PayPal's default
+            // capture response has no amount, and capturing without a body takes the authorization checked above in full.
             $captureStatus = $response['status'] ?? null;
 
-            if (!in_array($captureStatus, ['COMPLETED', 'PENDING'], true) || !$this->_isPayPalAmount($response, $amount, $currency)) {
-                throw new Exception('Capture does not match the payment amount.');
+            if (!in_array($captureStatus, ['COMPLETED', 'PENDING'], true)) {
+                throw new Exception('Capture was not completed.');
             }
 
             $payment = new PaymentModel();
