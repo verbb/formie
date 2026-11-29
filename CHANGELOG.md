@@ -3,7 +3,6 @@
 ## Unreleased
 
 ### Changed
-- User element integrations set to update existing users now only update an account when the submission is made by that user, or by a user with permission to edit users. Other submissions that match an existing account no longer change it, and the integration logs an error instead. Let the queue finish before updating, because integrations queued by the previous version can’t update existing users.
 - Stripe payments now check that the confirmed payment matches the amount and currency Formie created it with, including changes made in the `modifySinglePayload` event.
 - Stripe subscriptions now only complete a submission once Stripe reports them as active or trialing, once their first payment has succeeded, or while the first payment from a slow payment method such as SEPA Direct Debit, Bacs or ACH is still processing.
 - PayPal payments now check the authorized amount and currency against the field before capturing, and authorizations still pending review at PayPal are refused. PayPal captures held as pending are recorded as processing instead of successful.
@@ -22,7 +21,6 @@
 - Fixed a high-severity payment verification vulnerability with Stripe payments.
 - Fixed a high-severity payment verification vulnerability with PayPal payments.
 - Fixed a high-severity payment verification vulnerability with Calculations field payment amounts.
-- Fixed a high-severity authorization vulnerability with User element integrations.
 - Fixed a high-severity template injection vulnerability with GraphQL.
 - Fixed a high-severity privilege escalation vulnerability.
 
