@@ -45,6 +45,13 @@ use yii\validators\EmailValidator;
 
 class Table extends Field
 {
+    // Constants
+    // =========================================================================
+
+    // Column types Craft's editable table renders without a raw `<textarea>`
+    private const CP_NON_TEXTAREA_COLUMN_TYPES = ['autosuggest', 'checkbox', 'color', 'date', 'email', 'heading', 'html', 'icon', 'lightswitch', 'select', 'template', 'time', 'url'];
+
+
     // Static Methods
     // =========================================================================
 
@@ -112,6 +119,7 @@ class Table extends Field
                     // If the column doesn't specify a type, then it probably wasn't meant to be submitted
                     if (!isset($column['type'])) {
                         unset($config['columns'][$colId]);
+
                         continue;
                     }
 
@@ -125,6 +133,7 @@ class Table extends Field
                         unset($column['options']);
                     }
                 }
+
                 unset($column);
             }
         }
@@ -821,7 +830,7 @@ class Table extends Field
                 if (isset($row[$colId])) {
                     $hasErrors = $checkForErrors && !$this->_validateCellValue($col['type'], $row[$colId]);
                     $row[$colId] = [
-                        'value' => $row[$colId],
+                        'value' => $this->_getCpTextareaSafeValue($col['type'], $row[$colId]),
                         'hasErrors' => $hasErrors,
                     ];
                 }
@@ -980,7 +989,7 @@ class Table extends Field
 
         if (is_string($value) && !empty($value)) {
             $value = Json::decodeIfJson($value);
-        } else if ($value === null) {
+        } elseif ($value === null) {
             $value = $defaults;
         }
 
@@ -997,7 +1006,7 @@ class Table extends Field
 
             if ($valueRows < $totalRows) {
                 $value = array_pad($value, $totalRows, []);
-            } else if ($valueRows > $totalRows) {
+            } elseif ($valueRows > $totalRows) {
                 array_splice($value, $totalRows);
             }
         }
@@ -1011,9 +1020,9 @@ class Table extends Field
             foreach ($this->columns as $colId => $col) {
                 if ($col['type'] === 'heading') {
                     $cellValue = $defaults[$rowIndex][$colId] ?? '';
-                } else if (array_key_exists($colId, $row)) {
+                } elseif (array_key_exists($colId, $row)) {
                     $cellValue = $row[$colId];
-                } else if ($col['handle'] && array_key_exists($col['handle'], $row)) {
+                } elseif ($col['handle'] && array_key_exists($col['handle'], $row)) {
                     $cellValue = $row[$col['handle']];
                 } else {
                     $cellValue = null;
@@ -1052,12 +1061,15 @@ class Table extends Field
                 /** @var ColorData $value */
                 $value = $value->getHex();
                 $validator = new ColorValidator();
+
                 break;
             case 'url':
                 $validator = new UrlValidator();
+
                 break;
             case 'email':
                 $validator = new EmailValidator();
+
                 break;
             default:
                 return true;
@@ -1138,5 +1150,16 @@ class Table extends Field
         }
 
         return $value;
+    }
+
+    private function _getCpTextareaSafeValue(?string $type, mixed $value): mixed
+    {
+        // Craft's editable table puts text-like cells inside a raw `<textarea>`, with submitted values. The browser only
+        // leaves a textarea at its closing tag, so encode that sequence. It decodes back, so the edited value is unchanged.
+        if (!is_string($value) || in_array($type, self::CP_NON_TEXTAREA_COLUMN_TYPES, true)) {
+            return $value;
+        }
+
+        return preg_replace('/<(\/textarea)/i', '&lt;$1', $value);
     }
 }

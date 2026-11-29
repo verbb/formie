@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed a high-severity object injection vulnerability.
+- Fixed a high-severity cross-site scripting vulnerability.
 
 ## 3.2.0 - 2026-11-29
 
