@@ -5,9 +5,11 @@
 ### Changed
 - Request query parameters added to form redirect URLs are now always appended as plain values.
 - Hidden fields now only parse their own default value for variables. Submitted, populated and request-based values are used as entered.
+- The Summary field's refresh request now only returns the summary for the visitor's own in-progress submission.
 
 ### Fixed
 - Fixed two critical-severity template injection vulnerabilities.
+- Fixed a critical-severity information disclosure vulnerability.
 - Fixed a moderate-severity authorization vulnerability. (GHSA-q6g7-g2wg-h43h)
 
 ## 1.6.47 - 2024-11-15

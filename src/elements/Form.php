@@ -973,6 +973,39 @@ class Form extends Element
     }
 
     /**
+     * Returns whether the submission is the one held in the current visitor's session for this form.
+     *
+     * Formie stores the in-progress submission for each form in the session as visitors move between
+     * pages, under a separate key when a submission is being edited on the front end. Public actions
+     * use this to make sure a posted submission ID belongs to the visitor sending it.
+     */
+    public function isSessionSubmission($submission): bool
+    {
+        if (!$submission || !$submission->id || Craft::$app->getRequest()->getIsConsoleRequest()) {
+            return false;
+        }
+
+        if ((int)$submission->formId !== (int)$this->id) {
+            return false;
+        }
+
+        $session = Craft::$app->getSession();
+
+        $keys = [
+            'formie:' . $this->id . ':submissionId',
+            'formie:' . $this->id . ':' . $submission->id . ':submissionId',
+        ];
+
+        foreach ($keys as $key) {
+            if ((int)$session->get($key) === (int)$submission->id) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Removes the current submission from the session.
      *
      * @throws MissingComponentException

@@ -3,6 +3,7 @@ namespace verbb\formie\controllers;
 
 use verbb\formie\Formie;
 use verbb\formie\elements\Submission;
+use verbb\formie\fields\formfields\Summary;
 use verbb\formie\models\Settings;
 
 use Craft;
@@ -51,6 +52,7 @@ class FieldsController extends Controller
         $this->requireCpRequest();
         $this->requirePostRequest();
         $this->requireAcceptsJson();
+
         $this->_requireFormAuthoringPermission();
 
         $elements = [];
@@ -109,9 +111,13 @@ class FieldsController extends Controller
         if ($submissionId && $fieldId) {
             $submission = Submission::find()->id($submissionId)->isIncomplete(null)->one();
 
+            // This endpoint is anonymous for Ajax forms, so only render a Summary field for the submission
+            // in the visitor's own session. Submission IDs are sequential and must never be enough.
             if ($submission) {
-                if ($form = $submission->getForm()) {
-                    if ($field = $form->getFieldById($fieldId)) {
+                if (($form = $submission->getForm()) && $form->isSessionSubmission($submission)) {
+                    $field = $form->getFieldById($fieldId);
+
+                    if ($field instanceof Summary) {
                         $value = $field->getFieldValue($submission);
 
                         return $field->getFrontEndInputHtml($form, $value);
