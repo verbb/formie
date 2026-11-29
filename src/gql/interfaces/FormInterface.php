@@ -110,7 +110,7 @@ class FormInterface extends Element
                     ],
                 ],
                 'resolve' => function($source, $arguments) {
-                    $options = Json::decodeIfJson($arguments['options'] ?? null);
+                    $options = self::_removeTwigFromOptions(Json::decodeIfJson($arguments['options'] ?? null));
                     $populateFormValues = Json::decodeIfJson($arguments['populateFormValues'] ?? null);
 
                     if ($populateFormValues) {
@@ -139,7 +139,7 @@ class FormInterface extends Element
                 'name' => 'captchas',
                 'type' => Type::listOf(CaptchaValueType::getType()),
                 'description' => 'A list of captcha values (name and value) to assist with spam protection.',
-                'resolve' => function ($source, $arguments) {
+                'resolve' => function($source, $arguments) {
                     $values = [];
 
                     $captchas = Formie::$plugin->getIntegrations()->getAllEnabledCaptchasForForm($source);
@@ -161,7 +161,7 @@ class FormInterface extends Element
                 'name' => 'submissionMutationName',
                 'type' => Type::string(),
                 'description' => 'The form’s GQL mutation name for submissions to use.',
-                'resolve' => function ($source) {
+                'resolve' => function($source) {
                     return Submission::gqlMutationNameByContext($source);
                 },
             ],
@@ -169,7 +169,7 @@ class FormInterface extends Element
                 'name' => 'submissionEndpoint',
                 'type' => Type::string(),
                 'description' => 'The form’s endpoint for sending submissions to, if using POST requests.',
-                'resolve' => function ($source) {
+                'resolve' => function($source) {
                     return UrlHelper::actionUrl('formie/submissions/submit');
                 },
             ],
@@ -177,10 +177,33 @@ class FormInterface extends Element
                 'name' => 'isAvailable',
                 'type' => Type::boolean(),
                 'description' => 'Whether the form is considered available according to user checks, scheduling and more.',
-                'resolve' => function ($source) {
+                'resolve' => function($source) {
                     return $source->isAvailable();
                 },
             ],
         ]), self::getName());
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private static function _removeTwigFromOptions(mixed $options): mixed
+    {
+        // Theme config classes support Twig, but options sent through the API come from the
+        // caller, so drop any value that would be rendered as a template.
+        if (!is_array($options)) {
+            return $options;
+        }
+
+        foreach ($options as $key => $value) {
+            if (is_string($value) && preg_match('/{[{%#]/', $value)) {
+                unset($options[$key]);
+            } elseif (is_array($value)) {
+                $options[$key] = self::_removeTwigFromOptions($value);
+            }
+        }
+
+        return $options;
     }
 }
