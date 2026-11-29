@@ -57,7 +57,7 @@ class Opayo extends Payment
     {
         return Craft::t('formie', 'Opayo');
     }
-    
+
     public static function toOpayoAmount(float $amount, string $currency): float
     {
         if (in_array(strtoupper($currency), self::ZERO_DECIMAL_CURRENCIES)) {
@@ -75,7 +75,7 @@ class Opayo extends Payment
 
         return $amount * 0.01;
     }
-    
+
 
     // Properties
     // =========================================================================
@@ -157,7 +157,7 @@ class Opayo extends Payment
         // Allow events to cancel sending
         if (!$this->beforeProcessPayment($submission)) {
             return true;
-        }        
+        }
 
         // Get the amount from the field, which handles dynamic fields
         $amount = $this->getAmount($submission);
@@ -173,8 +173,18 @@ class Opayo extends Payment
 
             // Check if we've returned from a 3DS challenge. We've already captured the payment, and recorded the successful payment.
             if ($opayo3DSComplete) {
-                // Verify that we indeed have a verified payment - just in case people are trying to send through _any_ value
-                if (Formie::$plugin->getPayments()->getPaymentByReference($opayo3DSComplete)) {
+                // Verify that we indeed have a verified payment - just in case people are trying to send through _any_ value.
+                // The 3DS callback marks it successful, and it must be this submission's payment for this field.
+                $completedPayment = is_string($opayo3DSComplete) ? Formie::$plugin->getPayments()->getPaymentByReference($opayo3DSComplete) : null;
+
+                if (
+                    $completedPayment
+                    && $completedPayment->status === PaymentModel::STATUS_SUCCESS
+                    && (int)$completedPayment->integrationId === (int)$this->id
+                    && (int)$completedPayment->fieldId === (int)$field->id
+                    && $submission->id
+                    && (int)$completedPayment->submissionId === (int)$submission->id
+                ) {
                     // We can return true here to allow the form to continue with the submission process
                     return true;
                 } else {
@@ -290,7 +300,7 @@ class Opayo extends Payment
             // Provide a client-friendly error, rather than expose the full error
             $message = (strlen($e->getMessage()) > 30) ? substr($e->getMessage(), 0, 30) . '...' : '';
             $this->addFieldError($submission, Craft::t('formie', 'A payment error has occurred “{message}”.', ['message' => $message]));
-            
+
             $payment = new PaymentModel();
             $payment->integrationId = $this->id;
             $payment->submissionId = $submission->id;
@@ -340,7 +350,7 @@ class Opayo extends Payment
 
             return $callbackResponse;
         }
-        
+
         $response = [];
         $responseData = [];
 
@@ -448,7 +458,7 @@ class Opayo extends Payment
                         }
                     }
                 }
-                
+
                 $payment->integrationId = $this->id;
                 $payment->submissionId = $submissionId;
                 $payment->fieldId = $fieldId;
@@ -757,7 +767,7 @@ class Opayo extends Payment
             $integrationField->type = IntegrationField::TYPE_STRING;
 
             $email = $this->getMappedFieldValue($billingEmail, $submission, $integrationField);
-            
+
             // Only set if we have a valid email
             if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $payload['customerEMail'] = $email;

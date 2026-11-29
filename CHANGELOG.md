@@ -10,6 +10,7 @@
 - Fixed a high-severity cross-site scripting vulnerability.
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity payment verification vulnerability with Paddle payments.
+- Fixed a high-severity payment verification vulnerability with Opayo payments.
 
 ## 3.2.0 - 2026-11-29
 
