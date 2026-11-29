@@ -45,6 +45,13 @@ use GraphQL\Type\Definition\Type;
 
 class Table extends Field
 {
+    // Constants
+    // =========================================================================
+
+    // Column types Craft's editable table renders without a raw `<textarea>`
+    private const CP_NON_TEXTAREA_COLUMN_TYPES = ['autosuggest', 'checkbox', 'color', 'date', 'email', 'heading', 'html', 'icon', 'lightswitch', 'select', 'template', 'time', 'url'];
+
+
     // Static Methods
     // =========================================================================
 
@@ -1045,7 +1052,7 @@ class Table extends Field
                 if (isset($row[$colId])) {
                     $hasErrors = $checkForErrors && !$this->_validateCellValue($col['type'], $row[$colId]);
                     $row[$colId] = [
-                        'value' => $row[$colId],
+                        'value' => $this->_getCpTextareaSafeValue($col['type'] ?? null, $row[$colId]),
                         'hasErrors' => $hasErrors,
                     ];
                 }
@@ -1403,5 +1410,16 @@ class Table extends Field
         }
 
         return $classes;
+    }
+
+    private function _getCpTextareaSafeValue(?string $type, mixed $value): mixed
+    {
+        // Craft's editable table puts text-like cells inside a raw `<textarea>`, with submitted values. The browser only
+        // leaves a textarea at its closing tag, so encode that sequence. It decodes back, so the edited value is unchanged.
+        if (!is_string($value) || in_array($type, self::CP_NON_TEXTAREA_COLUMN_TYPES, true)) {
+            return $value;
+        }
+
+        return preg_replace('/<(\/textarea)/i', '&lt;$1', $value);
     }
 }
