@@ -7,7 +7,7 @@
 - Hidden fields now only parse their own default value for variables. Submitted, populated and request-based values are used as entered.
 - The Summary field's refresh request now only returns the summary for the visitor's own in-progress submission.
 - User element integrations now only update an existing user when the submission is made by that user, or by a user with permission to edit users.
-- In-progress multi-page submissions can now only be continued from the visitor session that started them.
+- In-progress multi-page submissions can now only be continued from the visitor session that started them. When that session has expired, the form asks the visitor to start again.
 - Formie's settings, template, stencil, status, import/export, migration and integration actions now require an admin account.
 - Email notification previews and test emails now require permission to edit the form. Sent notification actions require the “View sent notifications” permission.
 - Sending notifications and running integrations for a submission from the control panel now require permission to manage that submission.
@@ -18,6 +18,7 @@
 - Fixed a high-severity object injection vulnerability.
 - Fixed multiple high-severity authorization vulnerabilities.
 - Fixed a moderate-severity authorization vulnerability. (GHSA-q6g7-g2wg-h43h)
+- Fixed an error with variable tag rich text nodes in some instances.
 
 ## 1.6.47 - 2024-11-15
 

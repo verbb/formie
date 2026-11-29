@@ -58,6 +58,7 @@ class SubmissionsController extends Controller
     // =========================================================================
 
     private $_namespace = 'fields';
+    private $_sessionExpired = false;
 
 
     // Public Methods
@@ -437,6 +438,10 @@ class SubmissionsController extends Controller
 
         // Get the submission, or create a new one
         $submission = $this->_populateSubmission($form);
+
+        if ($this->_sessionExpired) {
+            return $this->_returnSessionExpiredResponse($form, $submission);
+        }
 
         // Check for the next page - if there is one
         $nextPage = $form->getNextPage(null, $submission);
@@ -1082,6 +1087,38 @@ class SubmissionsController extends Controller
      * @inheritDoc
      */
     /**
+     * Sends the visitor back to the first page with the form's usual error handling, when the submission
+     * they were continuing isn't in their session any more.
+     */
+    private function _returnSessionExpiredResponse($form, $submission)
+    {
+        $request = Craft::$app->getRequest();
+        $message = Craft::t('formie', 'Your session has expired. Please start the form again.');
+
+        $form->resetCurrentSubmission();
+
+        $firstPage = $form->getPages()[0] ?? null;
+
+        if ($request->getAcceptsJson()) {
+            return $this->_returnJsonResponse(false, $submission, $form, $firstPage, [
+                'errors' => ['form' => [$message]],
+                'pageFieldErrors' => [],
+                'errorMessage' => $message,
+            ]);
+        }
+
+        Formie::$plugin->getService()->setError($form->id, $message);
+
+        Craft::$app->getUrlManager()->setRouteParams([
+            'form' => $form,
+            'submission' => $submission,
+            'errors' => [],
+        ]);
+
+        return null;
+    }
+
+    /**
      * Sending notifications and running integrations from the control panel needs permission to manage
      * the submission, so front-end users can't trigger them.
      */
@@ -1124,9 +1161,23 @@ class SubmissionsController extends Controller
             }
 
             // Public submissions can only continue the in-progress submission held in the visitor's own
-            // session for this form. Submission IDs are sequential, so the ID alone proves nothing.
+            // session for this form. Submission IDs are sequential, so the ID alone proves nothing. When it
+            // isn't theirs (usually an expired session), never load it and start a new submission instead.
             if ($isPublicSubmission && !$form->isSessionSubmission($submission)) {
-                throw new ForbiddenHttpException('User is not permitted to perform this action');
+                $session = Craft::$app->getSession();
+                $staleKey = 'formie:' . $form->id . ':staleSubmissionId';
+
+                // Ask the visitor to start again once. Ajax forms keep posting the old ID after an error,
+                // so the next request with it carries on as a new submission rather than repeating this.
+                if ((int)$session->get($staleKey) === (int)$submissionId) {
+                    $session->remove($staleKey);
+                } else {
+                    $session->set($staleKey, (int)$submissionId);
+
+                    $this->_sessionExpired = true;
+                }
+
+                $submission = new Submission();
             }
         } else {
             $submission = new Submission();

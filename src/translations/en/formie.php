@@ -557,6 +557,7 @@ return [
     'Some submissions restored.' => 'Some submissions restored.',
     'Submissions not restored.' => 'Submissions not restored.',
     'You must be logged in to submit this form.' => 'You must be logged in to submit this form.',
+    'Your session has expired. Please start the form again.' => 'Your session has expired. Please start the form again.',
     'Form' => 'Form',
     'Sent Notification' => 'Sent Notification',
     'Are you sure you want to delete the selected sent notification?' => 'Are you sure you want to delete the selected sent notification?',
