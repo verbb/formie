@@ -1252,11 +1252,19 @@ class Stripe extends Payment
 
         // Slow payment methods (SEPA Direct Debit, Bacs, ACH) leave a subscription incomplete while its first
         // payment clears. Stripe activates it once that payment succeeds, so accept it while it's processing.
+        // Stripe can also still report it incomplete just after the first payment succeeds, before activating it.
         $latestInvoice = $this->getStripe()->subscriptions->retrieve($stripeSubscription->id, [
             'expand' => ['latest_invoice.payment_intent'],
         ])->latest_invoice ?? null;
 
-        return ($latestInvoice->payment_intent->status ?? null) === self::STRIPE_PAYMENT_INTENT_STATUS_PROCESSING;
+        if (($latestInvoice->status ?? null) === 'paid') {
+            return true;
+        }
+
+        return in_array($latestInvoice->payment_intent->status ?? null, [
+            self::STRIPE_PAYMENT_INTENT_STATUS_PROCESSING,
+            PaymentIntent::STATUS_SUCCEEDED,
+        ], true);
     }
 
     private function _isRecordForSubmission(PaymentModel|Subscription $record, Submission $submission): bool
