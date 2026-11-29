@@ -18,7 +18,6 @@
 - Fixed a critical-severity information disclosure vulnerability.
 - Fixed a high-severity object injection vulnerability.
 - Fixed multiple high-severity authorization vulnerabilities.
-- Fixed an error with variable tag rich text nodes in some instances.
 
 ## 1.6.47 - 2024-11-15
 

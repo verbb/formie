@@ -10,11 +10,7 @@ class VariableNode extends Node
 
     public function matching()
     {
-        if (isset($this->node->type)) {
-            return $this->node->type === 'variableTag';
-        }
-
-        return false;
+        return $this->node->type === 'variableTag';
     }
 
     public function text()
