@@ -6,7 +6,6 @@
 - Request query parameters added to form redirect URLs are now always appended as plain values.
 - Hidden fields now only parse their own default value for variables. Submitted, populated and request-based values are used as entered.
 - The Summary field's refresh request now only returns the summary for the visitor's own in-progress submission.
-- User element integrations now only update an existing user when the submission is made by that user, or by a user with permission to edit users. Let the queue finish before updating, as integrations queued by the previous version can't update existing users.
 - In-progress multi-page submissions can now only be continued from the visitor session that started them. When that session has expired, the form asks the visitor to start again. Headless setups that post multi-page forms to `formie/submissions/submit` need to keep Craft's session cookie between pages.
 - File Upload fields on the front end now ignore asset IDs that aren't already saved on the submission. Custom templates that attach existing assets by ID no longer do so.
 - Formie's settings, template, stencil, status, import/export, migration and integration actions now require an admin account.

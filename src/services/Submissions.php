@@ -233,13 +233,9 @@ class Submissions extends Component
             $integration->ipAddress = Craft::$app->getRequest()->getUserIP();
 
             if ($settings->useQueueForIntegrations) {
-                // Record who made the submission, so integrations can check it once there's no session
-                $actorId = Craft::$app->getRequest()->getIsConsoleRequest() ? null : Craft::$app->getUser()->getId();
-
                 Craft::$app->getQueue()->push(new TriggerIntegration([
                     'submissionId' => $submission->id,
                     'integration' => $integration,
-                    'actorId' => $actorId,
                 ]));
             } else {
                 $this->sendIntegrationPayload($integration, $submission);
