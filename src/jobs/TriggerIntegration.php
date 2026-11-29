@@ -20,7 +20,6 @@ class TriggerIntegration extends BaseJob
     public ?int $submissionId = null;
     public mixed $payload = null;
     public ?Integration $integration = null;
-    public ?int $actorId = null;
 
 
     // Public Methods
