@@ -5,7 +5,7 @@
 ### Changed
 - User element integrations set to update existing users now only update an account when the submission is made by that user, or by a user with permission to edit users. Other submissions that match an existing account no longer change it, and the integration logs an error instead.
 - Paddle payments are now confirmed with Paddle before the submission completes. A transaction must be paid in the field’s currency and cover the field’s amount.
-- Stripe subscriptions now only complete a submission once Stripe reports them as active or trialing. A subscription still waiting on a slow payment method, such as SEPA Direct Debit, shows a payment error instead.
+- Stripe subscriptions now only complete a submission once Stripe reports them as active or trialing, or while the first payment from a slow payment method such as SEPA Direct Debit, Bacs or ACH is still processing.
 - PayPal payments now check the authorized amount and currency against the field before capturing. PayPal captures held as pending are recorded as processing instead of successful.
 - Payments that take their amount from a Calculations field now work out the total on the server, and refuse the payment when the posted total doesn’t match. Totals changed in the browser, such as in `beforeEvaluate` or `afterEvaluate` events, are now refused.
 - The GraphQL `templateHtml` field now ignores values in its `options` argument that contain Twig.
