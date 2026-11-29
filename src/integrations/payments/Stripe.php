@@ -469,13 +469,16 @@ class Stripe extends Payment
             // 3DS verification, or redirect to an off-site payment method.
             $response = $this->getStripe()->paymentIntents->create($event->payload);
 
-            // Save a pending payment before we head back to the front-end
+            // Save a pending payment before we head back to the front-end. Record what the Payment Intent was created for,
+            // so amounts or currencies changed in the `modifySinglePayload` event still match when it's confirmed.
+            $intentCurrency = (string)$response->currency;
+
             $payment = new PaymentModel();
             $payment->integrationId = $this->id;
             $payment->submissionId = $submission->id;
             $payment->fieldId = $field->id;
-            $payment->amount = self::fromStripeAmount($amount, $currency);
-            $payment->currency = $currency;
+            $payment->amount = self::fromStripeAmount((float)$response->amount, $intentCurrency);
+            $payment->currency = strcasecmp($intentCurrency, (string)$currency) === 0 ? $currency : strtoupper($intentCurrency);
             $payment->status = PaymentModel::STATUS_PENDING;
             $payment->reference = $response->id;
             $payment->response = $response->toArray();
