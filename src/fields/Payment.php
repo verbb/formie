@@ -216,7 +216,8 @@ class Payment extends Field
     {
         $integration = $this->_getPaymentIntegrationByHandle($handle);
 
-        if (!$integration || !method_exists($integration, $schemaGroup)) {
+        // The builder names the schema group, so only the integration's form builder schema methods can be called.
+        if (!$integration || !preg_match('/\AdefineFormBuilder[A-Za-z]*Schema\z/', $schemaGroup) || !method_exists($integration, $schemaGroup)) {
             return [];
         }
 

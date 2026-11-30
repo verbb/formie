@@ -212,3 +212,47 @@ it('builds option source fields from settings only, without behaviours or handle
     'resolve-option-source',
     'detach-option-source',
 ])->group('security');
+
+it('only returns form builder schemas from the payment provider schema endpoint', function (): void {
+    $viewer = fieldHelperViewer('payment-schema-viewer');
+    $marker = 'sk_test_schema_' . bin2hex(random_bytes(6));
+    $integration = new \verbb\formie\integrations\payments\Stripe([
+        'name' => 'Schema Stripe',
+        'handle' => 'schemaStripe' . bin2hex(random_bytes(6)),
+        'publishableKey' => 'pk_test_schema',
+        'secretKey' => $marker,
+        'webhookSecretKey' => $marker,
+    ]);
+    expect(Formie::$plugin->getIntegrations()->saveIntegration($integration, false))->toBeTrue();
+    (new ReflectionProperty(\verbb\formie\fields\Payment::class, '_paymentIntegrationsCache'))->setValue(null, null);
+
+    $schemaFor = fn(string $schemaGroup) => WebRequestTestHelper::withWebRequestContext(function ($request) use ($viewer, $integration, $schemaGroup) {
+        $request->setIsCpRequest(true);
+        Craft::$app->getUser()->setIdentity(User::find()->id($viewer->id)->status(null)->one());
+        $request->setBodyParams([
+            $request->csrfParam => $request->getCsrfToken(),
+            'fieldType' => \verbb\formie\fields\Payment::class,
+            'providerHandle' => $integration->handle,
+            'schemaGroup' => $schemaGroup,
+        ]);
+
+        return (new FieldsController('formie-fields-security', Formie::$plugin))->runAction('get-payment-provider-settings-schema')->data;
+    }, [
+        'method' => 'POST',
+        'headers' => ['Accept' => 'application/json'],
+    ]);
+
+    try {
+        expect($schemaFor('defineFormBuilderGeneralSchema')['schema'])->not->toBeEmpty();
+
+        foreach (['getSettings', 'toArray', 'getAttributes'] as $schemaGroup) {
+            $data = $schemaFor($schemaGroup);
+
+            expect($data['schema'])->toBe([])
+                ->and(json_encode($data))->not->toContain($marker);
+        }
+    } finally {
+        Formie::$plugin->getIntegrations()->deleteIntegration($integration);
+        (new ReflectionProperty(\verbb\formie\fields\Payment::class, '_paymentIntegrationsCache'))->setValue(null, null);
+    }
+})->group('security');
