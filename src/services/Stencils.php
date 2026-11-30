@@ -451,6 +451,8 @@ class Stencils extends Component
                 if ($template) {
                     $stencilRecord->templateId = $template->id;
                 }
+            } else {
+                $stencilRecord->templateId = null;
             }
 
             if ($wasTrashed = (bool)$stencilRecord->dateDeleted) {

@@ -161,10 +161,9 @@ class StencilsController extends Controller
             }
         }
 
-        if ($templateId = $request->getParam('templateId')) {
-            $template = Formie::$plugin->getFormTemplates()->getTemplateById($templateId);
-            $stencil->setTemplate($template);
-        }
+        $templateId = $request->getParam('templateId', $stencil->templateId);
+        $template = $templateId ? Formie::$plugin->getFormTemplates()->getTemplateById($templateId) : null;
+        $stencil->setTemplate($template);
 
         if ($statusId = $request->getParam('defaultStatusId')) {
             $status = Formie::$plugin->getSubmissionStatuses()->getStatusById($statusId);
