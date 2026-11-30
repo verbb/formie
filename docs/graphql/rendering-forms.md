@@ -104,7 +104,9 @@ query FormieSessionTokens($handle: String!, $siteId: Int, $locale: String) {
 }
 ```
 
-The `csrf` object gives you the hidden input name and value for Craft’s CSRF protection. The same `tokens` payload also includes the request and render tokens that Formie uses for duplicate-submit protection, progression, and refresh flows.
+The `csrf` object gives you the hidden input name and value for Craft’s CSRF protection. The same `tokens` payload also includes the request and render tokens that Formie uses for duplicate-submit protection, progression, and refresh flows, the `uploadCreate` token for staging file uploads, and any captcha data keyed by captcha handle.
+
+`tokens` and `continuation` use Formie’s `Array` scalar, which holds any JSON value. Despite the name, it returns these values as JSON objects, and there are no subfields to select, so query the field on its own and read the keys you need from the response.
 
 If you are using `formieHtmlForm` instead, Formie renders the normal hidden inputs into the returned HTML for you, so you usually do not need to fetch the CSRF token separately.
 

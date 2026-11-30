@@ -179,6 +179,28 @@ it('saves and returns documented typed mutations', function (): void {
     });
 });
 
+it('accepts the documented Array scalar for generic submission values', function (): void {
+    $form = graphqlTypeNamesForm();
+    $handle = $form->handle;
+
+    withGraphqlTypeNamesSchema($form, function (callable $query) use ($form, $handle): void {
+        $scalar = $query('{ __type(name: "Array") { name kind } }');
+        $saved = $query(
+            "mutation Save(\$formHandle: String!, \$fields: Array) {
+                saveSubmission(formHandle: \$formHandle, fields: \$fields) {
+                    ... on {$handle}_Submission { details { lastName } }
+                }
+            }",
+            ['formHandle' => $form->handle, 'fields' => ['details' => ['lastName' => 'Jones']]],
+        );
+
+        expect($scalar['errors'] ?? [])->toBe([])
+            ->and($scalar['data']['__type'])->toBe(['name' => 'Array', 'kind' => 'SCALAR'])
+            ->and(array_column($saved['errors'] ?? [], 'message'))->toBe([])
+            ->and($saved['data']['saveSubmission'])->toBe(['details' => ['lastName' => 'Jones']]);
+    });
+});
+
 it('keeps same-named nested fields apart under different parents', function (): void {
     $form = graphqlTypeNamesForm();
     $handle = $form->handle;

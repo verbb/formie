@@ -321,7 +321,7 @@ For full front-end package flows, use the package docs linked from [Frontend Ass
 Use `saveSubmission` when your client should not depend on form-specific mutation names. Pass the form handle and a `fields` map keyed by field handle.
 
 ```graphql
-mutation SaveSubmission($formHandle: String!, $fields: ArrayType) {
+mutation SaveSubmission($formHandle: String!, $fields: Array) {
     saveSubmission(formHandle: $formHandle, fields: $fields) {
         id
         title
@@ -347,8 +347,8 @@ mutation SaveSubmission($formHandle: String!, $fields: ArrayType) {
 Argument | Type | Description
 --- | --- | ---
 `formHandle` | `String!` | The form handle.
-`fields` | `ArrayType` | Field values keyed by field handle. Accepts the same shapes as the per-form mutation arguments.
-`captchas` | `ArrayType` | Captcha payloads keyed by captcha GraphQL handle. Each value uses the same `{ name, value }` shape as `FormieCaptchaInput`.
+`fields` | `Array` | Field values keyed by field handle. Accepts the same shapes as the per-form mutation arguments.
+`captchas` | `Array` | Captcha payloads keyed by captcha GraphQL handle. Each value uses the same `{ name, value }` shape as `FormieCaptchaInput`.
 `id` | `ID` | Set when updating an existing submission.
 `uid` | `String` | Set the submission UID.
 `enabled` | `Boolean` | Whether the submission should be enabled.
