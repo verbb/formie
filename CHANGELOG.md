@@ -23,6 +23,7 @@
 - Fixed a high-severity payment verification vulnerability with Calculations field payment amounts.
 - Fixed a high-severity template injection vulnerability with GraphQL.
 - Fixed a high-severity privilege escalation vulnerability.
+- Fixed an error when rendering a form with a Table field that has a default value in a Date or Time column. ([#3168](https://github.com/verbb/formie/issues/3168))
 
 ## 3.2.0 - 2026-11-29
 

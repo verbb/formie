@@ -36,6 +36,7 @@ use craft\validators\UrlValidator;
 use craft\web\assets\timepicker\TimepickerAsset;
 
 use DateTime;
+use DateTimeZone;
 
 use GraphQL\Type\Definition\InputObjectType;
 use GraphQL\Type\Definition\Type;
@@ -1146,7 +1147,19 @@ class Table extends Field
                 // no break
             case 'date':
             case 'time':
-                return DateTimeHelper::toDateTime($value, false, false) ?: null;
+                $value = DateTimeHelper::toDateTime($value, false, false) ?: null;
+
+                // Date and time defaults are saved as ISO 8601 in the system time zone, so they read back with a bare
+                // offset such as `+11:00` for a time zone, which ICU can't format. Read them in UTC, the same as a saved
+                // submission's cells. Craft parses a date-only default as midnight UTC, so a date keeps that moment,
+                // while a time default was entered in the system time zone, so it keeps its clock time.
+                if ($value && preg_match('/^[+-]\d{2}:\d{2}$/', $value->getTimezone()->getName())) {
+                    $utc = new DateTimeZone('UTC');
+
+                    return $type === 'date' ? $value->setTimezone($utc) : new DateTime($value->format('Y-m-d H:i:s'), $utc);
+                }
+
+                return $value;
         }
 
         return $value;
