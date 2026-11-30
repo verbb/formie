@@ -32,6 +32,30 @@ class FormMcpAdapter extends BaseElementAdapter
         return Form::class;
     }
 
+    /**
+     * Returns the attributes MCP shows for a form, wherever Craft serializes one. Craft's default is every
+     * attribute, which includes the form's settings and integration configuration.
+     */
+    public static function data(Form $form, bool $public = false): array
+    {
+        $data = [
+            'type' => Form::class,
+            ...$form->toArray(['id', 'uid', 'title', 'handle']),
+            'status' => $form->getStatus(),
+        ];
+
+        if ($public) {
+            return $data;
+        }
+
+        return [
+            ...$data,
+            ...$form->toArray(['siteId', 'groupId', 'dateCreated', 'dateUpdated']),
+            'formStatus' => $form->getFormStatusModel()?->handle,
+            'groupHandle' => $form->getGroup()?->handle,
+        ];
+    }
+
 
     // Public Methods
     // =========================================================================
@@ -57,13 +81,7 @@ class FormMcpAdapter extends BaseElementAdapter
     public function serialize(ElementInterface $element, ?array $fields = null, bool $summary = false): array
     {
         /* @var Form $element */
-        $data = [
-            'type' => Form::class,
-            ...$element->toArray(['id', 'uid', 'title', 'handle', 'siteId', 'groupId', 'dateCreated', 'dateUpdated']),
-            'status' => $element->getStatus(),
-            'formStatus' => $element->getFormStatusModel()?->handle,
-            'groupHandle' => $element->getGroup()?->handle,
-        ];
+        $data = self::data($element);
 
         if (!$summary) {
             $data['formFields'] = McpHelper::describeFields($element->getFields());

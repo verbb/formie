@@ -5,8 +5,13 @@ use verbb\formie\Formie;
 use verbb\formie\base\Field;
 use verbb\formie\base\ParentFieldInterface;
 use verbb\formie\elements\Form;
+use verbb\formie\elements\SentNotification;
+use verbb\formie\elements\Submission;
+use verbb\formie\integrations\mcp\FormMcpAdapter;
+use verbb\formie\integrations\mcp\SubmissionMcpAdapter;
 
 use Craft;
+use craft\base\ElementInterface;
 use craft\elements\User;
 
 /**
@@ -23,6 +28,56 @@ class McpHelper
     public static function isMcpRequest(): bool
     {
         return Craft::$app->controller?->getUniqueId() === 'mcp';
+    }
+
+    /**
+     * Replaces Craft's MCP serialization of a Formie element, which is every attribute it has, with the shape
+     * Formie's adapters return. This covers Craft's own `search_query` and nested elements as well as the
+     * `elements_*` tools, and keeps only the custom field values Craft or the adapter already added.
+     */
+    public static function serializedData(ElementInterface $element, array $serializedData, bool $public): ?array
+    {
+        if ($element instanceof Submission) {
+            $handles = $public ? [] : SubmissionMcpAdapter::fieldHandles($element);
+
+            return [...SubmissionMcpAdapter::data($element, $public), ...array_intersect_key($serializedData, array_flip($handles))];
+        }
+
+        if ($element instanceof Form) {
+            // Form templates can give forms Craft custom fields, which Craft has already filtered for the reader.
+            $handles = array_map(static fn($field) => $field->handle, $element->getFieldLayout()?->getCustomFields() ?? []);
+
+            if (!$public) {
+                $handles[] = 'formFields';
+            }
+
+            return [...FormMcpAdapter::data($element, $public), ...array_intersect_key($serializedData, array_flip($handles))];
+        }
+
+        if ($element instanceof SentNotification) {
+            return self::sentNotificationData($element, $public);
+        }
+
+        return null;
+    }
+
+    /**
+     * Returns the attributes MCP shows for a sent notification. Its delivery info (the submitter's IP address and
+     * user agent, and the mail server's host and username) and the duplicate HTML body are left out.
+     */
+    public static function sentNotificationData(SentNotification $notification, bool $public = false): array
+    {
+        if ($public) {
+            return ['type' => SentNotification::class, 'id' => $notification->id];
+        }
+
+        return [
+            'type' => SentNotification::class,
+            ...$notification->toArray([
+                'id', 'uid', 'title', 'formId', 'submissionId', 'notificationId', 'subject', 'to', 'cc', 'bcc', 'replyTo',
+                'replyToName', 'from', 'fromName', 'sender', 'body', 'success', 'message', 'dateCreated',
+            ]),
+        ];
     }
 
     /**

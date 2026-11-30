@@ -41,6 +41,41 @@ class SubmissionMcpAdapter extends BaseElementAdapter
         return Submission::class;
     }
 
+    /**
+     * Returns the attributes MCP shows for a submission, wherever Craft serializes one. Craft's default is every
+     * attribute, which includes the submission's metadata (such as tracking cookies) and its form snapshot.
+     */
+    public static function data(Submission $submission, bool $public = false): array
+    {
+        // Submissions are never public content, even if an admin adds them to Craft's public server.
+        if ($public) {
+            return ['type' => Submission::class, 'id' => $submission->id];
+        }
+
+        return [
+            'type' => Submission::class,
+            ...$submission->toArray(['id', 'uid', 'title', 'siteId', 'formId', 'statusId', 'userId', 'isIncomplete', 'isSpam', 'spamReason', 'spamClass', 'ipAddress', 'dateCreated', 'dateUpdated', 'dateDeleted']),
+            'formHandle' => $submission->getFormHandle(),
+            'status' => $submission->getStatus(),
+        ];
+    }
+
+    /**
+     * Returns the handles of the submission's own field values, which MCP output keeps alongside its attributes.
+     */
+    public static function fieldHandles(Submission $submission): array
+    {
+        $handles = [];
+
+        foreach ($submission->getFields() as $field) {
+            if ($field instanceof Field && !$field->getIsCosmetic()) {
+                $handles[] = $field->handle;
+            }
+        }
+
+        return $handles;
+    }
+
 
     // Public Methods
     // =========================================================================
@@ -66,14 +101,7 @@ class SubmissionMcpAdapter extends BaseElementAdapter
     public function serialize(ElementInterface $element, ?array $fields = null, bool $summary = false): array
     {
         /* @var Submission $element */
-        $data = [
-            'type' => Submission::class,
-            ...$element->toArray(['id', 'uid', 'title', 'siteId', 'formId', 'statusId', 'userId', 'isIncomplete', 'isSpam', 'spamReason', 'spamClass', 'ipAddress', 'dateCreated', 'dateUpdated', 'dateDeleted']),
-            'formHandle' => $element->getFormHandle(),
-            'status' => $element->getStatus(),
-        ];
-
-        $data += $this->_fieldValues($element, $fields);
+        $data = self::data($element) + $this->_fieldValues($element, $fields);
 
         // Formie fields aren't Craft custom fields, so Craft's serializer only adds its event and null filtering.
         return $this->elementSerializer->serialize($element, data: $data, fields: [], filterNulls: false);

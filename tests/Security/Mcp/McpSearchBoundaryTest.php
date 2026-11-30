@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 use craft\elements\User;
 use craft\mcp\capabilities\Search;
+use craft\helpers\Db;
+use craft\helpers\Json;
 use craft\mcp\elements\ElementAdapterRegistry;
+use craft\mcp\serializers\ElementSerializer;
 use Tests\Support\McpTestHelper as Mcp;
 use verbb\formie\elements\Form;
 use verbb\formie\elements\SentNotification;
 use verbb\formie\elements\Submission;
+use verbb\formie\helpers\Table;
 use verbb\formie\services\Permissions;
 
 uses()->group('mcp', 'security');
@@ -37,7 +41,11 @@ function mcpSearchFixture(): array
 
         // Three of each, so a one-item page would report more results.
         for ($i = 0; $i < 3; $i++) {
-            formie()->submission($form)->with(['answer' => "{$marker} {$key} {$i}"])->save();
+            $submission = formie()->submission($form)->with(['answer' => "{$marker} {$key} {$i}"])->save();
+            Db::update(Table::FORMIE_SUBMISSIONS, ['metadata' => Json::encode([
+                'userAgent' => 'ProbeAgent/1.0',
+                'trackingCookies' => ['hubspotutk' => 'probe-hubspot-cookie'],
+            ])], ['id' => $submission->id]);
 
             $notification = new SentNotification([
                 'title' => "{$marker} {$key} {$i}",
@@ -47,6 +55,7 @@ function mcpSearchFixture(): array
                 'body' => 'Body',
                 'htmlBody' => '<p>Body</p>',
                 'success' => true,
+                'info' => ['ipAddress' => '203.0.113.9', 'host' => 'smtp.example.test', 'username' => 'mailer'],
             ]);
             expect(Craft::$app->getElements()->saveElement($notification))->toBeTrue();
         }
@@ -116,3 +125,39 @@ it('leaves Formie queries outside MCP requests unscoped', function(): void {
         Craft::$app->getUser()->setIdentity(null);
     }
 });
+
+it('serializes Formie elements in Craft’s MCP search as the adapters do', function(string $type, array $hidden, array $shown, bool $stdio): void {
+    [$marker, $forms, $user] = mcpSearchFixture();
+
+    $results = Mcp::as($user, fn() => Mcp::get(Search::class)->query(Mcp::context('search_query'), $marker, [$type], ['limit' => 10])->structuredContent['results'], $stdio);
+
+    expect($results)->not->toBeEmpty();
+
+    expect(json_encode($results))->not->toContain('probe-hubspot-cookie')
+        ->not->toContain('ProbeAgent')
+        ->not->toContain('smtp.example.test');
+
+    foreach ($results as $result) {
+        expect($result['element'])->not->toHaveKeys($hidden)
+            ->toHaveKeys(['type', 'id', ...$shown]);
+    }
+})->with([
+    'submissions' => [Submission::class, ['metadata', 'snapshot', 'stateVersion', 'fieldContent'], ['formId', 'formHandle', 'isSpam']],
+    'sent notifications' => [SentNotification::class, ['info', 'htmlBody'], ['formId', 'subject', 'to', 'success']],
+    'forms' => [Form::class, ['settings', 'dataRetention', 'createdById'], ['handle', 'groupHandle']],
+])->with([
+    'http' => false,
+    'stdio' => true,
+]);
+
+it('shows only an ID for submissions and sent notifications on Craft’s public MCP server', function(): void {
+    [$marker, $forms] = mcpSearchFixture();
+    $serializer = Mcp::get(ElementSerializer::class);
+    $submission = Submission::find()->formId($forms['allowed']->id)->one();
+    $notification = SentNotification::find()->formId($forms['allowed']->id)->one();
+
+    expect($serializer->serialize($submission, public: true))->toBe(['type' => Submission::class, 'id' => $submission->id])
+        ->and($serializer->serialize($notification, public: true))->toBe(['type' => SentNotification::class, 'id' => $notification->id])
+        ->and(array_keys($serializer->serialize($forms['allowed'], public: true)))->toEqualCanonicalizing(['type', 'id', 'uid', 'title', 'handle', 'status']);
+});
+

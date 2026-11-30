@@ -8,6 +8,7 @@
 
 ### Fixed
 - Fixed a low-severity information disclosure vulnerability.
+- Fixed a low-severity information disclosure vulnerability.
 
 ## 4.2.1 - 2026-12-01
 

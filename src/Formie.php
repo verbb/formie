@@ -83,6 +83,7 @@ use craft\fields\Link;
 use craft\helpers\Cp;
 use craft\helpers\UrlHelper;
 use craft\mcp\elements\ElementAdapterRegistry;
+use craft\mcp\events\ElementSerializing;
 use craft\mcp\serializers\ElementSerializer;
 use craft\queue\Queue;
 use craft\services\Dashboard;
@@ -308,6 +309,16 @@ class Formie extends Plugin
 
         Event::on(Mcp::class, Mcp::EVENT_REGISTER_CAPABILITY_TYPES, function(RegisterComponentTypesEvent $event) {
             $event->types[] = FormieMcpTools::class;
+        });
+
+        // Craft serializes elements as every attribute they have, including in its own `search_query` tool,
+        // so Formie elements get the same shape as the adapters return wherever MCP serializes them.
+        Event::on(ElementSerializer::class, ElementSerializer::EVENT_SERIALIZING, function(ElementSerializing $event) {
+            $data = McpHelper::serializedData($event->element, $event->serializedData, $event->public);
+
+            if ($data !== null) {
+                $event->serializedData = $data;
+            }
         });
 
         // Craft's `elements_restore` tool bypasses the adapter, so keep forms read-only over MCP here.
