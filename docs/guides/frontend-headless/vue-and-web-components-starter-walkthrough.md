@@ -68,6 +68,7 @@ Use `<FormieClientForm />` when you want Vue components for each field:
 
 ```vue
 <script setup>
+import { h } from 'vue';
 import { FormieClientForm } from '@verbb/formie-vue';
 </script>
 
@@ -77,10 +78,10 @@ import { FormieClientForm } from '@verbb/formie-vue';
         endpoint="https://your-craft-site.test/api"
         form-handle="contactForm"
         :components="{
-            Field({ field, children, errors }) {
+            Field({ field, errors }, { slots }) {
                 return h('div', { class: 'field' }, [
                     h('label', field.label),
-                    children,
+                    slots.default?.(),
                     ...errors.map((e) => h('p', { class: 'error' }, e)),
                 ]);
             },
