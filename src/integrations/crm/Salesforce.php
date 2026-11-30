@@ -698,7 +698,7 @@ class Salesforce extends Crm implements OAuthProviderInterface
                                 ];
 
                                 foreach ($leadPayload as $key => $item) {
-                                    $taskPayload['Description'] .= $key . ': ' . $item . "\n";
+                                    $taskPayload['Description'] .= $key . ': ' . $this->_taskDescriptionValue($item) . "\n";
                                 }
 
                                 try {
@@ -1408,6 +1408,20 @@ class Salesforce extends Crm implements OAuthProviderInterface
         }
 
         return $payload;
+    }
+
+    private function _taskDescriptionValue(mixed $value): string
+    {
+        if (is_scalar($value) || $value === null) {
+            return (string)$value;
+        }
+
+        // An email owner from `_prepPayload()` is a User lookup, so show the email instead of the lookup structure
+        if (is_array($value) && is_scalar($value['Email'] ?? null)) {
+            return (string)$value['Email'];
+        }
+
+        return Json::encode($value);
     }
 
     private function _getAssetsForSubmission(Submission $submission): array

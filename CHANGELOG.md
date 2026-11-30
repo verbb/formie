@@ -12,6 +12,7 @@
 - Fixed integration and email notification failure alerts not escaping HTML in their error details on Craft 5.12.3 and earlier.
 - Fixed resending a sent notification losing its Reply-To address and name.
 - Fixed stencils keeping their previous custom form template after selecting **Default Formie Template**.
+- Fixed Salesforce integrations failing to send, or adding “Owner: Array” to the Task’s description, when a duplicate lead creates a Task and the lead’s **Owner** is mapped to an email address.
 
 ## 4.2.1 - 2026-12-01
 
