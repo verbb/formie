@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.2.1 - 2026-12-01
 
 ### Fixed
 - Fixed a high-severity cross-site scripting vulnerability.
