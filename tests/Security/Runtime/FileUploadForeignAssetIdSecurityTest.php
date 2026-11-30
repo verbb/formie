@@ -66,3 +66,16 @@ it('refuses a posted foreign asset ID in a Group field', function (): void {
         ->and(foreignAssetIdErrors($result))->toContain('A valid upload attachment capability is required.')
         ->and($result->command->submission->getFieldValue('extra.attachment')->ids())->toBe([]);
 });
+
+it('only reads whole-number asset IDs from a posted value', function (): void {
+    $form = foreignAssetIdForm();
+    $filename = 'private-range-' . uniqid() . '.png';
+    UploadTestHelper::seedAsset($filename, 'private', UploadTestHelper::ensureUploadVolume());
+
+    foreach ([['>= 1'], ['not 0'], ['and', '>= 1'], ['*']] as $posted) {
+        $result = foreignAssetIdSubmit($form, ['document' => $posted]);
+
+        expect(foreignAssetIdErrors($result))->not->toContain($filename)
+            ->and($result->command->submission->getFieldValue('document')->ids())->toBe([]);
+    }
+});

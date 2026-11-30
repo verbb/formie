@@ -19,6 +19,7 @@ use verbb\formie\models\SubmissionUploadClaim;
 use verbb\formie\records\Submission as SubmissionRecord;
 
 use Craft;
+use craft\base\ElementInterface;
 use craft\db\Query;
 use craft\db\Table as CraftTable;
 use craft\elements\Asset;
@@ -612,6 +613,15 @@ class FileUploads extends Component
 
             if (!$field || !$value instanceof AssetQuery || !is_array($value->id)) {
                 continue;
+            }
+
+            // Posted values only name assets, and Craft's ID criterion also reads strings as search operators.
+            $postedIds = array_values(array_filter($value->id, static fn($id) => $id instanceof ElementInterface
+                || (is_int($id) && $id > 0)
+                || (is_string($id) && ctype_digit($id) && (int)$id > 0)));
+
+            if ($postedIds !== $value->id) {
+                $value->id($postedIds ?: false);
             }
 
             // Assets that don't exist are ignored when binding, so only existing ones are checked.
