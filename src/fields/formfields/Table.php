@@ -29,6 +29,9 @@ use GraphQL\Type\Definition\Type;
 use yii\db\Schema;
 use yii\validators\EmailValidator;
 
+use DateTime;
+use DateTimeZone;
+
 class Table extends CraftTable implements FormFieldInterface
 {
     // Traits
@@ -138,6 +141,7 @@ class Table extends CraftTable implements FormFieldInterface
                 $column['heading'] = Craft::t('formie', $column['heading']);
             }
         }
+
         unset($column);
 
         if (!is_array($value)) {
@@ -146,6 +150,7 @@ class Table extends CraftTable implements FormFieldInterface
 
         // Explicitly set each cell value to an array with a 'value' key
         $checkForErrors = $element && $element->hasErrors($this->handle);
+
         foreach ($value as &$row) {
             foreach ($this->columns as $colId => $col) {
                 if (isset($row[$colId])) {
@@ -157,6 +162,7 @@ class Table extends CraftTable implements FormFieldInterface
                 }
             }
         }
+
         unset($row);
 
         // Make sure the value contains at least the minimum number of rows
@@ -614,6 +620,7 @@ class Table extends CraftTable implements FormFieldInterface
     {
         $rules = parent::defineRules();
         $rules[] = [['minRows', 'maxRows'], 'integer', 'min' => 0];
+
         return $rules;
     }
 
@@ -747,7 +754,7 @@ class Table extends CraftTable implements FormFieldInterface
 
         if (is_string($value) && !empty($value)) {
             $value = Json::decodeIfJson($value);
-        } else if ($value === null && $this->isFresh($element)) {
+        } elseif ($value === null && $this->isFresh($element)) {
             $value = $defaults;
         }
 
@@ -764,7 +771,7 @@ class Table extends CraftTable implements FormFieldInterface
 
             if ($valueRows < $totalRows) {
                 $value = array_pad($value, $totalRows, []);
-            } else if ($valueRows > $totalRows) {
+            } elseif ($valueRows > $totalRows) {
                 array_splice($value, $totalRows);
             }
         }
@@ -778,9 +785,9 @@ class Table extends CraftTable implements FormFieldInterface
             foreach ($this->columns as $colId => $col) {
                 if ($col['type'] === 'heading') {
                     $cellValue = $defaults[$rowIndex][$colId] ?? '';
-                } else if (array_key_exists($colId, $row)) {
+                } elseif (array_key_exists($colId, $row)) {
                     $cellValue = $row[$colId];
-                } else if ($col['handle'] && array_key_exists($col['handle'], $row)) {
+                } elseif ($col['handle'] && array_key_exists($col['handle'], $row)) {
                     $cellValue = $row[$col['handle']];
                 } else {
                     $cellValue = null;
@@ -827,12 +834,15 @@ class Table extends CraftTable implements FormFieldInterface
                 /** @var ColorData $value */
                 $value = $value->getHex();
                 $validator = new ColorValidator();
+
                 break;
             case 'url':
                 $validator = new UrlValidator();
+
                 break;
             case 'email':
                 $validator = new EmailValidator();
+
                 break;
             default:
                 return true;
@@ -889,12 +899,25 @@ class Table extends CraftTable implements FormFieldInterface
                     if (!$fromRequest) {
                         $value = StringHelper::unescapeShortcodes(StringHelper::shortcodesToEmoji($value));
                     }
+
                     return trim(preg_replace('/\R/u', "\n", $value));
                 }
                 // no break
             case 'date':
             case 'time':
-                return DateTimeHelper::toDateTime($value, false, false) ?: null;
+                $value = DateTimeHelper::toDateTime($value, false, false) ?: null;
+
+                // Date and time defaults are saved as ISO 8601 in the system time zone, so they read back with a bare
+                // offset such as `+11:00` for a time zone, which ICU can't format. Read them in UTC, the same as a saved
+                // submission's cells. Craft parses a date-only default as midnight UTC, so a date keeps that moment,
+                // while a time default was entered in the system time zone, so it keeps its clock time.
+                if ($value && preg_match('/^[+-]\d{2}:\d{2}$/', $value->getTimezone()->getName())) {
+                    $utc = new DateTimeZone('UTC');
+
+                    return $type === 'date' ? $value->setTimezone($utc) : new DateTime($value->format('Y-m-d H:i:s'), $utc);
+                }
+
+                return $value;
         }
 
         return $value;

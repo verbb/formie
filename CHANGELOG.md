@@ -17,6 +17,7 @@
 - Fixed a high-severity object injection vulnerability.
 - Fixed a high-severity cross-site scripting vulnerability.
 - Fixed multiple high-severity authorization vulnerabilities.
+- Fixed an error when rendering a form with a Table field that has a default value in a Date or Time column. ([#3168](https://github.com/verbb/formie/issues/3168))
 
 ## 2.2.43 - 2026-11-21
 
