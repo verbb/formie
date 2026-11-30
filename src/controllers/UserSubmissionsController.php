@@ -22,6 +22,8 @@ class UserSubmissionsController extends Controller
 
     public function actionReassignModal(): Response
     {
+        // These only serve the CP user deletion flow.
+        $this->requireCpRequest();
         $this->requireAcceptsJson();
 
         $userIds = $this->_userIds();
@@ -49,6 +51,7 @@ class UserSubmissionsController extends Controller
 
     public function actionReassign(): Response
     {
+        $this->requireCpRequest();
         $this->requirePostRequest();
         $this->requireAcceptsJson();
 
@@ -68,6 +71,7 @@ class UserSubmissionsController extends Controller
 
     public function actionDetach(): Response
     {
+        $this->requireCpRequest();
         $this->requirePostRequest();
         $this->requireAcceptsJson();
 

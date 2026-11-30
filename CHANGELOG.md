@@ -7,6 +7,7 @@
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity object injection vulnerability.
 - Fixed a medium-severity information disclosure vulnerability.
+- Fixed a low-severity access control vulnerability.
 
 ## 4.2.0 - 2026-11-29
 
