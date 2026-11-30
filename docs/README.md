@@ -13,7 +13,7 @@ Formie’s docs are structured to help you install the plugin, build forms, put 
 - [Frontend](/frontend/frontend-assets) for frontend packages, cached forms, and tracking patterns.
 - [GraphQL](/graphql/query-forms) for headless querying and submission workflows.
 - [Getting Elements](/getting-elements/form-queries) for form and submission queries.
-- [Integrations](/integrations/address-providers/) for provider families and setup patterns.
+- [Integrations](/integrations/overview) for provider families and setup patterns.
 - [Developers](/developers/events/form-events) for extension points, events, and command-line tooling.
 - [Reference](/reference/form) for the core public objects most template authors work with.
 - [Guides](/guides/migrations-upgrades/) for long-form walkthroughs — including [migrating from Freeform or Sprout Forms](/guides/migrations-upgrades/migrating-from-freeform), version upgrades, and more. Browse by category in the sidebar.

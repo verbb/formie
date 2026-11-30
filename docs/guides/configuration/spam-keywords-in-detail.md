@@ -187,7 +187,7 @@ Showing success to spammers avoids teaching bots which rules fired.
 | [Text rules](/forms/spam-protection#text-rules) | Keyboard spam, link count limits |
 | [Submission guards](/forms/spam-protection#submission-guards) | Honeypot, timing, replay |
 | [Submission throttling](/forms/spam-protection#submission-throttling) | Flood protection |
-| [Captcha integrations](/integrations/captchas/) | Strong bot challenges |
+| [Captcha integrations](/integrations/overview#captcha-provider-settings) | Strong bot challenges |
 | [Submission limits](/forms/submission-limits) | Business quotas (not spam) |
 
 Keywords excel at recurring phrases and known bad IPs — not at behavioural bot detection alone.

@@ -181,7 +181,7 @@ Configure provider credentials under **Formie → Spam Protection → CAPTCHAs**
 
 Use captchas when keyword matching and submission guards are not enough, or when the form is a common attack target. Third-party spam scoring services such as Akismet, CleanTalk and OOPSpam are configured under **Spam Filtering Services**. They classify submission content and can be used alongside a CAPTCHA.
 
-See [Captchas](/integrations/captchas/) for provider-specific setup guides.
+Each provider has its own setup guide under **Integrations → Captchas**, such as [reCAPTCHA](/integrations/captchas/recaptcha) and [Cloudflare Turnstile](/integrations/captchas/cloudflare-turnstile).
 
 ## Control Panel Settings
 

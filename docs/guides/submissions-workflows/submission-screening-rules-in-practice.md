@@ -40,7 +40,7 @@ Enable captchas per form when guards and keywords are not enough:
 
 Services such as Akismet, CleanTalk and OOPSpam check content without showing visitors a puzzle. Configure them in the same Captchas area.
 
-See [Captchas](/integrations/captchas/) for provider setup.
+See [Captcha Provider Settings](/integrations/overview#captcha-provider-settings) for provider setup.
 
 ## Layer 3: Content Rules
 
