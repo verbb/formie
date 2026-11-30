@@ -10,13 +10,13 @@
 - Submissions and sent notifications now check Formie permissions when Craft’s element actions view or delete them.
 
 ### Fixed
-- Fixed a critical-severity information disclosure vulnerability.
-- Fixed a high-severity template injection vulnerability.
+- Fixed a critical-severity information disclosure vulnerability. ([GHSA-rm9w-qq4x-4647](https://github.com/verbb/formie/security/advisories/GHSA-rm9w-qq4x-4647))
+- Fixed a high-severity template injection vulnerability. ([GHSA-x7pw-jrgr-7wwq](https://github.com/verbb/formie/security/advisories/GHSA-x7pw-jrgr-7wwq))
 - Fixed a high-severity privilege escalation vulnerability.
 - Fixed multiple high-severity payment verification vulnerabilities.
-- Fixed a high-severity object injection vulnerability.
-- Fixed a high-severity cross-site scripting vulnerability.
-- Fixed multiple high-severity authorization vulnerabilities.
+- Fixed a high-severity object injection vulnerability. ([GHSA-3pr8-6qh4-26q3](https://github.com/verbb/formie/security/advisories/GHSA-3pr8-6qh4-26q3))
+- Fixed a high-severity cross-site scripting vulnerability. ([GHSA-qrpc-wc6f-w23f](https://github.com/verbb/formie/security/advisories/GHSA-qrpc-wc6f-w23f))
+- Fixed multiple high-severity authorization vulnerabilities. ([GHSA-73g3-6wx4-q77j](https://github.com/verbb/formie/security/advisories/GHSA-73g3-6wx4-q77j))
 - Fixed an error when rendering a form with a Table field that has a default value in a Date or Time column. ([#3168](https://github.com/verbb/formie/issues/3168))
 
 ## 2.2.43 - 2026-11-21 [CRITICAL]
@@ -26,7 +26,7 @@
 - Front-end submissions now ignore posted values for fields with **Disabled** visibility. Set them with `craft.formie.populateFormValues()` instead, as before.
 
 ### Fixed
-- Fixed a critical-severity authorization vulnerability.
+- Fixed a critical-severity authorization vulnerability. ([GHSA-mp9w-2889-r49c](https://github.com/verbb/formie/security/advisories/GHSA-mp9w-2889-r49c))
 - Fixed a moderate-severity authorization vulnerability.
 - Fixed a low-severity authorization vulnerability.
 
