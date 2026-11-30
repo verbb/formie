@@ -10,16 +10,16 @@
 - Submissions and sent notifications now check Formie permissions when Craft’s element actions view or delete them.
 
 ### Fixed
+- Fixed a critical-severity information disclosure vulnerability.
 - Fixed a high-severity template injection vulnerability.
 - Fixed a high-severity privilege escalation vulnerability.
 - Fixed multiple high-severity payment verification vulnerabilities.
-- Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity object injection vulnerability.
 - Fixed a high-severity cross-site scripting vulnerability.
 - Fixed multiple high-severity authorization vulnerabilities.
 - Fixed an error when rendering a form with a Table field that has a default value in a Date or Time column. ([#3168](https://github.com/verbb/formie/issues/3168))
 
-## 2.2.43 - 2026-11-21
+## 2.2.43 - 2026-11-21 [CRITICAL]
 
 ### Changed
 - GraphQL submission mutations now only accept an `assetId` for File Upload fields when the GraphQL schema can create or save assets in that asset’s volume, or the asset is already saved on the submission.
@@ -147,7 +147,7 @@
 ### Fixed
 - Fixed Agree fields not appearing in the Calculations formula field picker.
 
-## 2.2.26 - 2026-07-27
+## 2.2.26 - 2026-07-27 [CRITICAL]
 
 ### Changed
 - Enforce CP and Formie permissions on email preview and test-send actions.
@@ -193,7 +193,7 @@
 ### Fixed
 - Fix sandboxed variable access for Formie object templates.
 
-## 2.2.20 - 2026-05-10
+## 2.2.20 - 2026-05-10 [CRITICAL]
 
 ### Fixed
 - Fix an issue with Hidden fields and evaluating Twig.
