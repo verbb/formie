@@ -20,6 +20,7 @@ use Craft;
 use craft\db\Query;
 use craft\enums\CmsEdition;
 use craft\errors\InvalidElementException;
+use craft\errors\UnsupportedSiteException;
 use craft\helpers\Cp;
 use craft\helpers\Html;
 use craft\helpers\Json;
@@ -663,7 +664,15 @@ class FormsController extends Controller
             return $this->redirectToPostedUrl($duplicatedForm);
         }
 
-        if (!Craft::$app->getElements()->saveElement($form)) {
+        try {
+            $saved = Craft::$app->getElements()->saveElement($form);
+        } catch (UnsupportedSiteException) {
+            // The group's policy can still leave out the site the form is being saved in. Craft throws this before writing anything.
+            $form->addError('groupId', Craft::t('formie', 'This form can’t be enabled on the selected site under the group’s propagation policy.'));
+            $saved = false;
+        }
+
+        if (!$saved) {
             Formie::error('Couldn\'t save form - {e}.', ['e' => Json::encode($form->getErrors())]);
 
             if ($this->request->getAcceptsJson()) {

@@ -13,6 +13,7 @@
 - Fixed resending a sent notification losing its Reply-To address and name.
 - Fixed stencils keeping their previous custom form template after selecting **Default Formie Template**.
 - Fixed Salesforce integrations failing to send, or adding “Owner: Array” to the Task’s description, when a duplicate lead creates a Task and the lead’s **Owner** is mapped to an email address.
+- Fixed the form builder returning a server error, instead of a validation message, when moving a form into a form group whose propagation policy leaves the form off the site being edited.
 
 ## 4.2.1 - 2026-12-01
 
