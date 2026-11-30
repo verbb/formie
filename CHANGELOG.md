@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.3.0 - 2026-11-30
 
 ### Changed
 - Stripe payments now check that the confirmed payment matches the amount and currency Formie created it with, including changes made in the `modifySinglePayload` event.
