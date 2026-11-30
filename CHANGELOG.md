@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.44 - 2026-11-30 [CRITICAL]
 
 ### Changed
 - GraphQL `templateHtml` options no longer support Twig in theme config values.
