@@ -16,6 +16,7 @@ use verbb\formie\helpers\SignatureAccess;
 use verbb\formie\options\OptionSourceFieldInterface;
 
 use Craft;
+use craft\helpers\Component;
 use craft\web\Controller;
 
 use yii\web\BadRequestHttpException;
@@ -531,8 +532,9 @@ class FieldsController extends Controller
             throw new BadRequestHttpException('Invalid option source field type.');
         }
 
+        // These are the builder's posted settings, so they never configure behaviours or event handlers.
         /** @var OptionSourceFieldInterface $field */
-        $field = new $fieldType($fieldSettings);
+        $field = new $fieldType(Component::cleanseConfig($fieldSettings));
 
         return $field;
     }

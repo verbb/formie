@@ -169,3 +169,46 @@ it('rejects unregistered and non-element preview field classes', function (strin
     UnregisteredFieldHelperPreviewField::class,
     SingleLineText::class,
 ])->group('security');
+
+final class OptionSourcePayloadMarkerBehavior extends \yii\base\Behavior
+{
+    public static bool $attached = false;
+
+    public function attach($owner): void
+    {
+        self::$attached = true;
+        parent::attach($owner);
+    }
+}
+
+it('builds option source fields from settings only, without behaviours or handlers', function (string $action): void {
+    $viewer = fieldHelperViewer('option-source-viewer');
+    OptionSourcePayloadMarkerBehavior::$attached = false;
+
+    WebRequestTestHelper::withWebRequestContext(function ($request) use ($viewer, $action): void {
+        $request->setIsCpRequest(true);
+        Craft::$app->getUser()->setIdentity(User::find()->id($viewer->id)->status(null)->one());
+        $request->setBodyParams([
+            $request->csrfParam => $request->getCsrfToken(),
+            'fieldType' => \verbb\formie\fields\Dropdown::class,
+            'fieldSettings' => [
+                'label' => 'Choices',
+                'handle' => 'choices',
+                'as marker' => ['class' => OptionSourcePayloadMarkerBehavior::class],
+                'on init' => 'trim',
+            ],
+        ]);
+
+        $response = (new FieldsController('formie-fields-security', Formie::$plugin))->runAction($action);
+
+        expect($response->data)->toHaveKey('options');
+    }, [
+        'method' => 'POST',
+        'headers' => ['Accept' => 'application/json'],
+    ]);
+
+    expect(OptionSourcePayloadMarkerBehavior::$attached)->toBeFalse();
+})->with([
+    'resolve-option-source',
+    'detach-option-source',
+])->group('security');
