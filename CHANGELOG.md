@@ -14,21 +14,21 @@
 - Label and instructions positions saved with a form or field now fall back to Above Input when they aren’t a Formie position.
 
 ### Fixed
-- Fixed a high-severity object injection vulnerability.
-- Fixed a high-severity cross-site scripting vulnerability.
-- Fixed a high-severity information disclosure vulnerability.
+- Fixed a high-severity object injection vulnerability. ([GHSA-3pr8-6qh4-26q3](https://github.com/verbb/formie/security/advisories/GHSA-3pr8-6qh4-26q3))
+- Fixed a high-severity cross-site scripting vulnerability. ([GHSA-qrpc-wc6f-w23f](https://github.com/verbb/formie/security/advisories/GHSA-qrpc-wc6f-w23f))
+- Fixed a high-severity information disclosure vulnerability. ([GHSA-wgrp-hp9f-pjmj](https://github.com/verbb/formie/security/advisories/GHSA-wgrp-hp9f-pjmj))
 - Fixed a high-severity payment verification vulnerability with Opayo payments.
 - Fixed a high-severity payment verification vulnerability with Stripe payments.
 - Fixed a high-severity payment verification vulnerability with PayPal payments.
 - Fixed a high-severity payment verification vulnerability with Calculations field payment amounts.
-- Fixed a high-severity template injection vulnerability with GraphQL.
+- Fixed a high-severity template injection vulnerability with GraphQL. ([GHSA-x7pw-jrgr-7wwq](https://github.com/verbb/formie/security/advisories/GHSA-x7pw-jrgr-7wwq))
 - Fixed a high-severity privilege escalation vulnerability.
 - Fixed an error when rendering a form with a Table field that has a default value in a Date or Time column. ([#3168](https://github.com/verbb/formie/issues/3168))
 
 ## 3.2.0 - 2026-11-29 [CRITICAL]
 
 ### Fixed
-- Fixed a critical-severity information disclosure vulnerability.
+- Fixed a critical-severity information disclosure vulnerability. ([GHSA-rm9w-qq4x-4647](https://github.com/verbb/formie/security/advisories/GHSA-rm9w-qq4x-4647))
 - Fixed two high-severity information disclosure vulnerabilities.
 - Fixed the Outseta integration updating the first person in the Outseta account on every submission, instead of the person with the submitted email.
 
@@ -44,7 +44,7 @@
 - Front-end submissions now ignore posted values for fields with **Disabled** visibility. Set them with `craft.formie.populateFormValues()` instead, as before.
 
 ### Fixed
-- Fixed a critical-severity authorization vulnerability.
+- Fixed a critical-severity authorization vulnerability. ([GHSA-mp9w-2889-r49c](https://github.com/verbb/formie/security/advisories/GHSA-mp9w-2889-r49c))
 - Fixed a moderate-severity authorization vulnerability.
 - Fixed a low-severity authorization vulnerability.
 - Fixed payment webhooks never arriving on sites with Craft’s `devMode` on, including publicly reachable staging sites. Stripe and Mollie webhook URLs were sent through Verbb’s development proxy, which can only redirect, so every webhook failed. If you copied a webhook URL starting with `https://proxy.verbb.io` into your Stripe dashboard, replace it with the one now shown in the integration’s settings. Mollie payments on local sites that Mollie can’t reach, such as `localhost` or a `.test` domain, are now created without a webhook URL and checked with Mollie when the visitor returns.
