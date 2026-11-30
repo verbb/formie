@@ -3,8 +3,8 @@
 ## 4.2.1 - 2026-12-01
 
 ### Fixed
-- Fixed a high-severity cross-site scripting vulnerability.
-- Fixed a high-severity information disclosure vulnerability.
+- Fixed a high-severity cross-site scripting vulnerability. ([GHSA-qrpc-wc6f-w23f](https://github.com/verbb/formie/security/advisories/GHSA-qrpc-wc6f-w23f))
+- Fixed a high-severity information disclosure vulnerability. ([GHSA-3xfv-79c2-rj48](https://github.com/verbb/formie/security/advisories/GHSA-3xfv-79c2-rj48))
 - Fixed a high-severity object injection vulnerability.
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a moderate-severity information disclosure vulnerability.
@@ -34,7 +34,7 @@
 - Deprecated posting email addresses to hidden Recipients fields. Post the field’s rendered value instead.
 
 ### Fixed
-- Fixed a critical-severity information disclosure vulnerability.
+- Fixed a critical-severity information disclosure vulnerability. ([GHSA-rm9w-qq4x-4647](https://github.com/verbb/formie/security/advisories/GHSA-rm9w-qq4x-4647))
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity vulnerability.
 - Fixed a moderate-severity vulnerability.
