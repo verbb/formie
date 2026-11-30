@@ -13,10 +13,10 @@
 - Sending notifications and running integrations for a submission from the control panel now require permission to manage that submission.
 
 ### Fixed
-- Fixed two critical-severity template injection vulnerabilities.
-- Fixed a critical-severity information disclosure vulnerability.
-- Fixed a high-severity object injection vulnerability.
-- Fixed multiple high-severity authorization vulnerabilities.
+- Fixed two critical-severity template injection vulnerabilities. ([GHSA-x7m9-mwc2-g6w2](https://github.com/verbb/formie/security/advisories/GHSA-x7m9-mwc2-g6w2), [GHSA-565m-g33j-jq96](https://github.com/verbb/formie/security/advisories/GHSA-565m-g33j-jq96), [GHSA-g2xq-x66m-ww9r](https://github.com/verbb/formie/security/advisories/GHSA-g2xq-x66m-ww9r), [GHSA-g66r-rqjj-3fr2](https://github.com/verbb/formie/security/advisories/GHSA-g66r-rqjj-3fr2))
+- Fixed a critical-severity information disclosure vulnerability. ([GHSA-r5gf-p8jw-782h](https://github.com/verbb/formie/security/advisories/GHSA-r5gf-p8jw-782h))
+- Fixed a high-severity object injection vulnerability. ([GHSA-3pr8-6qh4-26q3](https://github.com/verbb/formie/security/advisories/GHSA-3pr8-6qh4-26q3))
+- Fixed multiple high-severity authorization vulnerabilities. ([GHSA-mp9w-2889-r49c](https://github.com/verbb/formie/security/advisories/GHSA-mp9w-2889-r49c), [GHSA-73g3-6wx4-q77j](https://github.com/verbb/formie/security/advisories/GHSA-73g3-6wx4-q77j), [GHSA-cvpc-hccg-wmw4](https://github.com/verbb/formie/security/advisories/GHSA-cvpc-hccg-wmw4), [GHSA-wm3q-jh2w-mm72](https://github.com/verbb/formie/security/advisories/GHSA-wm3q-jh2w-mm72), [GHSA-3wwv-932m-wxrf](https://github.com/verbb/formie/security/advisories/GHSA-3wwv-932m-wxrf), [GHSA-9rg8-2wvr-fgjh](https://github.com/verbb/formie/security/advisories/GHSA-9rg8-2wvr-fgjh), [GHSA-584p-f93j-wpgc](https://github.com/verbb/formie/security/advisories/GHSA-584p-f93j-wpgc))
 
 ## 1.6.47 - 2024-11-15
 
