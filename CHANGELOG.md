@@ -11,7 +11,7 @@
 - Fixed a low-severity access control vulnerability.
 - Fixed an error when rendering a form with a Table field that has a default value in a Date or Time column. ([#3168](https://github.com/verbb/formie/issues/3168))
 
-## 4.2.0 - 2026-11-29
+## 4.2.0 - 2026-11-29 [CRITICAL]
 
 ### Added
 - Added **Map to Lead** and **Map to Custom Module** to the SuiteCRM integration, so forms can create Leads and records in custom modules as well as Contacts. ([#3164](https://github.com/verbb/formie/issues/3164))
@@ -34,7 +34,8 @@
 - Deprecated posting email addresses to hidden Recipients fields. Post the field’s rendered value instead.
 
 ### Fixed
-- Fixed two high-severity information disclosure vulnerabilities.
+- Fixed a critical-severity information disclosure vulnerability.
+- Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity vulnerability.
 - Fixed a moderate-severity vulnerability.
 - Fixed two moderate-severity privilege escalation vulnerabilities.
@@ -916,7 +917,7 @@
 - Remove `enableGatsbyCompatibility` and direct `templateHtml` usage from the primary GraphQL rendering path.
 - Require GraphQL submission mutations to pass the applicable submission guards and a bootstrap `requestToken` for headless transports.
 
-## 3.1.27 - 2026-05-30
+## 3.1.27 - 2026-05-30 [CRITICAL]
 
 ### Added
 - Add extra logging to GoCardless.
@@ -955,7 +956,7 @@
 ### Fixed
 - Fix GoCardless payments never completing the redirect flow or creating a mandate charge; the return URL now completes the flow, creates the payment, and polling/webhooks update status as before.
 
-## 3.1.24 - 2026-05-10
+## 3.1.24 - 2026-05-10 [CRITICAL]
 
 ### Added
 - Add `SubmissionsController:: EVENT_BEFORE_SUBMISSION_REQUEST_FORM` event.
@@ -2385,7 +2386,7 @@
 ### Fixed
 - Fix sandboxed variable access for Formie object templates.
 
-## 2.2.20 - 2026-05-10
+## 2.2.20 - 2026-05-10 [CRITICAL]
 
 ### Fixed
 - Fix an issue with Hidden fields and evaluating Twig.
