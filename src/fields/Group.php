@@ -5,6 +5,7 @@ use verbb\formie\Formie;
 use verbb\formie\base\ContainerParentField;
 use verbb\formie\base\ContainerParentFieldInterface;
 use verbb\formie\base\Field;
+use verbb\formie\base\ReportSubfieldsInterface;
 use verbb\formie\fields\definitions\FieldReferenceValue;
 use verbb\formie\gql\types\generators\NestedFieldGenerator;
 use verbb\formie\gql\types\input\GroupInputType;
@@ -22,7 +23,7 @@ use craft\base\ElementInterface;
 use Faker\Generator as FakerFactory;
 use GraphQL\Type\Definition\Type;
 
-class Group extends ContainerParentField implements ContainerParentFieldInterface
+class Group extends ContainerParentField implements ContainerParentFieldInterface, ReportSubfieldsInterface
 {
     // Static Methods
     // =========================================================================
@@ -76,6 +77,11 @@ class Group extends ContainerParentField implements ContainerParentFieldInterfac
 
     // Public Methods
     // =========================================================================
+
+    public function getReportSubfields(): array
+    {
+        return $this->getEnabledFields();
+    }
 
     public function defineFormBuilderPreviewSchema(): array
     {

@@ -193,3 +193,78 @@ it('lets a custom compound field provide report subcolumns without type-specific
         $fields->resetFieldRegistryCache();
     }
 })->with(['combined', 'subfields', 'both']);
+
+function reportGroupFieldForm(): array
+{
+    $form = formie()->form()
+        ->groupField('contact', ['label' => 'Contact Details', 'rows' => [['fields' => [
+            ['type' => \verbb\formie\fields\SingleLineText::class, 'handle' => 'firstName', 'label' => 'First Name'],
+            ['type' => \verbb\formie\fields\Heading::class, 'handle' => 'heading', 'label' => 'Heading'],
+            ['type' => \verbb\formie\fields\Dropdown::class, 'handle' => 'service', 'label' => 'Service', 'options' => [['label' => 'Web Design', 'value' => 'web']]],
+            ['type' => \verbb\formie\fields\SingleLineText::class, 'handle' => 'internal', 'label' => 'Internal', 'enabled' => false],
+            ['type' => \verbb\formie\fields\Number::class, 'handle' => 'count', 'label' => 'Count'],
+        ]]]])
+        ->singleLineTextField('company', ['label' => 'Company'])
+        ->create();
+    $submission = formie()->submission($form)->with([
+        'contact' => ['firstName' => 'Jane', 'service' => 'web', 'internal' => 'Private', 'count' => 0],
+        'company' => 'Example',
+    ])->save();
+
+    return [$form, $submission];
+}
+
+it('offers Group fields as separate report columns, like Name and Address', function (string $mode): void {
+    [$form, $submission] = reportGroupFieldForm();
+    $service = Formie::$plugin->getReportColumns();
+    $admin = new User(['admin' => true]);
+    $catalog = $service->getFieldColumnsForFormIds([$form->id], $admin);
+
+    // Cosmetic and disabled children have no column, as in Formie 3 exports.
+    expect(array_column($catalog, 'label', 'handle'))->toBe([
+        'contact' => 'Contact Details',
+        'contact.firstName' => 'Contact Details: First Name',
+        'contact.service' => 'Contact Details: Service',
+        'contact.count' => 'Contact Details: Count',
+        'company' => 'Company',
+    ]);
+
+    $report = new Report(['name' => 'Group columns', 'handle' => 'groupColumns' . uniqid()]);
+    Formie::$plugin->getReportEditor()->applyPayload($report, [
+        'filters' => ['formIds' => [$form->id]],
+        'display' => ['fieldColumnsMode' => 'all', 'compoundFieldColumns' => $mode],
+        'columns' => [['type' => 'attribute', 'handle' => 'id', 'enabled' => true]],
+    ]);
+    expect(Formie::$plugin->getReports()->saveReport($report))->toBeTrue();
+    $report = Formie::$plugin->getReports()->getReportById($report->id);
+    $columns = $service->resolveColumns($report, user: $admin);
+    $parts = ['contact.firstName', 'contact.service', 'contact.count'];
+    $expected = match ($mode) {
+        'combined' => ['id', 'contact', 'company'],
+        'subfields' => ['id', ...$parts, 'company'],
+        default => ['id', 'contact', ...$parts, 'company'],
+    };
+    $values = [
+        'id' => (string)$submission->id, 'contact' => 'Jane, Web Design, 0',
+        'contact.firstName' => 'Jane', 'contact.service' => 'Web Design', 'contact.count' => '0', 'company' => 'Example',
+    ];
+
+    expect(array_column($columns, 'handle'))->toBe($expected);
+
+    // Stored or forged columns can't reach children the Group leaves out.
+    $excluded = array_map(fn($handle) => ['type' => 'field', 'handle' => $handle], ['contact.internal', 'contact.heading']);
+    expect($service->formatRow($submission, $excluded, []))->toBe([null, null]);
+
+    Craft::$app->getUser()->setIdentity(User::find()->admin(true)->one());
+    $export = Formie::$plugin->getReportExport()->export($report, 'csv', Formie::$plugin->getReportQuery()->buildSubmissionQuery($report, $admin));
+
+    try {
+        $stream = fopen($export['path'], 'rb');
+        fread($stream, 3);
+        expect(fgetcsv($stream, null, ',', '"', ''))->toBe(array_column($columns, 'header'))
+            ->and(fgetcsv($stream, null, ',', '"', ''))->toBe(array_map(fn($handle) => $values[$handle], $expected));
+        fclose($stream);
+    } finally {
+        unlink($export['path']);
+    }
+})->with(['combined', 'subfields', 'both']);

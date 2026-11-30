@@ -523,3 +523,32 @@ it('exports immediately or through the queue without access to reports', functio
         }
     }
 })->with(['immediate' => false, 'queued' => true]);
+
+it('exports Group subfields as separate columns by default', function (): void {
+    $form = formie()->form()
+        ->groupField('contact', ['label' => 'Contact Details', 'rows' => [['fields' => [
+            ['type' => \verbb\formie\fields\SingleLineText::class, 'handle' => 'firstName', 'label' => 'First Name'],
+            ['type' => \verbb\formie\fields\Email::class, 'handle' => 'email', 'label' => 'Email'],
+        ]]]])
+        ->create();
+    formie()->submission($form)->with(['contact' => ['firstName' => 'Jane', 'email' => 'jane@example.com']])->save();
+
+    asSubmissionExporter(function () use ($form): void {
+        $controller = new ReportsController('reports', Formie::$plugin);
+        Craft::$app->getRequest()->setBodyParams(['formIds' => [$form->id]]);
+        $columns = array_column($controller->actionSubmissionExportColumns()->data['columns'], 'enabled', 'handle');
+
+        expect(array_intersect_key($columns, array_flip(['contact', 'contact.firstName', 'contact.email'])))->toBe([
+            'contact' => false,
+            'contact.firstName' => true,
+            'contact.email' => true,
+        ]);
+
+        $export = submissionExportCsv(['formIds' => [$form->id]]);
+        $row = array_combine($export['headers'], $export['rows'][0]);
+
+        expect($row)->not->toHaveKey('Contact Details')
+            ->and($row['Contact Details: First Name'] ?? null)->toBe('Jane')
+            ->and($row['Contact Details: Email'] ?? null)->toBe('jane@example.com');
+    });
+});

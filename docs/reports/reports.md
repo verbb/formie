@@ -23,7 +23,7 @@ Each report combines:
 
 Running a report shows summary counts, a trend chart, and a paginated submissions table. **Export** downloads submission data using the report’s current filters and column settings.
 
-Combined fields use readable text in both the table and exported cells: a Name can read `Jane Smith`, and an Address uses comma-separated parts. With **Choose fields manually**, select the combined Name or Address column, individual sub-fields, or both. Empty sub-fields keep their own cells, so subsequent values stay in the correct columns.
+Combined fields use readable text in both the table and exported cells: a Name can read `Jane Smith`, and an Address uses comma-separated parts. With **Choose fields manually**, select the combined Name, Address or Group column, individual sub-fields, or both. Empty sub-fields keep their own cells, so subsequent values stay in the correct columns.
 
 ## Parent Field Columns
 
@@ -32,10 +32,10 @@ With **All Form Fields**, use **Parent Field Columns** on the **Display** tab to
 | Option | Columns included |
 | --- | --- |
 | Single Column | One readable column per field. This is the default. |
-| Separate Columns | A separate column for each enabled part, such as first name, last name, city and country. |
+| Separate Columns | A separate column for each enabled part, such as first name, last name, city and country, or each field inside a Group. |
 | Both | The combined column and each enabled subfield. |
 
-New fields and newly enabled subfields are included automatically. Name and Address currently offer report subcolumns. A Name configured as a single input, and fields without report subcolumn support, keep their ordinary column in every mode. Custom field types can opt into subcolumns through the [custom field API](docs:developers/custom-field/overview). This setting does not change fields selected with **Choose fields manually**.
+New fields and newly enabled subfields are included automatically. Name, Address and Group fields offer report subcolumns. A Name configured as a single input, and fields without report subcolumn support, keep their ordinary column in every mode. Custom field types can opt into subcolumns through the [custom field API](docs:developers/custom-field/overview). This setting does not change fields selected with **Choose fields manually**.
 
 ## Field Order
 

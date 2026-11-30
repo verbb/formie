@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Added separate report and export columns for the fields inside Group fields, as in Formie 3. Use **Separate Columns** or **Both** for **Parent Field Columns** on a report's **Display** tab, or pick them with **Choose fields manually**. The Submissions index **Export…** dialog now ticks them instead of the combined column.
+
 ## 4.2.1 - 2026-12-01
 
 ### Fixed

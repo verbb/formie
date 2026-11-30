@@ -268,20 +268,21 @@ Return a plain-text string, another scalar, or `null` for an empty cell. Honor `
 
 A parent field can implement `verbb\formie\base\ReportSubfieldsInterface` to offer separate report columns. Return the direct child field objects from `getReportSubfields()` in the desired layout order. These must belong to the field's normal child layout so submission values can be resolved through their handles. Disabled and cosmetic children are excluded automatically. Return an empty array when the field has no report subcolumns.
 
+Group already implements it and offers each of its enabled fields. A field that extends Group can override `getReportSubfields()` to leave some out.
+
 ```php
-use verbb\formie\base\ReportSubfieldsInterface;
 use verbb\formie\fields\Group;
 
-class Details extends Group implements ReportSubfieldsInterface
+class Details extends Group
 {
     public function getReportSubfields(): array
     {
-        return $this->getFields();
+        return array_values(array_filter($this->getFields(), fn($field) => $field->handle !== 'internalNotes'));
     }
 }
 ```
 
-Reports expose each declared child as `parentHandle.childHandle`, labelled with both field labels. Child cells use the child's report projection, including option-label preferences. The parent keeps its combined report projection. **Parent Field Columns** on the report's **Display** tab controls automatic inclusion; manually selected reports can choose either representation. Parent fields do not opt in automatically, and repeating rows are not implicitly flattened into columns.
+Reports expose each declared child as `parentHandle.childHandle`, labelled with both field labels. Child cells use the child's report projection, including option-label preferences. The parent keeps its combined report projection. **Parent Field Columns** on the report's **Display** tab controls automatic inclusion; manually selected reports can choose either representation. Other parent fields don't opt in automatically, and repeating rows, such as Repeater rows, aren't flattened into columns.
 
 ::: reference
 ### `defineValueForSummary()`
