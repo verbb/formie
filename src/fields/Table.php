@@ -39,6 +39,7 @@ use yii\validators\EmailValidator;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 
 use GraphQL\Type\Definition\InputObjectType;
 use GraphQL\Type\Definition\Type;
@@ -1369,17 +1370,34 @@ class Table extends Field
             case 'date':
             case 'time':
                 if ($value instanceof DateTimeInterface) {
-                    return DateTimeImmutable::createFromInterface($value);
+                    return $this->_normalizeCellDateTime($type, $value);
                 }
 
                 $parsed = DateTimeHelper::toDateTime($value, false, false);
 
                 if ($parsed) {
-                    return DateTimeImmutable::createFromInterface($parsed);
+                    return $this->_normalizeCellDateTime($type, $parsed);
                 }
 
                 // An unanswered date or time posts as `['date' => '']`, which isn't a value.
                 return is_array($value) ? null : $value;
+        }
+
+        return $value;
+    }
+
+    private function _normalizeCellDateTime(string $type, DateTimeInterface $value): DateTimeImmutable
+    {
+        $value = DateTimeImmutable::createFromInterface($value);
+
+        // Date and time defaults are saved as ISO 8601 in the system time zone, so they read back with a bare
+        // offset such as `+11:00` for a time zone, which ICU can't format. Read them in UTC, the same as a saved
+        // submission's cells. Craft parses a date-only default as midnight UTC, so a date keeps that moment,
+        // while a time default was entered in the system time zone, so it keeps its clock time.
+        if (preg_match('/^[+-]\d{2}:\d{2}$/', $value->getTimezone()->getName())) {
+            $utc = new DateTimeZone('UTC');
+
+            return $type === 'date' ? $value->setTimezone($utc) : new DateTimeImmutable($value->format('Y-m-d H:i:s'), $utc);
         }
 
         return $value;
