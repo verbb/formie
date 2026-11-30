@@ -7,7 +7,7 @@
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity object injection vulnerability.
 - Fixed a high-severity information disclosure vulnerability.
-- Fixed a medium-severity information disclosure vulnerability.
+- Fixed a moderate-severity information disclosure vulnerability.
 - Fixed a low-severity access control vulnerability.
 - Fixed an error when rendering a form with a Table field that has a default value in a Date or Time column. ([#3168](https://github.com/verbb/formie/issues/3168))
 
