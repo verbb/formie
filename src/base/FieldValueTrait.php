@@ -217,6 +217,15 @@ trait FieldValueTrait
         return $this->defineValueForCondition($value, $submission);
     }
 
+    /**
+     * Returns the value Craft's MCP tools show for a submission. Elements and element queries in the
+     * result are left for Craft's MCP serializer, which removes those the acting user can't view.
+     */
+    public function getValueForMcp(mixed $value, ?ElementInterface $element = null): mixed
+    {
+        return $this->defineValueForMcp($value, $element);
+    }
+
 
     // Protected Methods
     // =========================================================================
@@ -271,6 +280,12 @@ trait FieldValueTrait
     protected function defineValueForCondition(mixed $value, Submission $submission): mixed
     {
         return $this->resolveValueAsData($value, $submission);
+    }
+
+    protected function defineValueForMcp(mixed $value, ElementInterface $element = null): mixed
+    {
+        // The structured data projection, including its events and legacy field overrides.
+        return $this->getValueAsData($value, $element);
     }
 
     protected function defineValueForEmailPreview(FakerFactory $faker): mixed

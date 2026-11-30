@@ -317,7 +317,8 @@
                     "integrations/payments/stripe",
                     "integrations/payments/westpac-payway"
                 ]
-            }
+            },
+            "integrations/mcp"
         ]
     },
     {

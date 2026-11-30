@@ -26,10 +26,14 @@ use verbb\formie\gql\resolvers\mutations\SubmissionResolver;
 use verbb\formie\helpers\CrossOriginRequestHelper;
 use verbb\formie\helpers\FieldBuilderPolicy;
 use verbb\formie\helpers\Gql as GqlHelper;
+use verbb\formie\helpers\McpHelper;
 use verbb\formie\helpers\Plugin as PluginHelper;
 use verbb\formie\helpers\ProjectConfigHelper;
 use verbb\formie\integrations\feedme\elements\Submission as FeedMeSubmission;
 use verbb\formie\integrations\link\FormLinkType;
+use verbb\formie\integrations\mcp\FormieMcpTools;
+use verbb\formie\integrations\mcp\FormMcpAdapter;
+use verbb\formie\integrations\mcp\SubmissionMcpAdapter;
 use verbb\formie\jobs\DebuggableJobInterface;
 use verbb\formie\models\Settings;
 use verbb\formie\services\CaptchaProviders as CaptchaProvidersService;
@@ -48,6 +52,7 @@ use verbb\formie\web\twig\Extension;
 use verbb\formie\widgets\RecentSubmissions;
 
 use Craft;
+use craft\base\Element;
 use craft\base\Plugin;
 use craft\console\Application as ConsoleApplication;
 use craft\console\Controller as ConsoleController;
@@ -77,6 +82,8 @@ use craft\events\RegisterUserPermissionsEvent;
 use craft\fields\Link;
 use craft\helpers\Cp;
 use craft\helpers\UrlHelper;
+use craft\mcp\elements\ElementAdapterRegistry;
+use craft\mcp\serializers\ElementSerializer;
 use craft\queue\Queue;
 use craft\services\Dashboard;
 use craft\services\Elements;
@@ -84,6 +91,7 @@ use craft\services\ElementSources;
 use craft\services\Fields;
 use craft\services\Gc;
 use craft\services\Gql;
+use craft\services\Mcp;
 use craft\services\Plugins;
 use craft\services\ProjectConfig;
 use craft\services\Search;
@@ -95,6 +103,7 @@ use craft\web\View;
 
 use yii\base\Controller;
 use yii\base\Event;
+use yii\base\ModelEvent;
 use yii\queue\ExecEvent;
 use yii\web\Response as WebResponse;
 
@@ -150,6 +159,7 @@ class Formie extends Plugin
         $this->_registerProjectConfigEventHandlers();
         $this->_registerEmailMessages();
         $this->_registerTemplateRoots();
+        $this->_registerMcpSupport();
 
         if (Craft::$app->getRequest()->getIsCpRequest()) {
             $this->_registerCpRoutes();
@@ -282,6 +292,32 @@ class Formie extends Plugin
 
     // Private Methods
     // =========================================================================
+
+    private function _registerMcpSupport(): void
+    {
+        // Craft's MCP server arrived in 5.12, after Formie's minimum Craft version. Submission field values
+        // rely on the nested element serializer added in 5.12.1.
+        if (!class_exists(ElementAdapterRegistry::class) || !method_exists(ElementSerializer::class, 'serializeNestedValue')) {
+            return;
+        }
+
+        Event::on(ElementAdapterRegistry::class, ElementAdapterRegistry::EVENT_REGISTER_ADAPTERS, function(RegisterComponentTypesEvent $event) {
+            $event->types[] = FormMcpAdapter::class;
+            $event->types[] = SubmissionMcpAdapter::class;
+        });
+
+        Event::on(Mcp::class, Mcp::EVENT_REGISTER_CAPABILITY_TYPES, function(RegisterComponentTypesEvent $event) {
+            $event->types[] = FormieMcpTools::class;
+        });
+
+        // Craft's `elements_restore` tool bypasses the adapter, so keep forms read-only over MCP here.
+        Event::on(Form::class, Element::EVENT_BEFORE_RESTORE, function(ModelEvent $event) {
+            if (McpHelper::isMcpRequest()) {
+                $event->sender->addError('id', Craft::t('formie', 'Forms are read-only over MCP. Restore them in the control panel.'));
+                $event->isValid = false;
+            }
+        });
+    }
 
     private function _registerTwigExtensions(): void
     {

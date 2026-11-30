@@ -1336,6 +1336,7 @@ To review it please log into your control panel.
   'Forms in this group use the global field palette from Formie settings.' => 'Forms in this group use the global field palette from Formie settings.',
   'Forms migrated.' => 'Forms migrated.',
   'Forms moved.' => 'Forms moved.',
+  'Forms are read-only over MCP. Restore them in the control panel.' => 'Forms are read-only over MCP. Restore them in the control panel.',
   'Forms not restored.' => 'Forms not restored.',
   'Forms restored.' => 'Forms restored.',
   'Forms settings' => 'Forms settings',

@@ -3,6 +3,7 @@ namespace verbb\formie\elements\db;
 
 use verbb\formie\Formie;
 use verbb\formie\elements\Form;
+use verbb\formie\helpers\McpHelper;
 use verbb\formie\helpers\Table;
 use verbb\formie\models\SubmissionStatus;
 
@@ -353,15 +354,28 @@ class SubmissionQuery extends ElementQuery
 
     private function _applyElementIndexPermissionScope(): void
     {
-        if ($this->_skipCpIndexScope || !(Craft::$app instanceof WebApplication) || Craft::$app->controller?->getUniqueId() !== 'element-indexes') {
+        if ($this->_skipCpIndexScope) {
             return;
         }
 
-        $allowedFormIds = Formie::$plugin->getPermissions()->getViewableSubmissionFormIds(Craft::$app->getUser()->getIdentity());
+        // Craft's MCP tools, such as its search, page queries before checking each element, so their
+        // continuation offsets would otherwise count submissions the user can't view.
+        if (!McpHelper::isMcpRequest() && (!(Craft::$app instanceof WebApplication) || Craft::$app->controller?->getUniqueId() !== 'element-indexes')) {
+            return;
+        }
+
+        $user = Craft::$app->getUser()->getIdentity();
+        $allowedFormIds = Formie::$plugin->getPermissions()->getViewableSubmissionFormIds($user);
 
         if ($allowedFormIds !== null) {
             // An empty list builds a false condition on every engine, unlike a bound boolean.
             $this->subQuery->andWhere(['formie_submissions.formId' => $allowedFormIds]);
+        }
+
+        // Craft also checks site access before showing a submission. Element indexes already limit
+        // themselves to editable sites, but MCP criteria can name any site.
+        if ($user && McpHelper::isMcpRequest() && ($siteIds = McpHelper::getEditableSiteIds($user)) !== null) {
+            $this->subQuery->andWhere(['elements_sites.siteId' => $siteIds]);
         }
     }
 

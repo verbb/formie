@@ -2,6 +2,7 @@
 namespace verbb\formie\elements\db;
 
 use verbb\formie\Formie;
+use verbb\formie\helpers\McpHelper;
 use verbb\formie\helpers\Table;
 use verbb\formie\models\FormGroup;
 use verbb\formie\models\FormTemplate;
@@ -211,8 +212,11 @@ class FormQuery extends ElementQuery
         }
 
         // Scope CP form indexes to the forms the current user can view or manage. GraphQL requests
-        // are authorized by their schema, including token requests sent to a CP action URL.
-        if (!$this->_skipCpIndexScope && Craft::$app->getRequest()->getIsCpRequest() && Craft::$app->edition !== CmsEdition::Solo && !$this->_isGraphqlRequest()) {
+        // are authorized by their schema, including token requests sent to a CP action URL. Craft's MCP
+        // tools page queries before checking each form, wherever their endpoint is, so they're scoped too.
+        $scopedRequest = (Craft::$app->getRequest()->getIsCpRequest() && !$this->_isGraphqlRequest()) || McpHelper::isMcpRequest();
+
+        if (!$this->_skipCpIndexScope && $scopedRequest && Craft::$app->edition !== CmsEdition::Solo) {
             $accessibleFormIds = Formie::$plugin->getPermissions()->getAccessibleFormIds(Craft::$app->getUser()->getIdentity());
 
             if ($accessibleFormIds !== null) {

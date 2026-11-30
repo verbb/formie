@@ -1242,6 +1242,12 @@ abstract class ElementField extends Field implements DisplayTypeFieldInterface, 
         ], (clone $this->normalizeValue($value, $element))->all());
     }
 
+    protected function defineValueForMcp(mixed $value, ElementInterface $element = null): mixed
+    {
+        // Craft's MCP serializer summarizes the query and drops elements the acting user can't view.
+        return clone $this->normalizeValue($value, $element);
+    }
+
     protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ElementInterface $element = null, string $fieldKey = ''): mixed
     {
         // Project a query copy so consumer criteria never alter the normalized value.

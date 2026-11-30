@@ -334,6 +334,12 @@ abstract class RepeatableParentField extends ParentField implements RepeatablePa
         return $this->projectChildValues($value, $element, fn($field, $child) => $field->getValueAsData($field->normalizeFieldValue($child, $element), $element));
     }
 
+    protected function defineValueForMcp(mixed $value, ElementInterface $element = null): mixed
+    {
+        // Children keep their own MCP projection, so masked and element values stay that way when nested.
+        return $this->projectChildValues($value, $element, fn($field, $child) => $field->getValueForMcp($field->normalizeFieldValue($child, $element), $element));
+    }
+
     protected function defineValueForReport(mixed $value, ?ElementInterface $element = null, bool $useOptionLabels = true): mixed
     {
         $values = [];

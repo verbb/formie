@@ -440,6 +440,12 @@ class Password extends Field implements SortableFieldInterface, PreviewableField
         return $this->getValueForSummary($value, $element);
     }
 
+    protected function defineValueForMcp(mixed $value, ElementInterface $element = null): mixed
+    {
+        // The data projection is the stored hash, so MCP gets the same mask as exports.
+        return $this->getValueForSummary($value, $element);
+    }
+
     protected function defineValueForCondition(mixed $value, Submission $submission): mixed
     {
         // Don't mess around with passwords for conditions. We don't really "know" the value

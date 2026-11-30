@@ -4,6 +4,7 @@ namespace verbb\formie\elements\db;
 use verbb\formie\Formie;
 use verbb\formie\elements\Form;
 use verbb\formie\elements\SentNotification;
+use verbb\formie\helpers\McpHelper;
 use verbb\formie\helpers\Table;
 
 use Craft;
@@ -139,7 +140,8 @@ class SentNotificationQuery extends ElementQuery
 
     private function _applyElementIndexPermissionScope(): void
     {
-        if (!(Craft::$app instanceof WebApplication) || Craft::$app->controller?->getUniqueId() !== 'element-indexes') {
+        // Craft's MCP tools page queries before checking each element, so they need the same scope.
+        if (!McpHelper::isMcpRequest() && (!(Craft::$app instanceof WebApplication) || Craft::$app->controller?->getUniqueId() !== 'element-indexes')) {
             return;
         }
 

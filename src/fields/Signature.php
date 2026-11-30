@@ -308,6 +308,12 @@ class Signature extends Field implements PreviewableFieldInterface
         return Template::raw(Html::tag('img', null, ['src' => $url]));
     }
 
+    protected function defineValueForMcp(mixed $value, ElementInterface $element = null): mixed
+    {
+        // The stored value is the whole image as a data URI, so MCP only reports whether it was signed.
+        return is_string($value) && $value !== '';
+    }
+
     protected function defineBrowserModules(): array
     {
         $modules = parent::defineBrowserModules();
