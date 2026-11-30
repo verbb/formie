@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.0 - 2026-11-30 [CRITICAL]
 
 ### Changed
 - Request query parameters added to form redirect URLs are now always appended as plain values.
