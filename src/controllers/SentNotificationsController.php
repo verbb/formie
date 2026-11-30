@@ -332,6 +332,10 @@ class SentNotificationsController extends Controller
         $newEmail->setTextBody($sentNotification->body);
         $newEmail->setHtmlBody($sentNotification->htmlBody);
 
+        if ($sentNotification->replyTo) {
+            $newEmail->setReplyTo([$sentNotification->replyTo => $sentNotification->replyToName ?? '']);
+        }
+
         // Sender may be blank, which is not allowed
         if ($sentNotification->sender) {
             $newEmail->setSender($sentNotification->sender);
