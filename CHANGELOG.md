@@ -25,10 +25,11 @@
 - Fixed a high-severity privilege escalation vulnerability.
 - Fixed an error when rendering a form with a Table field that has a default value in a Date or Time column. ([#3168](https://github.com/verbb/formie/issues/3168))
 
-## 3.2.0 - 2026-11-29
+## 3.2.0 - 2026-11-29 [CRITICAL]
 
 ### Fixed
-- Fixed three high-severity information disclosure vulnerabilities.
+- Fixed a critical-severity information disclosure vulnerability.
+- Fixed two high-severity information disclosure vulnerabilities.
 - Fixed the Outseta integration updating the first person in the Outseta account on every submission, instead of the person with the submitted email.
 
 ## 3.1.53 - 2026-11-24
@@ -36,7 +37,7 @@
 ### Fixed
 - Fixed HTML fields whose Twig is blocked by the Twig sandbox breaking the whole page when `devMode` is off. The field now renders nothing and logs the error to the Formie log, and still shows the error when `devMode` is on.
 
-## 3.1.52 - 2026-11-21
+## 3.1.52 - 2026-11-21 [CRITICAL]
 
 ### Changed
 - GraphQL submission mutations now only accept an `assetId` for File Upload fields when the GraphQL schema can create or save assets in that asset’s volume, or the asset is already saved on the submission.
@@ -371,7 +372,7 @@
 - Fix Hidden field variable processing.
 - Fix Safari-visible Formie init event handling.
 
-## 3.1.27 - 2026-05-30
+## 3.1.27 - 2026-05-30 [CRITICAL]
 
 ### Added
 - Add extra logging to GoCardless.
@@ -410,7 +411,7 @@
 ### Fixed
 - Fix GoCardless payments never completing the redirect flow or creating a mandate charge; the return URL now completes the flow, creates the payment, and polling/webhooks update status as before.
 
-## 3.1.24 - 2026-05-10
+## 3.1.24 - 2026-05-10 [CRITICAL]
 
 ### Added
 - Add `SubmissionsController:: EVENT_BEFORE_SUBMISSION_REQUEST_FORM` event.
@@ -1869,7 +1870,7 @@
 ### Fixed
 - Fixed Agree fields not appearing in the Calculations formula field picker.
 
-## 2.2.26 - 2026-07-27
+## 2.2.26 - 2026-07-27 [CRITICAL]
 
 ### Changed
 - Enforce CP and Formie permissions on email preview and test-send actions.
@@ -1915,7 +1916,7 @@
 ### Fixed
 - Fix sandboxed variable access for Formie object templates.
 
-## 2.2.20 - 2026-05-10
+## 2.2.20 - 2026-05-10 [CRITICAL]
 
 ### Fixed
 - Fix an issue with Hidden fields and evaluating Twig.

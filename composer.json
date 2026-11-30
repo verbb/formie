@@ -50,7 +50,7 @@
     "extra": {
         "name": "Formie",
         "handle": "formie",
-        "changelogUrl": "https://raw.githubusercontent.com/verbb/formie/craft-5/CHANGELOG.md",
+        "changelogUrl": "https://raw.githubusercontent.com/verbb/formie/3.x/CHANGELOG.md",
         "class": "verbb\\formie\\Formie"
     }
 }
