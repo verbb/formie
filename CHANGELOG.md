@@ -7,8 +7,7 @@
 - Added separate report and export columns for the fields inside Group fields, as in Formie 3. Use **Separate Columns** or **Both** for **Parent Field Columns** on a report's **Display** tab, or pick them with **Choose fields manually**. The Submissions index **Export…** dialog now ticks them instead of the combined column.
 
 ### Fixed
-- Fixed a low-severity information disclosure vulnerability.
-- Fixed a low-severity information disclosure vulnerability.
+- Fixed two low-severity information disclosure vulnerabilities.
 - Fixed integration and email notification failure alerts not escaping HTML in their error details on Craft 5.12.3 and earlier.
 - Fixed resending a sent notification losing its Reply-To address and name.
 - Fixed stencils keeping their previous custom form template after selecting **Default Formie Template**.
