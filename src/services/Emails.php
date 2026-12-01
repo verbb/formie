@@ -11,6 +11,7 @@ use verbb\formie\helpers\DeliveryAttempt;
 use verbb\formie\helpers\DeliveryDiagnostics;
 use verbb\formie\helpers\References;
 use verbb\formie\helpers\StringHelper;
+use verbb\formie\helpers\SystemMessageHelper;
 use verbb\formie\jobs\DeliveryJobInterface;
 use verbb\formie\models\EmailPreviewAsset;
 use verbb\formie\models\Notification;
@@ -576,7 +577,7 @@ class Emails extends Component
         $renderVariables = compact('notification', 'submission', 'form', 'emailResponse');
 
         // `json_encode` isn't allowed in Craft's Twig sandbox, so messages get the JSON ready-made.
-        $renderVariables['emailResponseJson'] = (string)json_encode($emailResponse, JSON_PARTIAL_OUTPUT_ON_ERROR);
+        $renderVariables['emailResponseJson'] = SystemMessageHelper::text((string)json_encode($emailResponse, JSON_PARTIAL_OUTPUT_ON_ERROR));
 
         $recipients = $settings->getFailAlertRecipients();
 

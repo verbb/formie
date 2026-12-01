@@ -42,6 +42,44 @@ it('sends failure alerts with the Twig sandbox enabled', function (): void {
     expect($sent[1])->toContain('Order board', 'Bad gateway', '{"status":502}');
 });
 
+it('escapes an integration error and responses once in the failure alerts’ HTML', function (): void {
+    // Craft renders a system message's body as plain text and then as escaped HTML. Before Twig 3.31.1
+    // (Craft 5.12.4) the HTML render reused the plain-text compile, so these values reached it unescaped.
+    $form = formie()->form()->singleLineTextField('fullName')->create();
+    $submission = formie()->submission($form)->with(['fullName' => 'Alert'])->save();
+    $notification = new Notification(['formId' => $form->id, 'name' => 'Admin email', 'handle' => 'adminEmail']);
+    $integration = new Trello(['name' => 'Order board', 'handle' => 'orderBoard']);
+
+    $settings = Formie::$plugin->getSettings();
+    $original = [$settings->sendEmailAlerts, $settings->alertEmails, $settings->sendIntegrationAlerts, $settings->integrationAlertEmails];
+    $settings->sendEmailAlerts = true;
+    $settings->alertEmails = [['Admin', 'alerts@example.test']];
+    $settings->sendIntegrationAlerts = true;
+    $settings->integrationAlertEmails = [['Admin', 'alerts@example.test']];
+
+    $sent = [];
+    $capture = static function ($event) use (&$sent) {
+        $sent[] = ['html' => (string)$event->message->getSymfonyEmail()->getHtmlBody(), 'text' => (string)$event->message->getSymfonyEmail()->getTextBody()];
+        $event->isValid = false;
+    };
+    $mailer = Craft::$app->getMailer();
+    $mailer->on(\yii\mail\BaseMailer::EVENT_BEFORE_SEND, $capture);
+
+    try {
+        Formie::$plugin->getEmails()->sendFailAlertEmail($notification, $submission, ['error' => '<b>Mailbox</b> full'], 'escaping-alert');
+        Formie::$plugin->getIntegrations()->sendFailAlertEmail($integration, $submission, new RuntimeException('Rejected <b>Bold</b> & co'), ['status' => '<i>502</i>']);
+    } finally {
+        $mailer->off(\yii\mail\BaseMailer::EVENT_BEFORE_SEND, $capture);
+        [$settings->sendEmailAlerts, $settings->alertEmails, $settings->sendIntegrationAlerts, $settings->integrationAlertEmails] = $original;
+    }
+
+    expect($sent)->toHaveCount(2);
+    // The JSON responses write `</b>` as `<\/b>`, so only opening tags are checked there.
+    expect($sent[0]['html'])->not->toContain('<b>Mailbox')->toContain('&lt;b&gt;Mailbox')->not->toContain('&amp;lt;');
+    expect($sent[1]['html'])->not->toContain('<b>Bold')->not->toContain('<i>502')
+        ->toContain('Rejected &lt;b&gt;Bold&lt;/b&gt;')->toContain('&lt;i&gt;502')->not->toContain('&amp;lt;');
+});
+
 it('says why a notification failed in its failure alert', function (): void {
     $form = formie()->form()->singleLineTextField('fullName')->create();
     $submission = formie()->submission($form)->with(['fullName' => 'Alert'])->save();

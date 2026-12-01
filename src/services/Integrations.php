@@ -30,6 +30,7 @@ use verbb\formie\helpers\IntegrationTriggerEvents;
 use verbb\formie\helpers\Plugin;
 use verbb\formie\helpers\SchemaHelper;
 use verbb\formie\helpers\StringHelper;
+use verbb\formie\helpers\SystemMessageHelper;
 use verbb\formie\helpers\Table;
 use verbb\formie\integrations\addressproviders\AddressFinder;
 use verbb\formie\integrations\addressproviders\Google;
@@ -635,7 +636,8 @@ class Integrations extends Component
             'submission' => $submission,
             'form' => $form,
             'exception' => $exception,
-            'errorMessage' => $exception->getMessage(),
+            // The error can carry a provider's response or submitted values, so it's escaped for the HTML body.
+            'errorMessage' => SystemMessageHelper::text($exception->getMessage()),
             'integrationResponse' => $integrationResponse instanceof IntegrationResponse
                 ? $integrationResponse->toArray()
                 : $integrationResponse,
@@ -643,7 +645,7 @@ class Integrations extends Component
             'queueJobId' => $queueJobId,
         ];
 
-        $renderVariables['integrationResponseJson'] = (string)json_encode($renderVariables['integrationResponse'], JSON_PARTIAL_OUTPUT_ON_ERROR);
+        $renderVariables['integrationResponseJson'] = SystemMessageHelper::text((string)json_encode($renderVariables['integrationResponse'], JSON_PARTIAL_OUTPUT_ON_ERROR));
 
         $recipients = $settings->getIntegrationFailAlertRecipients();
 

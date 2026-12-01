@@ -9,6 +9,7 @@
 ### Fixed
 - Fixed a low-severity information disclosure vulnerability.
 - Fixed a low-severity information disclosure vulnerability.
+- Fixed integration and email notification failure alerts not escaping HTML in their error details on Craft 5.12.3 and earlier.
 
 ## 4.2.1 - 2026-12-01
 
