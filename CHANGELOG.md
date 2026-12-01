@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed Craft showing a critical update notice for Formie 4 releases whose security fix is already in the installed Formie 3 version, on Craft 5.7 and later. ([#3171](https://github.com/verbb/formie/issues/3171))
+
 ## 3.3.0 - 2026-11-30
 
 ### Changed

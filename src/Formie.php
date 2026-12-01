@@ -21,6 +21,7 @@ use verbb\formie\gql\queries\FormQuery;
 use verbb\formie\gql\queries\SubmissionQuery;
 use verbb\formie\helpers\Gql as GqlHelper;
 use verbb\formie\helpers\ProjectConfigHelper;
+use verbb\formie\helpers\UpdateHelper;
 use verbb\formie\integrations\feedme\elements\Submission as FeedMeSubmission;
 use verbb\formie\integrations\link\FormLinkType;
 use verbb\formie\jobs\BaseJob;
@@ -62,9 +63,11 @@ use craft\events\RegisterGqlTypesEvent;
 use craft\events\RegisterTemplateRootsEvent;
 use craft\events\RegisterUrlRulesEvent;
 use craft\events\RegisterUserPermissionsEvent;
+use craft\events\UpdateReleaseEvent;
 use craft\fields\Link;
 use craft\helpers\Console;
 use craft\helpers\Cp;
+use craft\models\UpdateRelease;
 use craft\queue\Queue;
 use craft\services\Dashboard;
 use craft\services\Elements;
@@ -595,6 +598,14 @@ class Formie extends Plugin
             Event::on(UsersController::class, UsersController::EVENT_DEFINE_CONTENT_SUMMARY, [$this->getSubmissions(), 'defineUserSubmissions']);
             Event::on(UserElement::class, UserElement::EVENT_AFTER_DELETE, [$this->getSubmissions(), 'deleteUserSubmissions']);
             Event::on(UserElement::class, UserElement::EVENT_AFTER_RESTORE, [$this->getSubmissions(), 'restoreUserSubmissions']);
+        }
+
+        // Craft offers Formie 4 releases to Formie 3 installs, so stop a Formie 4 critical release flagging the site once
+        // this version has the same fix. Releases can only be unflagged from Craft 5.7.
+        if (defined(UpdateRelease::class . '::EVENT_IS_CRITICAL')) {
+            Event::on(UpdateRelease::class, UpdateRelease::EVENT_IS_CRITICAL, function(UpdateReleaseEvent $event): void {
+                UpdateHelper::handleIsCriticalRelease($event, $this->getVersion());
+            });
         }
 
         Event::on(ElementSources::class, ElementSources::EVENT_DEFINE_SOURCE_TABLE_ATTRIBUTES, [$this->getSubmissions(), 'defineSourceTableAttributes']);
