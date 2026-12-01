@@ -2316,7 +2316,8 @@ class Form extends Element
 
     /**
      * Returns the values in a body param encrypted with `StringHelper::encenc()`, such as `getRelations()` and
-     * `getPopulatedFieldValues()`. Plain values come from the visitor, so they're ignored.
+     * `getPopulatedFieldValues()`. Plain values come from the visitor, so they're ignored. They're decrypted with
+     * the same key `encenc()` used, which is `FORMIE_SECURITY_KEY` when it's set.
      */
     private function _getEncryptedValuesFromRequest(string $name): array
     {
@@ -2333,7 +2334,7 @@ class Form extends Element
         }
 
         try {
-            $value = Craft::$app->getSecurity()->decryptByKey(substr($value, 6));
+            $value = Craft::$app->getSecurity()->decryptByKey(substr($value, 6), Formie::$plugin->getSettings()->getSecurityKey());
         } catch (Throwable) {
             return [];
         }
