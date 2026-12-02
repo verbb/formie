@@ -21,6 +21,15 @@ When you are setting notifications up, most of the work comes down to four thing
 
 Recipients can be fixed, conditional, or both.
 
+**Recipient Emails** are the fixed addresses. Turn on **Conditional Recipients** to add rows that each send to an address when a field matches, such as a team member picked in a dropdown. Every matching row adds its address.
+
+With conditional recipients on, **Send to Recipient Emails** decides how the fixed addresses join in:
+
+- **Always** sends to them as well as any matching rows. Leave Recipient Emails empty to send only to matching rows.
+- **Only when no condition matches** makes them a fallback, so a submission that matches no row still reaches someone.
+
+If no row matches and there's nothing to fall back to, the notification isn't sent and shows as failed in **Sent Notifications**. An address that ends up in more than one of To, Cc and Bcc, for example a matching row that's also in Cc, is only sent once.
+
 That means you can often keep one notification and branch the recipients based on form answers, instead of creating a separate notification for every small variation.
 
 If the email should only send for certain submissions, use [Conditions](/forms/conditions).

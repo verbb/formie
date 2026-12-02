@@ -265,6 +265,7 @@ class Notifications extends Component
             $notificationRecord->recipients = $notification->recipients;
             $notificationRecord->to = $notification->to;
             $notificationRecord->toConditions = $notification->toConditions;
+            $notificationRecord->toMode = $notification->toMode;
             $notificationRecord->cc = $notification->cc;
             $notificationRecord->bcc = $notification->bcc;
             $notificationRecord->replyTo = $notification->replyTo;
@@ -283,24 +284,26 @@ class Notifications extends Component
 
             $notificationRecord->customSettings = $notification->customSettings;
 
-            // Clear content for conditionally-set recipients to prevent zombie data
-            if ($notificationRecord->recipients === 'conditions') {
-                $notificationRecord->to = null;
+            // Clear settings the chosen recipients don't use, so they can't come back into effect later.
+            // Conditional notifications only use Recipient Emails once a mode says how.
+            if ($notificationRecord->recipients === Notification::RECIPIENTS_CONDITIONS) {
+                if (!$notificationRecord->toMode) {
+                    $notificationRecord->to = null;
+                }
             } else {
                 $notificationRecord->toConditions = null;
-            }
-
-            // Clear content for conditionally-set recipients to prevent zombie data
-            if ($notificationRecord->recipients === 'conditions') {
-                $notificationRecord->to = null;
-            } else {
-                $notificationRecord->toConditions = null;
+                $notificationRecord->toMode = null;
             }
 
             $notificationRecord->save(false);
 
             $notification->id = $notificationRecord->id;
             $notification->to = $notificationRecord->to;
+            $notification->toMode = $notificationRecord->toMode;
+
+            if ($notificationRecord->toConditions === null) {
+                $notification->toConditions = null;
+            }
 
             $transaction->commit();
         } catch (Throwable $e) {
@@ -792,21 +795,12 @@ class Notifications extends Component
                     ],
                 ],
             ]),
-            SchemaHelper::selectField([
-                'label' => Craft::t('formie', 'Recipients'),
-                'instructions' => Craft::t('formie', 'Define who should receive this email notification. Define either specific emails, or emails based on conditions.'),
-                'name' => 'recipients',
-                'required' => true,
-                'options' => [
-                    ['label' => Craft::t('formie', 'Email Addresses'), 'value' => 'email'],
-                    ['label' => Craft::t('formie', 'Conditions'), 'value' => 'conditions'],
-                ],
-            ]),
             SchemaHelper::variableTextField([
                 'label' => Craft::t('formie', 'Recipient Emails'),
                 'instructions' => Craft::t('formie', 'Email addresses who receive this email notification. Separate multiple emails with a comma.'),
                 'name' => 'to',
-                'required' => true,
+                // Required unless conditional recipients are on. The notification editor checks it on apply.
+                'requiredWhen' => ['name' => 'recipients', 'value' => Notification::RECIPIENTS_EMAIL],
                 'variableConfig' => [
                     'usage' => 'emailHeader',
                     'shapes' => ['inline'],
@@ -818,8 +812,32 @@ class Notifications extends Component
                         Variables::STATIC_SITE,
                     ],
                 ],
-                'if' => 'recipients == "email"',
             ]),
+            [
+                '$field' => 'radioGroup',
+                'label' => Craft::t('formie', 'Send to Recipient Emails'),
+                'name' => 'toMode',
+                'if' => 'recipients == "conditions"',
+                'defaultValue' => Notification::TO_MODE_ALWAYS,
+                'options' => [
+                    [
+                        'label' => Craft::t('formie', 'Always'),
+                        'description' => Craft::t('formie', 'Along with the emails of any matching conditions.'),
+                        'value' => Notification::TO_MODE_ALWAYS,
+                    ],
+                    [
+                        'label' => Craft::t('formie', 'Only when no condition matches'),
+                        'description' => Craft::t('formie', 'A fallback, so the notification always reaches someone.'),
+                        'value' => Notification::TO_MODE_FALLBACK,
+                    ],
+                ],
+            ],
+            [
+                '$field' => 'notificationRecipientsToggle',
+                'label' => Craft::t('formie', 'Conditional Recipients'),
+                'instructions' => Craft::t('formie', 'Send to more email addresses based on what was submitted.'),
+                'name' => 'recipients',
+            ],
             [
                 '$field' => 'notificationRecipients',
                 'label' => Craft::t('formie', 'Recipient Conditions'),
@@ -1199,6 +1217,7 @@ class Notifications extends Component
             'recipients',
             'to',
             'toConditions',
+            'toMode',
             'cc',
             'bcc',
             'replyTo',

@@ -8,6 +8,7 @@ import { useFormValues } from '@form-builder/hooks/useFormTools';
 import { CONDITION_FIELD_TYPES, buildConditionFieldPicker } from '@form-builder/fields/utils/conditionFieldPicker';
 import { useVariableCategories } from '@form-builder/hooks/useVariableCategories';
 import { ConditionVariablePickerCell } from '@form-builder/fields/components/ConditionVariablePickerCell';
+import { TO_MODE_FALLBACK, hasRecipientEmails } from '@form-builder/utils/notificationRecipients';
 
 const CONDITION_FIELD_VARIABLE_CONFIG = {
     shapes: ['inline'],
@@ -25,6 +26,8 @@ function NotificationRecipientsField({ field, form }) {
     const {
         value, setValue, setTouched, errors,
     } = useEngineField(form, field.name);
+    const { value: to } = useEngineField(form, 'to');
+    const { value: toMode } = useEngineField(form, 'toMode');
     const formValues = useFormValues();
     const getFieldTypeByType = useAppStore((state) => { return state.getFieldTypeByType; });
     const variableCategoryLabels = useAppStore((state) => { return state.variableCategoryLabels || {}; });
@@ -50,11 +53,21 @@ function NotificationRecipientsField({ field, form }) {
     const recipientRows = Array.isArray(value) ? value : value?.toRecipients;
     const rows = Array.isArray(recipientRows) ? recipientRows : [];
 
+    // Without Recipient Emails to send to as well, a submission matching no row isn't sent to anyone.
+    const warning = toMode !== TO_MODE_FALLBACK && !hasRecipientEmails(to)
+        ? t('Nothing is sent when no condition matches. Enter Recipient Emails to send to someone every time.')
+        : '';
+
     return (
         <FieldLayout
+            // pk-field can't add or remove its warning region on a prop change alone: it counts the warning
+            // slot's fallback text as content, so an emptied warning leaves an empty region. Remount the shell
+            // when the warning appears or goes, so each state starts from a fresh render.
+            key={warning ? 'warning' : 'plain'}
             name={field.name}
             label={field.label}
             instructions={field.instructions}
+            warning={warning || field.warning || ''}
             required={field.required}
             errors={errors}
         >

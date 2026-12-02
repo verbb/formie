@@ -76,6 +76,11 @@ class Notification extends Model implements TranslatablePropertiesInterface
     public const RECIPIENTS_EMAIL = 'email';
     public const RECIPIENTS_CONDITIONS = 'conditions';
 
+    // How Recipient Emails combine with conditional recipients. Notifications saved before this setting
+    // existed have no mode, and keep sending only to matched conditions.
+    public const TO_MODE_ALWAYS = 'always';
+    public const TO_MODE_FALLBACK = 'fallback';
+
     public const DISPATCH_TIMING_DEFAULT = 'default';
     public const DISPATCH_TIMING_BEFORE = 'beforeIntegrations';
     public const DISPATCH_TIMING_AFTER = 'afterFinalizedDeliveryAttempts';
@@ -96,6 +101,7 @@ class Notification extends Model implements TranslatablePropertiesInterface
     public string $recipients = self::RECIPIENTS_EMAIL;
     public ?string $to = null;
     public ?array $toConditions = null;
+    public ?string $toMode = null;
     public ?string $cc = null;
     public ?string $bcc = null;
     public ?string $replyTo = null;
@@ -180,6 +186,7 @@ class Notification extends Model implements TranslatablePropertiesInterface
 
         if ($this->recipients === self::RECIPIENTS_CONDITIONS) {
             $conditionSettings = $this->toConditions ?? [];
+            $results = null;
 
             if ($conditionSettings) {
                 // The current editor stores rows directly; older notifications wrap them in toRecipients.
@@ -198,9 +205,20 @@ class Notification extends Model implements TranslatablePropertiesInterface
                 }
 
                 $results = array_column(ConditionsHelper::matchingRules($toRecipients, $submission), 'email');
-
-                return implode(',', $results);
             }
+
+            // Recipient Emails join matched conditions, or stand in when none match. Without a mode they're unused.
+            $to = trim((string)$this->to);
+
+            if ($to !== '' && $this->toMode === self::TO_MODE_ALWAYS) {
+                $results = [$to, ...($results ?? [])];
+            }
+
+            if ($to !== '' && $this->toMode === self::TO_MODE_FALLBACK && !$results) {
+                $results = [$to];
+            }
+
+            return $results === null ? null : implode(',', $results);
         }
 
         return null;
@@ -411,6 +429,15 @@ class Notification extends Model implements TranslatablePropertiesInterface
             ['to'], 'required', 'when' => function($model) {
                 return $model->recipients === self::RECIPIENTS_EMAIL;
             },
+        ];
+
+        $rules[] = [['toMode'], 'in', 'range' => [self::TO_MODE_ALWAYS, self::TO_MODE_FALLBACK]];
+
+        // Only the fallback mode needs emails: it exists to send them when no condition matches.
+        $rules[] = [
+            ['to'], 'required', 'when' => function($model) {
+                return $model->recipients === self::RECIPIENTS_CONDITIONS && $model->toMode === self::TO_MODE_FALLBACK;
+            }, 'message' => Craft::t('formie', 'Enter the emails to send to when no condition matches.'),
         ];
 
         $rules[] = [['attachAssets'], 'validateAttachAssets'];

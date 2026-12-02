@@ -16,6 +16,11 @@ import { readPkTiptapChangeValue, normalizePkTiptapStoreValue, usePkTiptapEditor
  */
 export function VariablePickerField({ form, field }) {
     const { value, setValue, errors } = useEngineField(form, field.name);
+    // `requiredWhen: { name, value }` shows the field as required only while another field
+    // has that value. The engine can't validate it, so the owning editor checks it on apply.
+    const requiredWhen = field.requiredWhen?.name ? field.requiredWhen : null;
+    const { value: requiredWhenValue } = useEngineField(form, requiredWhen?.name ?? field.name);
+    const isRequired = requiredWhen ? requiredWhenValue === requiredWhen.value : field.required;
     const hostRef = useRef(null);
     const editor = usePkTiptapEditor(hostRef);
     // Document capture of `pk-variable-tag-configure` — more reliable than the Lit
@@ -68,7 +73,7 @@ export function VariablePickerField({ form, field }) {
             label={field.label}
             instructions={field.instructions}
             warning={field.warning}
-            required={field.required}
+            required={isRequired}
             errors={errors}
         >
             <div className="relative">

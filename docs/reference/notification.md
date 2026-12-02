@@ -73,7 +73,7 @@ The email subject.
 
 **Type:** `string`
 
-The recipient mode, such as `email` or `conditions`.
+Whether Conditional Recipients are on: `email` (off) or `conditions` (on).
 :::
 
 ::: reference
@@ -90,6 +90,14 @@ The email address or variable content used for the `To` recipient.
 **Type:** `array|null`
 
 The conditional rules that decide the `To` recipient.
+:::
+
+::: reference
+### `toMode`
+
+**Type:** `string|null`
+
+How `to` combines with `toConditions` when `recipients` is `conditions`: `always` sends to both, and `fallback` sends to `to` only when no condition matches. Conditional notifications saved before this setting existed have `null`, and don't send to `to`.
 :::
 
 ::: reference

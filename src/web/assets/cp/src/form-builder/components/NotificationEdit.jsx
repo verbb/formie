@@ -2,9 +2,11 @@ import { useMemo, useRef, useState } from 'react';
 
 import { cn } from '@verbb/plugin-kit-react/utils';
 import { SchemaFormEngine, useSchemaFormEngine } from '@verbb/plugin-kit-react/forms';
+import { createValidationEngine } from '@verbb/plugin-kit-forms';
 import { Button, Dialog } from '@verbb/plugin-kit-react/components';
 import { useHandleSyncOnChange } from '@form-builder/hooks/useHandleSyncOnChange';
 import { collectSchemaDefaultValues } from '@form-builder/utils/collectSchemaDefaultValues';
+import { getNotificationRecipientErrors, normalizeNotificationRecipients } from '@form-builder/utils/notificationRecipients';
 
 import {
     injectReservedHandlesIntoSchema,
@@ -34,10 +36,10 @@ function NotificationEdit({
     // new notifications — Advanced may never mount before Apply if the user stays on Content.
     const initialValues = useMemo(() => {
         const schemaDefaults = collectSchemaDefaultValues(schemaWithReservedHandles || []);
-        return {
+        return normalizeNotificationRecipients({
             ...schemaDefaults,
             ...(notification || {}),
-        };
+        });
     }, [notification, schemaWithReservedHandles]);
 
     const form = useSchemaFormEngine({
@@ -54,6 +56,20 @@ function NotificationEdit({
 
     const handleSave = (e) => {
         e.preventDefault();
+
+        // Recipient Emails are required, or not, depending on the conditional recipient settings,
+        // which the schema can't express. Report these with the schema's own errors.
+        const recipientErrors = getNotificationRecipientErrors(form.store.state.values, (message, params) => {
+            return Craft.t('formie', message, params);
+        });
+
+        if (Object.keys(recipientErrors).length) {
+            const { validate } = createValidationEngine(form.index, { conditionDataResolver: form.getConditionContext });
+            const result = validate(form.store.state.values);
+            form.store.setErrors({ ...(result?.fields || {}), ...recipientErrors });
+
+            return;
+        }
 
         form.handleSubmit();
     };

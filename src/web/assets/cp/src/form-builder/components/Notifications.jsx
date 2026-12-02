@@ -275,9 +275,22 @@ function Notifications({ schema, schemaIndex }) {
 
                                             <td className="px-4 py-3 text-sm text-gray-900">
                                                 {notification.recipients === 'conditions' ? (
-                                                    <span className="text-gray-500">
-                                                        {Craft.t('formie', 'Conditional')}
-                                                    </span>
+                                                    <div className="flex flex-col gap-1">
+                                                        {notification.toMode === 'always' && notification.to && (
+                                                            <TiptapInput value={notification.to} readOnly variableCategories={notificationVariableCategories} />
+                                                        )}
+                                                        <span className="text-gray-500">
+                                                            {notification.toMode === 'always' && notification.to
+                                                                ? Craft.t('formie', 'and conditional recipients')
+                                                                : Craft.t('formie', 'Conditional')}
+                                                        </span>
+                                                        {notification.toMode === 'fallback' && notification.to && (
+                                                            <>
+                                                                <span className="text-gray-500">{Craft.t('formie', 'or when none match')}</span>
+                                                                <TiptapInput value={notification.to} readOnly variableCategories={notificationVariableCategories} />
+                                                            </>
+                                                        )}
+                                                    </div>
                                                 ) : (
                                                     <TiptapInput value={notification.to} readOnly variableCategories={notificationVariableCategories} />
                                                 )}

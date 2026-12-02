@@ -84,6 +84,7 @@ import { QuestionnaireResults } from '@form-builder/components/QuestionnaireResu
 
 import { PageConditionsField } from '@form-builder/fields/PageConditionsField';
 import { NotificationRecipientsField } from '@form-builder/fields/NotificationRecipientsField';
+import { NotificationRecipientsToggleField } from '@form-builder/fields/NotificationRecipientsToggleField';
 import { NotificationConditionsField } from '@form-builder/fields/NotificationConditionsField';
 import { IntegrationConditionsField } from '@form-builder/fields/IntegrationConditionsField';
 import { FieldSelectField } from '@form-builder/fields/FieldSelectField';
@@ -163,6 +164,7 @@ defineFormieCpConstructor('FormBuilder', async (settings) => {
     registerFormieOwnedSchemaFields({
         pageConditions: PageConditionsField,
         notificationRecipients: NotificationRecipientsField,
+        notificationRecipientsToggle: NotificationRecipientsToggleField,
         notificationConditions: NotificationConditionsField,
         integrationConditions: IntegrationConditionsField,
         fieldSelect: FieldSelectField,

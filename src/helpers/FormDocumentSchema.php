@@ -94,6 +94,7 @@ class FormDocumentSchema
         'recipients',
         'to',
         'toConditions',
+        'toMode',
         'cc',
         'bcc',
         'replyTo',

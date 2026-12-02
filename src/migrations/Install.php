@@ -348,6 +348,7 @@ class Install extends Migration
                 ->notNull(),
             'to' => $this->text(),
             'toConditions' => $this->text(),
+            'toMode' => $this->string(20),
             'cc' => $this->text(),
             'bcc' => $this->text(),
             'replyTo' => $this->text(),
