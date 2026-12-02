@@ -1,7 +1,6 @@
 <?php
 
 declare(strict_types=1);
-
 namespace Tests\Support;
 
 use Craft;
@@ -33,7 +32,7 @@ final class UploadTestHelper
         $volume = $volumes->getVolumeByHandle($handle);
 
         if ($volume) {
-            if ($volume->fsHandle !== $fs->handle) {
+            if ($volume->fsHandle !== $fs->handle || self::_propagateToAllSites($volume)) {
                 $volume->fsHandle = $fs->handle;
 
                 if (!$volumes->saveVolume($volume)) {
@@ -44,6 +43,7 @@ final class UploadTestHelper
             }
 
             self::setDefaultUploadVolume($volume);
+
             return $volume;
         }
 
@@ -53,6 +53,7 @@ final class UploadTestHelper
             'fsHandle' => $fs->handle,
             'sortOrder' => 1,
         ]);
+        self::_propagateToAllSites($volume);
 
         if (!$volumes->saveVolume($volume)) {
             throw new RuntimeException('Unable to create upload test volume: ' . json_encode($volume->getErrors()));
@@ -62,6 +63,23 @@ final class UploadTestHelper
         self::setDefaultUploadVolume($volume);
 
         return $volume;
+    }
+
+    /**
+     * Craft 5.12 gives a new volume per-site propagation, so an asset saved there only exists in one site. Formie's uploads
+     * are staged in Craft's temporary volume, which propagates to every site, so they end up in every site. Seed assets the
+     * same way, as volumes upgraded from earlier Craft versions also do.
+     */
+    private static function _propagateToAllSites(Volume $volume): bool
+    {
+        if (!enum_exists(\craft\enums\PropagationMethod::class) || !property_exists($volume, 'propagationMethod')
+            || $volume->propagationMethod === \craft\enums\PropagationMethod::All) {
+            return false;
+        }
+
+        $volume->propagationMethod = \craft\enums\PropagationMethod::All;
+
+        return true;
     }
 
     public static function seedAsset(string $filename, string $contents, ?Volume $volume = null): Asset
