@@ -6,7 +6,7 @@ import uploadManagerCss from '#theme-css/fields/_upload-manager.css?inline';
 import type { BrowserModuleDefinition } from '#contracts/modules';
 import { dispatchFieldEvent, releaseFormValidators, retainFormValidators } from '#modules/fields/shared';
 import { ensureModuleStyles } from '#modules/styles';
-import { getFieldModuleEventName, getFormStateEventName } from '#utils/event-names';
+import { getFormStateEventName } from '#utils/event-names';
 import { applyFormCsrfToRecord, appendFormCsrfToFormData, getFormCsrfToken } from '#utils/csrf';
 import { fieldKeyToInputName } from '#utils/field-references';
 import { requestJson } from '#utils/http';
@@ -29,7 +29,6 @@ const HIDDEN_INPUT_ENTRY_ATTR = 'data-formie-file-upload-entry';
 const STATUS_PENDING_ATTR = 'data-formie-upload-manager-pending';
 const STATUS_FAILED_ATTR = 'data-formie-upload-manager-failed';
 const FORM_RESET_EVENT = getFormStateEventName('reset');
-const REPEATER_INIT_ROW_EVENT = getFieldModuleEventName('repeater', 'init-row');
 const MODULE_ID = 'upload-manager';
 const VALIDATOR_SCOPE = 'upload-manager';
 const UPLOAD_VALIDATORS = ['uploadManagerPending', 'uploadManagerFailed', 'uploadManagerRequired', 'uploadManagerFileLimit'] as const;
@@ -1521,23 +1520,10 @@ export const uploadManagerModule: BrowserModuleDefinition = {
             });
         };
 
+        // Only bind the fields in this instance's own target. The module loader mounts a separate instance, with that field's
+        // own settings, on each Repeater row's field as the row is added. Binding new rows from here as well gave every row
+        // one extra binding for each Upload Manager already on the page, so a dropped file was added several times.
         bindFieldsInRoot(ctx.target);
-
-        const repeaterInitRowHandler = (event: Event) => {
-            const detail = (event as CustomEvent<unknown>).detail;
-
-            if (!isRecord(detail)) {
-                return;
-            }
-
-            const row = detail.row;
-
-            if (row instanceof HTMLElement) {
-                bindFieldsInRoot(row);
-            }
-        };
-
-        form?.addEventListener(REPEATER_INIT_ROW_EVENT, repeaterInitRowHandler as EventListener);
 
         debug.log('Module setup.', { count: unbinds.length });
 
@@ -1557,7 +1543,6 @@ export const uploadManagerModule: BrowserModuleDefinition = {
                 }
                 : undefined,
             destroy: () => {
-                form?.removeEventListener(REPEATER_INIT_ROW_EVENT, repeaterInitRowHandler as EventListener);
                 unbinds.forEach((unbind) => {
                     unbind();
                 });

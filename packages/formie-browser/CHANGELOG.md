@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- Fixed the upload manager module binding each new Repeater row’s Upload Manager again from every other Upload Manager on the form, with that field’s settings, so a dropped file was added once per binding. Each row’s field is now bound only by its own module instance. ([#3175](https://github.com/verbb/formie/issues/3175))
+
 ## 4.3.0 - 2026-12-02
 
 ### Changed

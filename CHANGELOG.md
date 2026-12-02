@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a file dropped on a File Upload field using the Upload Manager in a Repeater row being listed and uploaded several times, once for each Upload Manager already on the page, with no sort controls. ([#3175](https://github.com/verbb/formie/issues/3175))
+
 ## 4.3.0 - 2026-12-02
 
 ### Added

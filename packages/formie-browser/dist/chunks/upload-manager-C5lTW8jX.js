@@ -1,22 +1,22 @@
 import { n as e, t } from "./rolldown-runtime-VHNaYcLd.js";
 import { v as n } from "./dist-qbOmGR5G.js";
-import { a as r, r as i } from "./event-names-BCI2FLD8.js";
-import { t as a } from "./debug-rhzqP1j2.js";
-import { n as o, r as s, t as c } from "./csrf-DxHg_ZYt.js";
-import { n as l } from "./http-DbnsIZCC.js";
-import { i as u } from "./i18n-BY1ds1BL.js";
-import { t as d } from "./field-references.keys-58ZSTrCW.js";
-import { t as f } from "./styles-CBQ_fQem.js";
-import { f as p, r as m, u as h } from "./shared-wVxxLWwM.js";
+import { a as r } from "./event-names-BCI2FLD8.js";
+import { t as i } from "./debug-rhzqP1j2.js";
+import { n as a, r as o, t as s } from "./csrf-DxHg_ZYt.js";
+import { n as c } from "./http-DbnsIZCC.js";
+import { i as l } from "./i18n-BY1ds1BL.js";
+import { t as u } from "./field-references.keys-58ZSTrCW.js";
+import { t as d } from "./styles-CBQ_fQem.js";
+import { f, r as p, u as m } from "./shared-wVxxLWwM.js";
 //#region ../../node_modules/@uppy/utils/lib/NetworkError.js
-var g = class extends Error {
+var h = class extends Error {
 	cause;
 	isNetworkError;
 	request;
 	constructor(e, t = null) {
 		super("This looks like a network error, the endpoint might be blocked by an internet provider or a firewall."), this.cause = e, this.isNetworkError = !0, this.request = t;
 	}
-}, _ = class {
+}, g = class {
 	#e;
 	#t = !1;
 	#n;
@@ -30,51 +30,51 @@ var g = class extends Error {
 	done() {
 		this.#t ||= (clearTimeout(this.#e), this.#e = void 0, !0);
 	}
-}, v = () => {};
-function y(e, t = {}) {
-	let { body: n = null, headers: r = {}, method: i = "GET", onBeforeRequest: a = v, onUploadProgress: o = v, shouldRetry: s = () => !0, onAfterResponse: c = v, onTimeout: l = v, responseType: u, retries: d = 3, signal: f = null, timeout: p = 3e4, withCredentials: m = !1 } = t, h = (e) => .3 * 2 ** (e - 1) * 1e3, y = new _(p, l);
+}, _ = () => {};
+function v(e, t = {}) {
+	let { body: n = null, headers: r = {}, method: i = "GET", onBeforeRequest: a = _, onUploadProgress: o = _, shouldRetry: s = () => !0, onAfterResponse: c = _, onTimeout: l = _, responseType: u, retries: d = 3, signal: f = null, timeout: p = 3e4, withCredentials: m = !1 } = t, v = (e) => .3 * 2 ** (e - 1) * 1e3, y = new g(p, l);
 	function b(t = 0) {
 		return new Promise(async (l, p) => {
-			let _ = new XMLHttpRequest(), v = (e) => {
-				s(_) && t < d ? setTimeout(() => {
+			let g = new XMLHttpRequest(), _ = (e) => {
+				s(g) && t < d ? setTimeout(() => {
 					b(t + 1).then(l, p);
-				}, h(t)) : (y.done(), p(e));
+				}, v(t)) : (y.done(), p(e));
 			};
-			_.open(i, e, !0), _.withCredentials = m, u && (_.responseType = u), _.onload = async () => {
+			g.open(i, e, !0), g.withCredentials = m, u && (g.responseType = u), g.onload = async () => {
 				try {
-					await c(_, t);
+					await c(g, t);
 				} catch (e) {
-					e.request = _, v(e);
+					e.request = g, _(e);
 					return;
 				}
-				_.status >= 200 && _.status < 300 ? (y.done(), l(_)) : s(_) && t < d ? setTimeout(() => {
+				g.status >= 200 && g.status < 300 ? (y.done(), l(g)) : s(g) && t < d ? setTimeout(() => {
 					b(t + 1).then(l, p);
-				}, h(t)) : (y.done(), p(new g(_.statusText, _)));
-			}, _.onerror = () => v(new g(_.statusText, _)), _.upload.onprogress = (e) => {
+				}, v(t)) : (y.done(), p(new h(g.statusText, g)));
+			}, g.onerror = () => _(new h(g.statusText, g)), g.upload.onprogress = (e) => {
 				y.progress(), o(e);
 			}, r && Object.keys(r).forEach((e) => {
-				_.setRequestHeader(e, r[e]);
+				g.setRequestHeader(e, r[e]);
 			});
 			function x() {
-				_.abort(), p(new DOMException("Aborted", "AbortError"));
+				g.abort(), p(new DOMException("Aborted", "AbortError"));
 			}
-			f?.addEventListener("abort", x), f?.aborted ? x() : (await a(_, t), _.send(n));
+			f?.addEventListener("abort", x), f?.aborted ? x() : (await a(g, t), g.send(n));
 		});
 	}
 	return b();
 }
 //#endregion
 //#region ../../node_modules/@uppy/utils/lib/fileFilters.js
-var b = (e) => "error" in e && !!e.error, x = (e) => e.progress.uploadComplete;
-function S(e) {
-	return e.filter((e) => !b(e) && !x(e));
+var y = (e) => "error" in e && !!e.error, b = (e) => e.progress.uploadComplete;
+function x(e) {
+	return e.filter((e) => !y(e) && !b(e));
 }
-function C(e) {
+function S(e) {
 	return e.filter((e) => !e.progress?.uploadStarted || !e.isRestored);
 }
 //#endregion
 //#region ../../node_modules/@uppy/utils/lib/getFileNameAndExtension.js
-function w(e) {
+function C(e) {
 	let t = e.lastIndexOf(".");
 	return t === -1 || t === e.length - 1 ? {
 		name: e,
@@ -86,7 +86,7 @@ function w(e) {
 }
 //#endregion
 //#region ../../node_modules/@uppy/utils/lib/mimeTypes.js
-var T = {
+var w = {
 	__proto__: null,
 	md: "text/markdown",
 	markdown: "text/markdown",
@@ -143,25 +143,25 @@ var T = {
 };
 //#endregion
 //#region ../../node_modules/@uppy/utils/lib/getFileType.js
-function E(e) {
+function T(e) {
 	if (e.type) return e.type;
-	let t = e.name ? w(e.name).extension?.toLowerCase() : null;
-	return t && t in T ? T[t] : "application/octet-stream";
+	let t = e.name ? C(e.name).extension?.toLowerCase() : null;
+	return t && t in w ? w[t] : "application/octet-stream";
 }
 //#endregion
 //#region ../../node_modules/@uppy/utils/lib/generateFileID.js
-function D(e) {
+function E(e) {
 	return e.charCodeAt(0).toString(32);
 }
-function O(e) {
+function D(e) {
 	let t = "";
-	return e.replace(/[^A-Z0-9]/gi, (e) => (t += `-${D(e)}`, "/")) + t;
+	return e.replace(/[^A-Z0-9]/gi, (e) => (t += `-${E(e)}`, "/")) + t;
 }
-function ee(e, t) {
+function O(e, t) {
 	let n = t || "uppy";
-	return typeof e.name == "string" && (n += `-${O(e.name.toLowerCase())}`), e.type !== void 0 && (n += `-${e.type}`), e.meta && typeof e.meta.relativePath == "string" && (n += `-${O(e.meta.relativePath.toLowerCase())}`), e.data?.size !== void 0 && (n += `-${e.data.size}`), e.data.lastModified !== void 0 && (n += `-${e.data.lastModified}`), n;
+	return typeof e.name == "string" && (n += `-${D(e.name.toLowerCase())}`), e.type !== void 0 && (n += `-${e.type}`), e.meta && typeof e.meta.relativePath == "string" && (n += `-${D(e.meta.relativePath.toLowerCase())}`), e.data?.size !== void 0 && (n += `-${e.data.size}`), e.data.lastModified !== void 0 && (n += `-${e.data.lastModified}`), n;
 }
-function k(e) {
+function ee(e) {
 	return !e.isRemote || !e.remote ? !1 : (/* @__PURE__ */ new Set([
 		"box",
 		"dropbox",
@@ -170,27 +170,27 @@ function k(e) {
 		"unsplash"
 	])).has(e.remote.provider);
 }
-function A(e, t) {
-	if (k(e)) return e.id;
-	let n = E(e);
-	return ee({
+function k(e, t) {
+	if (ee(e)) return e.id;
+	let n = T(e);
+	return O({
 		...e,
 		type: n
 	}, t);
 }
 //#endregion
 //#region ../../node_modules/@uppy/utils/lib/getAllowedMetaFields.js
-function j(e, t) {
+function A(e, t) {
 	return e === !0 ? Object.keys(t) : Array.isArray(e) ? e : [];
 }
 //#endregion
 //#region ../../node_modules/@uppy/utils/lib/getTimeStamp.js
-function M(e) {
+function j(e) {
 	return e < 10 ? `0${e}` : e.toString();
 }
-function N() {
+function M() {
 	let e = /* @__PURE__ */ new Date();
-	return `${M(e.getHours())}:${M(e.getMinutes())}:${M(e.getSeconds())}`;
+	return `${j(e.getHours())}:${j(e.getMinutes())}:${j(e.getSeconds())}`;
 }
 //#endregion
 //#region ../../node_modules/@uppy/utils/lib/isNetworkError.js
@@ -199,7 +199,7 @@ function te(e) {
 }
 //#endregion
 //#region ../../node_modules/@uppy/utils/lib/TaskQueue.js
-var P = class {
+var ne = class {
 	#e = [];
 	#t = 0;
 	#n;
@@ -296,18 +296,18 @@ var P = class {
 };
 //#endregion
 //#region ../../node_modules/@uppy/utils/lib/Translator.js
-function ne(e, t, n) {
+function N(e, t, n) {
 	let r = [];
 	return e.forEach((e) => typeof e == "string" ? t[Symbol.split](e).forEach((e, t, i) => {
 		e !== "" && r.push(e), t < i.length - 1 && r.push(n);
 	}) : r.push(e)), r;
 }
-function F(e, t) {
+function P(e, t) {
 	let n = /\$/g, r = [e];
 	if (t == null) return r;
 	for (let e of Object.keys(t)) if (e !== "_") {
 		let i = t[e];
-		typeof i == "string" && (i = n[Symbol.replace](i, "$$$$")), r = ne(r, RegExp(`%\\{${e}\\}`, "g"), i);
+		typeof i == "string" && (i = n[Symbol.replace](i, "$$$$")), r = N(r, RegExp(`%\\{${e}\\}`, "g"), i);
 	}
 	return r;
 }
@@ -343,12 +343,12 @@ var re = (e) => {
 		if (n ??= (this.#e(e), e), typeof n == "object") {
 			if (t && t.smart_count !== void 0) {
 				let e = this.locale.pluralize(t.smart_count);
-				return F(n[e], t);
+				return P(n[e], t);
 			}
 			throw Error("Attempted to use a string with plural forms, but no value was given for %{smart_count}");
 		}
 		if (typeof n != "string") throw Error("string was not a string");
-		return F(n, t);
+		return P(n, t);
 	}
 }, ae = class {
 	uppy;
@@ -397,7 +397,7 @@ var re = (e) => {
 	uninstall() {}
 	update(e) {}
 	afterUpdate() {}
-}, I = class {
+}, oe = class {
 	#e;
 	#t = [];
 	constructor(e) {
@@ -449,14 +449,14 @@ var re = (e) => {
 			this.#e.getFile(e) && t();
 		});
 	}
-}, L = {
+}, F = {
 	debug: () => {},
 	warn: () => {},
-	error: (...e) => console.error(`[Uppy] [${N()}]`, ...e)
-}, oe = {
-	debug: (...e) => console.debug(`[Uppy] [${N()}]`, ...e),
-	warn: (...e) => console.warn(`[Uppy] [${N()}]`, ...e),
-	error: (...e) => console.error(`[Uppy] [${N()}]`, ...e)
+	error: (...e) => console.error(`[Uppy] [${M()}]`, ...e)
+}, I = {
+	debug: (...e) => console.debug(`[Uppy] [${M()}]`, ...e),
+	warn: (...e) => console.warn(`[Uppy] [${M()}]`, ...e),
+	error: (...e) => console.error(`[Uppy] [${M()}]`, ...e)
 }, se = /* @__PURE__ */ t(((e, t) => {
 	t.exports = function(e) {
 		if (typeof e != "number" || Number.isNaN(e)) throw TypeError(`Expected a number, got ${typeof e}`);
@@ -504,7 +504,7 @@ var re = (e) => {
 		}
 		return t ? i(t.split(";")[0]) : i;
 	};
-})), R = /* @__PURE__ */ e(se(), 1), ue = /* @__PURE__ */ e(le(), 1), de = {
+})), L = /* @__PURE__ */ e(se(), 1), ue = /* @__PURE__ */ e(le(), 1), de = {
 	maxFileSize: null,
 	minFileSize: null,
 	maxTotalFileSize: null,
@@ -512,7 +512,7 @@ var re = (e) => {
 	minNumberOfFiles: null,
 	allowedFileTypes: null,
 	requiredMetaFields: []
-}, z = class extends Error {
+}, R = class extends Error {
 	isUserFacing;
 	file;
 	constructor(e, t) {
@@ -531,12 +531,12 @@ var re = (e) => {
 	}
 	validateAggregateRestrictions(e, t) {
 		let { maxTotalFileSize: n, maxNumberOfFiles: r } = this.getOpts().restrictions;
-		if (r && e.filter((e) => !e.isGhost).length + t.length > r) throw new z(`${this.getI18n()("youCanOnlyUploadX", { smart_count: r })}`);
+		if (r && e.filter((e) => !e.isGhost).length + t.length > r) throw new R(`${this.getI18n()("youCanOnlyUploadX", { smart_count: r })}`);
 		if (n) {
 			let r = [...e, ...t].reduce((e, t) => e + (t.size ?? 0), 0);
-			if (r > n) throw new z(this.getI18n()("aggregateExceedsSize", {
-				sizeAllowed: (0, R.default)(n),
-				size: (0, R.default)(r)
+			if (r > n) throw new R(this.getI18n()("aggregateExceedsSize", {
+				sizeAllowed: (0, L.default)(n),
+				size: (0, L.default)(r)
 			}));
 		}
 	}
@@ -544,13 +544,13 @@ var re = (e) => {
 		let { maxFileSize: t, minFileSize: n, allowedFileTypes: r } = this.getOpts().restrictions;
 		if (r && !r.some((t) => t.includes("/") ? e.type ? (0, ue.default)(e.type.replace(/;.*?$/, ""), t) : !1 : t[0] === "." && e.extension ? e.extension.toLowerCase() === t.slice(1).toLowerCase() : !1)) {
 			let t = r.join(", ");
-			throw new z(this.getI18n()("youCanOnlyUploadFileTypes", { types: t }), { file: e });
+			throw new R(this.getI18n()("youCanOnlyUploadFileTypes", { types: t }), { file: e });
 		}
-		if (t && e.size != null && e.size > t) throw new z(this.getI18n()("exceedsSize", {
-			size: (0, R.default)(t),
+		if (t && e.size != null && e.size > t) throw new R(this.getI18n()("exceedsSize", {
+			size: (0, L.default)(t),
 			file: e.name ?? this.getI18n()("unnamed")
 		}), { file: e });
-		if (n && e.size != null && e.size < n) throw new z(this.getI18n()("inferiorSize", { size: (0, R.default)(n) }), { file: e });
+		if (n && e.size != null && e.size < n) throw new R(this.getI18n()("inferiorSize", { size: (0, L.default)(n) }), { file: e });
 	}
 	validate(e, t) {
 		t.forEach((e) => {
@@ -559,10 +559,10 @@ var re = (e) => {
 	}
 	validateMinNumberOfFiles(e) {
 		let { minNumberOfFiles: t } = this.getOpts().restrictions;
-		if (t && Object.keys(e).length < t) throw new z(this.getI18n()("youHaveToAtLeastSelectX", { smart_count: t }));
+		if (t && Object.keys(e).length < t) throw new R(this.getI18n()("youHaveToAtLeastSelectX", { smart_count: t }));
 	}
 	getMissingRequiredMetaFields(e) {
-		let t = new z(this.getI18n()("missingRequiredMetaFieldOnFile", { fileName: e.name ?? this.getI18n()("unnamed") })), { requiredMetaFields: n } = this.getOpts().restrictions, r = [];
+		let t = new R(this.getI18n()("missingRequiredMetaFieldOnFile", { fileName: e.name ?? this.getI18n()("unnamed") })), { requiredMetaFields: n } = this.getOpts().restrictions, r = [];
 		for (let t of n) (!Object.hasOwn(e.meta, t) || e.meta[t] === "") && r.push(t);
 		return {
 			missingFields: r,
@@ -955,7 +955,7 @@ function Ie(e) {
 }
 //#endregion
 //#region ../../node_modules/@uppy/core/lib/Uppy.js
-var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), B = {
+var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), z = {
 	totalProgress: 0,
 	allowNewUpload: !0,
 	error: null,
@@ -989,7 +989,7 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), B = {
 			onBeforeFileAdded: (e, t) => !Object.hasOwn(t, e.id),
 			onBeforeUpload: (e) => e,
 			store: new me(),
-			logger: L,
+			logger: F,
 			infoTimeout: 5e3
 		}, r = {
 			...n,
@@ -1001,8 +1001,8 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), B = {
 				...n.restrictions,
 				...t?.restrictions
 			}
-		}, t?.logger && t.debug ? this.log("You are using a custom `logger`, but also set `debug: true`, which uses built-in logger to output logs to console. Ignoring `debug: true` and using your custom `logger`.", "warning") : t?.debug && (this.opts.logger = oe), this.log(`Using Core v${e.VERSION}`), this.i18nInit(), this.store = this.opts.store, this.setState({
-			...B,
+		}, t?.logger && t.debug ? this.log("You are using a custom `logger`, but also set `debug: true`, which uses built-in logger to output logs to console. Ignoring `debug: true` and using your custom `logger`.", "warning") : t?.debug && (this.opts.logger = I), this.log(`Using Core v${e.VERSION}`), this.i18nInit(), this.store = this.opts.store, this.setState({
+			...z,
 			plugins: {},
 			files: {},
 			currentUploads: {},
@@ -1089,14 +1089,14 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), B = {
 			};
 		}), this.setState({
 			files: n,
-			...B
+			...z
 		});
 	}
 	clear() {
 		let { capabilities: e, currentUploads: t } = this.getState();
 		if (Object.keys(t).length > 0 && !e.individualCancellation) throw Error("The installed uploader plugin does not allow removing files during an upload.");
 		this.setState({
-			...B,
+			...z,
 			files: {}
 		});
 	}
@@ -1235,7 +1235,7 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), B = {
 	#u(e) {
 		let { allowNewUpload: t } = this.getState();
 		if (t === !1) {
-			let t = new z(this.i18n("noMoreFilesAllowed"), { file: e });
+			let t = new R(this.i18n("noMoreFilesAllowed"), { file: e });
 			throw this.#s([t]), t;
 		}
 	}
@@ -1253,7 +1253,7 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), B = {
 			isRemote: !1,
 			source: void 0,
 			preview: void 0
-		} : e, n = E(t), r = Pe(n, t), i = w(r).extension, a = A(t, this.getID()), o = {
+		} : e, n = T(t), r = Pe(n, t), i = C(r).extension, a = k(t, this.getID()), o = {
 			...t.meta,
 			name: r,
 			type: n
@@ -1313,8 +1313,8 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), B = {
 			if (t = this.getState().files, n = {
 				...t,
 				...n
-			}, !s && this.checkIfFileAlreadyExists(e.id)) throw new z(this.i18n("noDuplicates", { fileName: e.name ?? this.i18n("unnamed") }), { file: e });
-			if (s === !1 && !o) throw new z("Cannot add the file because onBeforeFileAdded returned false.", {
+			}, !s && this.checkIfFileAlreadyExists(e.id)) throw new R(this.i18n("noDuplicates", { fileName: e.name ?? this.i18n("unnamed") }), { file: e });
+			if (s === !1 && !o) throw new R("Cannot add the file because onBeforeFileAdded returned false.", {
 				isUserFacing: !1,
 				file: e
 			});
@@ -1459,7 +1459,7 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), B = {
 	cancelAll() {
 		this.emit("cancel-all");
 		let { files: e } = this.getState(), t = Object.keys(e);
-		t.length && this.removeFiles(t), this.setState(B);
+		t.length && this.removeFiles(t), this.setState(z);
 	}
 	retryUpload(e) {
 		this.setFileState(e, {
@@ -1797,7 +1797,7 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), B = {
 		if (t === !1) throw Error("Not starting the upload because onBeforeUpload returned false");
 		t && typeof t == "object" && (e = t, this.setState({ files: e }));
 		try {
-			if (this.#t.validateMinNumberOfFiles(e), !this.#l(e)) throw new z(this.i18n("missingRequiredMetaField"));
+			if (this.#t.validateMinNumberOfFiles(e), !this.#l(e)) throw new R(this.i18n("missingRequiredMetaField"));
 			let { currentUploads: t } = this.getState(), n = Object.values(t).flatMap((e) => e.fileIDs), r = Object.keys(e).filter((e) => {
 				let t = this.getFile(e);
 				return t && !t.progress.uploadStarted && !n.includes(e);
@@ -1867,7 +1867,7 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), B = {
 //#region ../../node_modules/@uppy/xhr-upload/lib/index.js
 function He(e, t) {
 	let n = t;
-	return n ||= /* @__PURE__ */ Error("Upload error"), typeof n == "string" && (n = Error(n)), n instanceof Error || (n = Object.assign(/* @__PURE__ */ Error("Upload error"), { data: n })), te(e) ? (n = new g(n, e), n) : (n.request = e, n);
+	return n ||= /* @__PURE__ */ Error("Upload error"), typeof n == "string" && (n = Error(n)), n instanceof Error || (n = Object.assign(/* @__PURE__ */ Error("Upload error"), { data: n })), te(e) ? (n = new h(n, e), n) : (n.request = e, n);
 }
 function Ue(e) {
 	return e.data.slice(0, e.data.size, e.meta.type);
@@ -1893,12 +1893,12 @@ var We = {
 			...We,
 			fieldName: t.bundle ? "files[]" : "file",
 			...t
-		}), this.type = "uploader", this.id = this.opts.id || "XHRUpload", this.defaultLocale = Ve, this.i18nInit(), this.#t = new P({ concurrency: this.opts.limit }), this.opts.bundle && !this.opts.formData) throw Error("`opts.formData` must be true when `opts.bundle` is enabled.");
+		}), this.type = "uploader", this.id = this.opts.id || "XHRUpload", this.defaultLocale = Ve, this.i18nInit(), this.#t = new ne({ concurrency: this.opts.limit }), this.opts.bundle && !this.opts.formData) throw Error("`opts.formData` must be true when `opts.bundle` is enabled.");
 		if (this.opts.bundle && typeof this.opts.headers == "function") throw Error("`opts.headers` can not be a function when the `bundle: true` option is set.");
 		if (t?.allowedMetaFields === void 0 && "metaFields" in this.opts) throw Error("The `metaFields` option has been renamed to `allowedMetaFields`.");
 		this.uploaderEvents = Object.create(null), this.#e = (e) => async (t, n) => {
 			try {
-				let r = await y(t, {
+				let r = await v(t, {
 					...n,
 					onBeforeRequest: (t, n) => this.opts.onBeforeRequest?.(t, n, e),
 					shouldRetry: this.opts.shouldRetry,
@@ -1949,7 +1949,7 @@ var We = {
 		return typeof n == "function" ? r.headers = n(e) : Object.assign(r.headers, this.opts.headers), t && Object.assign(r.headers, t.headers), e.xhrUpload && Object.assign(r.headers, e.xhrUpload.headers), r;
 	}
 	addMetadata(e, t, n) {
-		j(n.allowedMetaFields, t).forEach((n) => {
+		A(n.allowedMetaFields, t).forEach((n) => {
 			let r = t[n];
 			Array.isArray(r) ? r.forEach((t) => e.append(n, t)) : e.append(n, r);
 		});
@@ -1968,7 +1968,7 @@ var We = {
 		}), n;
 	}
 	async #n(e) {
-		let t = new I(this.uppy), n = new AbortController();
+		let t = new oe(this.uppy), n = new AbortController();
 		t.onFileRemove(e.id, () => n.abort()), t.onCancelAll(e.id, () => n.abort());
 		try {
 			await this.#t.add(async (t) => {
@@ -2012,7 +2012,7 @@ var We = {
 		}
 	}
 	#i(e) {
-		let t = this.getOptions(e), n = j(t.allowedMetaFields, e.meta);
+		let t = this.getOptions(e), n = A(t.allowedMetaFields, e.meta);
 		return {
 			...e.remote?.body,
 			protocol: "multipart",
@@ -2047,7 +2047,7 @@ var We = {
 			return;
 		}
 		this.opts.limit === 0 && this.uppy.log("[XHRUpload] When uploading multiple files at once, consider setting the `limit` option (to `10` for example), to limit the number of concurrent uploads, which helps prevent memory and network issues: https://uppy.io/docs/xhr-upload/#limit-0", "warning"), this.uppy.log("[XHRUpload] Uploading...");
-		let t = S(this.uppy.getFilesByIds(e)), n = C(t);
+		let t = x(this.uppy.getFilesByIds(e)), n = S(t);
 		if (this.uppy.emit("upload-start", n), this.opts.bundle) {
 			if (t.some((e) => e.isRemote)) throw Error("Can’t upload remote files when the `bundle: true` option is set");
 			if (typeof this.opts.headers == "function") throw TypeError("`headers` may not be a function when the `bundle: true` option is set");
@@ -2074,69 +2074,69 @@ var We = {
 		}
 		this.uppy.removeUploader(this.#o);
 	}
-}, Ke = "@layer formie-theme{.formie-upload-manager{gap:var(--formie-gap-field);flex-direction:column;display:flex}.formie-upload-manager-dropzone{justify-content:center;align-items:center;gap:var(--formie-space-2);padding:var(--formie-space-4);min-height:calc(var(--formie-control-height) * 3);border:var(--formie-border-width) dashed var(--formie-color-border-control);border-radius:var(--formie-radius-sm);background:var(--formie-color-surface-subtle);color:var(--formie-color-text);text-align:center;cursor:pointer;flex-direction:column;transition:border-color .15s,background-color .15s,box-shadow .15s;display:flex}.formie-upload-manager-dropzone:hover,.formie-upload-manager-dropzone.formie-upload-manager-dropzone-active{border-color:var(--formie-color-focus-ring);background:var(--formie-color-surface-muted)}.formie-upload-manager-dropzone:focus{outline:0}.formie-upload-manager-dropzone:focus-visible{box-shadow:0 0 0 var(--formie-focus-ring-width) var(--formie-color-focus-ring)}.formie-field-has-error .formie-upload-manager-dropzone{border-color:var(--formie-color-danger)}.formie-upload-manager-prompt{font-size:var(--formie-font-size-sm);color:var(--formie-color-text-muted);margin:0}.formie-upload-manager-list{gap:var(--formie-space-2);flex-direction:column;margin:0;padding:0;list-style:none;display:flex}.formie-upload-manager-item{align-items:center;gap:var(--formie-space-2);padding:var(--formie-space-2) var(--formie-space-3);border:var(--formie-border-width) solid var(--formie-color-border-control);border-radius:var(--formie-radius-sm);background:var(--formie-color-surface);grid-template-columns:minmax(0,1fr) minmax(6.5rem,8rem) auto;display:grid}.formie-upload-manager-item.is-error{border-color:var(--formie-color-danger)}.formie-upload-manager-item.is-complete .formie-upload-manager-progress{opacity:0;visibility:hidden;pointer-events:none}.formie-upload-manager-filename{text-overflow:ellipsis;white-space:nowrap;font-size:var(--formie-font-size-sm);overflow:hidden}.formie-upload-manager-progress{justify-content:center;gap:var(--formie-space-1);min-height:var(--formie-button-icon-button-size);opacity:1;visibility:visible;flex-direction:column;align-self:center;transition:opacity .2s,visibility .2s;display:flex}.formie-upload-manager-progress-track{border-radius:var(--formie-radius-full);background:var(--formie-color-surface-muted);height:.375rem;position:relative;overflow:hidden}.formie-upload-manager-progress-bar{border-radius:inherit;background:var(--formie-color-primary);width:0;height:100%;transition:width .18s ease-out,background-color .2s}.formie-upload-manager-item.is-upload-complete .formie-upload-manager-progress-bar{background:var(--formie-color-success,var(--formie-color-primary));width:100%!important}.formie-upload-manager-item.is-uploading:not(.is-upload-complete) .formie-upload-manager-progress-track[data-indeterminate=true] .formie-upload-manager-progress-bar,.formie-upload-manager-item.is-preparing .formie-upload-manager-progress-bar,.formie-upload-manager-item.is-processing .formie-upload-manager-progress-bar{width:35%;animation:1.1s ease-in-out infinite formie-upload-manager-progress-indeterminate}.formie-upload-manager-item.is-processing .formie-upload-manager-progress-bar{opacity:.85}.formie-upload-manager-item.is-processing .formie-upload-manager-progress-label{color:var(--formie-color-text)}@keyframes formie-upload-manager-progress-indeterminate{0%{transform:translate(-120%)}to{transform:translate(320%)}}.formie-upload-manager-progress-label{font-size:var(--formie-font-size-xs);color:var(--formie-color-text-muted);text-align:center;white-space:nowrap;line-height:1.2}.formie-upload-manager-item.is-upload-complete .formie-upload-manager-progress-label{color:var(--formie-color-success-dark,var(--formie-color-primary));font-weight:var(--formie-font-weight-medium)}.formie-upload-manager-error{font-size:var(--formie-font-size-xs);color:var(--formie-color-danger);grid-column:1/-1}.formie-upload-manager-browse-button{margin-top:var(--formie-space-1)}.formie-upload-manager-actions{align-items:center;gap:var(--formie-space-2);flex-shrink:0;align-self:center;display:flex}.formie-upload-manager-sort-controls{border-radius:var(--formie-radius-sm);background:0 0;flex-direction:row;align-items:center;gap:.0625rem;padding:0;display:inline-flex}.formie-upload-manager-sort-controls[hidden]{display:none}.formie-upload-manager-sort-button,.formie-upload-manager-action-button{border-radius:var(--formie-radius-sm);width:1.375rem;height:1.375rem;color:var(--formie-color-text-muted);cursor:pointer;text-indent:-9999px;white-space:nowrap;background:0 0;border:0;justify-content:center;align-items:center;padding:0;font-size:0;line-height:0;transition:background-color .15s,color .15s,opacity .15s;display:inline-flex;position:relative;overflow:hidden}.formie-upload-manager-sort-button{width:1.375rem;height:1.375rem}.formie-upload-manager-sort-button:hover:not(:disabled),.formie-upload-manager-action-button:hover{background:var(--formie-color-surface-muted);color:var(--formie-color-text)}.formie-upload-manager-sort-button:focus-visible,.formie-upload-manager-action-button:focus-visible{box-shadow:0 0 0 var(--formie-focus-ring-width) var(--formie-color-focus-ring);outline:0}.formie-upload-manager-sort-button:disabled{opacity:.28;cursor:not-allowed}.formie-upload-manager-sort-button:after,.formie-upload-manager-action-button:after{content:\"\";background-color:currentColor;display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);-webkit-mask-position:50%;mask-position:50%;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}.formie-upload-manager-sort-button[data-formie-icon=arrow-up]{--formie-upload-manager-icon-mask:var(--formie-icon-mask-arrow-up)}.formie-upload-manager-sort-button[data-formie-icon=arrow-down]{--formie-upload-manager-icon-mask:var(--formie-icon-mask-arrow-down)}.formie-upload-manager-action-button[data-formie-icon=close]{--formie-upload-manager-icon-mask:var(--formie-icon-mask-close)}.formie-upload-manager-sort-button:after{width:.75rem;height:.75rem;-webkit-mask-image:var(--formie-upload-manager-icon-mask);-webkit-mask-image:var(--formie-upload-manager-icon-mask);mask-image:var(--formie-upload-manager-icon-mask)}.formie-upload-manager-action-button:after{width:.825rem;height:.825rem;-webkit-mask-image:var(--formie-upload-manager-icon-mask);-webkit-mask-image:var(--formie-upload-manager-icon-mask);mask-image:var(--formie-upload-manager-icon-mask)}.formie-upload-manager-remove-button{flex-shrink:0}}", V = "[data-formie-upload-manager-root]", qe = "[data-formie-upload-manager]", Je = "[data-formie-upload-manager-browse]", Ye = "[data-formie-upload-manager-input]", H = "[data-formie-upload-manager-status]", Xe = "[data-formie-upload-manager-list]", Ze = "[data-formie-upload-manager-sort-controls]", Qe = "[data-formie-upload-manager-sort=\"up\"]", $e = "[data-formie-upload-manager-sort=\"down\"]", U = "data-formie-file-upload-anchor", W = "data-formie-file-upload-asset-id", et = "data-formie-file-upload-token", tt = "data-formie-file-upload-entry", G = "data-formie-upload-manager-pending", K = "data-formie-upload-manager-failed", nt = r("reset"), rt = i("repeater", "init-row"), it = "upload-manager", at = "upload-manager", ot = [
+}, Ke = "@layer formie-theme{.formie-upload-manager{gap:var(--formie-gap-field);flex-direction:column;display:flex}.formie-upload-manager-dropzone{justify-content:center;align-items:center;gap:var(--formie-space-2);padding:var(--formie-space-4);min-height:calc(var(--formie-control-height) * 3);border:var(--formie-border-width) dashed var(--formie-color-border-control);border-radius:var(--formie-radius-sm);background:var(--formie-color-surface-subtle);color:var(--formie-color-text);text-align:center;cursor:pointer;flex-direction:column;transition:border-color .15s,background-color .15s,box-shadow .15s;display:flex}.formie-upload-manager-dropzone:hover,.formie-upload-manager-dropzone.formie-upload-manager-dropzone-active{border-color:var(--formie-color-focus-ring);background:var(--formie-color-surface-muted)}.formie-upload-manager-dropzone:focus{outline:0}.formie-upload-manager-dropzone:focus-visible{box-shadow:0 0 0 var(--formie-focus-ring-width) var(--formie-color-focus-ring)}.formie-field-has-error .formie-upload-manager-dropzone{border-color:var(--formie-color-danger)}.formie-upload-manager-prompt{font-size:var(--formie-font-size-sm);color:var(--formie-color-text-muted);margin:0}.formie-upload-manager-list{gap:var(--formie-space-2);flex-direction:column;margin:0;padding:0;list-style:none;display:flex}.formie-upload-manager-item{align-items:center;gap:var(--formie-space-2);padding:var(--formie-space-2) var(--formie-space-3);border:var(--formie-border-width) solid var(--formie-color-border-control);border-radius:var(--formie-radius-sm);background:var(--formie-color-surface);grid-template-columns:minmax(0,1fr) minmax(6.5rem,8rem) auto;display:grid}.formie-upload-manager-item.is-error{border-color:var(--formie-color-danger)}.formie-upload-manager-item.is-complete .formie-upload-manager-progress{opacity:0;visibility:hidden;pointer-events:none}.formie-upload-manager-filename{text-overflow:ellipsis;white-space:nowrap;font-size:var(--formie-font-size-sm);overflow:hidden}.formie-upload-manager-progress{justify-content:center;gap:var(--formie-space-1);min-height:var(--formie-button-icon-button-size);opacity:1;visibility:visible;flex-direction:column;align-self:center;transition:opacity .2s,visibility .2s;display:flex}.formie-upload-manager-progress-track{border-radius:var(--formie-radius-full);background:var(--formie-color-surface-muted);height:.375rem;position:relative;overflow:hidden}.formie-upload-manager-progress-bar{border-radius:inherit;background:var(--formie-color-primary);width:0;height:100%;transition:width .18s ease-out,background-color .2s}.formie-upload-manager-item.is-upload-complete .formie-upload-manager-progress-bar{background:var(--formie-color-success,var(--formie-color-primary));width:100%!important}.formie-upload-manager-item.is-uploading:not(.is-upload-complete) .formie-upload-manager-progress-track[data-indeterminate=true] .formie-upload-manager-progress-bar,.formie-upload-manager-item.is-preparing .formie-upload-manager-progress-bar,.formie-upload-manager-item.is-processing .formie-upload-manager-progress-bar{width:35%;animation:1.1s ease-in-out infinite formie-upload-manager-progress-indeterminate}.formie-upload-manager-item.is-processing .formie-upload-manager-progress-bar{opacity:.85}.formie-upload-manager-item.is-processing .formie-upload-manager-progress-label{color:var(--formie-color-text)}@keyframes formie-upload-manager-progress-indeterminate{0%{transform:translate(-120%)}to{transform:translate(320%)}}.formie-upload-manager-progress-label{font-size:var(--formie-font-size-xs);color:var(--formie-color-text-muted);text-align:center;white-space:nowrap;line-height:1.2}.formie-upload-manager-item.is-upload-complete .formie-upload-manager-progress-label{color:var(--formie-color-success-dark,var(--formie-color-primary));font-weight:var(--formie-font-weight-medium)}.formie-upload-manager-error{font-size:var(--formie-font-size-xs);color:var(--formie-color-danger);grid-column:1/-1}.formie-upload-manager-browse-button{margin-top:var(--formie-space-1)}.formie-upload-manager-actions{align-items:center;gap:var(--formie-space-2);flex-shrink:0;align-self:center;display:flex}.formie-upload-manager-sort-controls{border-radius:var(--formie-radius-sm);background:0 0;flex-direction:row;align-items:center;gap:.0625rem;padding:0;display:inline-flex}.formie-upload-manager-sort-controls[hidden]{display:none}.formie-upload-manager-sort-button,.formie-upload-manager-action-button{border-radius:var(--formie-radius-sm);width:1.375rem;height:1.375rem;color:var(--formie-color-text-muted);cursor:pointer;text-indent:-9999px;white-space:nowrap;background:0 0;border:0;justify-content:center;align-items:center;padding:0;font-size:0;line-height:0;transition:background-color .15s,color .15s,opacity .15s;display:inline-flex;position:relative;overflow:hidden}.formie-upload-manager-sort-button{width:1.375rem;height:1.375rem}.formie-upload-manager-sort-button:hover:not(:disabled),.formie-upload-manager-action-button:hover{background:var(--formie-color-surface-muted);color:var(--formie-color-text)}.formie-upload-manager-sort-button:focus-visible,.formie-upload-manager-action-button:focus-visible{box-shadow:0 0 0 var(--formie-focus-ring-width) var(--formie-color-focus-ring);outline:0}.formie-upload-manager-sort-button:disabled{opacity:.28;cursor:not-allowed}.formie-upload-manager-sort-button:after,.formie-upload-manager-action-button:after{content:\"\";background-color:currentColor;display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);-webkit-mask-position:50%;mask-position:50%;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}.formie-upload-manager-sort-button[data-formie-icon=arrow-up]{--formie-upload-manager-icon-mask:var(--formie-icon-mask-arrow-up)}.formie-upload-manager-sort-button[data-formie-icon=arrow-down]{--formie-upload-manager-icon-mask:var(--formie-icon-mask-arrow-down)}.formie-upload-manager-action-button[data-formie-icon=close]{--formie-upload-manager-icon-mask:var(--formie-icon-mask-close)}.formie-upload-manager-sort-button:after{width:.75rem;height:.75rem;-webkit-mask-image:var(--formie-upload-manager-icon-mask);-webkit-mask-image:var(--formie-upload-manager-icon-mask);mask-image:var(--formie-upload-manager-icon-mask)}.formie-upload-manager-action-button:after{width:.825rem;height:.825rem;-webkit-mask-image:var(--formie-upload-manager-icon-mask);-webkit-mask-image:var(--formie-upload-manager-icon-mask);mask-image:var(--formie-upload-manager-icon-mask)}.formie-upload-manager-remove-button{flex-shrink:0}}", B = "[data-formie-upload-manager-root]", qe = "[data-formie-upload-manager]", Je = "[data-formie-upload-manager-browse]", Ye = "[data-formie-upload-manager-input]", V = "[data-formie-upload-manager-status]", Xe = "[data-formie-upload-manager-list]", Ze = "[data-formie-upload-manager-sort-controls]", Qe = "[data-formie-upload-manager-sort=\"up\"]", $e = "[data-formie-upload-manager-sort=\"down\"]", H = "data-formie-file-upload-anchor", U = "data-formie-file-upload-asset-id", et = "data-formie-file-upload-token", tt = "data-formie-file-upload-entry", W = "data-formie-upload-manager-pending", G = "data-formie-upload-manager-failed", nt = r("reset"), rt = "upload-manager", it = "upload-manager", at = [
 	"uploadManagerPending",
 	"uploadManagerFailed",
 	"uploadManagerRequired",
 	"uploadManagerFileLimit"
-], st = "Wait for {label} to finish uploading.", ct = "Remove the files that failed to upload from {label}.", lt = 900, ut = 95, dt = 12e4, q = a("fields", "upload-manager");
-f(it, [Ke]);
-function ft(e) {
+], ot = "Wait for {label} to finish uploading.", st = "Remove the files that failed to upload from {label}.", ct = 900, lt = 95, ut = 12e4, K = i("fields", "upload-manager");
+d(rt, [Ke]);
+function dt(e) {
 	return !!e && typeof e == "object" && !Array.isArray(e);
 }
-function J(e) {
+function q(e) {
 	let t = Number(e);
 	return Number.isInteger(t) && t > 0 ? t : null;
 }
-function Y(e) {
+function J(e) {
 	return typeof e == "string" ? e.trim() : "";
 }
-function pt(e) {
+function ft(e) {
 	return e.querySelector("[data-formie-upload-field-handle]")?.getAttribute("data-formie-upload-field-handle")?.trim() || e.getAttribute("data-formie-field-handle")?.trim() || "";
 }
-function mt(e) {
+function pt(e) {
 	if (!e) return "";
 	let t = e.querySelector("input[name=\"handle\"]");
 	return t instanceof HTMLInputElement && t.value.trim() ? t.value.trim() : e.getAttribute("data-formie-handle")?.trim() || "";
 }
-function X(e) {
+function Y(e) {
 	return Array.from(e.querySelectorAll("input[type=\"hidden\"]")).filter((e) => e instanceof HTMLInputElement);
 }
-function ht(e, t) {
-	let n = X(e).find((e) => e.hasAttribute(U) || e.name === t.replace("[]", "") && e.value === "");
-	if (n) return n.setAttribute(U, "true"), n;
+function mt(e, t) {
+	let n = Y(e).find((e) => e.hasAttribute(H) || e.name === t.replace("[]", "") && e.value === "");
+	if (n) return n.setAttribute(H, "true"), n;
 	let r = document.createElement("input");
-	return r.type = "hidden", r.name = t.replace("[]", ""), r.value = "", r.setAttribute(U, "true"), e.prepend(r), r;
+	return r.type = "hidden", r.name = t.replace("[]", ""), r.value = "", r.setAttribute(H, "true"), e.prepend(r), r;
+}
+function ht(e, t) {
+	return Y(e).filter((e) => e.hasAttribute(U) || e.name === t && e.value.trim() !== "");
 }
 function gt(e, t) {
-	return X(e).filter((e) => e.hasAttribute(W) || e.name === t && e.value.trim() !== "");
+	return ht(e, t).map((e) => q(e.getAttribute(U)) ?? q(e.value)).filter((e) => e !== null);
 }
 function _t(e, t) {
-	return gt(e, t).map((e) => J(e.getAttribute(W)) ?? J(e.value)).filter((e) => e !== null);
-}
-function vt(e, t) {
 	let n = {};
-	return gt(e, t).forEach((e) => {
-		let t = J(e.getAttribute(W)) ?? J(e.value), r = e.getAttribute(et)?.trim() || "";
+	return ht(e, t).forEach((e) => {
+		let t = q(e.getAttribute(U)) ?? q(e.value), r = e.getAttribute(et)?.trim() || "";
 		t && r && (n[t] = r);
 	}), n;
 }
-function yt(e, t, n, r) {
+function vt(e, t, n, r) {
 	let i = t, a = n.endsWith("[]") ? n.slice(0, -2) : n;
-	X(e).filter((e) => e.hasAttribute(tt) || e.name === n && e.value.trim() !== "").forEach((e) => {
+	Y(e).filter((e) => e.hasAttribute(tt) || e.name === n && e.value.trim() !== "").forEach((e) => {
 		e.remove();
 	}), r.forEach(({ assetId: e, uploadToken: t, uploadUid: n, attachToken: r }, o) => {
 		let s = document.createElement("input");
-		if (s.type = "hidden", s.setAttribute(tt, "true"), s.setAttribute(W, String(e)), n && r ? (s.name = `${a}[${o}][uploadUid]`, s.value = n) : (s.name = `${a}[${o}][assetId]`, s.value = String(e)), t && s.setAttribute(et, t), i.insertAdjacentElement("afterend", s), i = s, n && r) {
+		if (s.type = "hidden", s.setAttribute(tt, "true"), s.setAttribute(U, String(e)), n && r ? (s.name = `${a}[${o}][uploadUid]`, s.value = n) : (s.name = `${a}[${o}][assetId]`, s.value = String(e)), t && s.setAttribute(et, t), i.insertAdjacentElement("afterend", s), i = s, n && r) {
 			let e = document.createElement("input");
 			e.type = "hidden", e.name = `${a}[${o}][attachToken]`, e.value = r, e.setAttribute(tt, "true"), i.insertAdjacentElement("afterend", e), i = e;
 		}
 	});
 }
-function bt(e, t, n) {
+function yt(e, t, n) {
 	let r = n.getAttribute("data-formie-upload-key")?.trim() || n.getAttribute("data-formie-input-id")?.trim() || "", i = {
-		handle: mt(e),
-		fieldHandle: pt(t),
+		handle: pt(e),
+		fieldHandle: ft(t),
 		inputKey: r
 	};
 	return e && ([
@@ -2152,10 +2152,10 @@ function bt(e, t, n) {
 	].forEach((t) => {
 		let n = e.querySelector(`input[name="${t}"]`);
 		n instanceof HTMLInputElement && n.value.trim() && (i[t] = n.value.trim());
-	}), o(i, e)), i;
+	}), a(i, e)), i;
 }
-function xt(e, t, n, r = {}) {
-	let i = new FormData(), a = mt(e), o = pt(t);
+function bt(e, t, n, r = {}) {
+	let i = new FormData(), a = pt(e), o = ft(t);
 	return a && i.append("handle", a), o && i.append("fieldHandle", o), [
 		"submissionUid",
 		"resumeToken",
@@ -2171,17 +2171,17 @@ function xt(e, t, n, r = {}) {
 		i.append("assetIds[]", String(e));
 		let t = r[e];
 		t && i.append(`uploadTokens[${e}]`, t);
-	}), c(i, e), i;
+	}), s(i, e), i;
 }
-function St(e) {
+function xt(e) {
 	if (!e) return null;
 	let t = e.split(",").map((e) => e.trim()).filter(Boolean);
 	return t.length ? t : null;
 }
-function Ct(e, t, n, r) {
+function St(e, t, n, r) {
 	return t?.trim() || e.getAttribute(n)?.trim() || r;
 }
-function Z(e) {
+function X(e) {
 	let t = e.querySelector("[data-formie-upload-manager-progress]");
 	if (!(t instanceof HTMLElement)) return {
 		track: null,
@@ -2195,28 +2195,28 @@ function Z(e) {
 		label: i instanceof HTMLElement ? i : null
 	};
 }
-function Q(e, t, n = "uploading") {
-	let { track: r, bar: i, label: a } = Z(e);
+function Z(e, t, n = "uploading") {
+	let { track: r, bar: i, label: a } = X(e);
 	e.classList.add("is-uploading"), e.classList.remove("is-upload-complete", "is-complete", "is-processing", "is-preparing"), n === "processing" ? e.classList.add("is-processing") : n === "preparing" && e.classList.add("is-preparing"), r && r.setAttribute("data-indeterminate", "true"), i && (i.style.removeProperty("width"), i.setAttribute("data-progress", n)), a && (a.textContent = t);
 }
-function wt(e, t, n) {
-	let { track: r, bar: i, label: a } = Z(e), o = Math.max(0, Math.min(ut, Math.round(t)));
+function Ct(e, t, n) {
+	let { track: r, bar: i, label: a } = X(e), o = Math.max(0, Math.min(lt, Math.round(t)));
 	e.classList.add("is-uploading"), e.classList.remove("is-upload-complete", "is-complete", "is-processing", "is-preparing"), r && r.setAttribute("data-indeterminate", "false"), i && (i.style.width = `${o}%`, i.setAttribute("data-progress", String(o))), a && (a.textContent = n || (o > 0 ? `Uploading… ${o}%` : "Uploading…"));
 }
-function Tt(e, t, n = {}) {
+function wt(e, t, n = {}) {
 	let { loaded: r = 0, total: i = 0 } = n;
 	if ((i > 0 ? r >= i : t >= 100) || t >= 100) {
-		Q(e, "Processing…", "processing");
+		Z(e, "Processing…", "processing");
 		return;
 	}
 	if (t <= 0 && r <= 0) {
-		Q(e, "Uploading…", "uploading");
+		Z(e, "Uploading…", "uploading");
 		return;
 	}
-	let a = Math.min(ut, Math.max(1, Math.round(t)));
-	wt(e, a, `Uploading… ${a}%`);
+	let a = Math.min(lt, Math.max(1, Math.round(t)));
+	Ct(e, a, `Uploading… ${a}%`);
 }
-function Et(e, t) {
+function Tt(e, t) {
 	if (e instanceof XMLHttpRequest && e.responseText) try {
 		let t = JSON.parse(e.responseText);
 		if (t.message) return t.message;
@@ -2227,24 +2227,24 @@ function Et(e, t) {
 	} catch {}
 	return t instanceof Error && t.message ? t.message : "Upload failed.";
 }
-function Dt(e) {
+function Et(e) {
 	return e.status === 0 || e.status >= 500;
 }
-function Ot(e) {
-	let { track: t, bar: n, label: r } = Z(e);
+function Dt(e) {
+	let { track: t, bar: n, label: r } = X(e);
 	e.classList.add("is-uploading", "is-upload-complete"), e.classList.remove("is-complete", "is-processing", "is-preparing"), t && t.setAttribute("data-indeterminate", "false"), n && (n.style.width = "100%", n.setAttribute("data-progress", "100")), r && (r.textContent = "Complete"), window.setTimeout(() => {
 		e.classList.add("is-complete"), e.classList.remove("is-uploading", "is-upload-complete");
-	}, lt);
+	}, ct);
 }
-function kt(e) {
-	let { track: t, bar: n, label: r } = Z(e);
+function Ot(e) {
+	let { track: t, bar: n, label: r } = X(e);
 	e.classList.add("is-error"), e.classList.remove("is-uploading", "is-upload-complete", "is-processing", "is-preparing"), t?.setAttribute("data-indeterminate", "false"), n?.setAttribute("data-progress", "error"), r && (r.textContent = "Upload failed");
 }
-function At(e) {
+function kt(e) {
 	let t = e === "up" ? "Move file up" : "Move file down", n = document.createElement("button");
 	return n.type = "button", n.className = "formie-upload-manager-sort-button", n.setAttribute("data-formie-upload-manager-sort", e), n.setAttribute("data-formie-icon", e === "up" ? "arrow-up" : "arrow-down"), n.setAttribute("aria-label", t), n.setAttribute("title", t), n.textContent = t, n;
 }
-function jt(e, t) {
+function At(e, t) {
 	let n = document.createElement("li");
 	n.className = "formie-upload-manager-item", n.setAttribute("data-formie-upload-manager-item", "true");
 	let r = document.createElement("span");
@@ -2259,14 +2259,14 @@ function jt(e, t) {
 	s.className = "formie-upload-manager-progress-label", s.setAttribute("data-formie-upload-manager-progress-label", "true"), s.textContent = "Preparing…", a.append(o), i.append(a, s);
 	let c = document.createElement("div");
 	c.className = "formie-upload-manager-sort-controls", c.setAttribute("data-formie-upload-manager-sort-controls", "true"), c.hidden = !0;
-	let l = At("up"), u = At("down");
+	let l = kt("up"), u = kt("down");
 	c.append(l, u);
 	let d = document.createElement("div");
 	d.className = "formie-upload-manager-actions", d.setAttribute("data-formie-upload-manager-actions", "true");
 	let f = document.createElement("button");
 	f.type = "button", f.className = "formie-upload-manager-action-button formie-upload-manager-remove-button", f.setAttribute("data-formie-upload-manager-remove", "true"), f.setAttribute("aria-label", "Remove file"), f.setAttribute("title", "Remove file"), f.setAttribute("data-formie-icon", "close"), f.textContent = "Remove", d.append(c, f);
 	let p = document.createElement("span");
-	return p.className = "formie-upload-manager-error", p.setAttribute("data-formie-upload-manager-error", "true"), p.hidden = !0, n.append(r, i, d, p), Q(n, "Preparing…", "preparing"), {
+	return p.className = "formie-upload-manager-error", p.setAttribute("data-formie-upload-manager-error", "true"), p.hidden = !0, n.append(r, i, d, p), Z(n, "Preparing…", "preparing"), {
 		listItem: n,
 		filenameEl: r,
 		errorEl: p,
@@ -2275,26 +2275,26 @@ function jt(e, t) {
 		sortDownButton: u
 	};
 }
-function Mt(e) {
-	let t = X(e).find((e) => e.hasAttribute(U));
+function jt(e) {
+	let t = Y(e).find((e) => e.hasAttribute(H));
 	if (t?.name) return t.name.endsWith("[]") ? t.name : `${t.name}[]`;
-	let n = pt(e), r = n ? d(n) : "";
+	let n = ft(e), r = n ? u(n) : "";
 	return r ? `${r}[]` : "fields[fileUpload][]";
 }
-function Nt(e) {
+function Mt(e) {
 	return e.files.filter((e) => e.assetId !== null).length;
 }
-function Pt(e) {
+function Nt(e) {
 	return e.files.some((e) => e.assetId === null && !e.listItem.classList.contains("is-error"));
 }
-function Ft(e) {
+function Pt(e) {
 	return e.files.some((e) => e.assetId === null && e.listItem.classList.contains("is-error"));
 }
-function It(e) {
+function Q(e) {
 	let { statusInput: t } = e;
 	if (!t) return;
-	let n = Pt(e), r = Ft(e), i = n ? "uploading" : Nt(e) ? "uploaded" : "";
-	(t.value !== i || t.hasAttribute(G) !== n || t.hasAttribute(K) !== r) && (t.value = i, t.toggleAttribute(G, n), t.toggleAttribute(K, r), t.dispatchEvent(new Event("input", { bubbles: !0 })));
+	let n = Nt(e), r = Pt(e), i = n ? "uploading" : Mt(e) ? "uploaded" : "";
+	(t.value !== i || t.hasAttribute(W) !== n || t.hasAttribute(G) !== r) && (t.value = i, t.toggleAttribute(W, n), t.toggleAttribute(G, r), t.dispatchEvent(new Event("input", { bubbles: !0 })));
 }
 function $(e) {
 	let t = e.files.filter((e) => e.assetId !== null).map((e) => ({
@@ -2304,58 +2304,58 @@ function $(e) {
 		attachToken: e.attachToken,
 		filename: e.filename
 	}));
-	yt(e.field, e.anchorInput, e.assetInputName, t), It(e), m(e.field, "file-upload", "uploaded-assets-sync", { assets: t.map(({ assetId: e, filename: t }) => ({
+	vt(e.field, e.anchorInput, e.assetInputName, t), Q(e), p(e.field, "file-upload", "uploaded-assets-sync", { assets: t.map(({ assetId: e, filename: t }) => ({
 		assetId: e,
 		filename: t
 	})) });
 }
-function Lt(e) {
-	p(e, at, (e) => {
-		e.addValidator("uploadManagerPending", ({ input: e }) => !e.matches(H) || !e.hasAttribute(G), ({ label: e, t }) => t(st, { label: e })), e.addValidator("uploadManagerFailed", ({ input: e }) => !e.matches(H) || e.hasAttribute(G) || !e.hasAttribute(K), ({ label: e, t }) => t(ct, { label: e })), e.addValidator("uploadManagerRequired", ({ input: e }) => {
-			if (!e.matches(H) || e.hasAttribute(G) || e.hasAttribute(K)) return !0;
+function Ft(e) {
+	f(e, it, (e) => {
+		e.addValidator("uploadManagerPending", ({ input: e }) => !e.matches(V) || !e.hasAttribute(W), ({ label: e, t }) => t(ot, { label: e })), e.addValidator("uploadManagerFailed", ({ input: e }) => !e.matches(V) || e.hasAttribute(W) || !e.hasAttribute(G), ({ label: e, t }) => t(st, { label: e })), e.addValidator("uploadManagerRequired", ({ input: e }) => {
+			if (!e.matches(V) || e.hasAttribute(W) || e.hasAttribute(G)) return !0;
 			let t = e.closest("[data-formie-field-handle]");
-			return !(t instanceof HTMLElement) || e.getAttribute("data-formie-validation-required") !== "true" || _t(t, Mt(t)).length > 0;
+			return !(t instanceof HTMLElement) || e.getAttribute("data-formie-validation-required") !== "true" || gt(t, jt(t)).length > 0;
 		}, ({ input: e, label: t, t: n }) => e.getAttribute("data-formie-required-message") ?? n("{label} cannot be blank.", { label: t })), e.addValidator("uploadManagerFileLimit", ({ input: e }) => {
-			if (!e.matches(H)) return !0;
+			if (!e.matches(V)) return !0;
 			let t = e.closest("[data-formie-field-handle]");
 			if (!(t instanceof HTMLElement)) return !0;
 			let n = t.querySelector(qe);
 			if (!(n instanceof HTMLElement)) return !0;
 			let r = parseInt(n.getAttribute("data-formie-file-limit") || "", 10);
-			return !r || _t(t, Mt(t)).length <= r;
+			return !r || gt(t, jt(t)).length <= r;
 		}, ({ input: e, t }) => {
 			let n = e.closest("[data-formie-field-handle]")?.querySelector(qe);
 			return n?.getAttribute("data-formie-validation-max-files-message") ?? t("Choose up to {files} files.", { files: n?.getAttribute("data-formie-file-limit") || "" });
 		});
 	});
 }
-function Rt(e) {
-	for (let t of Array.from(e.querySelectorAll(H))) {
-		let e = t.hasAttribute(G);
-		if (!e && !t.hasAttribute(K)) continue;
+function It(e) {
+	for (let t of Array.from(e.querySelectorAll(V))) {
+		let e = t.hasAttribute(W);
+		if (!e && !t.hasAttribute(G)) continue;
 		let n = t.closest("[data-formie-field-handle]");
 		if (n && n.getClientRects().length === 0) continue;
 		let r = n?.querySelector("[data-formie-field-label]") ?? n?.querySelector("label, legend"), i = r?.childNodes[0]?.textContent?.trim() || r?.textContent?.trim() || n?.getAttribute("data-formie-field-handle") || "";
-		return u(e ? st : ct, { label: i });
+		return l(e ? ot : st, { label: i });
 	}
 	return null;
 }
-function zt(e) {
-	h(e, at, ot);
+function Lt(e) {
+	m(e, it, at);
 }
-function Bt(e, t) {
+function Rt(e, t) {
 	if (e instanceof HTMLFormElement) return e;
 	let n = t.closest("form");
 	return n instanceof HTMLFormElement ? n : null;
 }
-function Vt(e, t, r) {
-	let i = e.querySelector(V);
+function zt(e, t, r) {
+	let i = e.querySelector(B);
 	if (!(i instanceof HTMLElement)) return () => {};
 	let a = i.querySelector(qe);
 	if (!(a instanceof HTMLElement)) return () => {};
-	let o = i.querySelector(Ye), c = i.querySelector(Je), u = i.querySelector(Xe), d = i.querySelector(H);
-	if (!(o instanceof HTMLInputElement) || !(u instanceof HTMLElement)) return () => {};
-	let f = Bt(t, e), p = d instanceof HTMLInputElement ? d : null, h = Mt(e), g = ht(e, h), _ = Ct(a, r.uploadEndpoint, "data-formie-file-upload-upload-endpoint", "/actions/formie/file-upload/upload"), v = Ct(a, r.deleteEndpoint, "data-formie-file-upload-delete-endpoint", "/actions/formie/file-upload/delete"), y = Ct(a, r.hydrateEndpoint, "data-formie-file-upload-hydrate-endpoint", "/actions/formie/file-upload/hydrate"), b = r.maxFiles ?? J(a.getAttribute("data-formie-file-limit")), x = r.maxFileSize ?? parseFloat(a.getAttribute("data-formie-size-max-limit") || ""), S = r.minFileSize ?? parseFloat(a.getAttribute("data-formie-size-min-limit") || ""), C = St(r.accept ?? a.getAttribute("accept") ?? o.accept), w = {}, T = {};
+	let s = i.querySelector(Ye), l = i.querySelector(Je), u = i.querySelector(Xe), d = i.querySelector(V);
+	if (!(s instanceof HTMLInputElement) || !(u instanceof HTMLElement)) return () => {};
+	let f = Rt(t, e), m = d instanceof HTMLInputElement ? d : null, h = jt(e), g = mt(e, h), _ = St(a, r.uploadEndpoint, "data-formie-file-upload-upload-endpoint", "/actions/formie/file-upload/upload"), v = St(a, r.deleteEndpoint, "data-formie-file-upload-delete-endpoint", "/actions/formie/file-upload/delete"), y = St(a, r.hydrateEndpoint, "data-formie-file-upload-hydrate-endpoint", "/actions/formie/file-upload/hydrate"), b = r.maxFiles ?? q(a.getAttribute("data-formie-file-limit")), x = r.maxFileSize ?? parseFloat(a.getAttribute("data-formie-size-max-limit") || ""), S = r.minFileSize ?? parseFloat(a.getAttribute("data-formie-size-min-limit") || ""), C = xt(r.accept ?? a.getAttribute("accept") ?? s.accept), w = {}, T = {};
 	b && (w.maxNumberOfFiles = b), x && (w.maxFileSize = x * 1e3 * 1e3, T.exceedsSize = `%{file} exceeds maximum allowed size of ${x} MB`), S && (w.minFileSize = S * 1e3 * 1e3, T.inferiorSize = `This file is smaller than the allowed size of ${S} MB`), C && (w.allowedFileTypes = C);
 	let E = new ze({
 		autoProceed: !0,
@@ -2371,14 +2371,14 @@ function Vt(e, t, r) {
 	});
 	let O = () => {
 		D.textContent = "", D.hidden = !0;
-	}, ee = s(f);
+	}, ee = o(f);
 	E.use(Ge, {
 		endpoint: _,
 		fieldName: "file",
 		formData: !0,
 		withCredentials: f?.dataset.formieRequestProfile !== "cross-origin-public",
-		timeout: dt,
-		shouldRetry: Dt,
+		timeout: ut,
+		shouldRetry: Et,
 		headers: { Accept: "application/json" },
 		allowedMetaFields: [
 			"handle",
@@ -2403,14 +2403,14 @@ function Vt(e, t, r) {
 		},
 		onBeforeRequest(e, t, r) {
 			n(_, { profile: f?.dataset.formieRequestProfile }).forEach((t, n) => e.setRequestHeader(n, t));
-			let i = s(f);
+			let i = o(f);
 			i && e.setRequestHeader("X-CSRF-Token", i.value);
 			let a = r[0];
 			a?.id && a.size && e.upload.addEventListener("progress", (e) => {
-				let t = I(a.id);
+				let t = F(a.id);
 				if (!t) return;
 				let n = 0;
-				e.lengthComputable && e.total > 0 ? n = Math.round(e.loaded / e.total * 100) : e.loaded > 0 && a.size && (n = Math.min(100, Math.round(e.loaded / a.size * 100))), Tt(t.listItem, n, {
+				e.lengthComputable && e.total > 0 ? n = Math.round(e.loaded / e.total * 100) : e.loaded > 0 && a.size && (n = Math.min(100, Math.round(e.loaded / a.size * 100))), wt(t.listItem, n, {
 					loaded: e.loaded,
 					total: e.lengthComputable ? e.total : a.size ?? void 0
 				});
@@ -2420,61 +2420,61 @@ function Vt(e, t, r) {
 	let k = {
 		field: e,
 		dropzone: a,
-		browseInput: o,
-		statusInput: p,
+		browseInput: s,
+		statusInput: m,
 		fileList: u,
 		anchorInput: g,
 		assetInputName: h,
 		uppy: E,
 		files: []
-	}, A = new AbortController(), j = 0, M = () => b ? Math.max(0, b - Nt(k)) : null, N = (e) => {
+	}, A = new AbortController(), j = 0, M = () => b ? Math.max(0, b - Mt(k)) : null, te = (e) => {
 		a.classList.toggle("formie-upload-manager-dropzone-active", e);
-	}, te = (e) => e.assetId !== null && !e.listItem.classList.contains("is-error"), P = () => {
+	}, ne = (e) => e.assetId !== null && !e.listItem.classList.contains("is-error"), N = () => {
 		let e = k.files.length >= 2;
 		k.files.forEach((t, n) => {
 			let r = t.listItem.querySelector(Ze), i = t.listItem.querySelector(Qe), a = t.listItem.querySelector($e);
 			if (!(r instanceof HTMLElement)) return;
-			let o = e && te(t);
+			let o = e && ne(t);
 			r.hidden = !o, i instanceof HTMLButtonElement && (i.disabled = !o || n === 0), a instanceof HTMLButtonElement && (a.disabled = !o || n >= k.files.length - 1);
 		});
-	}, ne = (e, t) => {
+	}, P = (e, t) => {
 		let n = k.files.indexOf(e), r = n + t;
 		if (n < 0 || r < 0 || r >= k.files.length) return;
 		let i = k.files[r];
-		k.files[n] = i, k.files[r] = e, t === -1 ? i.listItem.before(e.listItem) : i.listItem.after(e.listItem), $(k), P(), m(k.field, "file-upload", "uploaded-assets-reordered", { assets: k.files.filter((e) => e.assetId !== null).map((e) => ({
+		k.files[n] = i, k.files[r] = e, t === -1 ? i.listItem.before(e.listItem) : i.listItem.after(e.listItem), $(k), N(), p(k.field, "file-upload", "uploaded-assets-reordered", { assets: k.files.filter((e) => e.assetId !== null).map((e) => ({
 			assetId: e.assetId,
 			filename: e.filename
 		})) });
-	}, F = (e, t, n, r) => {
+	}, re = (e, t, n, r) => {
 		t.addEventListener("click", () => {
-			re(e);
+			ie(e);
 		}), n.addEventListener("click", () => {
-			ne(e, -1);
+			P(e, -1);
 		}), r.addEventListener("click", () => {
-			ne(e, 1);
+			P(e, 1);
 		});
-	}, re = async (t) => {
+	}, ie = async (t) => {
 		if (t.uppyFileId && E.removeFile(t.uppyFileId), t.assetId && t.deleteToken) {
-			let n = new FormData(), r = bt(f, e, a);
+			let n = new FormData(), r = yt(f, e, a);
 			Object.entries(r).forEach(([e, t]) => {
 				n.append(e, t);
 			}), n.append("assetId", String(t.assetId)), n.append("uploadToken", t.deleteToken);
 			try {
-				await l(v, {
+				await c(v, {
 					profile: f?.dataset.formieRequestProfile,
 					method: "POST",
 					body: n
 				});
 			} catch (e) {
-				q.warn("Failed to delete uploaded asset.", {
+				K.warn("Failed to delete uploaded asset.", {
 					assetId: t.assetId,
 					error: e
 				});
 			}
 		}
-		t.listItem.remove(), k.files = k.files.filter((e) => e !== t), $(k), P();
-	}, ie = (t, n, r = null, i = null, a = null, o = null) => {
-		let { listItem: s, removeButton: c, sortUpButton: l, sortDownButton: d } = jt(e, n);
+		t.listItem.remove(), k.files = k.files.filter((e) => e !== t), $(k), N();
+	}, ae = (t, n, r = null, i = null, a = null, o = null) => {
+		let { listItem: s, removeButton: c, sortUpButton: l, sortDownButton: d } = At(e, n);
 		s.classList.add("is-complete"), u.append(s);
 		let f = {
 			assetId: t,
@@ -2486,63 +2486,63 @@ function Vt(e, t, r) {
 			uppyFileId: null,
 			listItem: s
 		};
-		F(f, c, l, d), k.files.push(f), P();
-	}, ae = async () => {
-		let t = ++j, n = _t(e, h);
+		re(f, c, l, d), k.files.push(f), N();
+	}, oe = async () => {
+		let t = ++j, n = gt(e, h);
 		if (!n.length) return;
-		let r = vt(e, h);
+		let r = _t(e, h);
 		try {
-			let i = await l(y, {
+			let i = await c(y, {
 				profile: f?.dataset.formieRequestProfile,
 				method: "POST",
-				body: xt(f, e, n, r)
+				body: bt(f, e, n, r)
 			});
 			if (t !== j) return;
-			let a = i.assets || [], o = new Map(a.map((e) => [J(e.assetId), e]).filter(([e]) => e !== null));
+			let a = i.assets || [], o = new Map(a.map((e) => [q(e.assetId), e]).filter(([e]) => e !== null));
 			n.forEach((e) => {
 				if (k.files.some((t) => t.assetId === e)) return;
 				let t = o.get(e);
-				t && ie(e, t.filename || `Asset #${e}`, Y(t.uploadToken) || r[e] || null, Y(t.deleteToken) || null, Y(t.uploadUid) || null, Y(t.attachToken) || null);
-			}), $(k), P();
+				t && ae(e, t.filename || `Asset #${e}`, J(t.uploadToken) || r[e] || null, J(t.deleteToken) || null, J(t.uploadUid) || null, J(t.attachToken) || null);
+			}), $(k), N();
 		} catch (e) {
-			q.warn("Failed to hydrate uploaded assets.", { error: e });
+			K.warn("Failed to hydrate uploaded assets.", { error: e });
 		}
-	}, I = (e) => e && k.files.find((t) => t.uppyFileId === e) || null;
+	}, F = (e) => e && k.files.find((t) => t.uppyFileId === e) || null;
 	E.on("upload-progress", (e, t) => {
-		let n = I(e?.id);
+		let n = F(e?.id);
 		if (!n) return;
 		let r = t.bytesTotal || 0, i = t.bytesUploaded || 0, a = r > 0 ? Math.round(i / r * 100) : 0;
-		Tt(n.listItem, a, {
+		wt(n.listItem, a, {
 			loaded: i,
 			total: r
 		});
 	}), E.on("upload-retry", (e) => {
-		let t = I(e?.id);
-		t && Q(t.listItem, "Retrying…", "retrying");
+		let t = F(e?.id);
+		t && Z(t.listItem, "Retrying…", "retrying");
 	}), E.on("upload-success", (e, t) => {
-		let n = I(e?.id);
+		let n = F(e?.id);
 		if (!n) return;
-		let r = n.listItem.querySelector("[data-formie-upload-manager-error]"), i = ft(t?.body) ? t.body : {}, a = J(i.assetId);
+		let r = n.listItem.querySelector("[data-formie-upload-manager-error]"), i = dt(t?.body) ? t.body : {}, a = q(i.assetId);
 		if (!i.success || !a) {
-			if (kt(n.listItem), It(k), r instanceof HTMLElement) {
-				r.hidden = !1, r.textContent = Et(null, { message: "Upload failed." });
+			if (Ot(n.listItem), Q(k), r instanceof HTMLElement) {
+				r.hidden = !1, r.textContent = Tt(null, { message: "Upload failed." });
 				let e = i.errors ? Object.values(i.errors).flat().find(Boolean) : null;
 				e && (r.textContent = e);
 			}
-		} else n.assetId = a, n.uploadToken = Y(i.uploadToken) || null, n.deleteToken = Y(i.deleteToken) || null, n.uploadUid = Y(i.uploadUid) || null, n.attachToken = Y(i.attachToken) || null, n.filename = i.filename || n.filename, Ot(n.listItem), $(k), P();
+		} else n.assetId = a, n.uploadToken = J(i.uploadToken) || null, n.deleteToken = J(i.deleteToken) || null, n.uploadUid = J(i.uploadUid) || null, n.attachToken = J(i.attachToken) || null, n.filename = i.filename || n.filename, Dt(n.listItem), $(k), N();
 	}), E.on("upload-error", (e, t, n) => {
-		let r = I(e?.id);
+		let r = F(e?.id);
 		if (!r) return;
 		let i = r.listItem.querySelector("[data-formie-upload-manager-error]");
-		kt(r.listItem), It(k), i instanceof HTMLElement && (i.hidden = !1, i.textContent = Et(n, t));
+		Ot(r.listItem), Q(k), i instanceof HTMLElement && (i.hidden = !1, i.textContent = Tt(n, t));
 	}), E.on("file-added", (t) => {
 		let n = M();
 		if (n !== null && n <= 0) {
 			E.removeFile(t.id), E.info("File limit reached.", "error", 3e3);
 			return;
 		}
-		E.setFileMeta(t.id, bt(f, e, a));
-		let { listItem: r, removeButton: i, sortUpButton: o, sortDownButton: s } = jt(e, t.name || "Upload");
+		E.setFileMeta(t.id, yt(f, e, a));
+		let { listItem: r, removeButton: i, sortUpButton: o, sortDownButton: s } = At(e, t.name || "Upload");
 		u.append(r);
 		let c = {
 			assetId: null,
@@ -2553,21 +2553,21 @@ function Vt(e, t, r) {
 			uppyFileId: t.id,
 			listItem: r
 		};
-		F(c, i, o, s), k.files.push(c), It(k), P();
+		re(c, i, o, s), k.files.push(c), Q(k), N();
 	});
-	let L = () => {
-		o.click();
+	let I = () => {
+		s.click();
 	};
-	c?.addEventListener("click", (e) => {
-		e.preventDefault(), e.stopPropagation(), L();
+	l?.addEventListener("click", (e) => {
+		e.preventDefault(), e.stopPropagation(), I();
 	}, { signal: A.signal }), a.addEventListener("click", (e) => {
-		e.target instanceof Element && e.target.closest(Je) || L();
+		e.target instanceof Element && e.target.closest(Je) || I();
 	}, { signal: A.signal }), a.addEventListener("keydown", (e) => {
-		(e.key === "Enter" || e.key === " ") && (e.preventDefault(), L());
-	}, { signal: A.signal }), o.addEventListener("change", () => {
-		if (!o.files?.length) return;
-		let e = Array.from(o.files);
-		o.value = "", O();
+		(e.key === "Enter" || e.key === " ") && (e.preventDefault(), I());
+	}, { signal: A.signal }), s.addEventListener("change", () => {
+		if (!s.files?.length) return;
+		let e = Array.from(s.files);
+		s.value = "", O();
 		try {
 			E.addFiles(e.map((e) => ({
 				name: e.name,
@@ -2579,11 +2579,11 @@ function Vt(e, t, r) {
 		}
 	}, { signal: A.signal }), ["dragenter", "dragover"].forEach((e) => {
 		a.addEventListener(e, (e) => {
-			e.preventDefault(), e.stopPropagation(), N(!0);
+			e.preventDefault(), e.stopPropagation(), te(!0);
 		}, { signal: A.signal });
 	}), ["dragleave", "drop"].forEach((e) => {
 		a.addEventListener(e, (e) => {
-			e.preventDefault(), e.stopPropagation(), N(!1);
+			e.preventDefault(), e.stopPropagation(), te(!1);
 		}, { signal: A.signal });
 	}), a.addEventListener("drop", (e) => {
 		let t = e.dataTransfer;
@@ -2600,19 +2600,19 @@ function Vt(e, t, r) {
 			e instanceof Error && E.info(e.message, "error", 3e3);
 		}
 	}, { signal: A.signal });
-	let oe = () => {
+	let se = () => {
 		j += 1, O(), k.files.forEach((e) => {
 			e.listItem.remove();
 		}), k.files = [], E.cancelAll(), $(k);
 	};
-	return f?.addEventListener(nt, oe), ae(), () => {
-		j += 1, A.abort(), f?.removeEventListener(nt, oe), E.destroy(), D.remove(), k.files.forEach((e) => {
+	return f?.addEventListener(nt, se), oe(), () => {
+		j += 1, A.abort(), f?.removeEventListener(nt, se), E.destroy(), D.remove(), k.files.forEach((e) => {
 			e.listItem.remove();
 		}), k.files = [];
 	};
 }
-var Ht = {
-	moduleId: `formie:${it}`,
+var Bt = {
+	moduleId: `formie:${rt}`,
 	version: 2,
 	surfaces: [
 		"server-rendered",
@@ -2620,40 +2620,31 @@ var Ht = {
 		"cp-edit"
 	],
 	kind: "field",
-	match: (e) => !!e.target.querySelector(V),
+	match: (e) => !!e.target.querySelector(B),
 	setup: async (e) => {
 		let t = e.options || {}, n = e.form, r = /* @__PURE__ */ new WeakSet(), i = [];
-		Lt(n);
-		let a = (e) => {
+		return Ft(n), ((e) => {
 			let a = /* @__PURE__ */ new Set();
 			e instanceof HTMLElement && e.hasAttribute("data-formie-field-handle") && a.add(e), e instanceof Element && (e.querySelectorAll("[data-formie-field-handle]").forEach((e) => {
 				e instanceof HTMLElement && a.add(e);
-			}), e.querySelectorAll(V).forEach((e) => {
+			}), e.querySelectorAll(B).forEach((e) => {
 				let t = e.closest("[data-formie-field-handle]");
 				t instanceof HTMLElement && a.add(t);
 			})), a.forEach((e) => {
-				!r.has(e) && e.querySelector(V) && (r.add(e), i.push(Vt(e, n, t)));
+				!r.has(e) && e.querySelector(B) && (r.add(e), i.push(zt(e, n, t)));
 			});
-		};
-		a(e.target);
-		let o = (e) => {
-			let t = e.detail;
-			if (!ft(t)) return;
-			let n = t.row;
-			n instanceof HTMLElement && a(n);
-		};
-		return n?.addEventListener(rt, o), q.log("Module setup.", { count: i.length }), await e.emit("formie:module:upload-manager:init", { count: i.length }), {
+		})(e.target), K.log("Module setup.", { count: i.length }), await e.emit("formie:module:upload-manager:init", { count: i.length }), {
 			beforeSubmit: e.surface === "client-rendered" ? ({ form: e, action: t, abort: n }) => {
-				let r = t === "submit" ? Rt(e) : null;
+				let r = t === "submit" ? It(e) : null;
 				r && n(r);
 			} : void 0,
 			destroy: () => {
-				n?.removeEventListener(rt, o), i.forEach((e) => {
+				i.forEach((e) => {
 					e();
-				}), zt(n), q.log("Module destroy."), e.emit("formie:module:upload-manager:destroy", {});
+				}), Lt(n), K.log("Module destroy."), e.emit("formie:module:upload-manager:destroy", {});
 			}
 		};
 	}
 };
 //#endregion
-export { Ht as uploadManagerModule };
+export { Bt as uploadManagerModule };
