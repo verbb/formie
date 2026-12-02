@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Fixed the form builder’s **Preview** slide-out showing the form in a small frame in its top-left corner, because its styles were left out of the Composer package. ([#3178](https://github.com/verbb/formie/issues/3178))
 - Fixed a file dropped on a File Upload field using the Upload Manager in a Repeater row being listed and uploaded several times, once for each Upload Manager already on the page, with no sort controls. ([#3175](https://github.com/verbb/formie/issues/3175))
 
 ## 4.3.0 - 2026-12-02

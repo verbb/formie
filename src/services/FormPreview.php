@@ -229,7 +229,8 @@ JS,
 
     public function registerSlideoutCss(): void
     {
-        $path = Craft::getAlias('@verbb/formie/web/assets/cp/src/form-preview/form-preview-slideout.css');
+        // Keep this outside the CP source folder, which the Composer archive leaves out.
+        $path = Craft::getAlias('@verbb/formie/resources/form-preview/form-preview-slideout.css');
 
         if (!is_file($path)) {
             return;

@@ -13,7 +13,8 @@ it('opens a preview slideout with its frame and unsaved-submission notice', func
         $request->setQueryParams(['previewKey' => $token]);
         $controller = new \verbb\formie\controllers\FormsController('forms', Formie::$plugin);
         $screen = $controller->actionPreviewSlideout()->getBehavior(\craft\web\CpScreenResponseBehavior::NAME);
-        expect($screen->contentHtml)->toContain('<iframe');
+        expect($screen->contentHtml)->toContain('<iframe')
+            ->and(implode("\n", Craft::$app->getView()->css))->toContain('.formie-form-preview-iframe');
         $notice = property_exists($screen, 'toolbarHtml') ? $screen->toolbarHtml : $screen->contentHtml;
         expect($notice)->toContain('Submissions are not saved.');
     });
