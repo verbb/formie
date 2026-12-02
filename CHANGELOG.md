@@ -10,6 +10,7 @@
 - Fixed two low-severity information disclosure vulnerabilities.
 - Fixed integration and email notification failure alerts not escaping HTML in their error details on Craft 5.12.3 and earlier.
 - Fixed resending a sent notification losing its Reply-To address and name.
+- Fixed email notifications failing with some mail providers when the same address was in more than one of To, Cc and Bcc, such as a conditional recipient also added to Cc. Each address is now sent once, in the first of To, Cc and Bcc it appears in.
 - Fixed stencils keeping their previous custom form template after selecting **Default Formie Template**.
 - Fixed Salesforce integrations failing to send, or adding “Owner: Array” to the Task’s description, when a duplicate lead creates a Task and the lead’s **Owner** is mapped to an email address.
 - Fixed the form builder returning a server error, instead of a validation message, when moving a form into a form group whose propagation policy leaves the form off the site being edited.
