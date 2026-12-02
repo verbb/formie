@@ -30,21 +30,13 @@ class SubmissionGrants extends Component
 
     public function browserHash(Form $form, bool $withDraftContext = true): string
     {
-        // Without the draft context, the hash only binds the browser to the form, whichever page or action URL it's on.
-        $binding = $form->id . '|' . $form->siteId . ($withDraftContext ? '|' . $form->getSubmitStateIdentity() : '');
+        return $this->_browserHash($form, $withDraftContext, true);
+    }
 
-        if (Craft::$app->getRequest()->getIsConsoleRequest()) {
-            return hash('sha256', 'console:' . getmypid() . '|' . $binding);
-        }
-
-        $session = Craft::$app->getSession();
-        $session->open();
-
-        if (!$session->has('formie:authority')) {
-            $session->set('formie:authority', Craft::$app->getSecurity()->generateRandomString());
-        }
-
-        return hash('sha256', $session->get('formie:authority') . '|' . $binding);
+    /** The browser hash without starting a session. A browser with no session yet has nothing bound to it, so lookups get null. */
+    public function existingBrowserHash(Form $form, bool $withDraftContext = true): ?string
+    {
+        return $this->_browserHash($form, $withDraftContext, false);
     }
 
     public function issue(Submission $submission, string $purpose, ?int $progressId = null, ?int $ttlSeconds = null): SubmissionGrant
@@ -146,8 +138,15 @@ class SubmissionGrants extends Component
 
     public function bound(Form $form, string $purpose, ?int $submissionId = null, ?bool $portable = null): ?SubmissionGrant
     {
+        // Rendering looks up saved progress, and starting a session here would send a cookie to everyone who views a form.
+        $bindingHash = $this->existingBrowserHash($form);
+
+        if ($bindingHash === null) {
+            return null;
+        }
+
         $query = (new Query())->from(Table::FORMIE_SUBMISSION_GRANTS)->where([
-            'bindingHash' => $this->browserHash($form), 'formId' => (int)$form->id,
+            'bindingHash' => $bindingHash, 'formId' => (int)$form->id,
             'siteId' => (int)$form->siteId, 'purpose' => $purpose, 'revokedAt' => null,
         ])->andWhere(['>', 'expiresAt', time()]);
 
@@ -189,9 +188,15 @@ class SubmissionGrants extends Component
 
     public function revokeBrowser(Form $form, string $purpose): void
     {
+        $bindingHash = $this->existingBrowserHash($form);
+
+        if ($bindingHash === null) {
+            return;
+        }
+
         Craft::$app->getDb()->createCommand()->update(Table::FORMIE_SUBMISSION_GRANTS, ['revokedAt' => time()], [
             'formId' => (int)$form->id, 'siteId' => (int)$form->siteId,
-            'bindingHash' => $this->browserHash($form), 'purpose' => $purpose,
+            'bindingHash' => $bindingHash, 'purpose' => $purpose,
         ])->execute();
     }
 
@@ -236,6 +241,30 @@ class SubmissionGrants extends Component
 
     // Private Methods
     // =========================================================================
+
+    private function _browserHash(Form $form, bool $withDraftContext, bool $startSession): ?string
+    {
+        // Without the draft context, the hash only binds the browser to the form, whichever page or action URL it's on.
+        $binding = $form->id . '|' . $form->siteId . ($withDraftContext ? '|' . $form->getSubmitStateIdentity() : '');
+
+        if (Craft::$app->getRequest()->getIsConsoleRequest()) {
+            return hash('sha256', 'console:' . getmypid() . '|' . $binding);
+        }
+
+        $session = Craft::$app->getSession();
+
+        if (!$startSession && !$session->getIsActive() && !$session->getHasSessionId()) {
+            return null;
+        }
+
+        $session->open();
+
+        if (!$session->has('formie:authority')) {
+            $session->set('formie:authority', Craft::$app->getSecurity()->generateRandomString());
+        }
+
+        return hash('sha256', $session->get('formie:authority') . '|' . $binding);
+    }
 
     private function _targetDeadline(Submission $submission): int
     {

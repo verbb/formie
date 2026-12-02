@@ -23,8 +23,16 @@ final class UploadAccess
         return $token ? UrlHelper::actionUrl('formie/file-upload/view', ['token' => $token]) : null;
     }
 
-    public static function issueCreateToken(Form $form): string
+    public static function issueCreateToken(Form $form): ?string
     {
+        // Only cross-origin uploads check this token, and those always run in their own session. A same-origin visitor
+        // without a session gets none, so viewing a form doesn't send everyone a session cookie.
+        $browserHash = Formie::$plugin->getSubmissionGrants()->existingBrowserHash($form, false);
+
+        if ($browserHash === null) {
+            return null;
+        }
+
         return Craft::$app->getSecurity()->hashData(Json::encode([
             // Version 2 leaves out the draft context, which defaults to the request URL. Token refreshes run on their
             // own action URL, while uploads post the context the form was rendered with. Uploads choose their draft
@@ -33,7 +41,7 @@ final class UploadAccess
             'purpose' => 'upload.create',
             'formUid' => $form->uid,
             'siteId' => (int)$form->siteId,
-            'browserHash' => Formie::$plugin->getSubmissionGrants()->browserHash($form, false),
+            'browserHash' => $browserHash,
             'issuedAt' => time(),
             'nonce' => Craft::$app->getSecurity()->generateRandomString(),
         ]));

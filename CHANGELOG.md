@@ -15,6 +15,7 @@
 - Fixed the form builder returning a server error, instead of a validation message, when moving a form into a form group whose propagation policy leaves the form off the site being edited.
 - Fixed Table field Date and Time columns being shifted by the site’s UTC offset when saved from client-rendered forms, GraphQL mutations or PHP, and shown shifted in the control panel’s submission editor. On a site ahead of UTC, 09:30 was stored as 22:30. They’re now stored as entered, and element integrations that map a Table to a Craft Table field save times as entered too. On sites not on UTC, times saved this way before this fix stay shifted, so check any that matter.
 - Fixed Date fields in a Repeater being shifted by the site’s UTC offset when a GraphQL mutation sends the Repeater’s `rows` as a single row instead of a list.
+- Fixed viewing a form starting a PHP session for every visitor, which set a `CraftSessionId` cookie and could stop statically cached pages with forms from being cached at the edge. A session now starts when a visitor uploads a file, moves to another page or submits. ([#3173](https://github.com/verbb/formie/issues/3173))
 
 ## 4.2.1 - 2026-12-01
 

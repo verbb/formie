@@ -66,8 +66,10 @@ class FormSessions extends Component
             if (!$grant) {
                 throw new ForbiddenHttpException('Submission is unavailable.');
             }
+
             $form->setSubmission(Submission::find()->id($grant->submissionId)->isIncomplete(false)->status(null)->one());
         }
+
         $currentPageId = (string)($request->session['currentPageId'] ?? ($form->getCurrentPage()?->id ?? ''));
 
         if ($enforceAbuseLimit) {
@@ -111,8 +113,6 @@ class FormSessions extends Component
         if ($enforceAbuseLimit) {
             $this->_enforceAnonymousFormRateLimit($form, self::RATE_SCOPE_REFRESH);
         }
-
-        Craft::$app->getSession()->open();
 
         $request = Craft::$app->getRequest();
         $csrfToken = null;
@@ -168,7 +168,7 @@ class FormSessions extends Component
                 ] : null,
                 'request' => $tokens['requestToken'] ?? null,
                 'render' => $tokens['renderId'] ?? null,
-                'uploadCreate' => $tokens['uploadCreateToken'],
+                'uploadCreate' => $tokens['uploadCreateToken'] ?? null,
                 'captchas' => $tokens['captchas'] ?? [],
             ],
             'continuation' => $this->_buildContinuation($form, $includeProgressContinuation, $continuationGrantToken),
@@ -186,6 +186,7 @@ class FormSessions extends Component
                 'grantToken' => $continuationGrantToken,
             ];
         }
+
         $progressState = Formie::$plugin->getSubmissionProgress()->getProgressState($form);
         // Default follows the form setting: automatic restore advertises leftover
         // progress on bootstrap; disabled forms only get a progress reference when a caller

@@ -92,6 +92,12 @@ class FileUploads extends Component
             throw new RuntimeException('Formie uploads require a private temporary asset filesystem without public URLs.');
         }
 
+        // Craft names a guest's temporary upload folder after the session ID. Viewing a form doesn't start a session,
+        // so start it here, or the first upload goes to a folder named after an empty ID and fails its submit check.
+        if (!Craft::$app->getRequest()->getIsConsoleRequest()) {
+            Craft::$app->getSession()->open();
+        }
+
         return $assets->getUserTemporaryUploadFolder();
     }
 

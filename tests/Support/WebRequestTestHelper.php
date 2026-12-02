@@ -76,7 +76,13 @@ final class WebRequestTestHelper
                 $request->getHeaders()->set((string)$name, (string)$value);
             }
 
-            $session->open();
+            // `session => false` is a visitor who sends no session cookie, so nothing opens one unless the code does.
+            if (($options['session'] ?? true) === false) {
+                unset($_COOKIE[$session->getName()]);
+            } else {
+                $session->open();
+            }
+
             \craft\helpers\Session::reset();
 
             $originalCraftApp = Craft::$app;
