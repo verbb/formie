@@ -10,6 +10,7 @@ use verbb\formie\elements\Submission;
 use verbb\formie\enums\SubmissionOutcomeType;
 use verbb\formie\fields\Date;
 use verbb\formie\fields\Payment;
+use verbb\formie\fields\Table;
 use verbb\formie\gql\mutations\SubmissionMutation;
 use verbb\formie\helpers\BrowserRequestProfile;
 use verbb\formie\models\SubmissionErrors;
@@ -415,12 +416,13 @@ class SubmissionResolver extends ElementMutationResolver
     }
 
     /**
-     * Date fields store the date and time as written, but GraphQL's `DateTime` scalar has already moved them to
-     * the system time zone. Hand each Date field, including those in groups and repeater rows, what was sent.
+     * Date fields and Table date and time cells store the date and time as written, but GraphQL's `DateTime` scalar
+     * has already moved them to the system time zone. Hand each of them, including those in groups and repeater rows,
+     * what was sent.
      */
     private function _restoreSentDates(FieldInterface $field, mixed $value, mixed $sent): mixed
     {
-        if ($field instanceof Date) {
+        if ($field instanceof Date || $field instanceof Table) {
             return $field->normalizeGqlMutationValue($value, $sent);
         }
 
@@ -431,8 +433,12 @@ class SubmissionResolver extends ElementMutationResolver
         $sent = is_array($sent) ? $sent : [];
 
         if ($field instanceof RepeatableParentField) {
+            // GraphQL accepts a single row for a list of rows.
+            $sentRows = is_array($sent['rows'] ?? null) ? $sent['rows'] : [];
+            $sentRows = array_is_list($sentRows) ? $sentRows : [$sentRows];
+
             foreach ($value['rows'] ?? [] as $index => $row) {
-                $value['rows'][$index] = is_array($row) ? $this->_restoreSentChildDates($field, $row, $sent['rows'][$index] ?? null) : $row;
+                $value['rows'][$index] = is_array($row) ? $this->_restoreSentChildDates($field, $row, $sentRows[$index] ?? null) : $row;
             }
 
             return $value;

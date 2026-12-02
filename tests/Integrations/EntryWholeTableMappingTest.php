@@ -99,7 +99,7 @@ afterEach(function(): void {
     }
 });
 
-it('saves every row of a whole Table mapped to a Craft Table as it was submitted', function(string $timezone): void {
+it('saves every row of a whole Table mapped to a Craft Table as it was submitted', function(string $timezone, string|array $time): void {
     $previousTimezone = Craft::$app->getTimeZone();
     Craft::$app->setTimeZone($timezone);
 
@@ -110,7 +110,7 @@ it('saves every row of a whole Table mapped to a Craft Table as it was submitted
         $title = 'Whole table ' . uniqid();
         $runtime = wholeTableRuntime($form, $integration, $section, $type, [$table->handle => References::field($form->getFieldByHandle('slots')->reference)]);
         $submission = formie()->submission($form)->with(['headline' => $title, 'slots' => [
-            ['col1' => 'First row', 'col2' => '2026-10-20', 'col3' => '12:34'],
+            ['col1' => 'First row', 'col2' => '2026-10-20', 'col3' => $time],
             ['col1' => 'Second row', 'col2' => '', 'col3' => ''],
         ]])->save();
 
@@ -133,7 +133,10 @@ it('saves every row of a whole Table mapped to a Craft Table as it was submitted
     } finally {
         Craft::$app->setTimeZone($previousTimezone);
     }
-})->with(['UTC', 'Australia/Melbourne', 'America/Los_Angeles']);
+})->with(['UTC', 'Australia/Melbourne', 'America/Los_Angeles'])->with([
+    'time string' => ['12:34'],
+    'server-rendered post' => [['time' => '12:34']],
+]);
 
 it('matches Table columns by ID or by handle', function(array $sourceColumns, array $destinationColumns, array $expected): void {
     $this->wholeTableFixtures[] = [$section, $type, $table, $text, $integration] = wholeTableDestination($destinationColumns);

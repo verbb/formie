@@ -564,7 +564,7 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
 
     /**
      * A Craft Table reads a cell by its column's ID or handle, so offer both. Formie stores a date as a calendar day and a time
-     * as an instant, and each needs the site's timezone so the entry shows what was submitted.
+     * as the clock time entered, and each needs the site's timezone so the entry shows what was submitted.
      */
     private function _prepareTableRows(Table $field, array $rows, mixed $rawRows): array
     {
@@ -581,9 +581,7 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
                 $cell = $rawRows[$rowKey][$colId] ?? null;
 
                 if ($cell instanceof DateTimeInterface) {
-                    $row[$handle] = ($column['type'] ?? '') === 'date'
-                        ? new DateTime($cell->format('Y-m-d'), $timezone)
-                        : DateTime::createFromInterface($cell)->setTimezone($timezone);
+                    $row[$handle] = new DateTime($cell->format(($column['type'] ?? '') === 'date' ? 'Y-m-d' : 'Y-m-d H:i:s'), $timezone);
                 }
 
                 $row[$colId] = $row[$handle] ?? null;

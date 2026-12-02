@@ -37,6 +37,7 @@ use craft\web\assets\timepicker\TimepickerAsset;
 use yii\db\Schema;
 use yii\validators\EmailValidator;
 
+use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -391,6 +392,36 @@ class Table extends Field
         $type = TableRowTypeGenerator::generateType($this);
 
         return Type::listOf($type);
+    }
+
+    /**
+     * Date and time cells store the clock time as written, but GraphQL's `DateTime` scalar has already moved them to
+     * the system time zone. Restore what was sent for each row, as Date fields do.
+     */
+    public function normalizeGqlMutationValue(mixed $value, mixed $sent): mixed
+    {
+        if (!is_array($value)) {
+            return $value;
+        }
+
+        // GraphQL accepts a single row for a list of rows.
+        $sent = is_array($sent) ? (array_is_list($sent) ? $sent : [$sent]) : [];
+
+        foreach ($value as $index => $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            foreach ($this->columns as $col) {
+                $handle = $col['handle'] ?? null;
+
+                if ($handle && in_array($col['type'], ['date', 'time'], true) && ($row[$handle] ?? null) instanceof DateTimeInterface) {
+                    $value[$index][$handle] = Date::gqlMutationWallClock($row[$handle], $sent[$index][$handle] ?? null)->format('Y-m-d H:i:s');
+                }
+            }
+        }
+
+        return $value;
     }
 
     public function getContentGqlMutationArgumentType(): Type|array
@@ -1053,7 +1084,7 @@ class Table extends Field
                 if (isset($row[$colId])) {
                     $hasErrors = $checkForErrors && !$this->_validateCellValue($col['type'], $row[$colId]);
                     $row[$colId] = [
-                        'value' => $this->_getCpTextareaSafeValue($col['type'] ?? null, $row[$colId]),
+                        'value' => $this->_getCpTextareaSafeValue($col['type'] ?? null, $this->_getCpDateTimeCellValue($col['type'] ?? null, $row[$colId])),
                         'hasErrors' => $hasErrors,
                     ];
                 }
@@ -1205,12 +1236,15 @@ class Table extends Field
 
         $defaults = $this->defaults ?? [];
 
+        $fromDefaults = false;
+
         if (is_string($value) && !empty($value)) {
             $value = Json::decodeIfJson($value);
         } elseif ($value === null) {
             // Defaults initialize new submissions; they must not refill a
             // cleared table when an existing submission is loaded again.
-            $value = $this->isFresh($element) ? $defaults : [];
+            $fromDefaults = $this->isFresh($element);
+            $value = $fromDefaults ? $defaults : [];
         }
 
         if (!is_array($value)) {
@@ -1250,7 +1284,7 @@ class Table extends Field
                     $cellValue = null;
                 }
 
-                $cellValue = $this->_normalizeCellValue($col['type'], $cellValue, $fromRequest);
+                $cellValue = $this->_normalizeCellValue($col['type'], $cellValue, $fromRequest, $fromDefaults);
                 $row[$colId] = $cellValue;
 
                 if (!empty($col['handle'])) {
@@ -1328,7 +1362,7 @@ class Table extends Field
         return $value;
     }
 
-    private function _normalizeCellValue(string $type, mixed $value, bool $fromRequest): mixed
+    private function _normalizeCellValue(string $type, mixed $value, bool $fromRequest, bool $fromDefaults = false): mixed
     {
         switch ($type) {
             case 'checkbox':
@@ -1370,13 +1404,19 @@ class Table extends Field
             case 'date':
             case 'time':
                 if ($value instanceof DateTimeInterface) {
-                    return $this->_normalizeCellDateTime($type, $value);
+                    return $this->_normalizeCellDateTime($type, $value, $fromDefaults);
+                }
+
+                // A time on its own, as a time input posts it, would be read on today's date in the system time zone,
+                // where a daylight-saving gap can move it. Read it in UTC like the rest of the cell's value.
+                if (is_string($value) && preg_match('/^\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AaPp][Mm])?$/', trim($value))) {
+                    $value = gmdate('Y-m-d') . ' ' . trim($value);
                 }
 
                 $parsed = DateTimeHelper::toDateTime($value, false, false);
 
                 if ($parsed) {
-                    return $this->_normalizeCellDateTime($type, $parsed);
+                    return $this->_normalizeCellDateTime($type, $parsed, $fromDefaults);
                 }
 
                 // An unanswered date or time posts as `['date' => '']`, which isn't a value.
@@ -1386,18 +1426,41 @@ class Table extends Field
         return $value;
     }
 
-    private function _normalizeCellDateTime(string $type, DateTimeInterface $value): DateTimeImmutable
+    private function _normalizeCellDateTime(string $type, DateTimeInterface $value, bool $fromDefaults = false): DateTimeImmutable
     {
         $value = DateTimeImmutable::createFromInterface($value);
+        $utc = new DateTimeZone('UTC');
 
-        // Date and time defaults are saved as ISO 8601 in the system time zone, so they read back with a bare
-        // offset such as `+11:00` for a time zone, which ICU can't format. Read them in UTC, the same as a saved
-        // submission's cells. Craft parses a date-only default as midnight UTC, so a date keeps that moment,
-        // while a time default was entered in the system time zone, so it keeps its clock time.
-        if (preg_match('/^[+-]\d{2}:\d{2}$/', $value->getTimezone()->getName())) {
-            $utc = new DateTimeZone('UTC');
+        // Date and time defaults are saved as ISO 8601 in the system time zone. Craft parses a date-only default as
+        // midnight UTC, so a date default keeps that moment, while a time default was entered in the system time zone,
+        // so it keeps its clock time.
+        if ($fromDefaults && $type === 'date' && preg_match('/^[+-]\d{2}:\d{2}$/', $value->getTimezone()->getName())) {
+            return $value->setTimezone($utc);
+        }
 
-            return $type === 'date' ? $value->setTimezone($utc) : new DateTimeImmutable($value->format('Y-m-d H:i:s'), $utc);
+        // Cells hold the date and time as entered, read in UTC like a posted answer. A value with an offset or in a
+        // named time zone, such as a `DateTime` from PHP, keeps its clock time. ICU also can't format a bare offset.
+        if ($value->getTimezone()->getName() !== 'UTC') {
+            return new DateTimeImmutable($value->format('Y-m-d H:i:s'), $utc);
+        }
+
+        return $value;
+    }
+
+    private function _getCpDateTimeCellValue(?string $type, mixed $value): mixed
+    {
+        // Craft's date and time inputs show their value in the system time zone and post it back with that zone. Hand
+        // them the cell's clock time in that zone, so they show it as entered and a save keeps it.
+        if (in_array($type, ['date', 'time'], true) && $value instanceof DateTimeInterface) {
+            $zone = new DateTimeZone(Craft::$app->getTimeZone());
+            $cell = new DateTime($value->format('Y-m-d H:i:s'), $zone);
+
+            // A time cell only shows its time. Move one that falls in a daylight-saving gap to the next day, so it shows as entered.
+            if ($type === 'time' && $cell->format('H:i:s') !== $value->format('H:i:s')) {
+                $cell = new DateTime(DateTimeImmutable::createFromInterface($value)->modify('+1 day')->format('Y-m-d H:i:s'), $zone);
+            }
+
+            return $cell;
         }
 
         return $value;

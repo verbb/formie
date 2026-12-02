@@ -109,6 +109,8 @@ Send the date and time as a visitor would enter them on your site, such as `2026
 
 Only the parts the field collects are stored, so a date-only field keeps just the date.
 
+The Date and Time columns of a Table field work the same way. Send `09:30` for a Time column, and it’s stored as 09:30.
+
 ## Name and Address Fields
 
 ```graphql

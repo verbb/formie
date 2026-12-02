@@ -122,6 +122,24 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
         return DateTimeHelper::toDateTime($value, false, false);
     }
 
+    /**
+     * GraphQL's `DateTime` scalar moves a sent date to the system time zone. Return it as written instead, for values
+     * stored as wall-clock dates and times.
+     */
+    public static function gqlMutationWallClock(DateTimeInterface $value, mixed $sent): DateTime
+    {
+        // Parse what was sent the way the scalar does, minus the conversion. Only trust it when it names the same
+        // moment the scalar parsed, in case the sent value couldn't be matched to this argument.
+        $dateTime = is_string($sent) ? self::toDateTime(Json::decodeIfJson($sent)) : false;
+
+        if (!$dateTime || $dateTime->getTimestamp() !== $value->getTimestamp()) {
+            // The scalar reads a value without an offset as UTC, so UTC gives back what was written for those.
+            $dateTime = DateTime::createFromInterface($value)->setTimezone(new DateTimeZone('UTC'));
+        }
+
+        return $dateTime;
+    }
+
     public static function dbType(): string
     {
         return Schema::TYPE_JSON;
@@ -2395,16 +2413,7 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
             return $value;
         }
 
-        // Parse what was sent the way the scalar does, minus the conversion. Only trust it when it names the same
-        // moment the scalar parsed, in case the sent value couldn't be matched to this argument.
-        $dateTime = is_string($sent) ? self::toDateTime(Json::decodeIfJson($sent)) : false;
-
-        if (!$dateTime || $dateTime->getTimestamp() !== $value->getTimestamp()) {
-            // The scalar reads a value without an offset as UTC, so UTC gives back what was written for those.
-            $dateTime = DateTime::createFromInterface($value)->setTimezone(new DateTimeZone('UTC'));
-        }
-
-        return $dateTime->format(match (true) {
+        return self::gqlMutationWallClock($value, $sent)->format(match (true) {
             $this->getIsDate() => 'Y-m-d',
             $this->getIsTime() => 'H:i:s',
             default => 'Y-m-d H:i:s',

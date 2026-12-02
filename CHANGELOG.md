@@ -13,6 +13,8 @@
 - Fixed stencils keeping their previous custom form template after selecting **Default Formie Template**.
 - Fixed Salesforce integrations failing to send, or adding “Owner: Array” to the Task’s description, when a duplicate lead creates a Task and the lead’s **Owner** is mapped to an email address.
 - Fixed the form builder returning a server error, instead of a validation message, when moving a form into a form group whose propagation policy leaves the form off the site being edited.
+- Fixed Table field Date and Time columns being shifted by the site’s UTC offset when saved from client-rendered forms, GraphQL mutations or PHP, and shown shifted in the control panel’s submission editor. On a site ahead of UTC, 09:30 was stored as 22:30. They’re now stored as entered, and element integrations that map a Table to a Craft Table field save times as entered too. On sites not on UTC, times saved this way before this fix stay shifted, so check any that matter.
+- Fixed Date fields in a Repeater being shifted by the site’s UTC offset when a GraphQL mutation sends the Repeater’s `rows` as a single row instead of a list.
 
 ## 4.2.1 - 2026-12-01
 
