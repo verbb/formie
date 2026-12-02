@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.3.1 - 2026-12-02
 
 ### Fixed
 - Fixed values set with `craft.formie.populateFormValues()` for Disabled fields, and relations set with `form.setRelations()`, not being saved when `FORMIE_SECURITY_KEY` is set. ([#3172](https://github.com/verbb/formie/issues/3172))
