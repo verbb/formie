@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.3.0 - 2026-12-02
 
 ### Added
 - Added support for Craft’s MCP server (Craft 5.12.1+). AI clients can read forms, read submissions and their field values, mark submissions as spam or not spam, delete and restore them, count submissions by form and date range, and review spam, following Formie’s submission permissions for each form. See [MCP](https://verbb.io/craft-plugins/formie/docs/v4/integrations/mcp).
