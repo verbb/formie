@@ -1328,7 +1328,7 @@ class FileUpload extends ElementField
             ['uploadLocationSource'],
             'required',
             'when' => fn() => !static::$relaxLegacyUpgradeValidation && empty(Formie::$plugin->getFormDefaults()->resolveFieldTypeDefaults(self::class)['uploadLocationSource'] ?? null),
-            'message' => Craft::t('formie', 'Upload Location must be selected.'),
+            'message' => Craft::t('formie', 'Upload Location must be selected for the {field} field.', ['field' => $this->label]),
         ];
 
         $rules[] = [

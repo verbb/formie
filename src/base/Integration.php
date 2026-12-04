@@ -72,6 +72,7 @@ use craft\validators\HandleValidator;
 use craft\validators\UniqueValidator;
 use craft\web\Response;
 
+use yii\helpers\Inflector;
 use yii\helpers\IpHelper;
 
 use Error;
@@ -1017,7 +1018,12 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
             $value = $this->normalizeFieldMappingValue($rawValue);
 
             if ($field->required && $value === '') {
-                $this->addError($attribute, Craft::t('formie', '{name} must be mapped.', ['name' => $field->name]));
+                // The builder lists this at the top of the form, away from the mapping, so say where it is.
+                $this->addError($attribute, Craft::t('formie', '{integration}: {name} must be mapped for {object}.', [
+                    'integration' => $this->name,
+                    'name' => $field->name,
+                    'object' => Inflector::camel2words(preg_replace('/FieldMapping$/', '', $attribute)),
+                ]));
 
                 return;
             }

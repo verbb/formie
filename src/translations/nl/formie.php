@@ -3136,6 +3136,7 @@ Om het te bekijken, log in op uw controlepaneel.
   '{name} Field' => '{name} Veld',
   '{name} is required.' => '{name} is vereist.',
   '{name} must be mapped.' => '{name} moet worden toegewezen.',
+  '{integration}: {name} must be mapped for {object}.' => '{integration}: {name} moet worden toegewezen voor {object}.',
   '{name} must match {value}.' => '{name} moet overeenkomen met {value}.',
   '{num} files uploaded.' => '{num} bestanden geüpload.',
   '{num} file uploaded.' => '{num} bestand geüpload.',
@@ -3149,4 +3150,5 @@ Om het te bekijken, log in op uw controlepaneel.
   '“{id}” does not support connection.' => '“{id}” ondersteunt geen verbinding.',
   '“{label}” must be unique.' => '“{label}” moet uniek zijn.',
   'Åland Islands' => 'Åland',
+  'Upload Location must be selected for the {field} field.' => 'Voor het veld {field} moet een uploadlocatie worden geselecteerd.',
 ];
