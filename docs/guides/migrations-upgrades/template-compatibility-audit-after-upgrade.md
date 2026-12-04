@@ -165,6 +165,8 @@ Headless apps should bootstrap via `formieClientForm` and submit via `submitForm
 
 Default theme prefix is `formie`, not `fui`. Deprecation logging will not catch stale CSS selectors — review custom stylesheets for `.fui-` rules and update to `.formie-` or CSS variables on `.formie-form`.
 
+To keep `.fui-` rules and `--fui-` variables working while you update them, turn on the [`legacyThemeClasses`](/get-started/upgrading-from-v3#keeping-formie-3-styles-while-you-update) setting. It stops working when `compatibilityMode` is off, so update those styles before you disable it.
+
 Custom fields using Theme Config should use `defineSlotTag()`.
 
 ## Step 10 — Manual Page Verification
@@ -187,6 +189,6 @@ After fixing everything flagged in Step 1:
 1. Clear deprecations again: **Utilities → Deprecations → Clear All Deprecation Warnings**, or `./craft clear-deprecations`.
 2. Re-run the manual page verification checklist above.
 3. **Utilities → Deprecations** should show no Formie entries.
-4. Disable `compatibilityMode` only when that list stays empty after realistic staging traffic.
+4. Disable `compatibilityMode` only when that list stays empty after realistic staging traffic. If you turned on `legacyThemeClasses`, also check that your stylesheets no longer use `.fui-` classes or `--fui-` variables.
 
 Optional proactive pass: if you want to search the codebase before exercising every page, look in `templates/` and front-end `src/` for `renderFormAssets`, `getFormId`, `getValueAsString`, and `onAfterFormieSubmit`. The Deprecations utility remains the authoritative checklist once your templates are actually rendered.

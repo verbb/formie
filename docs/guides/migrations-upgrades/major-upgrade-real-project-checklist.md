@@ -55,6 +55,7 @@ Run the full [template compatibility audit](/guides/migrations-upgrades/template
 - Front-end event listeners updated (`formie:submit:result`, `formie:validator:ready`)
 - Remove custom static-cache token refresh JS if `staticCacheRefreshOnLoad` handles it
 - GraphQL: `formieHtmlForm` instead of `templateHtml`; `enableClientEvents` instead of `enableJsEvents`
+- Custom CSS: update `.fui-` selectors and `--fui-` variables using the [class and variable mapping](/get-started/upgrading-from-v3#class-mapping), or turn on [`legacyThemeClasses`](/get-started/upgrading-from-v3#keeping-formie-3-styles-while-you-update) to keep them working while you do
 
 ## Phase 5 — Custom PHP
 
@@ -103,7 +104,7 @@ Run the full [template compatibility audit](/guides/migrations-upgrades/template
 
 ## Phase 10 — Disable Compatibility Mode
 
-When staging shows **zero Formie deprecation warnings** after realistic traffic:
+When staging shows **zero Formie deprecation warnings** after realistic traffic, and no stylesheet still relies on `.fui-` classes or `--fui-` variables through `legacyThemeClasses`:
 
 ```php
 return [
