@@ -63,6 +63,7 @@ use craft\elements\exporters\Expanded;
 use craft\elements\exporters\Raw;
 use craft\elements\User as UserElement;
 use craft\enums\CmsEdition;
+use craft\events\ConfigEvent;
 use craft\events\DefineConsoleActionsEvent;
 use craft\events\DefineElementDeletionBlockersEvent;
 use craft\events\ExecuteGqlQueryEvent;
@@ -96,6 +97,7 @@ use craft\services\Mcp;
 use craft\services\Plugins;
 use craft\services\ProjectConfig;
 use craft\services\Search;
+use craft\services\Sites;
 use craft\services\SystemMessages;
 use craft\services\UserPermissions;
 use craft\web\twig\variables\CraftVariable;
@@ -854,6 +856,22 @@ class Formie extends Plugin
 
         Event::on(ProjectConfig::class, ProjectConfig::EVENT_REBUILD, function(RebuildConfigEvent $event) {
             $event->config['formie'] = ProjectConfigHelper::rebuildProjectConfig();
+        });
+
+        // Craft removes a non-localized element's other site rows when the primary site changes.
+        // Forms keep a row per available site, so record them before Craft applies a site change.
+        $sitePropagation = $this->getFormSitePropagation();
+
+        foreach ([ProjectConfig::EVENT_ADD_ITEM, ProjectConfig::EVENT_UPDATE_ITEM] as $eventName) {
+            $projectConfigService->on($eventName, function(ConfigEvent $event) use ($sitePropagation) {
+                if (str_starts_with($event->path, ProjectConfig::PATH_SITES . '.')) {
+                    $sitePropagation->snapshotFormSiteRows();
+                }
+            }, null, false);
+        }
+
+        Event::on(Sites::class, Sites::EVENT_AFTER_CHANGE_PRIMARY_SITE, function() use ($sitePropagation) {
+            $sitePropagation->restoreFormSiteRows();
         });
     }
 

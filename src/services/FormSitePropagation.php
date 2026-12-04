@@ -19,8 +19,59 @@ use yii\base\Component;
 
 class FormSitePropagation extends Component
 {
+    // Properties
+    // =========================================================================
+
+    private ?array $_siteRowsSnapshot = null;
+
+
     // Public Methods
     // =========================================================================
+
+    public function snapshotFormSiteRows(): void
+    {
+        // Craft treats forms as non-localized, so changing the primary site deletes their
+        // rows on other sites and moves the rest. Keep the rows to put them back afterwards.
+        $snapshot = [];
+
+        foreach ([CraftTable::ELEMENTS_SITES, CraftTable::SEARCHINDEX] as $table) {
+            $snapshot[$table] = (new Query())
+                ->select(['t.*'])
+                ->from(['t' => $table])
+                ->innerJoin(['e' => CraftTable::ELEMENTS], '[[e.id]] = [[t.elementId]]')
+                ->where(['e.type' => Form::class])
+                ->all();
+        }
+
+        $this->_siteRowsSnapshot = $snapshot;
+    }
+
+    public function restoreFormSiteRows(): void
+    {
+        $snapshot = $this->_siteRowsSnapshot;
+        $this->_siteRowsSnapshot = null;
+
+        if (!$snapshot) {
+            return;
+        }
+
+        foreach ($snapshot as $table => $rows) {
+            if (!$rows) {
+                continue;
+            }
+
+            $formIds = array_values(array_unique(array_column($rows, 'elementId')));
+            $columns = array_keys($rows[0]);
+
+            Db::delete($table, ['elementId' => $formIds]);
+
+            foreach (array_chunk($rows, 500) as $chunk) {
+                Db::batchInsert($table, $columns, array_map('array_values', $chunk));
+            }
+        }
+
+        Formie::$plugin->getForms()->invalidateFormCaches();
+    }
 
     public function isEnabled(): bool
     {
