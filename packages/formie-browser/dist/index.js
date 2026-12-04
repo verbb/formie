@@ -1174,7 +1174,7 @@ var rn = class {
 	"custom-maps": () => import("./chunks/custom-maps-Zu-jYSvi.js").then((e) => e.customMapsModule),
 	"date-picker": () => import("./chunks/date-picker-BwDikhcw.js").then((e) => e.datePickerModule),
 	"file-upload": () => import("./chunks/file-upload-CY1vEqNT.js").then((e) => e.fileUploadModule),
-	"upload-manager": () => import("./chunks/upload-manager-C5lTW8jX.js").then((e) => e.uploadManagerModule),
+	"upload-manager": () => import("./chunks/upload-manager-D47qHW0m.js").then((e) => e.uploadManagerModule),
 	hidden: () => import("./chunks/hidden-BAXPyKuF.js").then((e) => e.hiddenModule),
 	"phone-country": () => import("./chunks/phone-country-BVAZNBAr.js").then((e) => e.phoneCountryModule),
 	"password-validation": () => import("./chunks/password-validation-B3V6Oduq.js").then((e) => e.passwordValidationModule),

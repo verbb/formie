@@ -161,7 +161,7 @@ function O(e, t) {
 	let n = t || "uppy";
 	return typeof e.name == "string" && (n += `-${D(e.name.toLowerCase())}`), e.type !== void 0 && (n += `-${e.type}`), e.meta && typeof e.meta.relativePath == "string" && (n += `-${D(e.meta.relativePath.toLowerCase())}`), e.data?.size !== void 0 && (n += `-${e.data.size}`), e.data.lastModified !== void 0 && (n += `-${e.data.lastModified}`), n;
 }
-function ee(e) {
+function k(e) {
 	return !e.isRemote || !e.remote ? !1 : (/* @__PURE__ */ new Set([
 		"box",
 		"dropbox",
@@ -170,8 +170,8 @@ function ee(e) {
 		"unsplash"
 	])).has(e.remote.provider);
 }
-function k(e, t) {
-	if (ee(e)) return e.id;
+function ee(e, t) {
+	if (k(e)) return e.id;
 	let n = T(e);
 	return O({
 		...e,
@@ -296,26 +296,26 @@ var ne = class {
 };
 //#endregion
 //#region ../../node_modules/@uppy/utils/lib/Translator.js
-function N(e, t, n) {
+function re(e, t, n) {
 	let r = [];
 	return e.forEach((e) => typeof e == "string" ? t[Symbol.split](e).forEach((e, t, i) => {
 		e !== "" && r.push(e), t < i.length - 1 && r.push(n);
 	}) : r.push(e)), r;
 }
-function P(e, t) {
+function N(e, t) {
 	let n = /\$/g, r = [e];
 	if (t == null) return r;
 	for (let e of Object.keys(t)) if (e !== "_") {
 		let i = t[e];
-		typeof i == "string" && (i = n[Symbol.replace](i, "$$$$")), r = N(r, RegExp(`%\\{${e}\\}`, "g"), i);
+		typeof i == "string" && (i = n[Symbol.replace](i, "$$$$")), r = re(r, RegExp(`%\\{${e}\\}`, "g"), i);
 	}
 	return r;
 }
-var re = (e) => {
+var ie = (e) => {
 	throw Error(`missing string: ${e}`);
-}, ie = class {
+}, P = class {
 	locale;
-	constructor(e, { onMissingKey: t = re } = {}) {
+	constructor(e, { onMissingKey: t = ie } = {}) {
 		this.locale = {
 			strings: {},
 			pluralize(e) {
@@ -343,12 +343,12 @@ var re = (e) => {
 		if (n ??= (this.#e(e), e), typeof n == "object") {
 			if (t && t.smart_count !== void 0) {
 				let e = this.locale.pluralize(t.smart_count);
-				return P(n[e], t);
+				return N(n[e], t);
 			}
 			throw Error("Attempted to use a string with plural forms, but no value was given for %{smart_count}");
 		}
 		if (typeof n != "string") throw Error("string was not a string");
-		return P(n, t);
+		return N(n, t);
 	}
 }, ae = class {
 	uppy;
@@ -383,7 +383,7 @@ var re = (e) => {
 		}, this.setPluginState(void 0), this.i18nInit();
 	}
 	i18nInit() {
-		let e = new ie([
+		let e = new P([
 			this.defaultLocale,
 			this.uppy.locale,
 			this.opts.locale
@@ -449,15 +449,15 @@ var re = (e) => {
 			this.#e.getFile(e) && t();
 		});
 	}
-}, F = {
+}, se = {
 	debug: () => {},
 	warn: () => {},
 	error: (...e) => console.error(`[Uppy] [${M()}]`, ...e)
-}, I = {
+}, F = {
 	debug: (...e) => console.debug(`[Uppy] [${M()}]`, ...e),
 	warn: (...e) => console.warn(`[Uppy] [${M()}]`, ...e),
 	error: (...e) => console.error(`[Uppy] [${M()}]`, ...e)
-}, se = /* @__PURE__ */ t(((e, t) => {
+}, I = /* @__PURE__ */ t(((e, t) => {
 	t.exports = function(e) {
 		if (typeof e != "number" || Number.isNaN(e)) throw TypeError(`Expected a number, got ${typeof e}`);
 		let t = e < 0, n = Math.abs(e);
@@ -504,7 +504,7 @@ var re = (e) => {
 		}
 		return t ? i(t.split(";")[0]) : i;
 	};
-})), L = /* @__PURE__ */ e(se(), 1), ue = /* @__PURE__ */ e(le(), 1), de = {
+})), L = /* @__PURE__ */ e(I(), 1), ue = /* @__PURE__ */ e(le(), 1), de = {
 	maxFileSize: null,
 	minFileSize: null,
 	maxTotalFileSize: null,
@@ -989,7 +989,7 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), z = {
 			onBeforeFileAdded: (e, t) => !Object.hasOwn(t, e.id),
 			onBeforeUpload: (e) => e,
 			store: new me(),
-			logger: F,
+			logger: se,
 			infoTimeout: 5e3
 		}, r = {
 			...n,
@@ -1001,7 +1001,7 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), z = {
 				...n.restrictions,
 				...t?.restrictions
 			}
-		}, t?.logger && t.debug ? this.log("You are using a custom `logger`, but also set `debug: true`, which uses built-in logger to output logs to console. Ignoring `debug: true` and using your custom `logger`.", "warning") : t?.debug && (this.opts.logger = I), this.log(`Using Core v${e.VERSION}`), this.i18nInit(), this.store = this.opts.store, this.setState({
+		}, t?.logger && t.debug ? this.log("You are using a custom `logger`, but also set `debug: true`, which uses built-in logger to output logs to console. Ignoring `debug: true` and using your custom `logger`.", "warning") : t?.debug && (this.opts.logger = F), this.log(`Using Core v${e.VERSION}`), this.i18nInit(), this.store = this.opts.store, this.setState({
 			...z,
 			plugins: {},
 			files: {},
@@ -1055,7 +1055,7 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), z = {
 		this.patchFilesState({ [e]: t });
 	}
 	i18nInit() {
-		let e = new ie([this.defaultLocale, this.opts.locale], { onMissingKey: (e) => this.log(`Missing i18n string: ${e}`, "error") });
+		let e = new P([this.defaultLocale, this.opts.locale], { onMissingKey: (e) => this.log(`Missing i18n string: ${e}`, "error") });
 		this.i18n = e.translate.bind(e), this.i18nArray = e.translateArray.bind(e), this.locale = e.locale;
 	}
 	setOptions(e) {
@@ -1253,7 +1253,7 @@ var Le = /* @__PURE__ */ e(ke(), 1), Re = /* @__PURE__ */ e(Ae(), 1), z = {
 			isRemote: !1,
 			source: void 0,
 			preview: void 0
-		} : e, n = T(t), r = Pe(n, t), i = C(r).extension, a = k(t, this.getID()), o = {
+		} : e, n = T(t), r = Pe(n, t), i = C(r).extension, a = ee(t, this.getID()), o = {
 			...t.meta,
 			name: r,
 			type: n
@@ -2201,20 +2201,20 @@ function Z(e, t, n = "uploading") {
 }
 function Ct(e, t, n) {
 	let { track: r, bar: i, label: a } = X(e), o = Math.max(0, Math.min(lt, Math.round(t)));
-	e.classList.add("is-uploading"), e.classList.remove("is-upload-complete", "is-complete", "is-processing", "is-preparing"), r && r.setAttribute("data-indeterminate", "false"), i && (i.style.width = `${o}%`, i.setAttribute("data-progress", String(o))), a && (a.textContent = n || (o > 0 ? `Uploading… ${o}%` : "Uploading…"));
+	e.classList.add("is-uploading"), e.classList.remove("is-upload-complete", "is-complete", "is-processing", "is-preparing"), r && r.setAttribute("data-indeterminate", "false"), i && (i.style.width = `${o}%`, i.setAttribute("data-progress", String(o))), a && (a.textContent = n || (o > 0 ? l("Uploading… {percent}%", { percent: o }) : l("Uploading…")));
 }
 function wt(e, t, n = {}) {
 	let { loaded: r = 0, total: i = 0 } = n;
 	if ((i > 0 ? r >= i : t >= 100) || t >= 100) {
-		Z(e, "Processing…", "processing");
+		Z(e, l("Processing…"), "processing");
 		return;
 	}
 	if (t <= 0 && r <= 0) {
-		Z(e, "Uploading…", "uploading");
+		Z(e, l("Uploading…"), "uploading");
 		return;
 	}
 	let a = Math.min(lt, Math.max(1, Math.round(t)));
-	Ct(e, a, `Uploading… ${a}%`);
+	Ct(e, a, l("Uploading… {percent}%", { percent: a }));
 }
 function Tt(e, t) {
 	if (e instanceof XMLHttpRequest && e.responseText) try {
@@ -2225,23 +2225,23 @@ function Tt(e, t) {
 			if (e) return e;
 		}
 	} catch {}
-	return t instanceof Error && t.message ? t.message : "Upload failed.";
+	return t instanceof Error && t.message ? t.message : l("Upload failed.");
 }
 function Et(e) {
 	return e.status === 0 || e.status >= 500;
 }
 function Dt(e) {
 	let { track: t, bar: n, label: r } = X(e);
-	e.classList.add("is-uploading", "is-upload-complete"), e.classList.remove("is-complete", "is-processing", "is-preparing"), t && t.setAttribute("data-indeterminate", "false"), n && (n.style.width = "100%", n.setAttribute("data-progress", "100")), r && (r.textContent = "Complete"), window.setTimeout(() => {
+	e.classList.add("is-uploading", "is-upload-complete"), e.classList.remove("is-complete", "is-processing", "is-preparing"), t && t.setAttribute("data-indeterminate", "false"), n && (n.style.width = "100%", n.setAttribute("data-progress", "100")), r && (r.textContent = l("Complete")), window.setTimeout(() => {
 		e.classList.add("is-complete"), e.classList.remove("is-uploading", "is-upload-complete");
 	}, ct);
 }
 function Ot(e) {
 	let { track: t, bar: n, label: r } = X(e);
-	e.classList.add("is-error"), e.classList.remove("is-uploading", "is-upload-complete", "is-processing", "is-preparing"), t?.setAttribute("data-indeterminate", "false"), n?.setAttribute("data-progress", "error"), r && (r.textContent = "Upload failed");
+	e.classList.add("is-error"), e.classList.remove("is-uploading", "is-upload-complete", "is-processing", "is-preparing"), t?.setAttribute("data-indeterminate", "false"), n?.setAttribute("data-progress", "error"), r && (r.textContent = l("Upload failed"));
 }
 function kt(e) {
-	let t = e === "up" ? "Move file up" : "Move file down", n = document.createElement("button");
+	let t = l(e === "up" ? "Move file up" : "Move file down"), n = document.createElement("button");
 	return n.type = "button", n.className = "formie-upload-manager-sort-button", n.setAttribute("data-formie-upload-manager-sort", e), n.setAttribute("data-formie-icon", e === "up" ? "arrow-up" : "arrow-down"), n.setAttribute("aria-label", t), n.setAttribute("title", t), n.textContent = t, n;
 }
 function At(e, t) {
@@ -2256,23 +2256,23 @@ function At(e, t) {
 	let o = document.createElement("div");
 	o.className = "formie-upload-manager-progress-bar", o.setAttribute("data-formie-upload-manager-progress-bar", "true"), o.setAttribute("data-progress", "0"), o.style.width = "0%";
 	let s = document.createElement("span");
-	s.className = "formie-upload-manager-progress-label", s.setAttribute("data-formie-upload-manager-progress-label", "true"), s.textContent = "Preparing…", a.append(o), i.append(a, s);
+	s.className = "formie-upload-manager-progress-label", s.setAttribute("data-formie-upload-manager-progress-label", "true"), s.textContent = l("Preparing…"), a.append(o), i.append(a, s);
 	let c = document.createElement("div");
 	c.className = "formie-upload-manager-sort-controls", c.setAttribute("data-formie-upload-manager-sort-controls", "true"), c.hidden = !0;
-	let l = kt("up"), u = kt("down");
-	c.append(l, u);
-	let d = document.createElement("div");
-	d.className = "formie-upload-manager-actions", d.setAttribute("data-formie-upload-manager-actions", "true");
-	let f = document.createElement("button");
-	f.type = "button", f.className = "formie-upload-manager-action-button formie-upload-manager-remove-button", f.setAttribute("data-formie-upload-manager-remove", "true"), f.setAttribute("aria-label", "Remove file"), f.setAttribute("title", "Remove file"), f.setAttribute("data-formie-icon", "close"), f.textContent = "Remove", d.append(c, f);
-	let p = document.createElement("span");
-	return p.className = "formie-upload-manager-error", p.setAttribute("data-formie-upload-manager-error", "true"), p.hidden = !0, n.append(r, i, d, p), Z(n, "Preparing…", "preparing"), {
+	let u = kt("up"), d = kt("down");
+	c.append(u, d);
+	let f = document.createElement("div");
+	f.className = "formie-upload-manager-actions", f.setAttribute("data-formie-upload-manager-actions", "true");
+	let p = document.createElement("button");
+	p.type = "button", p.className = "formie-upload-manager-action-button formie-upload-manager-remove-button", p.setAttribute("data-formie-upload-manager-remove", "true"), p.setAttribute("aria-label", l("Remove file")), p.setAttribute("title", l("Remove file")), p.setAttribute("data-formie-icon", "close"), p.textContent = l("Remove"), f.append(c, p);
+	let m = document.createElement("span");
+	return m.className = "formie-upload-manager-error", m.setAttribute("data-formie-upload-manager-error", "true"), m.hidden = !0, n.append(r, i, f, m), Z(n, l("Preparing…"), "preparing"), {
 		listItem: n,
 		filenameEl: r,
-		errorEl: p,
-		removeButton: f,
-		sortUpButton: l,
-		sortDownButton: u
+		errorEl: m,
+		removeButton: p,
+		sortUpButton: u,
+		sortDownButton: d
 	};
 }
 function jt(e) {
@@ -2353,30 +2353,36 @@ function zt(e, t, r) {
 	if (!(i instanceof HTMLElement)) return () => {};
 	let a = i.querySelector(qe);
 	if (!(a instanceof HTMLElement)) return () => {};
-	let s = i.querySelector(Ye), l = i.querySelector(Je), u = i.querySelector(Xe), d = i.querySelector(V);
-	if (!(s instanceof HTMLInputElement) || !(u instanceof HTMLElement)) return () => {};
-	let f = Rt(t, e), m = d instanceof HTMLInputElement ? d : null, h = jt(e), g = mt(e, h), _ = St(a, r.uploadEndpoint, "data-formie-file-upload-upload-endpoint", "/actions/formie/file-upload/upload"), v = St(a, r.deleteEndpoint, "data-formie-file-upload-delete-endpoint", "/actions/formie/file-upload/delete"), y = St(a, r.hydrateEndpoint, "data-formie-file-upload-hydrate-endpoint", "/actions/formie/file-upload/hydrate"), b = r.maxFiles ?? q(a.getAttribute("data-formie-file-limit")), x = r.maxFileSize ?? parseFloat(a.getAttribute("data-formie-size-max-limit") || ""), S = r.minFileSize ?? parseFloat(a.getAttribute("data-formie-size-min-limit") || ""), C = xt(r.accept ?? a.getAttribute("accept") ?? s.accept), w = {}, T = {};
-	b && (w.maxNumberOfFiles = b), x && (w.maxFileSize = x * 1e3 * 1e3, T.exceedsSize = `%{file} exceeds maximum allowed size of ${x} MB`), S && (w.minFileSize = S * 1e3 * 1e3, T.inferiorSize = `This file is smaller than the allowed size of ${S} MB`), C && (w.allowedFileTypes = C);
-	let E = new ze({
+	let s = i.querySelector(Ye), u = i.querySelector(Je), d = i.querySelector(Xe), f = i.querySelector(V);
+	if (!(s instanceof HTMLInputElement) || !(d instanceof HTMLElement)) return () => {};
+	let m = Rt(t, e), h = f instanceof HTMLInputElement ? f : null, g = jt(e), _ = mt(e, g), v = St(a, r.uploadEndpoint, "data-formie-file-upload-upload-endpoint", "/actions/formie/file-upload/upload"), y = St(a, r.deleteEndpoint, "data-formie-file-upload-delete-endpoint", "/actions/formie/file-upload/delete"), b = St(a, r.hydrateEndpoint, "data-formie-file-upload-hydrate-endpoint", "/actions/formie/file-upload/hydrate"), x = r.maxFiles ?? q(a.getAttribute("data-formie-file-limit")), S = r.maxFileSize ?? parseFloat(a.getAttribute("data-formie-size-max-limit") || ""), C = r.minFileSize ?? parseFloat(a.getAttribute("data-formie-size-min-limit") || ""), w = xt(r.accept ?? a.getAttribute("accept") ?? s.accept), T = {}, E = {
+		failedToUpload: l("Failed to upload {file}", { file: "%{file}" }),
+		youCanOnlyUploadFileTypes: l("You can only upload: {types}", { types: "%{types}" })
+	};
+	x && (T.maxNumberOfFiles = x, E.youCanOnlyUploadX = l("You can only upload {count, plural, one{# file} other{# files}}", { count: x })), S && (T.maxFileSize = S * 1e3 * 1e3, E.exceedsSize = l("{file} exceeds maximum allowed size of {size} MB", {
+		file: "%{file}",
+		size: S
+	})), C && (T.minFileSize = C * 1e3 * 1e3, E.inferiorSize = l("This file is smaller than the allowed size of {size} MB", { size: C })), w && (T.allowedFileTypes = w);
+	let D = new ze({
 		autoProceed: !0,
-		restrictions: w,
+		restrictions: T,
 		locale: {
-			strings: T,
+			strings: E,
 			pluralize: (e) => e === 1 ? 0 : 1
 		}
-	}), D = document.createElement("div");
-	D.className = "formie-upload-manager-error", D.setAttribute("role", "alert"), D.hidden = !0, i.append(D), E.on("info-visible", () => {
-		let e = E.getState().info.filter((e) => e.type === "error");
-		e.length && (D.textContent = [...new Set(e.map((e) => e.message))].join(" "), D.hidden = !1);
+	}), O = document.createElement("div");
+	O.className = "formie-upload-manager-error", O.setAttribute("role", "alert"), O.hidden = !0, i.append(O), D.on("info-visible", () => {
+		let e = D.getState().info.filter((e) => e.type === "error");
+		e.length && (O.textContent = [...new Set(e.map((e) => e.message))].join(" "), O.hidden = !1);
 	});
-	let O = () => {
-		D.textContent = "", D.hidden = !0;
-	}, ee = o(f);
-	E.use(Ge, {
-		endpoint: _,
+	let k = () => {
+		O.textContent = "", O.hidden = !0;
+	}, ee = o(m);
+	D.use(Ge, {
+		endpoint: v,
 		fieldName: "file",
 		formData: !0,
-		withCredentials: f?.dataset.formieRequestProfile !== "cross-origin-public",
+		withCredentials: m?.dataset.formieRequestProfile !== "cross-origin-public",
 		timeout: ut,
 		shouldRetry: Et,
 		headers: { Accept: "application/json" },
@@ -2402,8 +2408,8 @@ function zt(e, t, r) {
 			}
 		},
 		onBeforeRequest(e, t, r) {
-			n(_, { profile: f?.dataset.formieRequestProfile }).forEach((t, n) => e.setRequestHeader(n, t));
-			let i = o(f);
+			n(v, { profile: m?.dataset.formieRequestProfile }).forEach((t, n) => e.setRequestHeader(n, t));
+			let i = o(m);
 			i && e.setRequestHeader("X-CSRF-Token", i.value);
 			let a = r[0];
 			a?.id && a.size && e.upload.addEventListener("progress", (e) => {
@@ -2417,51 +2423,51 @@ function zt(e, t, r) {
 			});
 		}
 	});
-	let k = {
+	let A = {
 		field: e,
 		dropzone: a,
 		browseInput: s,
-		statusInput: m,
-		fileList: u,
-		anchorInput: g,
-		assetInputName: h,
-		uppy: E,
+		statusInput: h,
+		fileList: d,
+		anchorInput: _,
+		assetInputName: g,
+		uppy: D,
 		files: []
-	}, A = new AbortController(), j = 0, M = () => b ? Math.max(0, b - Mt(k)) : null, te = (e) => {
+	}, j = new AbortController(), M = 0, te = () => x ? Math.max(0, x - Mt(A)) : null, ne = (e) => {
 		a.classList.toggle("formie-upload-manager-dropzone-active", e);
-	}, ne = (e) => e.assetId !== null && !e.listItem.classList.contains("is-error"), N = () => {
-		let e = k.files.length >= 2;
-		k.files.forEach((t, n) => {
+	}, re = (e) => e.assetId !== null && !e.listItem.classList.contains("is-error"), N = () => {
+		let e = A.files.length >= 2;
+		A.files.forEach((t, n) => {
 			let r = t.listItem.querySelector(Ze), i = t.listItem.querySelector(Qe), a = t.listItem.querySelector($e);
 			if (!(r instanceof HTMLElement)) return;
-			let o = e && ne(t);
-			r.hidden = !o, i instanceof HTMLButtonElement && (i.disabled = !o || n === 0), a instanceof HTMLButtonElement && (a.disabled = !o || n >= k.files.length - 1);
+			let o = e && re(t);
+			r.hidden = !o, i instanceof HTMLButtonElement && (i.disabled = !o || n === 0), a instanceof HTMLButtonElement && (a.disabled = !o || n >= A.files.length - 1);
 		});
-	}, P = (e, t) => {
-		let n = k.files.indexOf(e), r = n + t;
-		if (n < 0 || r < 0 || r >= k.files.length) return;
-		let i = k.files[r];
-		k.files[n] = i, k.files[r] = e, t === -1 ? i.listItem.before(e.listItem) : i.listItem.after(e.listItem), $(k), N(), p(k.field, "file-upload", "uploaded-assets-reordered", { assets: k.files.filter((e) => e.assetId !== null).map((e) => ({
+	}, ie = (e, t) => {
+		let n = A.files.indexOf(e), r = n + t;
+		if (n < 0 || r < 0 || r >= A.files.length) return;
+		let i = A.files[r];
+		A.files[n] = i, A.files[r] = e, t === -1 ? i.listItem.before(e.listItem) : i.listItem.after(e.listItem), $(A), N(), p(A.field, "file-upload", "uploaded-assets-reordered", { assets: A.files.filter((e) => e.assetId !== null).map((e) => ({
 			assetId: e.assetId,
 			filename: e.filename
 		})) });
-	}, re = (e, t, n, r) => {
+	}, P = (e, t, n, r) => {
 		t.addEventListener("click", () => {
-			ie(e);
+			ae(e);
 		}), n.addEventListener("click", () => {
-			P(e, -1);
+			ie(e, -1);
 		}), r.addEventListener("click", () => {
-			P(e, 1);
+			ie(e, 1);
 		});
-	}, ie = async (t) => {
-		if (t.uppyFileId && E.removeFile(t.uppyFileId), t.assetId && t.deleteToken) {
-			let n = new FormData(), r = yt(f, e, a);
+	}, ae = async (t) => {
+		if (t.uppyFileId && D.removeFile(t.uppyFileId), t.assetId && t.deleteToken) {
+			let n = new FormData(), r = yt(m, e, a);
 			Object.entries(r).forEach(([e, t]) => {
 				n.append(e, t);
 			}), n.append("assetId", String(t.assetId)), n.append("uploadToken", t.deleteToken);
 			try {
-				await c(v, {
-					profile: f?.dataset.formieRequestProfile,
+				await c(y, {
+					profile: m?.dataset.formieRequestProfile,
 					method: "POST",
 					body: n
 				});
@@ -2472,10 +2478,10 @@ function zt(e, t, r) {
 				});
 			}
 		}
-		t.listItem.remove(), k.files = k.files.filter((e) => e !== t), $(k), N();
-	}, ae = (t, n, r = null, i = null, a = null, o = null) => {
-		let { listItem: s, removeButton: c, sortUpButton: l, sortDownButton: d } = At(e, n);
-		s.classList.add("is-complete"), u.append(s);
+		t.listItem.remove(), A.files = A.files.filter((e) => e !== t), $(A), N();
+	}, oe = (t, n, r = null, i = null, a = null, o = null) => {
+		let { listItem: s, removeButton: c, sortUpButton: l, sortDownButton: u } = At(e, n);
+		s.classList.add("is-complete"), d.append(s);
 		let f = {
 			assetId: t,
 			uploadToken: r,
@@ -2486,29 +2492,29 @@ function zt(e, t, r) {
 			uppyFileId: null,
 			listItem: s
 		};
-		re(f, c, l, d), k.files.push(f), N();
-	}, oe = async () => {
-		let t = ++j, n = gt(e, h);
+		P(f, c, l, u), A.files.push(f), N();
+	}, se = async () => {
+		let t = ++M, n = gt(e, g);
 		if (!n.length) return;
-		let r = _t(e, h);
+		let r = _t(e, g);
 		try {
-			let i = await c(y, {
-				profile: f?.dataset.formieRequestProfile,
+			let i = await c(b, {
+				profile: m?.dataset.formieRequestProfile,
 				method: "POST",
-				body: bt(f, e, n, r)
+				body: bt(m, e, n, r)
 			});
-			if (t !== j) return;
+			if (t !== M) return;
 			let a = i.assets || [], o = new Map(a.map((e) => [q(e.assetId), e]).filter(([e]) => e !== null));
 			n.forEach((e) => {
-				if (k.files.some((t) => t.assetId === e)) return;
+				if (A.files.some((t) => t.assetId === e)) return;
 				let t = o.get(e);
-				t && ae(e, t.filename || `Asset #${e}`, J(t.uploadToken) || r[e] || null, J(t.deleteToken) || null, J(t.uploadUid) || null, J(t.attachToken) || null);
-			}), $(k), N();
+				t && oe(e, t.filename || `Asset #${e}`, J(t.uploadToken) || r[e] || null, J(t.deleteToken) || null, J(t.uploadUid) || null, J(t.attachToken) || null);
+			}), $(A), N();
 		} catch (e) {
 			K.warn("Failed to hydrate uploaded assets.", { error: e });
 		}
-	}, F = (e) => e && k.files.find((t) => t.uppyFileId === e) || null;
-	E.on("upload-progress", (e, t) => {
+	}, F = (e) => e && A.files.find((t) => t.uppyFileId === e) || null;
+	D.on("upload-progress", (e, t) => {
 		let n = F(e?.id);
 		if (!n) return;
 		let r = t.bytesTotal || 0, i = t.bytesUploaded || 0, a = r > 0 ? Math.round(i / r * 100) : 0;
@@ -2516,34 +2522,34 @@ function zt(e, t, r) {
 			loaded: i,
 			total: r
 		});
-	}), E.on("upload-retry", (e) => {
+	}), D.on("upload-retry", (e) => {
 		let t = F(e?.id);
-		t && Z(t.listItem, "Retrying…", "retrying");
-	}), E.on("upload-success", (e, t) => {
+		t && Z(t.listItem, l("Retrying…"), "retrying");
+	}), D.on("upload-success", (e, t) => {
 		let n = F(e?.id);
 		if (!n) return;
 		let r = n.listItem.querySelector("[data-formie-upload-manager-error]"), i = dt(t?.body) ? t.body : {}, a = q(i.assetId);
 		if (!i.success || !a) {
-			if (Ot(n.listItem), Q(k), r instanceof HTMLElement) {
-				r.hidden = !1, r.textContent = Tt(null, { message: "Upload failed." });
+			if (Ot(n.listItem), Q(A), r instanceof HTMLElement) {
+				r.hidden = !1, r.textContent = l("Upload failed.");
 				let e = i.errors ? Object.values(i.errors).flat().find(Boolean) : null;
 				e && (r.textContent = e);
 			}
-		} else n.assetId = a, n.uploadToken = J(i.uploadToken) || null, n.deleteToken = J(i.deleteToken) || null, n.uploadUid = J(i.uploadUid) || null, n.attachToken = J(i.attachToken) || null, n.filename = i.filename || n.filename, Dt(n.listItem), $(k), N();
-	}), E.on("upload-error", (e, t, n) => {
+		} else n.assetId = a, n.uploadToken = J(i.uploadToken) || null, n.deleteToken = J(i.deleteToken) || null, n.uploadUid = J(i.uploadUid) || null, n.attachToken = J(i.attachToken) || null, n.filename = i.filename || n.filename, Dt(n.listItem), $(A), N();
+	}), D.on("upload-error", (e, t, n) => {
 		let r = F(e?.id);
 		if (!r) return;
 		let i = r.listItem.querySelector("[data-formie-upload-manager-error]");
-		Ot(r.listItem), Q(k), i instanceof HTMLElement && (i.hidden = !1, i.textContent = Tt(n, t));
-	}), E.on("file-added", (t) => {
-		let n = M();
+		Ot(r.listItem), Q(A), i instanceof HTMLElement && (i.hidden = !1, i.textContent = Tt(n, t));
+	}), D.on("file-added", (t) => {
+		let n = te();
 		if (n !== null && n <= 0) {
-			E.removeFile(t.id), E.info("File limit reached.", "error", 3e3);
+			D.removeFile(t.id), D.info(l("File limit reached."), "error", 3e3);
 			return;
 		}
-		E.setFileMeta(t.id, yt(f, e, a));
+		D.setFileMeta(t.id, yt(m, e, a));
 		let { listItem: r, removeButton: i, sortUpButton: o, sortDownButton: s } = At(e, t.name || "Upload");
-		u.append(r);
+		d.append(r);
 		let c = {
 			assetId: null,
 			uploadToken: null,
@@ -2553,62 +2559,62 @@ function zt(e, t, r) {
 			uppyFileId: t.id,
 			listItem: r
 		};
-		re(c, i, o, s), k.files.push(c), Q(k), N();
+		P(c, i, o, s), A.files.push(c), Q(A), N();
 	});
 	let I = () => {
 		s.click();
 	};
-	l?.addEventListener("click", (e) => {
+	u?.addEventListener("click", (e) => {
 		e.preventDefault(), e.stopPropagation(), I();
-	}, { signal: A.signal }), a.addEventListener("click", (e) => {
+	}, { signal: j.signal }), a.addEventListener("click", (e) => {
 		e.target instanceof Element && e.target.closest(Je) || I();
-	}, { signal: A.signal }), a.addEventListener("keydown", (e) => {
+	}, { signal: j.signal }), a.addEventListener("keydown", (e) => {
 		(e.key === "Enter" || e.key === " ") && (e.preventDefault(), I());
-	}, { signal: A.signal }), s.addEventListener("change", () => {
+	}, { signal: j.signal }), s.addEventListener("change", () => {
 		if (!s.files?.length) return;
 		let e = Array.from(s.files);
-		s.value = "", O();
+		s.value = "", k();
 		try {
-			E.addFiles(e.map((e) => ({
+			D.addFiles(e.map((e) => ({
 				name: e.name,
 				type: e.type,
 				data: e
 			})));
 		} catch (e) {
-			e instanceof Error && E.info(e.message, "error", 3e3);
+			e instanceof Error && D.info(e.message, "error", 3e3);
 		}
-	}, { signal: A.signal }), ["dragenter", "dragover"].forEach((e) => {
+	}, { signal: j.signal }), ["dragenter", "dragover"].forEach((e) => {
 		a.addEventListener(e, (e) => {
-			e.preventDefault(), e.stopPropagation(), te(!0);
-		}, { signal: A.signal });
+			e.preventDefault(), e.stopPropagation(), ne(!0);
+		}, { signal: j.signal });
 	}), ["dragleave", "drop"].forEach((e) => {
 		a.addEventListener(e, (e) => {
-			e.preventDefault(), e.stopPropagation(), te(!1);
-		}, { signal: A.signal });
+			e.preventDefault(), e.stopPropagation(), ne(!1);
+		}, { signal: j.signal });
 	}), a.addEventListener("drop", (e) => {
 		let t = e.dataTransfer;
 		if (!t?.files?.length) return;
 		let n = Array.from(t.files);
-		O();
+		k();
 		try {
-			E.addFiles(n.map((e) => ({
+			D.addFiles(n.map((e) => ({
 				name: e.name,
 				type: e.type,
 				data: e
 			})));
 		} catch (e) {
-			e instanceof Error && E.info(e.message, "error", 3e3);
+			e instanceof Error && D.info(e.message, "error", 3e3);
 		}
-	}, { signal: A.signal });
-	let se = () => {
-		j += 1, O(), k.files.forEach((e) => {
+	}, { signal: j.signal });
+	let ce = () => {
+		M += 1, k(), A.files.forEach((e) => {
 			e.listItem.remove();
-		}), k.files = [], E.cancelAll(), $(k);
+		}), A.files = [], D.cancelAll(), $(A);
 	};
-	return f?.addEventListener(nt, se), oe(), () => {
-		j += 1, A.abort(), f?.removeEventListener(nt, se), E.destroy(), D.remove(), k.files.forEach((e) => {
+	return m?.addEventListener(nt, ce), se(), () => {
+		M += 1, j.abort(), m?.removeEventListener(nt, ce), D.destroy(), O.remove(), A.files.forEach((e) => {
 			e.listItem.remove();
-		}), k.files = [];
+		}), A.files = [];
 	};
 }
 var Bt = {

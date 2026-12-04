@@ -10,6 +10,7 @@
 
 ## 4.3.0 - 2026-12-02
 
+- Fixed File Upload fields using the Upload Manager showing their progress labels, remove and sort buttons, upload errors, and file limit, size and type messages in English on sites in other languages. The French and Portuguese translations of “Complete” now read as a status rather than an action. ([#3180](https://github.com/verbb/formie/issues/3180))
 ### Added
 - Added support for Craft’s MCP server (Craft 5.12.1+). AI clients can read forms, read submissions and their field values, mark submissions as spam or not spam, delete and restore them, count submissions by form and date range, and review spam, following Formie’s submission permissions for each form. See [MCP](https://verbb.io/craft-plugins/formie/docs/v4/integrations/mcp).
 - Added fixed and conditional recipients together on email notifications. The **Recipients** dropdown is now a **Conditional Recipients** lightswitch, and **Recipient Emails** always show. With conditions on, **Send to Recipient Emails** chooses **Always**, alongside any matching conditions, or **Only when no condition matches**, as a fallback so the email still reaches someone. Existing conditional notifications keep sending only to matching conditions until they're changed.

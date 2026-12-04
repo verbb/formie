@@ -241,6 +241,23 @@ class ValidationMessagesHelper
             'No results found',
             'Remove',
             'Clear selection',
+            'Preparing…',
+            'Uploading…',
+            'Uploading… {percent}%',
+            'Processing…',
+            'Retrying…',
+            'Complete',
+            'Upload failed',
+            'Upload failed.',
+            'Move file up',
+            'Move file down',
+            'Remove file',
+            'File limit reached.',
+            'Failed to upload {file}',
+            'You can only upload {count, plural, one{# file} other{# files}}',
+            'You can only upload: {types}',
+            '{file} exceeds maximum allowed size of {size} MB',
+            'This file is smaller than the allowed size of {size} MB',
         ];
     }
 

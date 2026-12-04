@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed the upload manager module binding each new Repeater row’s Upload Manager again from every other Upload Manager on the form, with that field’s settings, so a dropped file was added once per binding. Each row’s field is now bound only by its own module instance. ([#3175](https://github.com/verbb/formie/issues/3175))
+- Fixed the upload manager module’s progress labels, remove and sort buttons, fallback upload error and file limit message, and the Uppy restriction and upload failure messages it shows, skipping Formie’s browser translations, so they were always in English. ([#3180](https://github.com/verbb/formie/issues/3180))
 
 ## 4.3.0 - 2026-12-02
 

@@ -415,9 +415,9 @@ function setUploadProgress(listItem: HTMLElement, percent: number, labelText?: s
         if (labelText) {
             label.textContent = labelText;
         } else if (clamped > 0) {
-            label.textContent = `Uploading… ${clamped}%`;
+            label.textContent = translateMessage('Uploading… {percent}%', { percent: clamped });
         } else {
-            label.textContent = 'Uploading…';
+            label.textContent = translateMessage('Uploading…');
         }
     }
 }
@@ -431,12 +431,12 @@ function applyUploadTransferProgress(
     const bytesSent = total > 0 ? loaded >= total : rawPercent >= 100;
 
     if (bytesSent || rawPercent >= 100) {
-        setIndeterminateUploadProgress(listItem, 'Processing…', 'processing');
+        setIndeterminateUploadProgress(listItem, translateMessage('Processing…'), 'processing');
         return;
     }
 
     if (rawPercent <= 0 && loaded <= 0) {
-        setIndeterminateUploadProgress(listItem, 'Uploading…', 'uploading');
+        setIndeterminateUploadProgress(listItem, translateMessage('Uploading…'), 'uploading');
         return;
     }
 
@@ -448,7 +448,7 @@ function applyUploadTransferProgress(
     setUploadProgress(
         listItem,
         displayPercent,
-        `Uploading… ${displayPercent}%`,
+        translateMessage('Uploading… {percent}%', { percent: displayPercent }),
     );
 }
 
@@ -480,7 +480,7 @@ function parseUploadErrorMessage(response: unknown, error: unknown): string {
         return error.message;
     }
 
-    return 'Upload failed.';
+    return translateMessage('Upload failed.');
 }
 
 function shouldRetryUpload(xhr: XMLHttpRequest): boolean {
@@ -507,7 +507,7 @@ function markUploadComplete(listItem: HTMLElement): void {
     }
 
     if (label) {
-        label.textContent = 'Complete';
+        label.textContent = translateMessage('Complete');
     }
 
     window.setTimeout(() => {
@@ -525,12 +525,12 @@ function markUploadFailed(listItem: HTMLElement): void {
     bar?.setAttribute('data-progress', 'error');
 
     if (label) {
-        label.textContent = 'Upload failed';
+        label.textContent = translateMessage('Upload failed');
     }
 }
 
 function createSortButton(direction: 'up' | 'down'): HTMLButtonElement {
-    const label = direction === 'up' ? 'Move file up' : 'Move file down';
+    const label = direction === 'up' ? translateMessage('Move file up') : translateMessage('Move file down');
     const button = document.createElement('button');
 
     button.type = 'button';
@@ -580,7 +580,7 @@ function createListItem(field: HTMLElement, filename: string): {
     const progressLabel = document.createElement('span');
     progressLabel.className = 'formie-upload-manager-progress-label';
     progressLabel.setAttribute('data-formie-upload-manager-progress-label', 'true');
-    progressLabel.textContent = 'Preparing…';
+    progressLabel.textContent = translateMessage('Preparing…');
 
     progressTrack.append(progressBar);
     progressRoot.append(progressTrack, progressLabel);
@@ -602,10 +602,10 @@ function createListItem(field: HTMLElement, filename: string): {
     removeButton.type = 'button';
     removeButton.className = 'formie-upload-manager-action-button formie-upload-manager-remove-button';
     removeButton.setAttribute('data-formie-upload-manager-remove', 'true');
-    removeButton.setAttribute('aria-label', 'Remove file');
-    removeButton.setAttribute('title', 'Remove file');
+    removeButton.setAttribute('aria-label', translateMessage('Remove file'));
+    removeButton.setAttribute('title', translateMessage('Remove file'));
     removeButton.setAttribute('data-formie-icon', 'close');
-    removeButton.textContent = 'Remove';
+    removeButton.textContent = translateMessage('Remove');
 
     actionsRoot.append(sortControls, removeButton);
 
@@ -615,7 +615,7 @@ function createListItem(field: HTMLElement, filename: string): {
     errorEl.hidden = true;
 
     listItem.append(filenameEl, progressRoot, actionsRoot, errorEl);
-    setIndeterminateUploadProgress(listItem, 'Preparing…', 'preparing');
+    setIndeterminateUploadProgress(listItem, translateMessage('Preparing…'), 'preparing');
 
     return {
         listItem,
@@ -867,22 +867,26 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
         allowedFileTypes?: string[] | null;
     } = {};
 
-    // Uppy formats size limits in 1024-based units labelled MB, so its messages
-    // show the field's configured (decimal) MB value instead.
-    const strings: Record<string, string> = {};
+    // Uppy's messages are shown as they are, so they come from Formie's translations. Uppy fills in the `%{...}` values
+    // itself. Its size messages use 1024-based units labelled MB, so they show the field's configured (decimal) MB value.
+    const strings: Record<string, string> = {
+        failedToUpload: translateMessage('Failed to upload {file}', { file: '%{file}' }),
+        youCanOnlyUploadFileTypes: translateMessage('You can only upload: {types}', { types: '%{types}' }),
+    };
 
     if (maxFiles) {
         restrictions.maxNumberOfFiles = maxFiles;
+        strings.youCanOnlyUploadX = translateMessage('You can only upload {count, plural, one{# file} other{# files}}', { count: maxFiles });
     }
 
     if (maxFileSize) {
         restrictions.maxFileSize = maxFileSize * 1000 * 1000;
-        strings.exceedsSize = `%{file} exceeds maximum allowed size of ${maxFileSize} MB`;
+        strings.exceedsSize = translateMessage('{file} exceeds maximum allowed size of {size} MB', { file: '%{file}', size: maxFileSize });
     }
 
     if (minFileSize) {
         restrictions.minFileSize = minFileSize * 1000 * 1000;
-        strings.inferiorSize = `This file is smaller than the allowed size of ${minFileSize} MB`;
+        strings.inferiorSize = translateMessage('This file is smaller than the allowed size of {size} MB', { size: minFileSize });
     }
 
     if (allowedFileTypes) {
@@ -1262,7 +1266,7 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
             return;
         }
 
-        setIndeterminateUploadProgress(managedFile.listItem, 'Retrying…', 'retrying');
+        setIndeterminateUploadProgress(managedFile.listItem, translateMessage('Retrying…'), 'retrying');
     });
 
     uppy.on('upload-success', (successFile, response) => {
@@ -1282,7 +1286,7 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
 
             if (errorEl instanceof HTMLElement) {
                 errorEl.hidden = false;
-                errorEl.textContent = parseUploadErrorMessage(null, { message: 'Upload failed.' });
+                errorEl.textContent = translateMessage('Upload failed.');
                 const validationError = body.errors
                     ? Object.values(body.errors).flat().find(Boolean)
                     : null;
@@ -1328,7 +1332,7 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
 
         if (capacity !== null && capacity <= 0) {
             uppy.removeFile(file.id);
-            uppy.info('File limit reached.', 'error', 3000);
+            uppy.info(translateMessage('File limit reached.'), 'error', 3000);
             return;
         }
 

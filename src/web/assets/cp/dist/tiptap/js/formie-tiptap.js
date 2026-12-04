@@ -1,1 +1,1 @@
-export{t as configureFormieTiptap}from"../../assets/bridge-C4sxp3od.js";
+export{t as configureFormieTiptap}from"../../assets/bridge-CZDyMALO.js";
