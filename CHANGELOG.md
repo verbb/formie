@@ -10,6 +10,7 @@
 
 ### Fixed
 - Fixed changing Craft’s primary site removing forms from every site except the new primary site. Forms limited to other sites disappeared from the Forms index and front end, and forms available on all sites became available on the new primary site only. ([#3181](https://github.com/verbb/formie/issues/3181))
+- Fixed variables in a Single-Line Text, Multi-Line Text, Email or Name field’s **Default Value**, such as **User Email** or **User Full Name**, showing on the front end as text like `{user:email}` rather than the logged-in user’s details. ([#3183](https://github.com/verbb/formie/issues/3183))
 - Fixed upgrading to Formie 4 failing on the `m260618_000000_captcha_providers` migration with “array_key_exists(): Argument #2 ($array) must be of type array, string given” when a captcha's saved settings were a string. That captcha now starts with its default settings.
 - Fixed forms upgraded from Formie 3 failing to save or preview in the form builder with “This field type is not a child of the selected parent.” when a Date/Time field’s date and time sub-fields were still Single-Line Text fields.
 - Fixed forms upgraded from Formie 2 or 3 refusing every submission with “This form has an invalid condition configuration.”, and failing to save with “Condition dependency cycle”, when two fields’ conditions each depended on the other.

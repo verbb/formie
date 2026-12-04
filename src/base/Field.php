@@ -1106,7 +1106,7 @@ abstract class Field extends SavableComponent implements FieldInterface, Searcha
             }
         }
 
-        return $this->getDefaultValue();
+        return $this->_resolveDefaultValueReferences($this->getDefaultValue(), $element);
     }
 
     public function getIsSynced(): bool
@@ -1561,6 +1561,21 @@ abstract class Field extends SavableComponent implements FieldInterface, Searcha
 
     // Private Methods
     // =========================================================================
+
+    private function _resolveDefaultValueReferences(mixed $value, ?ElementInterface $element): mixed
+    {
+        if (!is_string($value) || !str_contains($value, '{')) {
+            return $value;
+        }
+
+        // Authored defaults can use references such as `{user:email}`. A fresh render has no submission yet, so it
+        // resolves them against the form, while the stored default keeps its tokens.
+        $context = $element instanceof Submission
+            ? ReferenceContext::forSubmission($element)
+            : ReferenceContext::forForm($element instanceof Form ? $element : $this->getForm());
+
+        return References::interpolateText($value, $context);
+    }
 
     private function _valueSql(?string $key): ?string
     {
