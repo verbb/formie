@@ -639,17 +639,592 @@ Learn more in [Static Translations](/forms/static-translations).
 
 ### Default Theme Classes
 
-Formie 4’s default theme uses the `formie` CSS class prefix. If your site styles Formie 3’s `.fui-` classes, update those selectors or adopt the current theme variables before deploying. A PHP compatibility bridge cannot rewrite your stylesheet.
+Formie 4’s default theme uses the `formie` CSS class prefix, `--formie-` CSS variables and new markup. If your site styles Formie 3’s `.fui-` classes or sets its `--fui-` variables, update those selectors and variables before deploying. Compatibility mode doesn’t cover front-end markup, classes or CSS variables, so styles written for Formie 3 no longer apply to a Formie 4 form.
+
+How much you need to change depends on how you styled Formie 3. If you load Formie’s CSS and only changed a few variables, such as the primary colour, rename them using the [CSS variable mapping](#css-variables). If you wrote your own stylesheet against Formie’s markup, read [Form Markup](#form-markup) and [Field Markup](#field-markup) to see how the structure has changed, then update your selectors with the [class mapping](#class-mapping). In either case, check each form with validation errors showing, on every page, and with any Group, Repeater and Table fields it uses.
 
 The [`useCssLayers`](/get-started/configuration#usecsslayers) setting defaults to `false`, preserving unlayered styling when upgrading. Early Formie 4 releases always used layers regardless of this setting. If you customised a site around that behaviour, explicitly set `useCssLayers` to `true` to retain it. This setting also applies to dynamically loaded field styles.
 
+If you use the Formie 3 [Tailwind](https://github.com/verbb/formie-theme-configs/blob/formie-3/tailwind/index.html) or [Bootstrap](https://github.com/verbb/formie-theme-configs/blob/formie-3/bootstrap/index.html) theme examples, use the corresponding Formie 4 [Tailwind](https://github.com/verbb/formie-theme-configs/blob/formie-4/tailwind/index.html) or [Bootstrap](https://github.com/verbb/formie-theme-configs/blob/formie-4/bootstrap/index.html) example as your starting point and carry over your customisations. These examples include the theme configuration changes below, as well as the updated classes.
+
+#### Form Markup
+
+Formie 3 wrapped the form in a `.fui-i` element and placed a `.fui-form-container` inside the `<form>`. Formie 4 has no outer wrapper, so `<form class="formie-form">` is the outermost element Formie renders. Inside it, the form is divided into regions for its header, messages, navigation, pages and footer, and each page has its own header, body and footer.
+
+This two-page form has a title, a progress bar and page tabs. Both versions are shortened to show the structure:
+
+::: code-group
+```html [Formie 3]
+<div class="fui-i">
+    <form class="fui-form fui-labels-above-input fui-progress-start" data-fui-form="…">
+        <div class="fui-form-container">
+            <h2 class="fui-title">Enrolment Form</h2>
+
+            <div class="fui-progress-container">
+                <div class="fui-progress">
+                    <div class="fui-progress-bar">
+                        <span class="fui-progress-value">50%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fui-tabs">
+                <div class="fui-tab fui-tab-active"><a href="…">Child Details</a></div>
+                <div class="fui-tab"><a href="…">Parent Details</a></div>
+            </div>
+
+            <div class="fui-page" data-fui-page>
+                <div class="fui-page-container">
+                    <div class="fui-row fui-page-row" data-fui-field-count="1">
+                        <div class="fui-field …">…</div>
+                    </div>
+                </div>
+
+                <div class="fui-btn-wrapper fui-btn-right">
+                    <button class="fui-btn fui-submit fui-next">Next Page</button>
+                </div>
+            </div>
+
+            <div class="fui-page" data-fui-page data-fui-page-hidden>…</div>
+        </div>
+    </form>
+</div>
+```
+
+```html [Formie 4]
+<form class="formie-form" data-formie-form …>
+    <div class="formie-form-header">
+        <h2 class="formie-form-title">Enrolment Form</h2>
+    </div>
+
+    <div class="formie-form-messages" data-formie-form-messages-top></div>
+
+    <div class="formie-form-navigation">
+        <div class="formie-progress-wrapper" data-formie-progress-position="start">
+            <div class="formie-progress">
+                <div class="formie-progress-bar">
+                    <span class="formie-progress-value">50%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="formie-page-tabs">
+            <div class="formie-tab formie-tab-current"><a class="formie-tab-link" href="…">Child Details</a></div>
+            <div class="formie-tab"><a class="formie-tab-link" href="…">Parent Details</a></div>
+        </div>
+    </div>
+
+    <div class="formie-form-body">
+        <div class="formie-pages">
+            <section class="formie-page">
+                <div class="formie-page-container">
+                    <div class="formie-page-header"></div>
+
+                    <div class="formie-page-body">
+                        <div class="formie-rows">
+                            <div class="formie-row" data-formie-field-count="1">
+                                <div class="formie-field" …>…</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="formie-page-footer">
+                    <div class="formie-page-buttons" data-formie-buttons-position="right">
+                        <div class="formie-button-container">
+                            <button class="formie-button formie-button-submit formie-button-primary">Next Page</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="formie-page formie-page-hidden">…</section>
+        </div>
+    </div>
+
+    <div class="formie-form-footer"></div>
+    <div class="formie-form-messages" data-formie-form-messages-bottom></div>
+</form>
+```
+:::
+
+Formie 4 always renders the `.formie-form-header`, `.formie-form-messages`, `.formie-form-navigation`, `.formie-form-footer` and `.formie-page-header` wrappers, even when they’re empty. Formie’s JavaScript places success and error messages into the message wrappers, so they need to be there before anything is submitted. The default theme sets no gap between these regions, so empty wrappers take up no space. If your own stylesheet spaces the form’s children with `gap`, `margin` or `space-y` utilities, each empty wrapper adds a gap, which shows up as extra space above the form or between pages and their buttons. Hide them when they’re empty:
+
+```css
+.formie-form-header:empty,
+.formie-form-messages:empty,
+.formie-form-navigation:empty,
+.formie-form-footer:empty,
+.formie-page-header:empty {
+    display: none;
+}
+```
+
+Formie 3 also added form settings as classes on the `<form>` element, such as `.fui-labels-above-input` and `.fui-progress-start`. Formie 4 puts these on the elements they affect instead. Label positions are on each field’s layout element, and the progress position and button positions are data attributes on their wrappers, as the [class mapping](#class-mapping) shows.
+
+#### Field Markup
+
+Each Formie 4 field has three nested wrappers. `.formie-field` is the outer element and carries the field’s handle and type as `data-formie-field-handle` and `data-formie-field-type`. Inside it, `.formie-field-layout` holds the label and the field content and carries the label, instructions and error positions as classes. `.formie-field-content` holds the instructions, the `.formie-field-control` element containing the input, and the error messages.
+
+Here is a Single-Line Text field with instructions below the input:
+
+::: code-group
+```html [Formie 3]
+<div class="fui-field fui-type-single-line-text fui-label-above-input fui-instructions-below-input fui-page-field" data-field-handle="firstName" data-field-type="single-line-text">
+    <div class="fui-field-container">
+        <label class="fui-label" for="…">First Name</label>
+
+        <div class="fui-input-wrapper">
+            <input type="text" class="fui-input" …>
+        </div>
+
+        <div class="fui-instructions">Your given name.</div>
+    </div>
+
+    <div class="fui-errors"></div>
+</div>
+```
+
+```html [Formie 4]
+<div class="formie-field" data-formie-field data-formie-field-handle="firstName" data-formie-field-type="single-line-text" …>
+    <div class="formie-field-layout formie-field-layout-label-above formie-field-layout-instructions-below formie-field-layout-errors-below">
+        <label class="formie-label formie-field-label" for="…">First Name</label>
+
+        <div class="formie-field-content">
+            <div class="formie-field-control">
+                <input type="text" class="formie-input formie-single-line-text-input" …>
+            </div>
+
+            <div class="formie-instructions">Your given name.</div>
+            <div class="formie-field-errors"></div>
+        </div>
+    </div>
+</div>
+```
+:::
+
+Fields with several inputs, such as Checkboxes, Radio Buttons, Agree, Address, Group, Repeater and Table, use a `<fieldset>` for `.formie-field-layout` and a `<legend class="formie-label formie-field-label">` for the label, as Formie 3 did with `.fui-fieldset` and `.fui-legend`. Checkbox and radio options are now wrapped in `.formie-field-options`, and each option is a `.formie-field-option`:
+
+::: code-group
+```html [Formie 3]
+<fieldset class="fui-fieldset fui-layout-vertical">
+    <legend class="fui-legend">Interests</legend>
+
+    <div class="fui-input-wrapper">
+        <div class="fui-layout-wrap">
+            <div class="fui-checkbox">
+                <input type="checkbox" class="fui-input fui-checkbox-input" …>
+                <label class="fui-checkbox-label" for="…">News</label>
+            </div>
+        </div>
+    </div>
+</fieldset>
+```
+
+```html [Formie 4]
+<fieldset class="formie-field-layout formie-checkboxes-field-layout formie-layout-vertical formie-field-layout-label-above">
+    <legend class="formie-label formie-field-label formie-checkboxes-field-label">Interests</legend>
+
+    <div class="formie-field-content">
+        <div class="formie-field-control">
+            <div class="formie-field-options formie-checkboxes-options formie-layout-vertical">
+                <div class="formie-field-option formie-checkbox-option">
+                    <input type="checkbox" class="formie-input formie-checkbox-input" …>
+                    <label class="formie-field-option-label formie-checkbox-option-label" for="…">News</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="formie-field-errors"></div>
+    </div>
+</fieldset>
+```
+:::
+
+These changes are the ones most often missed when updating selectors:
+
+- Formie 3 gave every text control `.fui-input`. Formie 4 uses `.formie-input` for `<input>` elements, `.formie-textarea` for Multi-Line Text and `.formie-select` for dropdowns. Each control also has a class for its field type, such as `.formie-single-line-text-input`, `.formie-multi-line-text-input` and `.formie-dropdown-input`.
+- The field wrapper no longer has a type class such as `.fui-type-email`. Select fields by type with `[data-formie-field-type="email"]` instead. The type names are the same as Formie 3’s, including sub-fields such as `name-first` and `address-city`.
+- The field wrapper no longer has `.fui-field-required`. Select required fields with `.formie-field:has(.formie-field-required)`.
+- Formie 3’s `data-field-handle`, `data-field-type` and `data-fui-*` attributes are now `data-formie-field-handle`, `data-formie-field-type` and `data-formie-*`.
+
+#### Class Mapping
+
+These tables list each Formie 3 class from the default templates with its Formie 4 replacement. Where there’s no class, the table gives the selector to use instead.
+
+##### Form, Pages and Navigation
+
 Formie 3 | Formie 4
 --- | ---
+`.fui-i` | No wrapper. Use `.formie-form`.
 `.fui-form` | `.formie-form`
+`.fui-form-container` | No wrapper. The form’s regions are `.formie-form-header`, `.formie-form-messages`, `.formie-form-navigation`, `.formie-form-body` and `.formie-form-footer`.
+`.fui-labels-above-input` and other `.fui-labels-*` classes on the form | `.formie-field-layout-label-above` and the other label position classes on each field
+`.fui-validate-on-focus` | `[data-formie-validation-on-focus]` on `.formie-form`
+`.fui-title` | `.formie-form-title`
+`.fui-progress-start`, `.fui-progress-end` | `.formie-progress-wrapper[data-formie-progress-position="start"]` or `"end"`
+`.fui-progress-container` | `.formie-progress-wrapper`
+`.fui-progress` | `.formie-progress`
+`.fui-progress-bar` | `.formie-progress-bar`
+`.fui-progress-value` | `.formie-progress-value`
+`.fui-tabs` | `.formie-page-tabs`
+`.fui-tab` | `.formie-tab`
+`.fui-tab a` | `.formie-tab-link`
+`.fui-tab-active` | `.formie-tab-current`
+`.fui-tab-complete` | `.formie-tab-complete`
+`.fui-tab-error` | `.formie-tab-error`
+`.fui-page` | `.formie-page`, inside `.formie-pages`
+`.fui-page-hidden` | `.formie-page-hidden`
+`.fui-page-container` | `.formie-page-container`
+`.fui-page-title` | `.formie-page-title`, inside `.formie-page-header`
+`.fui-row`, `.fui-page-row` | `.formie-row`, inside `.formie-rows`
+`.fui-row-empty` | `.formie-row-hidden`
+`.fui-captcha` | `.formie-captcha-container`, inside `.formie-page-captchas`
 
-Theme configuration can no longer remove required functional or accessibility attributes. Update customisations that depended on removing them; trusted `EVENT_MODIFY_SLOT_TAG` listeners remain available for deliberate overrides.
+##### Buttons
 
-If you use the Formie 3 [Tailwind](https://github.com/verbb/formie-theme-configs/blob/formie-3/tailwind/index.html) or [Bootstrap](https://github.com/verbb/formie-theme-configs/blob/formie-3/bootstrap/index.html) theme examples, use the corresponding Formie 4 [Tailwind](https://github.com/verbb/formie-theme-configs/blob/formie-4/tailwind/index.html) or [Bootstrap](https://github.com/verbb/formie-theme-configs/blob/formie-4/bootstrap/index.html) example as your starting point and carry over your customisations. These examples include the theme configuration changes below, as well as the updated classes.
+Formie 3 | Formie 4
+--- | ---
+`.fui-btn-wrapper` | `.formie-page-buttons`, inside `.formie-page-footer`
+`.fui-btn-left`, `.fui-btn-right` and other `.fui-btn-*` position classes | `.formie-page-buttons[data-formie-buttons-position="left"]`, using the same position names
+`.fui-btn-container` | `.formie-button-container`
+`.fui-btn` | `.formie-button`
+`.fui-submit` | `.formie-button-submit`. The default theme also adds `.formie-button-primary`.
+`.fui-next` | No class. Next page buttons are `.formie-button-submit` on every page but the last.
+`.fui-prev` | `.formie-button-back`
+`.fui-save` | `.formie-button-save`
+`.fui-btn-link` | `.formie-button-save.formie-button-ghost`. A save button using the button style has `.formie-button-secondary`.
+`.fui-loading` | `.formie-loading`
+
+##### Fields
+
+Formie 3 | Formie 4
+--- | ---
+`.fui-field` | `.formie-field`
+`.fui-type-{type}` | `[data-formie-field-type="{type}"]` on `.formie-field`
+`.fui-page-field` | No class. Use `.formie-page-body .formie-field`.
+`.fui-field-required` | No class. Use `.formie-field:has(.formie-field-required)`.
+`.fui-hidden` | `.formie-row-hidden` on the field’s row
+`.fui-field-container` | `.formie-field-layout`
+`.fui-fieldset` | `fieldset.formie-field-layout`
+`.fui-label-above-input` | `.formie-field-layout-label-above`
+`.fui-label-below-input` | `.formie-field-layout-label-below`
+`.fui-label-left-input` | `.formie-field-layout-label-left`
+`.fui-label-right-input` | `.formie-field-layout-label-right`
+`.fui-label-hidden` | `.formie-field-layout-label-hidden`
+`.fui-subfield-label-above-input` and other `.fui-subfield-label-*` classes | The label position classes on each sub-field’s own `.formie-field-layout`
+`.fui-instructions-above-input` | `.formie-field-layout-instructions-above`
+`.fui-instructions-below-input` | `.formie-field-layout-instructions-below`
+`.fui-label` | `.formie-label` (also `.formie-field-label`)
+`.fui-legend` | `legend.formie-label` (also `.formie-field-label`)
+`.fui-required` | `.formie-field-required`
+`.fui-optional` | `.formie-field-optional`
+`.fui-instructions` | `.formie-instructions`
+`.fui-input-wrapper` | `.formie-field-content`, with the input inside `.formie-field-control`
+`.fui-input` on `<input>` | `.formie-input`
+`.fui-input` on `<textarea>` | `.formie-textarea`
+`.fui-select` | `.formie-select`
+`.fui-sr-only` | `.formie-sr-only`
+`.fui-heading` | `.formie-heading`
+`.fui-heading-h3` and other heading sizes | `.formie-heading-h3`
+`.fui-hr` | `.formie-section`
+`.fui-limit-text` | `.formie-limit-text`
+`.fui-limit-number-error` | `.formie-limit-number-error`
+
+##### Checkboxes, Radio Buttons and Agree
+
+Formie 3 | Formie 4
+--- | ---
+`.fui-layout-vertical`, `.fui-layout-horizontal` | `.formie-layout-vertical`, `.formie-layout-horizontal`
+`.fui-layout-wrap` | `.formie-field-options` (also `.formie-checkboxes-options`, `.formie-radio-options` or `.formie-agree-options`)
+`.fui-checkbox` | `.formie-field-option.formie-checkbox-option`
+`.fui-radio` | `.formie-field-option.formie-radio-option`
+`.fui-checkbox-input` | `.formie-checkbox-input`
+`.fui-radio-input` | `.formie-radio-input`
+`.fui-checkbox-label` | `.formie-field-option-label.formie-checkbox-option-label`
+`.fui-radio-label` | `.formie-field-option-label.formie-radio-option-label`
+
+Agree fields use the checkbox classes, plus `.formie-agree-option`, `.formie-agree-input` and `.formie-agree-option-label`.
+
+##### Group, Repeater, Table and Sub-Fields
+
+Formie 3 | Formie 4
+--- | ---
+`.fui-group` | `.formie-nested-field-container.formie-group-container`
+`.fui-field-rows` in a Group or Repeater | `.formie-nested-field-rows`
+`.fui-row` in a Group or Repeater | `.formie-nested-field-row`
+`.fui-field-rows` in an Address, Name, Date or Phone field | `.formie-subfield-rows`
+`.fui-row` in an Address, Name, Date or Phone field | `.formie-subfield-row`
+`.fui-address-city`, `.fui-name-first-name` and other sub-field classes | `[data-formie-field-type="address-city"]`, `[data-formie-field-type="name-first"]` and so on, using the sub-field’s type
+`.fui-repeater-rows` | `.formie-nested-field-container.formie-repeater-container`
+`.fui-repeater-row` | `.formie-repeater-item`, with its fields in `.formie-repeater-item-wrapper`
+`.fui-repeater-add-btn` | `.formie-repeater-add-button`
+`.fui-repeater-remove-btn` | `.formie-repeater-remove-button`
+`.fui-table` | `.formie-table`, inside `.formie-table-wrapper`
+`.fui-table-rows` | `.formie-table-body`
+`.fui-table-add-btn` | `.formie-table-add-button`
+`.fui-table-remove-btn` | `.formie-table-remove-button`
+`.fui-signature-clear-btn` | `.formie-signature-remove-button`
+`.fui-summary-blocks` | `.formie-summary-blocks`, inside `.formie-summary-container`
+
+##### Errors and Messages
+
+Formie 3 | Formie 4
+--- | ---
+`.fui-error` on a field | `.formie-field-has-error` on `.formie-field`
+`.fui-error` on an input | `.formie-input-error`, added in the browser. Use `.formie-field-has-error .formie-input` to also match errors returned after a page reload.
+`.fui-errors` in a field | `.formie-field-errors`
+`.fui-error-message` | `.formie-field-error`
+`.fui-alert` | `.formie-message`
+`.fui-alert-error` | `.formie-message-error`, inside `.formie-errors`
+`.fui-alert-success` | `.formie-message-success`
+`.fui-alert-top-form`, `.fui-alert-bottom-form` | `.formie-form-messages[data-formie-form-messages-top]` or `[data-formie-form-messages-bottom]`, which contain the message
+`.fui-success` | `.formie-success`
+
+For classes that Formie adds and removes in the browser, such as the error and current tab classes, you can also change the class names with the [browser theme state keys](/reference/browser-theme-state).
+
+#### CSS Variables
+
+Formie 4’s theme is configured with `--formie-` variables, which it sets on `.formie-form`. Formie 3 set its variables on `:root`, so move your overrides to `.formie-form` as well. A variable set on `:root` doesn’t reach the form, because `.formie-form` sets its own value. Formie 3 had a variable for almost every property of each component. Formie 4 has fewer component variables and more shared ones, such as colours, spacing and radius, so one Formie 4 variable sometimes replaces several Formie 3 variables. Where there’s no equivalent, style the element with its class instead. The [CSS variables reference](https://docs.verbb.io/formie/browser/ui-reference/css-variables) lists every variable with its default.
+
+For example, a site that changed its primary colour and submit button would update its overrides like this:
+
+::: code-group
+```css [Formie 3]
+:root {
+    --fui-primary-color: #0f766e;
+    --fui-primary-color-hover: #115e59;
+    --fui-submit-btn-color: #ffffff;
+    --fui-input-border-radius: 0;
+}
+```
+
+```css [Formie 4]
+.formie-form {
+    --formie-color-primary: #0f766e;
+    --formie-color-primary-hover: #115e59;
+    --formie-button-primary-text-color: #ffffff;
+    --formie-radius-sm: 0;
+}
+```
+:::
+
+`--formie-radius-sm` applies to more than inputs, so the Formie 4 example also squares the corners of buttons, messages and other elements that use the small radius. When a shared variable changes more than you want, set the property on the element’s class instead, such as `border-radius` on `.formie-input`.
+
+##### Colours and Typography
+
+Formie 3 | Formie 4
+--- | ---
+`--fui-font` | `--formie-font-family`
+`--fui-font-size` | `--formie-body-size`
+`--fui-color` | `--formie-color-text`
+`--fui-primary-color` | `--formie-color-primary`
+`--fui-primary-color-hover` | `--formie-color-primary-hover`
+`--fui-error` | `--formie-color-danger`
+`--fui-success` | `--formie-color-success`
+`--fui-gray-100` to `--fui-gray-900` | `--formie-neutral-100` to `--formie-neutral-900`
+`--fui-border` | No equivalent. Formie 4 doesn’t reset the border of every element in the form.
+`--fui-border-color` | `--formie-color-border`. Inputs, selects, checkboxes and radios use `--formie-color-border-control`.
+`--fui-border-radius` | `--formie-radius-sm`
+`--fui-focus-border-color` | `--formie-color-focus-ring`
+`--fui-focus-shadow` | `--formie-shadow-focus`
+`--fui-link-color`, `--fui-link-color-hover`, `--fui-link-text-decoration`, `--fui-link-transition-*` | No equivalent. Style links with `.formie-form a`.
+
+##### Layout
+
+Formie 3 | Formie 4
+--- | ---
+`--fui-field-gutter` | `--formie-gap-row` between fields in a row, and `--formie-gap-rows` between rows
+`--fui-field-min-width-2col` to `--fui-field-min-width-5col` | No equivalent. Rows of two fields become columns from 40rem wide, and rows of three to five from 56rem. Style `.formie-row[data-formie-field-count="2"]` and so on to change this.
+
+##### Labels, Instructions and Errors
+
+Formie 3 | Formie 4
+--- | ---
+`--fui-label-font-size` | `--formie-label-size`
+`--fui-label-color` | `--formie-color-heading`, which also colours titles and legends
+`--fui-label-font-weight` | No equivalent. Labels use `--formie-font-weight-medium`, which other elements share.
+`--fui-label-line-height` | No equivalent
+`--fui-label-margin` | `--formie-gap-field-layout`, the gap between the label and the field content
+`--fui-label-error-color` | `--formie-color-danger-dark`
+`--fui-label-error-border-color` | No equivalent
+`--fui-required-color` | No equivalent. The required marker uses `--formie-color-danger`.
+`--fui-instructions-font-size` | `--formie-meta-size`, shared with error messages
+`--fui-instructions-color` | `--formie-color-text-muted`
+`--fui-instructions-line-height` | No equivalent
+`--fui-instructions-margin` | `--formie-gap-field-content`, the gap between the instructions, input and errors
+`--fui-error-font-size` | `--formie-meta-size`, shared with instructions
+`--fui-error-color` | `--formie-color-danger`
+`--fui-error-margin-top` | `--formie-gap-field-content`
+`--fui-success-color` | `--formie-color-success`
+
+##### Inputs and Selects
+
+Formie 3 | Formie 4
+--- | ---
+`--fui-input-font-size` | `--formie-control-font-size`
+`--fui-input-padding` | `--formie-control-padding-y` and `--formie-control-padding-x`
+`--fui-input-background-color` | `--formie-color-surface`
+`--fui-input-border` | `--formie-border-width` and `--formie-color-border-control`
+`--fui-input-border-radius` | `--formie-radius-sm`
+`--fui-input-border-color-focus` | `--formie-color-focus-ring`
+`--fui-input-box-shadow-focus` | `--formie-shadow-focus`
+`--fui-input-error-border-color` | `--formie-color-danger`
+`--fui-input-error-box-shadow-focus` | `--formie-shadow-danger-focus`
+`--fui-input-line-height`, `--fui-input-width`, `--fui-input-placeholder-color`, `--fui-input-error-color`, `--fui-input-transition-*` | No equivalent. Style `.formie-input`, `.formie-textarea` and `.formie-select`.
+`--fui-select-bg-size` | `--formie-select-indicator-size`
+`--fui-select-bg-image`, `--fui-select-bg-position`, `--fui-select-padding-right`, `--fui-select-option-padding` | No equivalent. Style `.formie-select`.
+
+##### Messages
+
+Formie 3 | Formie 4
+--- | ---
+`--fui-alert-padding` | `--formie-message-padding`
+`--fui-alert-font-size` | `--formie-message-size`
+`--fui-alert-line-height` | `--formie-message-line-height`
+`--fui-alert-margin-bottom` | `--formie-message-margin-bottom`
+`--fui-alert-border-radius` | `--formie-radius-sm`
+`--fui-alert-error-bg-color` | `--formie-color-danger-soft`
+`--fui-alert-error-color` | `--formie-color-danger-dark`
+`--fui-alert-success-bg-color` | `--formie-color-success-soft`
+`--fui-alert-success-color` | `--formie-color-success-dark`
+`--fui-alert-font-weight` | No equivalent
+
+##### Buttons
+
+Formie 3 | Formie 4
+--- | ---
+`--fui-btn-font-size` | `--formie-button-font-size`
+`--fui-btn-font-weight` | `--formie-button-font-weight`
+`--fui-btn-line-height` | `--formie-button-line-height`
+`--fui-btn-padding` | `--formie-button-padding-y` and `--formie-button-padding-x`
+`--fui-btn-border` | `--formie-button-border`
+`--fui-btn-border-radius` | `--formie-button-border-radius`
+`--fui-btn-bg-color` | `--formie-button-background`
+`--fui-btn-bg-color-hover` | `--formie-button-background-hover`
+`--fui-btn-opacity-disabled` | `--formie-button-opacity-disabled`
+`--fui-btn-container-padding` | `--formie-gap-page`, the gap between a page’s fields and its buttons
+`--fui-btn-margin`, `--fui-btn-container-margin` | `--formie-gap-field`, the gap between buttons
+`--fui-btn-display`, `--fui-btn-text-align`, `--fui-btn-white-space`, `--fui-btn-vertical-align`, `--fui-btn-border-style`, `--fui-btn-text-decoration`, `--fui-btn-transition-*` | No equivalent. Style `.formie-button`.
+`--fui-submit-btn-bg-color` | `--formie-button-primary-background`
+`--fui-submit-btn-bg-color-hover` | `--formie-button-primary-background-hover`
+`--fui-submit-btn-color` | `--formie-button-primary-text-color`
+`--fui-submit-btn-border-color` | `--formie-button-primary-border`, which sets the whole border
+`--fui-submit-btn-border-color-hover` | `--formie-button-primary-border-hover`, which sets the whole border
+`--fui-submit-btn-box-shadow-focus` | `--formie-button-primary-shadow-focus`
+`--fui-submit-btn-color-hover` | No equivalent
+`--fui-submit-btn-spinner-color` | No equivalent. The loading spinner on a button uses the button’s text colour.
+
+##### Titles, Tabs and Progress
+
+Formie 3 | Formie 4
+--- | ---
+`--fui-title-font-size` | `--formie-title-form-size`
+`--fui-page-title-font-size` | `--formie-title-page-size`
+`--fui-title-margin`, `--fui-title-font-weight`, `--fui-page-title-margin`, `--fui-page-title-font-weight` | No equivalent. Style `.formie-form-title` and `.formie-page-title`.
+`--fui-tabs-font-size` | `--formie-tab-font-size`
+`--fui-tabs-margin-bottom` | `--formie-gap-tabs`
+`--fui-tab-padding` | `--formie-tab-padding-y` and `--formie-tab-padding-x`
+`--fui-tab-color` | `--formie-color-text-muted`
+`--fui-tab-active-color` | `--formie-color-heading`
+`--fui-tab-active-bg-color` | `--formie-color-surface`
+`--fui-tab-error-color` | `--formie-color-danger`
+`--fui-tabs-border-bottom`, `--fui-tab-border`, `--fui-tab-margin-bottom`, `--fui-tab-active-font-weight`, `--fui-tab-active-border-color`, `--fui-tab-active-border-bottom-color`, `--fui-tab-active-border-radius` | No equivalent. Style `.formie-page-tabs`, `.formie-tab` and `.formie-tab-current`.
+`--fui-progress-height` | `--formie-progress-height`
+`--fui-progress-font-size` | `--formie-progress-size`
+`--fui-progress-color` | `--formie-color-button-text`
+`--fui-progress-bg-color` | `--formie-color-surface-muted`
+`--fui-progress-bar-bg-color` | `--formie-color-primary`
+`--fui-progress-border-radius` | `--formie-radius-full`
+`--fui-progress-font-weight`, `--fui-progress-bar-transition` | No equivalent. Style `.formie-progress-bar`.
+
+##### Checkboxes and Radio Buttons
+
+Formie 3 | Formie 4
+--- | ---
+`--fui-check-font-size` | `--formie-check-font-size`
+`--fui-check-line-height` | `--formie-check-line-height`
+`--fui-check-margin-bottom` | `--formie-check-margin-bottom`
+`--fui-check-margin-right` | `--formie-check-margin-right`
+`--fui-check-bg-color` | `--formie-check-background-color`
+`--fui-check-bg-color-checked`, `--fui-check-border-color-checked` | `--formie-color-primary`
+`--fui-check-border-color-focus` | `--formie-color-focus-ring`
+`--fui-check-box-shadow-focus` | `--formie-shadow-focus`
+`--fui-check-label-padding-left` | `--formie-check-label-padding-left`
+`--fui-check-label-line-height` | `--formie-check-label-line-height`
+`--fui-check-label-top` | `--formie-check-label-top`
+`--fui-check-label-transition` | `--formie-check-label-transition`
+`--fui-check-label-width`, `--fui-check-label-height` | `--formie-check-size`
+`--fui-check-label-bg-color` | `--formie-check-label-background-color`
+`--fui-check-label-border` | `--formie-border-width` and `--formie-color-border-control`
+`--fui-check-check-border-radius` | `--formie-check-check-border-radius`
+`--fui-check-check-bg-image` | `--formie-check-check-background-image`
+`--fui-check-check-bg-size` | `--formie-check-check-background-size`
+`--fui-check-radio-border-radius` | `--formie-check-radio-border-radius`
+`--fui-check-radio-bg-image` | `--formie-check-radio-background-image`
+`--fui-check-radio-bg-size` | `--formie-check-radio-background-size`
+
+##### Loading Spinner
+
+Formie 3 | Formie 4
+--- | ---
+`--fui-loading-width`, `--fui-loading-height` | `--formie-loading-size`
+`--fui-loading-border-color` | `--formie-loading-color`
+`--fui-loading-border-width` | `--formie-loading-border-width`
+`--fui-loading-margin-top` | `--formie-loading-margin-top`
+`--fui-loading-margin-left` | `--formie-loading-margin-left`
+`--fui-loading-top` | `--formie-loading-top`
+`--fui-loading-left` | `--formie-loading-left`
+`--fui-loading-z-index` | `--formie-loading-z-index`
+`--fui-loading-animation` | `--formie-loading-animation`
+`--fui-loading-min-height` | No equivalent
+
+##### Group, Repeater, Table, Signature and Summary
+
+Formie 3 | Formie 4
+--- | ---
+`--fui-group-padding` | `--formie-group-padding`
+`--fui-group-border` | `--formie-group-border`
+`--fui-group-border-radius` | `--formie-group-border-radius`
+`--fui-repeater-row-padding`, `--fui-repeater-row-margin-bottom`, `--fui-repeater-row-border`, `--fui-repeater-row-border-radius` | No equivalent. Style `.formie-repeater-item-wrapper`.
+`--fui-repeater-add-btn-padding-left` | `--formie-repeater-add-button-padding-left`
+`--fui-repeater-add-btn-left` | `--formie-repeater-add-button-left`
+`--fui-repeater-add-btn-width` | `--formie-repeater-add-button-width`
+`--fui-repeater-add-btn-height` | `--formie-repeater-add-button-height`
+`--fui-repeater-add-btn-bg-image` | `--formie-repeater-add-button-icon-mask`, which takes a mask image rather than a background image
+`--fui-repeater-add-btn-top` | No equivalent
+`--fui-repeater-remove-btn-top` | `--formie-repeater-remove-button-top`
+`--fui-repeater-remove-btn-right` | `--formie-repeater-remove-button-right`
+`--fui-repeater-remove-btn-transform` | `--formie-repeater-remove-button-transform`
+Other `--fui-repeater-remove-btn-*` variables | No equivalent. Remove buttons use the icon button variables, such as `--formie-button-icon-button-size` and `--formie-icon-mask-close`.
+`--fui-table-width` | `--formie-table-width`
+`--fui-table-margin-bottom` | `--formie-table-margin-bottom`
+`--fui-table-border-collapse` | `--formie-table-border-collapse`
+`--fui-table-row-padding` | `--formie-table-row-padding`
+`--fui-table-th-text-align` | `--formie-table-th-text-align`
+`--fui-table-th-font-size` | `--formie-table-th-font-size`
+`--fui-table-th-font-weight` | `--formie-table-th-font-weight`
+`--fui-table-th-color` | `--formie-table-th-color`
+`--fui-table-add-btn-padding-left` | `--formie-table-add-button-padding-left`
+`--fui-table-add-btn-left` | `--formie-table-add-button-left`
+`--fui-table-add-btn-width` | `--formie-table-add-button-width`
+`--fui-table-add-btn-height` | `--formie-table-add-button-height`
+`--fui-table-add-btn-bg-image` | `--formie-table-add-button-icon-mask`, which takes a mask image rather than a background image
+`--fui-table-add-btn-top` | No equivalent
+`--fui-table-remove-btn-top` | `--formie-table-remove-button-top`
+`--fui-table-remove-btn-transform` | `--formie-table-remove-button-transform`
+Other `--fui-table-remove-btn-*` variables | No equivalent. The remove button sits at `--formie-table-remove-button-right` and uses the icon button variables.
+`--fui-signature-width` | `--formie-signature-width`
+`--fui-signature-height` | `--formie-signature-height`
+`--fui-signature-bg` | `--formie-signature-background`
+`--fui-signature-border` | `--formie-signature-border`
+`--fui-signature-border-radius` | `--formie-signature-border-radius`
+`--fui-signature-remove-btn-top` | `--formie-signature-remove-button-top`
+`--fui-signature-remove-btn-right` | `--formie-signature-remove-button-right`
+`--fui-signature-remove-btn-transform` | `--formie-signature-remove-button-transform`
+Other `--fui-signature-remove-btn-*` variables | No equivalent. The remove button uses the icon button variables.
+`--fui-summary-padding` | `--formie-summary-padding`
+`--fui-summary-border`, `--fui-summary-border-radius` | No equivalent. Style `.formie-summary-container`.
 
 #### Theme Configuration Keys
 
@@ -660,6 +1235,8 @@ Formie 3 | Formie 4
 `alertError` | `messageError`
 `alertSuccess` | `messageSuccess`
 `buttonWrapper` | `pageButtons`
+
+Theme configuration can no longer remove required functional or accessibility attributes. Update customisations that depended on removing them; trusted `EVENT_MODIFY_SLOT_TAG` listeners remain available for deliberate overrides.
 
 Review other customisations against the [Theme Tag Reference](/reference/theme-tag-reference), particularly those targeting wrappers whose markup has changed. Compatibility mode does not restore the old default markup or these keys.
 

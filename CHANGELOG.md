@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- The [Upgrading from v3](https://verbb.io/craft-plugins/formie/docs/v4/get-started/upgrading-from-v3#default-theme-classes) guide now describes Formie 4’s form and field markup, and maps each Formie 3 front-end class and CSS variable to its Formie 4 equivalent.
+
 ### Fixed
 - Fixed forms upgraded from Formie 3 failing to save or preview in the form builder with “This field type is not a child of the selected parent.” when a Date/Time field’s date and time sub-fields were still Single-Line Text fields.
 - Fixed forms upgraded from Formie 2 or 3 refusing every submission with “This form has an invalid condition configuration.”, and failing to save with “Condition dependency cycle”, when two fields’ conditions each depended on the other.
