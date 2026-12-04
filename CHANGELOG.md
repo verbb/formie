@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.4.0 - 2026-12-05
 
 ### Added
 - Added the `legacyThemeClasses` setting for sites upgrading from Formie 3. Turned on, front-end forms keep Formie 3’s `.fui-` classes and state classes alongside Formie 4’s, and Formie 3’s `--fui-` CSS variables map onto Formie 4’s, so existing styles keep working while you update them. See [Keeping Formie 3 Styles While You Update](https://verbb.io/craft-plugins/formie/docs/v4/get-started/upgrading-from-v3#keeping-formie-3-styles-while-you-update).
