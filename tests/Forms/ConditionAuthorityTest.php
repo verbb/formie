@@ -60,7 +60,7 @@ it('clears children when a group is hidden without retaining posted child conten
     expect($submission->getFieldValue('contact.email'))->toBe('');
 });
 
-it('orders legacy dependencies and rejects new forward dependencies and cycles', function () {
+it('orders legacy dependencies and cycles and rejects new forward dependencies', function () {
     $form = formie()->form()->singleLineTextField('first')->singleLineTextField('second')->create();
     $first = $form->getFieldByHandle('first');
     $second = $form->getFieldByHandle('second');
@@ -72,8 +72,9 @@ it('orders legacy dependencies and rejects new forward dependencies and cycles',
     $first->conditions = authorityCondition('second');
     $second->enableConditions = true;
     $second->conditions = authorityCondition('first');
-    expect(fn() => (new ConditionGraph())->orderedFields($form))->toThrow(RuntimeException::class, 'cycle');
-    expect($form->validate())->toBeFalse();
+    // Formie 3 rules that show each other keep the rule pointing back; the forward one reads the submitted value.
+    expect(array_map(fn($field) => $field->handle, (new ConditionGraph())->orderedFields($form)))->toBe(['first', 'second'])
+        ->and($form->validate())->toBeTrue(json_encode($form->getErrors()));
 });
 
 it('preserves instance roots nested paths page summaries and safe text from all Yii key shapes', function () {
@@ -172,7 +173,7 @@ it('upgrades stored conditions idempotently without rewriting the stable boundar
     expect($settings['version'])->toBe(1)->and($settings['conditions'][0]['condition'])->toBe('=')->and($settings['conditions'][0]['legacyForward'])->toBeTrue();
 });
 
-it('orders collection dependencies after hidden descendants and rejects collection cycles', function () {
+it('orders collection dependencies after hidden descendants, including legacy collection cycles', function () {
     $form = formie()->form()->singleLineTextField('allow')->groupField('contact', ['rows' => [['fields' => [
         ['type' => SingleLineText::class, 'handle' => 'answer', 'label' => 'Answer', 'enableConditions' => true, 'conditions' => authorityCondition('allow')],
     ]]]])->singleLineTextField('target', ['enableConditions' => true, 'conditions' => authorityCondition('contact')])->create();
@@ -180,7 +181,8 @@ it('orders collection dependencies after hidden descendants and rejects collecti
     expect(array_search('answer', $order))->toBeLessThan(array_search('target', $order));
     $child = $form->getFieldByHandle('contact')->getFields()[0];
     $child->conditions = authorityCondition('target');
-    expect(fn() => (new ConditionGraph())->orderedFields($form))->toThrow(RuntimeException::class, 'cycle');
+    $order = array_map(fn($field) => $field->handle, (new ConditionGraph())->orderedFields($form));
+    expect(array_search('answer', $order))->toBeLessThan(array_search('target', $order));
 });
 
 it('keeps disabled effects distinct from visibility while clearing and excluding validation', function () {

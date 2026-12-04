@@ -9,7 +9,7 @@ use verbb\formie\references\ReferenceContext;
 
 use RuntimeException;
 
-/** Dependency order supports acyclic legacy forward references without iterative clearing. */
+/** Dependency order supports legacy forward references without iterative clearing. */
 final class ConditionGraph
 {
     // Public Methods
@@ -33,6 +33,7 @@ final class ConditionGraph
         $index($form->getFields());
         $positions = array_flip(array_keys($fields));
         $resolver = new FieldReferenceResolver();
+        $forward = [];
 
         foreach ($fields as $key => $field) {
             $settings = $field->hasConditions() ? [$field->getConditions()] : [];
@@ -49,6 +50,7 @@ final class ConditionGraph
                     if ($expression->target !== 'field') {
                         continue;
                     }
+
                     $source = $resolver->findField($expression->identifier, new ReferenceContext(form: $form));
 
                     if ($source && $expression->selector !== '' && $source['field'] instanceof ParentFieldInterface) {
@@ -60,16 +62,19 @@ final class ConditionGraph
                         // Unversioned Formie 3 rules retain dependency ordering during upgrade.
                         $legacy = $rule->metadata['legacyForward'] ?? !isset($config['version']);
 
-                        if (!$legacy && ($positions[$sourceKey] ?? PHP_INT_MAX) >= $positions[$key]) {
+                        $isForward = ($positions[$sourceKey] ?? PHP_INT_MAX) >= $positions[$key];
+
+                        if (!$legacy && $isForward) {
                             throw new RuntimeException('Visibility conditions must use a preceding field.');
                         }
-                        $edges[$key][] = $sourceKey;
+
+                        $dependencies = [$sourceKey];
 
                         if ($source['field'] instanceof ParentFieldInterface) {
                             // A collection projection includes its children after their own clearing.
-                            $children = function(array $items) use (&$children, &$edges, $key): void {
+                            $children = function(array $items) use (&$children, &$dependencies): void {
                                 foreach ($items as $child) {
-                                    $edges[$key][] = (string)$child->reference;
+                                    $dependencies[] = (string)$child->reference;
 
                                     if ($child instanceof ParentFieldInterface) {
                                         $children($child->getFields());
@@ -78,10 +83,50 @@ final class ConditionGraph
                             };
                             $children($source['field']->getFields());
                         }
+
+                        if ($isForward) {
+                            $forward[] = [$key, $dependencies];
+                        } else {
+                            array_push($edges[$key], ...$dependencies);
+                        }
                     }
                 }
             }
         }
+
+        // Formie 3 evaluated every rule against the submitted values, so its forms can have fields that show each
+        // other. A forward legacy rule orders its field after the source only when that can't close a loop. One that
+        // would reads the source's value as submitted, as Formie 3 did, rather than refusing the form.
+        $reaches = function(string $from, string $to) use ($edges): bool {
+            $stack = [$from];
+            $seen = [];
+
+            while ($stack) {
+                $current = array_pop($stack);
+
+                if ($current === $to) {
+                    return true;
+                }
+
+                if (isset($seen[$current])) {
+                    continue;
+                }
+
+                $seen[$current] = true;
+                array_push($stack, ...($edges[$current] ?? []));
+            }
+
+            return false;
+        };
+
+        foreach ($forward as [$key, $dependencies]) {
+            foreach ($dependencies as $dependency) {
+                if (!$reaches($dependency, $key)) {
+                    $edges[$key][] = $dependency;
+                }
+            }
+        }
+
         $visiting = [];
         $visited = [];
         $ordered = [];
@@ -93,11 +138,13 @@ final class ConditionGraph
             if (isset($visited[$key])) {
                 return;
             }
+
             $visiting[$key] = true;
 
             foreach ($edges[$key] ?? [] as $dependency) {
                 $visit($dependency);
             }
+
             unset($visiting[$key]);
             $visited[$key] = true;
 
@@ -109,6 +156,7 @@ final class ConditionGraph
         foreach (array_keys($fields) as $key) {
             $visit($key);
         }
+
         return $ordered;
     }
 }
