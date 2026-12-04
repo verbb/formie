@@ -790,7 +790,9 @@ class Recipients extends Field implements DisplayTypeFieldInterface, Previewable
                     continue;
                 }
 
-                if (static::$relaxLegacyOptionValidation && $value === $label) {
+                // Formie 2 and 3 forms route enquiries with options whose value is their own label, and notification
+                // conditions decide who is sent the email. Keep accepting those, but not a mistyped address.
+                if ($value === $label && (static::$relaxLegacyOptionValidation || !str_contains($value, '@'))) {
                     continue 2;
                 }
 
