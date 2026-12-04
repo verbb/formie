@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.3.2 - 2026-12-05
 
 ### Fixed
 - Fixed pruning incomplete, spam and data-retention submissions using more memory the more submissions it pruned, which could exhaust memory on large backlogs. Submissions are now pruned in batches. ([#3182](https://github.com/verbb/formie/issues/3182))
