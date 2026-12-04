@@ -1041,7 +1041,9 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
             return $redirectUri;
         }
 
-        return UrlHelper::actionUrl(self::OAUTH_CALLBACK_ACTION);
+        // Craft adds the selected site to control panel URLs on multi-site installs. Providers need the same
+        // URI whichever site is selected, and Azure refuses query parameters for personal account apps.
+        return UrlHelper::removeParam(UrlHelper::actionUrl(self::OAUTH_CALLBACK_ACTION), 'site');
     }
 
     /** @internal Sets the attempt prepared by the runner. */

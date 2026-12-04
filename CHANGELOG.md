@@ -6,6 +6,7 @@
 - Fixed forms upgraded from Formie 3 failing to save or preview in the form builder with “This field type is not a child of the selected parent.” when a Date/Time field’s date and time sub-fields were still Single-Line Text fields.
 - Fixed the form builder’s **Preview** slide-out showing the form in a small frame in its top-left corner, because its styles were left out of the Composer package. ([#3178](https://github.com/verbb/formie/issues/3178))
 - Fixed a file dropped on a File Upload field using the Upload Manager in a Repeater row being listed and uploaded several times, once for each Upload Manager already on the page, with no sort controls. ([#3175](https://github.com/verbb/formie/issues/3175))
+- Fixed OAuth integration redirect URIs on multi-site installs including a `site` parameter for the site selected in the control panel, which changed with that site and which Microsoft Azure refuses for apps that allow personal Microsoft accounts. If you registered a redirect URI ending in `site=…` with a provider, update it to the **Redirect URI** now shown on the integration before reconnecting. ([#3179](https://github.com/verbb/formie/issues/3179))
 
 ## 4.3.0 - 2026-12-02
 
