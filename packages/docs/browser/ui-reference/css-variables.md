@@ -68,6 +68,7 @@ The shipped root variable surface covers:
 | `--formie-neutral-200` | `#e2e8f0` | Neutral scale 200 |
 | `--formie-neutral-300` | `#cbd5e1` | Neutral scale 300 |
 | `--formie-neutral-400` | `#94a3b8` | Neutral scale 400 |
+| `--formie-neutral-450` | `#8796ac` | Neutral scale 450 |
 | `--formie-neutral-500` | `#64748b` | Neutral scale 500 |
 | `--formie-neutral-600` | `#475569` | Neutral scale 600 |
 | `--formie-neutral-700` | `#334155` | Neutral scale 700 |
@@ -120,6 +121,7 @@ The shipped root variable surface covers:
 | `--formie-color-text-muted` | `var(--formie-neutral-600)` | Muted text colour |
 | `--formie-color-heading` | `var(--formie-neutral-900)` | Heading/high-emphasis colour |
 | `--formie-color-border` | `var(--formie-neutral-300)` | Default border colour |
+| `--formie-color-border-control` | `var(--formie-neutral-400)` | Form control border colour |
 | `--formie-color-border-soft` | `var(--formie-neutral-200)` | Soft border colour |
 | `--formie-color-primary` | `var(--formie-primary-400)` | Primary action colour |
 | `--formie-color-primary-hover` | `var(--formie-primary-500)` | Hover primary colour |
@@ -179,14 +181,16 @@ The shipped root variable surface covers:
 | `--formie-button-icon-border-radius` | `var(--formie-radius-full)` | Icon button radius |
 | `--formie-button-icon-background` | `var(--formie-neutral-100)` | Icon button background |
 | `--formie-button-icon-background-hover` | `var(--formie-neutral-200)` | Icon button hover background |
-| `--formie-button-icon-border` | `var(--formie-border-width) solid var(--formie-neutral-300)` | Icon button border |
-| `--formie-button-icon-border-hover` | `var(--formie-border-width) solid var(--formie-neutral-400)` | Icon button hover border |
+| `--formie-button-icon-border` | `var(--formie-border-width) solid var(--formie-color-border-control)` | Icon button border |
+| `--formie-button-icon-border-hover` | `var(--formie-border-width) solid var(--formie-neutral-450)` | Icon button hover border |
 | `--formie-button-icon-color` | `var(--formie-neutral-950)` | Icon button colour |
 | `--formie-button-opacity-disabled` | `0.7` | Disabled button opacity |
 | `--formie-button-shadow-focus` | `0 0 0 3px var(--formie-color-border-soft)` | Button focus shadow |
 | `--formie-icon-mask-plus` | `url(...)` | Add/plus icon mask |
 | `--formie-icon-mask-arrow-left` | `url(...)` | Back arrow icon mask |
 | `--formie-icon-mask-arrow-right` | `url(...)` | Forward arrow icon mask |
+| `--formie-icon-mask-arrow-up` | `url(...)` | Up arrow icon mask |
+| `--formie-icon-mask-arrow-down` | `url(...)` | Down arrow icon mask |
 | `--formie-icon-mask-close` | `url(...)` | Close/remove icon mask |
 | `--formie-button-primary-background` | `var(--formie-color-primary)` | Primary button background |
 | `--formie-button-primary-background-hover` | `var(--formie-color-primary-hover)` | Primary button hover background |
@@ -205,8 +209,6 @@ The shipped root variable surface covers:
 | `--formie-button-ghost-background-hover` | `var(--formie-neutral-100)` | Ghost button hover background |
 | `--formie-button-ghost-text-color` | `var(--formie-color-heading)` | Ghost button text colour |
 | `--formie-button-ghost-shadow-focus` | `var(--formie-button-shadow-focus)` | Ghost button focus shadow |
-| `--formie-button-link-text-color` | `var(--formie-color-primary)` | Link-style button colour |
-| `--formie-button-link-text-color-hover` | `var(--formie-color-primary-hover)` | Link-style button hover colour |
 
 ## Navigation, Progress, Loading, and Page Layout
 
@@ -278,7 +280,7 @@ The shipped root variable surface covers:
 | `--formie-signature-width` | `100%` | Signature canvas width |
 | `--formie-signature-height` | `8rem` | Signature canvas height |
 | `--formie-signature-background` | `var(--formie-color-surface-subtle)` | Signature canvas background |
-| `--formie-signature-border` | `1px solid var(--formie-color-border)` | Signature canvas border |
+| `--formie-signature-border` | `1px solid var(--formie-color-border-control)` | Signature canvas border |
 | `--formie-signature-border-radius` | `var(--formie-radius-sm)` | Signature canvas radius |
 | `--formie-signature-remove-button-top` | `0` | Signature remove button top offset |
 | `--formie-signature-remove-button-right` | `-14px` | Signature remove button right offset |
