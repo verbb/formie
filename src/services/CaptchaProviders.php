@@ -105,6 +105,7 @@ class CaptchaProviders extends Component
 
             if ($integration->getHandle() !== $handle) {
                 $integration->addError('handle', Craft::t('formie', 'A CAPTCHA provider’s handle cannot be changed.'));
+
                 return false;
             }
 
@@ -130,6 +131,7 @@ class CaptchaProviders extends Component
                 if ($integrations->hasEventHandlers(Integrations::EVENT_AFTER_SAVE_INTEGRATION)) {
                     $integrations->trigger(Integrations::EVENT_AFTER_SAVE_INTEGRATION, new IntegrationEvent(['integration' => $integration]));
                 }
+
                 $integration->afterSave(false);
             });
 
@@ -154,8 +156,16 @@ class CaptchaProviders extends Component
 
         // Retain unregistered legacy providers without loading their unavailable classes.
         foreach ($legacyCaptchas as $handle => $legacy) {
+            // Some stored settings hold a string in place of a provider's settings. Seed those as if nothing was saved.
+            if (!is_array($legacy)) {
+                unset($legacyCaptchas[$handle]);
+
+                continue;
+            }
+
             if (RetiredCaptchas::isRetired($handle, $legacy['type'] ?? $providerTypes[$handle] ?? null)) {
                 unset($legacyCaptchas[$handle]);
+
                 continue;
             }
 
@@ -262,6 +272,7 @@ class CaptchaProviders extends Component
                 $row['settings'] = [];
             }
         }
+
         unset($row);
 
         return $this->_providersByHandle = $rows;
@@ -318,6 +329,7 @@ class CaptchaProviders extends Component
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 

@@ -85,6 +85,26 @@ it('runs the legacy upgrade without seeding retired providers or changing existi
         ->and(SpamProtectionSettings::record(SpamProtectionSettings::RULES))->toBe($guardsBefore);
 });
 
+it('runs the legacy upgrade when a stored captcha is a string instead of settings', function(): void {
+    Craft::$app->getConfig()->getGeneral()->allowAdminChanges = false;
+    Formie::$plugin->getSettings()->captchas = [
+        'cleantalk' => ' ',
+        'brokenCustom' => '',
+        'keptCustom' => ['type' => 'uninstalled\\Captcha', 'enabled' => true, 'saveSpam' => true, 'settings' => ['secret' => '$CUSTOM_SECRET']],
+    ];
+    expect((new \verbb\formie\migrations\m260618_000000_captcha_providers())->safeUp())->toBeTrue();
+    $service = Formie::$plugin->getCaptchaProviders();
+    $cleantalk = $service->getProviderRowByHandle('cleantalk');
+    $kept = $service->getProviderRowByHandle('keptCustom');
+    expect($cleantalk['type'])->toBe('verbb\\formie\\integrations\\captchas\\CleanTalk')
+        ->and($cleantalk['settings'])->toBe([])
+        ->and($cleantalk['saveSpam'])->toBeNull()
+        ->and($service->getProviderRowByHandle('brokenCustom'))->toBeNull()
+        ->and($kept['settings'])->toBe(['secret' => '$CUSTOM_SECRET'])
+        ->and((bool)$kept['saveSpam'])->toBeTrue()
+        ->and(Formie::$plugin->getSettings()->captchas)->toBe([]);
+});
+
 it('repairs stored providers forms and stencils without changing guards or third-party data', function(bool $allowAdminChanges, bool $includeTypes): void {
     Craft::$app->getConfig()->getGeneral()->allowAdminChanges = $allowAdminChanges;
     $bindings = ['missingCustom' => ['enabled' => true, 'setting' => 'preserved']];
