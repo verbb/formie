@@ -3,6 +3,7 @@ namespace verbb\formie\base;
 
 use verbb\formie\Formie;
 use verbb\formie\compatibility\fields\FieldCompatibility;
+use verbb\formie\compatibility\theme\LegacyThemeClasses;
 use verbb\formie\elements\Form;
 use verbb\formie\events\ModifyFieldSlotTagEvent;
 use verbb\formie\helpers\ArrayHelper;
@@ -69,6 +70,8 @@ trait FieldServerRenderTrait
         if (!$tag) {
             $tag = FieldCompatibility::renderLegacyHtmlTag($this, $key, $context);
         }
+
+        LegacyThemeClasses::apply($tag, $key, $context);
 
         $form = $context->form ?? $this->getForm();
         $tag = Formie::$plugin->getThemeConfigService()->applyFieldTagConfig($this, $form, $key, $tag, $context);

@@ -37,6 +37,7 @@ class BrowserAssets extends Component
                 'css' => $published['css'],
                 'baseStyles' => $published['baseStyles'],
                 'themeStyles' => $published['themeStyles'],
+                'fuiVariableStyles' => $published['fuiVariableStyles'],
                 'js' => "{$publicUrl}src/js/formie.ts",
                 'viteClient' => "{$publicUrl}@vite/client",
             ];
@@ -57,6 +58,8 @@ class BrowserAssets extends Component
             'css' => $assetBundle ? rtrim($assetBundle->baseUrl, '/') . $prefix . '/css/formie.css' : null,
             'baseStyles' => $assetBundle ? rtrim($assetBundle->baseUrl, '/') . $prefix . '/css/formie-base.css' : null,
             'themeStyles' => $assetBundle ? rtrim($assetBundle->baseUrl, '/') . $prefix . '/css/formie-theme.css' : null,
+            // Formie 3 `--fui-` variables, only output when the `legacyThemeClasses` setting is on.
+            'fuiVariableStyles' => $assetBundle ? rtrim($assetBundle->baseUrl, '/') . $prefix . '/css/formie-fui-variables.css' : null,
             'js' => $assetBundle ? rtrim($assetBundle->baseUrl, '/') . $prefix . '/js/formie.js' : null,
             'viteClient' => null,
         ];

@@ -5,6 +5,7 @@ use verbb\formie\Formie;
 use verbb\formie\base\Field;
 use verbb\formie\base\FieldInterface;
 use verbb\formie\compatibility\messages\ValidationMessageCompatibility;
+use verbb\formie\compatibility\theme\LegacyThemeClasses;
 use verbb\formie\deprecations\RenderingDeprecations;
 use verbb\formie\elements\Form;
 use verbb\formie\elements\Submission;
@@ -678,6 +679,7 @@ class Rendering extends Component
             $cssFiles = array_filter([
                 $assetUrls['baseStyles'] ?? null,
                 $resolvedTheme->isNone() ? null : ($assetUrls['themeStyles'] ?? null),
+                $resolvedTheme->isNone() ? null : $this->_fuiVariableStyles($assetUrls),
             ]);
             $cssAttributes = $renderOptions['cssAttributes'] ?? [];
             $outputCssLocation = $assetSettings['outputCssLocation'];
@@ -712,6 +714,12 @@ class Rendering extends Component
         return TemplateHelper::raw(implode(PHP_EOL, $output));
     }
 
+    private function _fuiVariableStyles(array $assetUrls): ?string
+    {
+        // Loaded after the theme so Formie 3 `--fui-` variables map onto the theme's tokens.
+        return LegacyThemeClasses::isEnabled() ? ($assetUrls['fuiVariableStyles'] ?? null) : null;
+    }
+
     private function _renderBrowserCss(bool $inline, array $renderOptions = []): Markup
     {
         $view = Craft::$app->getView();
@@ -719,6 +727,7 @@ class Rendering extends Component
         $cssFiles = array_filter([
             $assetUrls['baseStyles'] ?? null,
             ($renderOptions['theme'] ?? 'formie') === 'none' ? null : ($assetUrls['themeStyles'] ?? null),
+            ($renderOptions['theme'] ?? 'formie') === 'none' ? null : $this->_fuiVariableStyles($assetUrls),
         ]);
         $output = [];
         $cssAttributes = $renderOptions['cssAttributes'] ?? [];

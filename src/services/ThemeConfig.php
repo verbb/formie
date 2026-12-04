@@ -3,6 +3,7 @@ namespace verbb\formie\services;
 
 use verbb\formie\Formie;
 use verbb\formie\base\FieldInterface;
+use verbb\formie\compatibility\theme\LegacyThemeClasses;
 use verbb\formie\elements\Form;
 use verbb\formie\helpers\Html;
 use verbb\formie\models\ResolvedTheme;
@@ -234,12 +235,17 @@ class ThemeConfig extends Component
         ]);
         $evaluationContext = $this->_buildEvaluationContext($context);
         $themeClasses = [];
+        $legacyClasses = !$theme->isNone() && LegacyThemeClasses::isEnabled();
 
         foreach ($this->_browserClassDefaults() as $key => $fallbackClasses) {
             $config = $this->_normalizePublicSlotConfig($theme->getConfigItem($key));
 
             if ($theme->isNone()) {
                 $fallbackClasses = [];
+            }
+
+            if ($legacyClasses) {
+                $fallbackClasses = array_values(array_unique([...$fallbackClasses, ...LegacyThemeClasses::browserStateClasses($key)]));
             }
 
             $classes = $this->_resolveBrowserThemeClasses($config, $fallbackClasses, $evaluationContext);

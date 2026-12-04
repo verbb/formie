@@ -11,6 +11,7 @@ use verbb\formie\base\ParentFieldInterface;
 use verbb\formie\base\QuestionnaireFieldInterface;
 use verbb\formie\client\bootstrap\models\FormDefinition;
 use verbb\formie\client\models\LoadContext;
+use verbb\formie\compatibility\theme\LegacyThemeClasses;
 use verbb\formie\conditions\ConditionGraph;
 use verbb\formie\deprecations\FormDeprecations;
 use verbb\formie\elements\actions\DuplicateForm;
@@ -1778,6 +1779,7 @@ class Form extends Element implements FormInterface
     public function renderSlotTag(string $key, RenderContext $context): ?SlotTag
     {
         $tag = $this->defineSlotTag($key, $context);
+        LegacyThemeClasses::apply($tag, $key, $context);
         $tag = Formie::$plugin->getThemeConfigService()->applyFormTagConfig($this, $key, $tag, $context);
         $beforeAttributes = $tag?->attributes ?? [];
 

@@ -65,6 +65,7 @@ export default defineConfig(({ mode }) => {
                     'formie-styles': resolve(__dirname, 'src/css/formie.css'),
                     'formie-base': resolve(__dirname, 'src/css/formie-base.css'),
                     'formie-theme': resolve(__dirname, 'src/css/formie-theme.css'),
+                    'formie-fui-variables': resolve(__dirname, 'src/css/formie-fui-variables.css'),
                 },
                 output: {
                     entryFileNames: 'js/[name].js',
@@ -76,7 +77,7 @@ export default defineConfig(({ mode }) => {
                             return 'css/formie.css';
                         }
 
-                        if (assetName === 'formie-base.css' || assetName === 'formie-theme.css') {
+                        if (['formie-base.css', 'formie-theme.css', 'formie-fui-variables.css'].includes(assetName)) {
                             return 'css/[name][extname]';
                         }
 

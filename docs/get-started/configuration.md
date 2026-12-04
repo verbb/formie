@@ -103,6 +103,15 @@ For sites upgrading from Formie 3, keeps older APIs and browser events working w
 
 
 ::: reference
+### `legacyThemeClasses`
+
+**Type:** `bool` · **Default:** `false`
+
+For sites upgrading from Formie 3, keeps styles written for Formie 3’s `.fui-` classes and `--fui-` CSS variables working on front-end forms while you update them, as explained in [Keeping Formie 3 Styles While You Update](/get-started/upgrading-from-v3#keeping-formie-3-styles-while-you-update).
+:::
+
+
+::: reference
 ### `staticCacheRefreshOnLoad`
 
 **Type:** `bool` · **Default:** `false`

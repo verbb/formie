@@ -639,13 +639,41 @@ Learn more in [Static Translations](/forms/static-translations).
 
 ### Default Theme Classes
 
-Formie 4’s default theme uses the `formie` CSS class prefix, `--formie-` CSS variables and new markup. If your site styles Formie 3’s `.fui-` classes or sets its `--fui-` variables, update those selectors and variables before deploying. Compatibility mode doesn’t cover front-end markup, classes or CSS variables, so styles written for Formie 3 no longer apply to a Formie 4 form.
+Formie 4’s default theme uses the `formie` CSS class prefix, `--formie-` CSS variables and new markup. If your site styles Formie 3’s `.fui-` classes or sets its `--fui-` variables, update those selectors and variables before deploying. Compatibility mode doesn’t change front-end markup, classes or CSS variables by itself, so styles written for Formie 3 no longer apply to a Formie 4 form. To keep most of them working while you update them, turn on the [`legacyThemeClasses`](#keeping-formie-3-styles-while-you-update) setting.
 
 How much you need to change depends on how you styled Formie 3. If you load Formie’s CSS and only changed a few variables, such as the primary colour, rename them using the [CSS variable mapping](#css-variables). If you wrote your own stylesheet against Formie’s markup, read [Form Markup](#form-markup) and [Field Markup](#field-markup) to see how the structure has changed, then update your selectors with the [class mapping](#class-mapping). In either case, check each form with validation errors showing, on every page, and with any Group, Repeater and Table fields it uses.
 
 The [`useCssLayers`](/get-started/configuration#usecsslayers) setting defaults to `false`, preserving unlayered styling when upgrading. Early Formie 4 releases always used layers regardless of this setting. If you customised a site around that behaviour, explicitly set `useCssLayers` to `true` to retain it. This setting also applies to dynamically loaded field styles.
 
 If you use the Formie 3 [Tailwind](https://github.com/verbb/formie-theme-configs/blob/formie-3/tailwind/index.html) or [Bootstrap](https://github.com/verbb/formie-theme-configs/blob/formie-3/bootstrap/index.html) theme examples, use the corresponding Formie 4 [Tailwind](https://github.com/verbb/formie-theme-configs/blob/formie-4/tailwind/index.html) or [Bootstrap](https://github.com/verbb/formie-theme-configs/blob/formie-4/bootstrap/index.html) example as your starting point and carry over your customisations. These examples include the theme configuration changes below, as well as the updated classes.
+
+#### Keeping Formie 3 Styles While You Update
+
+If you have several sites to upgrade, or a large stylesheet written against Formie 3’s markup, turn on the `legacyThemeClasses` setting to keep most of those styles working while you update them. It only takes effect while `compatibilityMode` is on. Clear any cached form HTML after changing it.
+
+```php
+// config/formie.php
+return [
+    'legacyThemeClasses' => true,
+];
+```
+
+With the setting on, front-end forms carry Formie 3’s classes next to Formie 4’s, following the [class mapping](#class-mapping). A Single-Line Text field’s wrapper has `fui-field fui-type-single-line-text fui-label-above-input` as well as `formie-field`, its input has `fui-input` as well as `formie-input`, and the submit button has `fui-btn fui-submit`. Fields also get Formie 3’s `data-field-handle` and `data-field-type` attributes, and rows get `data-fui-field-count`. Formie’s JavaScript adds Formie 3’s state classes along with its own, so `fui-error`, `fui-error-message`, `fui-tab-active`, `fui-page-hidden` and `fui-alert-error` still appear after validation or a page change.
+
+Formie also loads a stylesheet after its theme stylesheet that maps Formie 3’s `--fui-` variables onto Formie 4’s, following the [CSS variable mapping](#css-variables). Overrides such as `:root { --fui-primary-color: #0f766e; }` or `.fui-submit { --fui-submit-btn-bg-color: #dc3545; }` keep working. A component’s variable only changes that component, so `--fui-input-border-radius` rounds inputs without changing buttons. With no `--fui-` variables set, the stylesheet doesn’t change how a form looks.
+
+The classes follow your theme configuration. `resetClass` removes them along with Formie 4’s classes, and the `none` theme leaves out the classes, the attributes and the stylesheet. They’re never added in the control panel.
+
+Some Formie 3 styles still need updating with the setting on:
+
+- Child (`>`) and sibling (`+`, `~`) selectors that rely on Formie 3’s nesting, such as `.fui-field > .fui-errors`, `.fui-btn-wrapper > .fui-btn` or `.fui-input-wrapper > .fui-checkbox`. Formie 4 has extra wrappers between these elements. Selectors with a space between classes, such as `.fui-field .fui-errors`, still match.
+- Variables with no Formie 4 equivalent in the [CSS variable mapping](#css-variables), and variables that hold several values, such as `--fui-btn-padding: 0.5rem 1.25rem`. These are `--fui-btn-padding`, `--fui-btn-margin`, `--fui-btn-container-margin`, `--fui-btn-container-padding`, `--fui-input-padding`, `--fui-input-border`, `--fui-tab-padding` and `--fui-check-label-border`.
+- Attributes that Formie 3’s JavaScript toggled, such as `data-fui-page-hidden` and `data-conditionally-hidden`, and the markup inside JavaScript widgets, such as the phone country list and the date picker.
+- Formie 3’s own design. Formie 4’s theme stylesheet still loads, so a site that relied on Formie 3’s theme gets Formie 4’s design with its own overrides on top.
+
+While the setting is on, set Formie 4 variables on `.formie-form` or on the element itself. A Formie 4 variable set on a wrapper in between, such as `--formie-button-font-size` on `.formie-page-buttons`, doesn’t reach the component, because the stylesheet sets it again there.
+
+The extra classes and attributes add to the size of each form’s HTML. Once your styles use Formie 4’s classes and variables, turn the setting off.
 
 #### Form Markup
 
@@ -1662,6 +1690,10 @@ return [
 ```
 
 Purge cached form HTML after changing the setting. Deprecation logs help locate old code, but the aliases under [Deprecated Changes](#deprecated-changes) work with compatibility mode off; those warnings do not prevent you from disabling it.
+
+### Formie 3 Classes and Variables
+
+If you turned on [`legacyThemeClasses`](#keeping-formie-3-styles-while-you-update), it stops working when compatibility mode is off, so Formie 3’s classes, state classes and `--fui-` variables no longer apply. Update the styles that still use them first.
 
 ### Front-End JavaScript Events
 

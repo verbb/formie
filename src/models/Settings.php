@@ -52,6 +52,7 @@ class Settings extends Model
     public string $pluginName = 'Formie';
     public string $defaultPage = 'forms';
     public bool $compatibilityMode = true;
+    public bool $legacyThemeClasses = false;
     public array $referenceEnvironmentAllowlist = [];
     public ?string $encryptionKey = null;
     public array $encryptionPreviousKeys = [];
