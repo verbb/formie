@@ -63,6 +63,11 @@ class FieldInterface extends BaseInterfaceType
                 'type' => Type::string(),
                 'description' => 'The field’s handle.',
             ],
+            'reference' => [
+                'name' => 'reference',
+                'type' => Type::string(),
+                'description' => 'The field’s reference, which conditions, calculations and other settings use to name it in `{field:…}` tokens.',
+            ],
             'instructions' => [
                 'name' => 'instructions',
                 'type' => Type::string(),

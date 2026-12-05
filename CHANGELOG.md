@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Added `reference` to fields in GraphQL, so headless front ends can match a field’s `conditions` to the field they depend on. Conditions name that field with a `{field:…}` token holding its reference, which isn’t its `uid` or `handle`. See [Matching Conditions to Fields](https://verbb.io/craft-plugins/formie/docs/v4/graphql/graphql-form-reference#matching-conditions-to-fields).
+
 ## 4.4.0 - 2026-12-05
 
 ### Added

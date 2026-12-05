@@ -431,6 +431,10 @@ Formie 3 | Formie 4
 --- | ---
 `$amount: Number` | `$amount: FormieDecimal`
 
+#### Field Conditions in GraphQL
+
+Formie 3 conditions named the field they depend on by its handle, such as `{field:optionsRadio}`. Formie 4 uses the field’s reference, such as `{field:93b12f9a-725f-4986-a115-ad90520555d8}`, which is neither its `uid` nor its `handle`. Query `reference` on each field and match condition tokens against it. See [Matching Conditions to Fields](/graphql/graphql-form-reference#matching-conditions-to-fields).
+
 #### Integration Settings in GraphQL
 
 Form integration settings returned through GraphQL contain only values needed by the browser. Make, n8n and Web Request destination URLs are server-side settings and are not returned. Custom clients should keep those destinations on the server rather than reading them from form queries.

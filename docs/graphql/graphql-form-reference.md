@@ -147,6 +147,7 @@ Field | Type | Description
 --- | --- | ---
 `label` | `String` | The field label.
 `handle` | `String` | The field handle.
+`reference` | `String` | The field reference that conditions, calculations and other settings use to name the field in `{field:…}` tokens.
 `instructions` | `String` | The field instructions.
 `instructionsHtml` | `String` | The field instructions as HTML.
 `instructionsJson` | `Json` | The field instructions as stored rich-text JSON (`type: doc`).
@@ -200,6 +201,32 @@ Field | Type | Description
     }
 }
 ```
+
+### Matching Conditions to Fields
+
+A field’s `conditions` name the field they depend on with a `{field:…}` token that holds that field’s `reference`, such as `{field:93b12f9a-725f-4986-a115-ad90520555d8}`. The reference isn’t the field’s `uid` or `handle`, so query `reference` on every field, including nested fields in Groups and Repeaters, and match the token against it.
+
+```graphql
+{
+    formieForm(handle: "contactForm") {
+        formFields {
+            handle
+            reference
+            enableConditions
+            conditions
+
+            ... on Field_Group {
+                fields {
+                    handle
+                    reference
+                }
+            }
+        }
+    }
+}
+```
+
+The `formieClientForm` query returns each condition already resolved, with the handle of the field it depends on. See [Rendering Forms](/graphql/rendering-forms).
 
 ## Field-Specific Settings
 
