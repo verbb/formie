@@ -75,6 +75,11 @@ class FormsController extends Controller
             $form->setRenderId($renderId);
         }
 
+        // Saved progress belongs to the page the form is on, not this action URL.
+        if ($draftContext = $form->resolveDraftContextToken((string)$this->request->getQueryParam('draftContextToken', ''))) {
+            $form->setDraftContext($draftContext);
+        }
+
         $this->response->setNoCacheHeaders();
 
         return $this->asJson(RefreshTokensCompatibility::applyLegacyPayload(

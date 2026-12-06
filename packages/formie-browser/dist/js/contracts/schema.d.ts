@@ -13,6 +13,7 @@ export type FormRefreshTokensPayload = {
         sessionKey: string;
         value?: string;
     }>;
+    version?: number;
     meta?: Record<string, unknown>;
 };
 export type FormRedirect = {

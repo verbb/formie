@@ -20,6 +20,12 @@ The same applies to Summary fields. Summary refresh requests use an expiring acc
 
 If the site runs on multiple web servers, they must share the database and Craft security key so each server can read the saved configuration.
 
+## Multi-Page Forms and In-Progress Submissions
+
+A cached page is the same for everyone, so a multi-page form on it always opens on the first page with no answers filled in. When **Restore In-Progress Submissions Automatically** is enabled, someone who has already moved past the first page and comes back to the cached page still has their in-progress submission. The token refresh gives the form that submission's version, so pressing **Next** saves the first page to their submission and moves them on, rather than being refused because the cached page was out of date.
+
+When a page isn't cached yet, the first person to view it is served a fresh render. If that person has an in-progress submission, the render shows their current page and their answers, and Formie keeps that response out of the cache. Blitz is told not to cache it, and the response sends `Cache-Control: private, no-store`. The page is cached on the next view by someone without an in-progress submission. If you use another full-page cache, make sure it respects `Cache-Control` headers, so it never stores one person's answers and shows them to everyone else.
+
 ## Craft Cloud and Async CSRF
 
 On Craft Cloud and other full-page caches, a synchronous CSRF token in the rendered HTML can prevent the page from being cache-eligible in the first place — even if Formie refreshes tokens on initialisation.
@@ -74,3 +80,5 @@ The refresh payload can look like this:
 ```
 
 Formie applies those values back onto the existing form, so the cached HTML can keep working without needing a full re-render. If the CSRF input was omitted at render time (`csrfInput: false`), Formie creates it during refresh.
+
+The refresh request also sends the form's `draftContextToken`, which identifies the page the form is on. When the person viewing it has an in-progress submission for that page, the payload includes a `version`, which Formie copies into the form's `expectedVersion` input.

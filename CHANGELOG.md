@@ -5,6 +5,10 @@
 ### Added
 - Added `reference` to fields in GraphQL, so headless front ends can match a field’s `conditions` to the field they depend on. Conditions name that field with a `{field:…}` token holding its reference, which isn’t its `uid` or `handle`. See [Matching Conditions to Fields](https://verbb.io/craft-plugins/formie/docs/v4/graphql/graphql-form-reference#matching-conditions-to-fields).
 
+### Fixed
+- Fixed a visitor’s in-progress answers on a multi-page form being stored by Blitz when they were the first to view a page that wasn’t cached yet, so everyone else opened the form on that visitor’s page with their answers filled in, and couldn’t submit it. Pages that restore someone’s in-progress submission are no longer cached by Blitz and send `Cache-Control: private, no-store`. See [Multi-Page Forms and In-Progress Submissions](https://verbb.io/craft-plugins/formie/docs/v4/frontend/cached-forms#multi-page-forms-and-in-progress-submissions). ([#3184](https://github.com/verbb/formie/issues/3184))
+- Fixed someone returning to a multi-page form on a statically cached page, after already moving past the first page, having their first **Next** refused with “Couldn’t save submission due to errors.” The token refresh on load now gives the form their in-progress submission’s version. ([#3184](https://github.com/verbb/formie/issues/3184))
+
 ## 4.4.0 - 2026-12-05
 
 ### Added

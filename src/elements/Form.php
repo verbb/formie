@@ -3865,6 +3865,9 @@ class Form extends Element implements FormInterface
             return;
         }
 
+        // The render now shows this visitor's own page and answers, which a full-page cache would serve to everyone.
+        $this->_preventFullPageCaching();
+
         if ($draftState->currentPageId) {
             foreach ($this->getPages() as $page) {
                 if ((int)$page->id === (int)$draftState->currentPageId) {
@@ -4015,14 +4018,26 @@ class Form extends Element implements FormInterface
 
     private function _markStatefulResponseNoCache(): void
     {
-        $response = Craft::$app->getResponse();
-        $headers = $response->getHeaders();
+        $this->_preventFullPageCaching();
+
+        // Keep resume capabilities out of referrers without making native POST origins opaque.
+        Craft::$app->getResponse()->getHeaders()->set('Referrer-Policy', 'strict-origin');
+    }
+
+    private function _preventFullPageCaching(): void
+    {
+        $headers = Craft::$app->getResponse()->getHeaders();
 
         $headers->set('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0');
         $headers->set('Pragma', 'no-cache');
-        // Keep resume capabilities out of referrers without making native POST origins opaque.
-        $headers->set('Referrer-Policy', 'strict-origin');
         $headers->set('Expires', '0');
+
+        // Blitz stores pages whatever their headers say, so it has to be told directly.
+        $blitz = 'putyourlightson\blitz\Blitz';
+
+        if (class_exists($blitz) && $blitz::$plugin) {
+            $blitz::$plugin->generateCache->options->cachingEnabled = false;
+        }
     }
 
     private function _nextRenderSequence(): int

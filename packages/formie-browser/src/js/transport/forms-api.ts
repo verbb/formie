@@ -170,7 +170,7 @@ query FormieHtmlForm($handle: String!, $input: ServerRenderPayloadInput) {
     return payload;
 }
 
-export async function requestRefreshTokens(endpoint: string, handle: string, renderId?: string, requestOptions: BrowserRequestOptions = {}, requestToken?: string, siteId?: string | number): Promise<FormEndpointPayload['refreshTokens']> {
+export async function requestRefreshTokens(endpoint: string, handle: string, renderId?: string, requestOptions: BrowserRequestOptions = {}, requestToken?: string, siteId?: string | number, draftContextToken?: string): Promise<FormEndpointPayload['refreshTokens']> {
     const url = new URL(endpoint, window.location.origin);
     url.searchParams.set('handle', handle);
 
@@ -184,6 +184,8 @@ export async function requestRefreshTokens(endpoint: string, handle: string, ren
     }
 
     if (requestToken) url.searchParams.set('requestToken', requestToken);
+    // Saved progress belongs to the page the form is on, which the action URL can't tell the server.
+    if (draftContextToken) url.searchParams.set('draftContextToken', draftContextToken);
 
     debug.log('requestRefreshTokens start.', {
         endpoint: url.toString(),

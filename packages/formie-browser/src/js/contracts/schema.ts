@@ -11,6 +11,7 @@ export type FormRefreshTokensPayload = {
     renderId?: string;
     uploadCreateToken?: string;
     captchas?: Record<string, { sessionKey: string; value?: string }>;
+    version?: number;
     meta?: Record<string, unknown>;
 };
 

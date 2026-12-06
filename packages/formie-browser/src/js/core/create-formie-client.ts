@@ -498,6 +498,20 @@ function applyRefreshTokensToForm(form: HTMLFormElement, refreshTokens: FormEndp
     }
 }
 
+// Cached markup always says version 0, so a returning visitor's first submit would be refused as a
+// conflict with their saved progress. A form rendered with a submission already carries that version.
+function applyRefreshedVersion(form: HTMLFormElement, refreshTokens: FormEndpointPayload['refreshTokens']): void {
+    if (typeof refreshTokens?.version !== 'number' || form.querySelector('input[name="submissionUid"], input[name="submissionEditToken"]')) {
+        return;
+    }
+
+    const versionInput = form.querySelector<HTMLInputElement>('input[name="expectedVersion"]');
+
+    if (versionInput) {
+        versionInput.value = String(refreshTokens.version);
+    }
+}
+
 async function ensureHtmlRender(target: Element, options: FormMountOptions): Promise<FormEndpointPayload | null> {
     const mode = normalizeMode(options.mode);
     const transport = normalizeTransport(options.transport);
@@ -925,6 +939,7 @@ async function refreshTokensIfNeeded(target: Element, options: FormMountOptions,
         endpoint, formHandle, renderId, options,
         form?.querySelector<HTMLInputElement>('input[name="requestToken"]')?.value,
         form?.querySelector<HTMLInputElement>('input[name="siteId"]')?.value || options.siteId,
+        form?.querySelector<HTMLInputElement>('input[name="draftContextToken"]')?.value,
     );
 
     if (!refreshTokens || !form) {
@@ -932,6 +947,7 @@ async function refreshTokensIfNeeded(target: Element, options: FormMountOptions,
     }
 
     applyRefreshTokensToForm(form, refreshTokens);
+    applyRefreshedVersion(form, refreshTokens);
 
     dispatchFormieDomEvent(target, 'formie:refresh-tokens:after', refreshTokens);
 }

@@ -27,6 +27,13 @@ class ServerRenderPayloadBuilder extends Component
 
     public function buildRefreshTokensPayload(Form $form): array
     {
-        return Formie::$plugin->getFormSessions()->buildTokenPayload($form, true);
+        $payload = Formie::$plugin->getFormSessions()->buildTokenPayload($form, true);
+
+        // Cached markup always says version 0, so a returning visitor needs the version a fresh render would have.
+        if ($submission = $form->getCurrentSubmission()) {
+            $payload['version'] = (int)$submission->stateVersion;
+        }
+
+        return $payload;
     }
 }
