@@ -13,7 +13,6 @@ use craft\base\SortableFieldInterface;
 use craft\gql\types\Number as NumberType;
 use craft\helpers\Db;
 use craft\helpers\Localization;
-use craft\i18n\Locale;
 
 use Faker\Generator as FakerFactory;
 
@@ -97,7 +96,7 @@ class Number extends Field implements InlineEditableFieldInterface, PreviewableF
             if ($this->defaultValue !== null) {
                 return (string)$this->defaultValue;
             }
-            
+
             return null;
         }
 
@@ -362,10 +361,10 @@ class Number extends Field implements InlineEditableFieldInterface, PreviewableF
     {
         // If decimals is 0 (or null, empty for whatever reason), don't run this
         if ($value !== null && $this->decimals) {
-            $decimalSeparator = Craft::$app->getLocale()->getNumberSymbol(Locale::SYMBOL_DECIMAL_SEPARATOR);
-            
+            // A number input only accepts a "." separator, and shows it in the browser's own locale. A locale separator
+            // such as "7,00" would leave the input empty, and saving the submission would clear the value.
             try {
-                $value = number_format($value, $this->decimals, $decimalSeparator, '');
+                $value = number_format($value, $this->decimals, '.', '');
             } catch (Throwable $e) {
                 // NaN
             }
