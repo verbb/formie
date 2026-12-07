@@ -1412,7 +1412,9 @@ class Form extends Element implements FormInterface
             return null;
         }
 
-        if ($siteId !== null && $siteId !== $currentSiteId) {
+        // Action URLs have no site path, so on a site with a path prefix they run on the primary site. The form is still
+        // looked up on the site the page posted, so a token from that page matches the form's site instead.
+        if ($siteId !== null && $siteId !== $currentSiteId && $siteId !== (int)$this->siteId) {
             return null;
         }
 
