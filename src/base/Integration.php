@@ -333,6 +333,23 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
         return $headers;
     }
 
+    // The integration cache stores emoji as shortcodes for database compatibility. Decode a fresh copy only when there
+    // are shortcodes to restore, since a copy of a large portal's cache costs as much memory as the cache itself.
+    private static function _restoreCachedEmoji(mixed $value): mixed
+    {
+        $json = (string)Json::encode($value);
+
+        // Shortcodes are `:name:`, with names of letters, digits, `_`, `+` and `-`. Converting takes seconds on a large
+        // portal's cache, so skip it when nothing could be one.
+        if (!preg_match('/:[\w+\-]+:/', $json)) {
+            return $value;
+        }
+
+        $restored = StringHelper::shortcodesToEmoji($json);
+
+        return $restored === $json ? $value : Json::decode($restored);
+    }
+
 
     // Constants
     // =========================================================================
@@ -2328,16 +2345,11 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
         $stored = $this->_getCache('config');
 
         if (is_array($stored)) {
-            // The integration cache stores emoji as shortcodes for database
-            // compatibility; restore them before exposing config to callers.
-            $stored = Json::decode(StringHelper::shortcodesToEmoji((string)Json::encode($stored)));
-
             // Read operational metadata unchanged; diagnostic redaction can invalidate keys and field handles.
-            $config = IntegrationConfig::fromStorage($stored, $this->getIntegrationConfigKey());
+            $config = IntegrationConfig::fromStorage(self::_restoreCachedEmoji($stored), $this->getIntegrationConfigKey());
         } else {
             // Formie 3 stored the encoded metadata directly under `settings`.
-            $legacy = $this->_getCache('settings') ?: [];
-            $legacy = Json::decode(StringHelper::shortcodesToEmoji((string)Json::encode($legacy)));
+            $legacy = self::_restoreCachedEmoji($this->_getCache('settings') ?: []);
             $config = new IntegrationConfig(
                 IntegrationConfig::decode($legacy),
                 $this->getIntegrationConfigKey(),

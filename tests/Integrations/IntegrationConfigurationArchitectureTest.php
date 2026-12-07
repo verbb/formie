@@ -94,12 +94,18 @@ it('restores emoji from integration cache shortcodes', function () {
     $connection = new class extends Integration {
         public static function displayName(): string { return 'Emoji Config'; }
     };
-    $config = new IntegrationConfig(['label' => '😀'], $connection->getIntegrationConfigKey(), time());
+    $config = new IntegrationConfig(['label' => '😀 🇦🇺'], $connection->getIntegrationConfigKey(), time());
     $stored = $config->toStorage();
     $stored['data']['label'] = StringHelper::emojiToShortcodes($stored['data']['label']);
     $connection->cache['config'] = $stored;
 
-    expect($connection->getConfig()->get('label'))->toBe('😀');
+    expect($stored['data']['label'])->toBe(':grinning_face: :flag-au:')
+        ->and($connection->getConfig()->get('label'))->toBe('😀 🇦🇺');
+
+    // Formie 3 caches keep their metadata under `settings`.
+    $connection->cache = ['settings' => ['label' => $stored['data']['label']]];
+
+    expect($connection->getConfig()->get('label'))->toBe('😀 🇦🇺');
 });
 
 it('adapts stable Formie 3 metadata providers into the canonical config model', function () {

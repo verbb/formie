@@ -116,3 +116,33 @@ it('retains the integration metadata size boundary', function(): void {
     $data['label'] .= 'a';
     expect(fn() => new IntegrationConfig($data))->toThrow(InvalidArgumentException::class, 'Integration metadata exceeds the storage limit.');
 });
+
+it('reads a large HubSpot cache without copying every option list', function(): void {
+    // Like a portal's time zone, country and industry properties, some lists hold hundreds of short options.
+    $fields = array_map(fn(int $index) => new IntegrationField([
+        'handle' => 'property_' . $index,
+        'name' => 'Property ' . $index,
+        'options' => [
+            'label' => 'Property ' . $index,
+            'options' => array_map(fn(int $option) => ['label' => 'Choice ' . $option, 'value' => 'choice_' . $option], range(1, $index % 10 === 0 ? 200 : 4)),
+        ],
+    ]), range(1, 3000));
+    $integration = new HubSpot();
+    $stored = (new IntegrationConfig(['contact' => $fields], $integration->getIntegrationConfigKey(), time()))->toStorage();
+    $json = Json::encode(['config' => $stored]);
+    unset($fields, $stored);
+    $integration->cache = Json::decode($json);
+
+    gc_collect_cycles();
+    memory_reset_peak_usage();
+    $before = memory_get_usage();
+    $contact = $integration->getConfigValue('contact');
+    $peak = memory_get_peak_usage() - $before;
+
+    expect($contact)->toHaveCount(3000)
+        ->and($contact[2999]->options['options'])->toHaveCount(200)
+        ->and($contact[2999]->options['options'][199])->toBe(['label' => 'Choice 200', 'value' => 'choice_200'])
+        // Reading the config builds its field models once, sharing the cached option lists. Copying the whole cache
+        // at each step made a 3 MB portal cache need more than 128 MB in the form builder.
+        ->and($peak)->toBeLessThan(8 * strlen($json));
+});

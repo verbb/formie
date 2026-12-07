@@ -13,25 +13,61 @@ final class IntegrationConfig
 
     public static function encode(mixed $value, int $depth = 0): mixed
     {
+        $changed = false;
+
+        return self::_encode($value, $depth, $changed);
+    }
+
+    public static function decode(mixed $value, int $depth = 0): mixed
+    {
+        $changed = false;
+
+        return self::_decode($value, $depth, $changed);
+    }
+
+    public static function fromStorage(array $value, string $invalidationKey): self
+    {
+        if (($value['version'] ?? null) !== self::VERSION || ($value['invalidationKey'] ?? '') !== $invalidationKey) {
+            return new self([], $invalidationKey, 0);
+        }
+
+        return new self((array)($value['data'] ?? []), $invalidationKey, (int)($value['fetchedAt'] ?? 0));
+    }
+
+    // Copy only the arrays that change, so unchanged nested data such as option lists shares memory with the input.
+    // A large portal caches thousands of fields, and copying all of them at each step runs out of memory.
+    private static function _encode(mixed $value, int $depth, bool &$changed): mixed
+    {
         if ($depth > 16) {
             throw new InvalidArgumentException('Integration metadata is too deeply nested.');
         }
 
         if ($value instanceof IntegrationField || $value instanceof IntegrationCollection) {
             $kind = $value instanceof IntegrationField ? 'field' : 'collection';
+            $changed = true;
+            $attributesChanged = false;
 
-            return ['_kind' => $kind, 'attributes' => self::encode(get_object_vars($value), $depth + 1)];
+            return ['_kind' => $kind, 'attributes' => self::_encode(get_object_vars($value), $depth + 1, $attributesChanged)];
         }
 
         if (is_array($value)) {
-            $result = [];
+            $result = $value;
 
             foreach ($value as $key => $item) {
                 if (preg_match('/^(?:class|__class|as .+|on .+|password|clientSecret|apiKey|accessToken|refreshToken|authorization|cookie)$/i', (string)$key)) {
+                    unset($result[$key]);
+                    $changed = true;
+
                     continue;
                 }
 
-                $result[$key] = self::encode($item, $depth + 1);
+                $itemChanged = false;
+                $encoded = self::_encode($item, $depth + 1, $itemChanged);
+
+                if ($itemChanged) {
+                    $result[$key] = $encoded;
+                    $changed = true;
+                }
             }
 
             return $result;
@@ -44,10 +80,16 @@ final class IntegrationConfig
         return $value;
     }
 
-    public static function decode(mixed $value, int $depth = 0): mixed
+    private static function _decode(mixed $value, int $depth, bool &$changed): mixed
     {
-        if ($depth > 16 || !is_array($value)) {
-            return $depth > 16 ? null : $value;
+        if ($depth > 16) {
+            $changed = true;
+
+            return null;
+        }
+
+        if (!is_array($value)) {
+            return $value;
         }
 
         // Stable cached metadata used class names. Decode only these exact inert
@@ -69,26 +111,31 @@ final class IntegrationConfig
                 default => throw new InvalidArgumentException('Unsupported integration metadata kind.'),
             };
             $attributes = $value['attributes'] ?? $value;
+            $changed = true;
 
             foreach (array_keys(get_object_vars($model)) as $property) {
                 if (array_key_exists($property, $attributes)) {
-                    $model->$property = self::decode($attributes[$property], $depth + 1);
+                    $propertyChanged = false;
+                    $model->$property = self::_decode($attributes[$property], $depth + 1, $propertyChanged);
                 }
             }
 
             return $model;
         }
 
-        return array_map(fn($item) => self::decode($item, $depth + 1), $value);
-    }
+        $result = $value;
 
-    public static function fromStorage(array $value, string $invalidationKey): self
-    {
-        if (($value['version'] ?? null) !== self::VERSION || ($value['invalidationKey'] ?? '') !== $invalidationKey) {
-            return new self([], $invalidationKey, 0);
+        foreach ($value as $key => $item) {
+            $itemChanged = false;
+            $decoded = self::_decode($item, $depth + 1, $itemChanged);
+
+            if ($itemChanged) {
+                $result[$key] = $decoded;
+                $changed = true;
+            }
         }
 
-        return new self((array)($value['data'] ?? []), $invalidationKey, (int)($value['fetchedAt'] ?? 0));
+        return $result;
     }
 
 
