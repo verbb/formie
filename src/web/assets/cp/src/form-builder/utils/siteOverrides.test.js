@@ -46,6 +46,14 @@ const TEST_TRANSLATABLE_CONFIG = {
             'instructions',
             'validationMessages',
         ],
+        'verbb\\formie\\fields\\Date': [
+            'label',
+            'instructions',
+        ],
+        'verbb\\formie\\fields\\subfields\\DateDayDropdown': [
+            'label',
+            'options',
+        ],
     },
     scalarKeys: ['label', 'title', 'subject', 'content'],
     nestedKeys: ['options', 'columns'],
@@ -791,6 +799,113 @@ describe('siteOverrides', () => {
         expect(stripped.pages[0].rows[0].fields[0].label).toBe('Name');
         expect(stripped.pages[0].rows[0].fields[0].required).toBe(true);
         expect(stripped.notifications[0].subject).toBe('Primary subject');
+    });
+
+    describe('a Date sub-field relabelled on another site', () => {
+        const dayChild = (label) => {
+            return {
+                uid: 'day-uid',
+                reference: 'day-reference',
+                fieldId: 302,
+                type: 'verbb\\formie\\fields\\subfields\\DateDayDropdown',
+                label,
+                handle: 'day',
+            };
+        };
+
+        const dateField = (label, dayLabel) => {
+            return {
+                uid: 'date-uid',
+                reference: 'date-reference',
+                fieldId: 301,
+                type: 'verbb\\formie\\fields\\Date',
+                label,
+                handle: 'dob',
+                displayType: 'dropdowns',
+                rows: [{ fields: [dayChild(dayLabel)] }],
+                layouts: {
+                    dropdowns: [{ fields: [dayChild(dayLabel)] }],
+                    inputs: [{ fields: [{ reference: 'inputs-day', type: 'verbb\\formie\\fields\\subfields\\DateDayDropdown', label: 'Day (inputs)', handle: 'day' }] }],
+                },
+            };
+        };
+
+        const withDate = (date, inGroup) => {
+            const group = {
+                uid: 'group-uid',
+                reference: 'group-reference',
+                fieldId: 300,
+                type: 'verbb\\formie\\fields\\Group',
+                label: 'Details',
+                handle: 'details',
+                rows: [{ fields: [date] }],
+            };
+
+            return {
+                ...canonicalData,
+                pages: [{
+                    ...canonicalData.pages[0],
+                    rows: [{ fields: [inGroup ? group : date] }],
+                }],
+            };
+        };
+
+        const findDate = (data, inGroup) => {
+            const field = data.pages[0].rows[0].fields[0];
+
+            return inGroup ? field.rows[0].fields[0] : field;
+        };
+
+        // The Date editor writes the active display variant, which the server saves as the live children.
+        it.each([false, true])('posts the active variant with source labels and the edit as a translation (in a Group: %s)', (inGroup) => {
+            const canonical = withDate(dateField('Geboortedatum', 'Dag'), inGroup);
+            const formData = withDate(dateField('Date de naissance', 'Jour'), inGroup);
+
+            const stripped = findDate(stripTranslatableValuesToCanonical(formData, canonical), inGroup);
+            const translations = extractSiteTranslationsFromFormData(canonical, formData);
+
+            expect(stripped.label).toBe('Geboortedatum');
+            expect(stripped.rows[0].fields[0].label).toBe('Dag');
+            expect(stripped.layouts.dropdowns[0].fields[0].label).toBe('Dag');
+            expect(stripped.layouts.inputs[0].fields[0].label).toBe('Day (inputs)');
+            expect(translations.fieldOverrides).toEqual({
+                301: { label: 'Date de naissance' },
+                302: { label: 'Jour' },
+            });
+        });
+
+        // A Date in a Group posts its edit in the active variant only. Its rows keep the old label
+        // under temporary references, and the server ignores them.
+        it.each([false, true])('takes the edit from the active variant when rows are stale (in a Group: %s)', (inGroup) => {
+            const canonical = withDate(dateField('Geboortedatum', 'Dag'), inGroup);
+            const formData = withDate(dateField('Geboortedatum', 'Jour'), inGroup);
+            const posted = findDate(formData, inGroup);
+
+            posted.rows = [{ fields: [{ ...dayChild('Dag'), reference: 'temporary-reference' }] }];
+
+            const stripped = findDate(stripTranslatableValuesToCanonical(formData, canonical), inGroup);
+            const translations = extractSiteTranslationsFromFormData(canonical, formData);
+
+            expect(translations.fieldOverrides).toEqual({
+                302: { label: 'Jour' },
+            });
+            expect(stripped.layouts.dropdowns[0].fields[0].label).toBe('Dag');
+        });
+
+        it.each([false, true])('shows the translation in the active variant the Date editor reads (in a Group: %s)', (inGroup) => {
+            const canonical = withDate(dateField('Geboortedatum', 'Dag'), inGroup);
+
+            const merged = findDate(mergeSiteOverridesIntoFormData(canonical, {}, {
+                301: { label: 'Date de naissance' },
+                302: { label: 'Jour' },
+            }), inGroup);
+
+            expect(merged.label).toBe('Date de naissance');
+            expect(merged.rows[0].fields[0].label).toBe('Jour');
+            expect(merged.layouts.dropdowns[0].fields[0].label).toBe('Jour');
+            expect(merged.layouts.inputs[0].fields[0].label).toBe('Day (inputs)');
+            expect(findDate(canonical, inGroup).layouts.dropdowns[0].fields[0].label).toBe('Dag');
+        });
     });
 
     it.each([null, 501])('uses stable field references for stencil fields with definition id %s', (fieldId) => {

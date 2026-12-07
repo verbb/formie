@@ -89,6 +89,11 @@ const getVariantKeyForDisplayType = (displayType, collectMode = null) => {
     return displayType;
 };
 
+// The variant for the field's display settings, which the server saves as its live children.
+const getActiveLayoutVariantKey = (field) => {
+    return getVariantKeyForDisplayType(getDisplayType(field), getCollectMode(field));
+};
+
 const getLayouts = (field) => {
     if (!field || typeof field !== 'object') {
         return null;
@@ -257,6 +262,7 @@ const syncContainerRowsFromVariant = (field, fieldType = null) => {
 };
 
 export {
+    getActiveLayoutVariantKey,
     resolveContainerRows,
     syncContainerRowsFromVariant,
 };

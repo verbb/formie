@@ -922,3 +922,83 @@ it('migrates legacy repeater label translations before filtering and preserves s
     expect($service->applyToForm($form, $siteId, true)->getFieldByHandle('people')->addRowLabel)->toBe('Nouveau');
     expect($service->filterFieldTranslationProperties(\verbb\formie\fields\Phone::class, ['countryAllowed' => ['AU']]))->toBe([]);
 });
+
+it('shows translated Date sub-field labels in the builder for each site', function (): void {
+    $service = Formie::$plugin->getFormSiteOverrides();
+
+    $form = formie()
+        ->form(['title' => 'Date Sub-field Translations Form'])
+        ->dateField('dob', ['label' => 'Date of Birth', 'displayType' => 'dropdowns'])
+        ->groupField('details', ['label' => 'Details', 'rows' => [['fields' => [['type' => \verbb\formie\fields\Date::class, 'handle' => 'innerDob', 'label' => 'Inner Date', 'displayType' => 'dropdowns']]]]])
+        ->create();
+
+    $sourceSiteId = $service->getSourceSiteId($form);
+    $canonicalForm = Formie::$plugin->getForms()->getFormById((int)$form->id, $sourceSiteId);
+    $secondarySiteId = current(array_filter(
+        Formie::$plugin->getFormSitePropagation()->resolveSiteIdsForForm($canonicalForm),
+        static fn(int $siteId): bool => $siteId !== $sourceSiteId,
+    ));
+    $dates = [
+        $canonicalForm->getFieldByHandle('dob'),
+        $canonicalForm->getFieldByHandle('details')->getFieldByHandle('innerDob'),
+    ];
+    $overrides = [];
+
+    foreach ($dates as $date) {
+        $overrides[(string)$date->getFieldByHandle('day')->definitionId] = ['label' => 'Jour'];
+    }
+
+    expect($secondarySiteId)->not->toBeFalse();
+
+    $service->saveTranslationBundle((int)$form->id, (int)$secondarySiteId, ['fieldOverrides' => $overrides]);
+
+    // The Date editor shows the active variant in `layouts`, which the builder data must translate too.
+    $findDates = static function(array $data): array {
+        $found = [];
+        $walk = static function(array $rows) use (&$walk, &$found): void {
+            foreach ($rows as $row) {
+                foreach ($row['fields'] ?? [] as $field) {
+                    if (in_array($field['handle'] ?? null, ['dob', 'innerDob'], true)) {
+                        $found[$field['handle']] = $field;
+                    }
+
+                    $walk($field['rows'] ?? $field['settings']['rows'] ?? []);
+                }
+            }
+        };
+        $walk($data['pages'][0]['rows']);
+
+        return $found;
+    };
+    $dayLabels = static function(array $field, string $variant): array {
+        $layouts = $field['layouts'] ?? $field['settings']['layouts'] ?? [];
+        $labels = [];
+
+        foreach ($layouts[$variant] ?? [] as $row) {
+            foreach ($row['fields'] as $child) {
+                if (($child['handle'] ?? null) === 'day') {
+                    $labels[] = $child['label'];
+                }
+            }
+        }
+
+        return $labels;
+    };
+
+    $canonicalBuilder = $canonicalForm->getFormBuilderConfig();
+    $builderDates = $findDates($service->applyToBuilderData($canonicalBuilder, (int)$secondarySiteId));
+    $canonicalDates = $findDates($canonicalBuilder);
+    $applied = $service->applyToForm($canonicalForm, (int)$secondarySiteId, true);
+
+    expect(array_keys($builderDates))->toBe(['dob', 'innerDob']);
+
+    foreach (['dob', 'innerDob'] as $handle) {
+        expect($dayLabels($builderDates[$handle], 'dropdowns'))->toBe(['Jour'])
+            ->and($dayLabels($builderDates[$handle], 'inputs'))->toBe($dayLabels($canonicalDates[$handle], 'inputs'))
+            ->and($dayLabels($canonicalDates[$handle], 'dropdowns'))->toBe(['Day']);
+    }
+
+    expect($applied->getFieldByHandle('dob')->getFieldByHandle('day')->label)->toBe('Jour')
+        ->and($applied->getFieldByHandle('details')->getFieldByHandle('innerDob')->getFieldByHandle('day')->label)->toBe('Jour')
+        ->and($canonicalForm->getFieldByHandle('dob')->getFieldByHandle('day')->label)->toBe('Day');
+});

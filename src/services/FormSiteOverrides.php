@@ -1022,7 +1022,33 @@ class FormSiteOverrides extends Component
             $field['settings']['rows'] = $this->_mergeRowsWithFieldOverrides($field['settings']['rows'], $fieldOverrides);
         }
 
+        // The Date editor shows the children of the active variant in `layouts`. Inactive variants
+        // are templates the builder saves back as they are, so they keep their source values.
+        $layoutKey = $this->_getActiveLayoutKey($field);
+
+        if ($layoutKey !== null && isset($field['layouts'][$layoutKey]) && is_array($field['layouts'][$layoutKey])) {
+            $field['layouts'][$layoutKey] = $this->_mergeRowsWithFieldOverrides($field['layouts'][$layoutKey], $fieldOverrides);
+        }
+
+        if ($layoutKey !== null && isset($field['settings']['layouts'][$layoutKey]) && is_array($field['settings']['layouts'][$layoutKey])) {
+            $field['settings']['layouts'][$layoutKey] = $this->_mergeRowsWithFieldOverrides($field['settings']['layouts'][$layoutKey], $fieldOverrides);
+        }
+
         return $field;
+    }
+
+    private function _getActiveLayoutKey(array $field): ?string
+    {
+        $displayType = $field['displayType'] ?? $field['settings']['displayType'] ?? null;
+        $collectMode = $field['collectMode'] ?? $field['settings']['collectMode'] ?? null;
+
+        return match ($displayType) {
+            'dropdowns' => 'dropdowns',
+            'inputs' => 'inputs',
+            'datePicker' => $collectMode === 'range' ? 'calendarRange' : 'calendar',
+            'calendar' => 'calendar',
+            default => null,
+        };
     }
 
     private function _mergeRowsWithFieldOverrides(array $rows, array $fieldOverrides): array

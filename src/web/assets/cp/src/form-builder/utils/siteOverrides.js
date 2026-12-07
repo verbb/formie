@@ -1,6 +1,7 @@
 import { cloneDeep } from 'lodash-es';
 
 import useAppStore from '@form-builder/hooks/useAppStore';
+import { getActiveLayoutVariantKey } from '@form-builder/utils/containerLayoutVariants';
 
 const EMPTY_TRANSLATABLE_CONFIG = {
     form: [],
@@ -429,6 +430,78 @@ const mergeFieldArray = (field, override = {}) => {
     return merged;
 };
 
+// Matches FormSiteOverrides::_mergeFieldWithOverrides(), which gives the builder its first load,
+// so a save shows the same translations at every depth, such as a Date inside a Group.
+const mergeFieldTree = (field, fieldOverrides = {}) => {
+    if (!field || typeof field !== 'object') {
+        return field;
+    }
+
+    const mergeRows = (rows) => {
+        return rows.map((row) => {
+            if (!row || typeof row !== 'object' || !Array.isArray(row.fields)) {
+                return row;
+            }
+
+            return {
+                ...row,
+                fields: row.fields.map((nestedField) => {
+                    return mergeFieldTree(nestedField, fieldOverrides);
+                }),
+            };
+        });
+    };
+
+    const override = resolveFieldOverride(fieldOverrides, field);
+    let mergedField = override ? mergeFieldArray(field, override) : field;
+
+    if (Array.isArray(field.rows)) {
+        mergedField = {
+            ...mergedField,
+            rows: mergeRows(field.rows),
+        };
+    }
+
+    if (Array.isArray(field?.settings?.rows)) {
+        mergedField = {
+            ...mergedField,
+            settings: {
+                ...(mergedField.settings || {}),
+                rows: mergeRows(field.settings.rows),
+            },
+        };
+    }
+
+    // The Date editor shows the children of the active variant in `layouts`. Inactive variants
+    // are templates the builder saves back as they are, so they keep their source values.
+    const variantKey = getActiveLayoutVariantKey(field);
+
+    if (variantKey && Array.isArray(field.layouts?.[variantKey])) {
+        mergedField = {
+            ...mergedField,
+            layouts: {
+                ...field.layouts,
+                [variantKey]: mergeRows(field.layouts[variantKey]),
+            },
+        };
+    }
+
+    if (variantKey && Array.isArray(field.settings?.layouts?.[variantKey])) {
+        mergedField = {
+            ...mergedField,
+            settings: {
+                ...(mergedField.settings || {}),
+                layouts: {
+                    ...field.settings.layouts,
+                    [variantKey]: mergeRows(field.settings.layouts[variantKey]),
+                },
+            },
+        };
+    }
+
+    return mergedField;
+};
+
 const mergePageFields = (page, fieldOverrides = {}) => {
     if (!page || typeof page !== 'object' || !Array.isArray(page.rows)) {
         return page;
@@ -444,62 +517,7 @@ const mergePageFields = (page, fieldOverrides = {}) => {
             return {
                 ...row,
                 fields: row.fields.map((field) => {
-                    if (!field || typeof field !== 'object') {
-                        return field;
-                    }
-
-                    const override = resolveFieldOverride(fieldOverrides, field);
-
-                    let mergedField = override ? mergeFieldArray(field, override) : field;
-
-                    if (Array.isArray(field.rows)) {
-                        mergedField = {
-                            ...mergedField,
-                            rows: field.rows.map((nestedRow) => {
-                                if (!nestedRow || typeof nestedRow !== 'object' || !Array.isArray(nestedRow.fields)) {
-                                    return nestedRow;
-                                }
-
-                                return {
-                                    ...nestedRow,
-                                    fields: nestedRow.fields.map((nestedField) => {
-                                        const nestedOverride = resolveFieldOverride(fieldOverrides, nestedField);
-
-                                        return nestedOverride
-                                            ? mergeFieldArray(nestedField, nestedOverride)
-                                            : nestedField;
-                                    }),
-                                };
-                            }),
-                        };
-                    }
-
-                    if (Array.isArray(field?.settings?.rows)) {
-                        mergedField = {
-                            ...mergedField,
-                            settings: {
-                                ...(mergedField.settings || {}),
-                                rows: field.settings.rows.map((nestedRow) => {
-                                    if (!nestedRow || typeof nestedRow !== 'object' || !Array.isArray(nestedRow.fields)) {
-                                        return nestedRow;
-                                    }
-
-                                    return {
-                                        ...nestedRow,
-                                        fields: nestedRow.fields.map((nestedField) => {
-                                            const nestedOverride = resolveFieldOverride(fieldOverrides, nestedField);
-
-                                            return nestedOverride
-                                                ? mergeFieldArray(nestedField, nestedOverride)
-                                                : nestedField;
-                                        }),
-                                    };
-                                }),
-                            },
-                        };
-                    }
-
-                    return mergedField;
+                    return mergeFieldTree(field, fieldOverrides);
                 }),
             };
         }),
@@ -823,7 +841,15 @@ const collectField = (field, fields = {}) => {
 
     indexCollectedField(fields, field);
 
-    getNestedLayoutRowSources(field).forEach((nestedRows) => {
+    // The server saves a Date's active display variant as its children and ignores its rows,
+    // which a Date in a Group posts with the old values under temporary references.
+    const variantKey = getActiveLayoutVariantKey(field);
+    const variantRows = field.layouts?.[variantKey] ?? field.settings?.layouts?.[variantKey];
+    const nestedRowSources = variantKey && Array.isArray(variantRows)
+        ? [variantRows]
+        : getNestedLayoutRowSources(field);
+
+    nestedRowSources.forEach((nestedRows) => {
         nestedRows.forEach((row) => {
             if (!row || typeof row !== 'object' || !Array.isArray(row.fields)) {
                 return;
@@ -1301,6 +1327,21 @@ const revertFieldTree = (field, canonicalFieldsByKey = {}) => {
         return field;
     }
 
+    const revertRows = (rows) => {
+        return rows.map((row) => {
+            if (!row || typeof row !== 'object' || !Array.isArray(row.fields)) {
+                return row;
+            }
+
+            return {
+                ...row,
+                fields: row.fields.map((nestedField) => {
+                    return revertFieldTree(nestedField, canonicalFieldsByKey);
+                }),
+            };
+        });
+    };
+
     const storageKey = getFieldStorageKey(field);
     let canonicalField = resolveCollectedField(canonicalFieldsByKey, storageKey, field);
 
@@ -1316,18 +1357,7 @@ const revertFieldTree = (field, canonicalFieldsByKey = {}) => {
     if (nestedRows) {
         reverted = {
             ...reverted,
-            rows: nestedRows.map((row) => {
-                if (!row || typeof row !== 'object' || !Array.isArray(row.fields)) {
-                    return row;
-                }
-
-                return {
-                    ...row,
-                    fields: row.fields.map((nestedField) => {
-                        return revertFieldTree(nestedField, canonicalFieldsByKey);
-                    }),
-                };
-            }),
+            rows: revertRows(nestedRows),
         };
 
         if (reverted.settings && typeof reverted.settings === 'object') {
@@ -1336,6 +1366,33 @@ const revertFieldTree = (field, canonicalFieldsByKey = {}) => {
                 rows: reverted.rows,
             };
         }
+    }
+
+    // Date fields also post their children in `layouts`, and the server saves the active variant
+    // as the live children. Inactive variants are templates, so they're left as they are.
+    const variantKey = getActiveLayoutVariantKey(field);
+
+    if (variantKey && Array.isArray(field.layouts?.[variantKey])) {
+        reverted = {
+            ...reverted,
+            layouts: {
+                ...field.layouts,
+                [variantKey]: revertRows(field.layouts[variantKey]),
+            },
+        };
+    }
+
+    if (variantKey && Array.isArray(field.settings?.layouts?.[variantKey])) {
+        reverted = {
+            ...reverted,
+            settings: {
+                ...reverted.settings,
+                layouts: {
+                    ...field.settings.layouts,
+                    [variantKey]: revertRows(field.settings.layouts[variantKey]),
+                },
+            },
+        };
     }
 
     return reverted;
