@@ -109,6 +109,48 @@ export function patchRowAvailability(row, availability) {
     return next;
 }
 
+const isBlankOptionText = (value) => {
+    return value === null || value === undefined || String(value) === '';
+};
+
+// Date dropdown sub-fields store a first row with no label or value, hidden by the legacy `disabled` flag. The front end
+// adds its own empty choice, so the row has nothing to edit, and its blank label fails the editor's Option Label check.
+const isGeneratedBlankOption = (row) => {
+    return Boolean(row && typeof row === 'object' && !row.optgroup)
+        && row.disabled === true
+        && isOptionHidden(row)
+        && isBlankOptionText(row.label)
+        && isBlankOptionText(row.value);
+};
+
+/** Keep the generated blank rows at the start of a field's options out of its editor. */
+export function withoutGeneratedBlankOptions(field) {
+    const options = Array.isArray(field?.options) ? field.options : [];
+    let count = 0;
+
+    while (count < options.length && isGeneratedBlankOption(options[count])) {
+        count += 1;
+    }
+
+    if (count === 0) {
+        return { field, blankOptions: [] };
+    }
+
+    return {
+        field: { ...field, options: options.slice(count) },
+        blankOptions: options.slice(0, count),
+    };
+}
+
+/** Put back the rows `withoutGeneratedBlankOptions()` kept out, so the stored options don't change. */
+export function withGeneratedBlankOptions(field, blankOptions) {
+    if (!blankOptions?.length || !Array.isArray(field?.options)) {
+        return field;
+    }
+
+    return { ...field, options: [...blankOptions, ...field.options] };
+}
+
 export function filterFrontEndOptions(options) {
     if (!Array.isArray(options)) {
         return [];

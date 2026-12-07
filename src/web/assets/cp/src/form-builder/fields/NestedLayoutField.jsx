@@ -37,6 +37,7 @@ import { SnapTopLeftCornerToCursor } from '@utils';
 import { focusFirstVisibleInputIfEmpty } from '@form-builder/utils/focus';
 import { submitSchemaFormAfterPendingTableUpdates } from '@form-builder/utils/submitSchemaForm';
 import { normalizeFieldEditorValues } from '@form-builder/utils/richTextValue';
+import { withGeneratedBlankOptions, withoutGeneratedBlankOptions } from '@form-builder/utils/optionAvailability';
 import { assignFieldReferences } from '@form-builder/utils/fieldReferences';
 import { useResetDialogBodyScrollOnTabChange } from '@form-builder/hooks/useResetDialogBodyScrollOnTabChange';
 import {
@@ -677,9 +678,13 @@ const SubFieldEditModal = ({
         };
     }, [sanitizedSchema]);
     const handleSyncOnChange = useHandleSyncOnChange(sanitizedSchema || []);
-    const fieldDefaults = useMemo(() => {
-        return normalizeFieldEditorValues(field);
+    // A Date dropdown's generated blank option would fail the editor's Option Label check, so it stays out until Apply.
+    const { field: editorField, blankOptions } = useMemo(() => {
+        return withoutGeneratedBlankOptions(field);
     }, [field]);
+    const fieldDefaults = useMemo(() => {
+        return normalizeFieldEditorValues(editorField);
+    }, [editorField]);
 
     const form = useSchemaFormEngine({
         schema: sanitizedSchema,
@@ -691,7 +696,7 @@ const SubFieldEditModal = ({
     });
 
     form.onSuccess((data) => {
-        pendingCloseRef.current = { type: 'save', data };
+        pendingCloseRef.current = { type: 'save', data: withGeneratedBlankOptions(data, blankOptions) };
         setOpen(false);
     });
 
