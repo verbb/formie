@@ -281,10 +281,11 @@ class IntegrationsController extends Controller
         }
 
         // Build a temporary integration instance with the currently posted settings
-        // so connection checks reflect unsaved values.
+        // so connection checks reflect unsaved values. A read-only integration can't
+        // have unsaved values, so it's checked with the settings it has.
         $settings = $this->_postedProviderSettings($type);
 
-        if ($type && is_array($settings)) {
+        if ($type && is_array($settings) && $integration->canEdit()) {
             $integrationData = [
                 'id' => $integration->id,
                 'name' => $request->getParam('name', $integration->name),

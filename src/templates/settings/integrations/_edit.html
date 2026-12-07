@@ -182,7 +182,7 @@
             {% else %}
                 </div>
             {% endif %}
-        {% elseif integration.supportsConnection() and canEdit %}
+        {% elseif integration.supportsConnection() %}
             {% set connectionStatus = integration.getIsConnected() ? 'connected' : 'disconnected' %}
             <div class="field lightswitch-field pk-connect-field" data-connection-status="{{ connectionStatus }}">
                 <pk-connect
