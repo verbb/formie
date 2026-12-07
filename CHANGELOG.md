@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed Number fields with decimal points showing empty when viewing a submission in the control panel in a language that uses a decimal comma, such as Dutch or German. Calculations fields that use them also showed a different total, and saving the submission cleared the value.
+
 ## 2.2.44 - 2026-11-30 [CRITICAL]
 
 ### Changed
