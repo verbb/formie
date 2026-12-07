@@ -210,7 +210,7 @@ class PaymentStatusController extends Controller
             return $response;
         }
 
-        Formie::$plugin->getService()->setError($form->getFlashNamespace(), $message);
+        Formie::$plugin->getService()->setError(Formie::$plugin->getPayments()->getFlashNamespace($submission, $form), $message);
 
         $redirectUrl = Formie::$plugin->getPayments()->resolvePaymentFailureRedirectUrl($payment, $submission, $form);
 

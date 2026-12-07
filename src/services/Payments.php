@@ -36,6 +36,8 @@ class Payments extends Component
     public const EVENT_AFTER_DELETE_PAYMENT = 'afterDeletePayment';
     public const EVENT_DEFINE_PAYMENT_SUCCESS_REDIRECT_URL = 'definePaymentSuccessRedirectUrl';
 
+    private const FLASH_NAMESPACE_SESSION_KEY = 'formie.paymentFlashNamespace.';
+
 
     // Properties
     // =========================================================================
@@ -394,6 +396,30 @@ class Payments extends Component
         $url = CompletionRedirectPolicy::validateForSite((string)$payment->redirectUrl, $submission->siteId);
 
         return $url !== '' ? $url : CompletionRedirectPolicy::validate($form->getRedirectUrl(false, false));
+    }
+
+    public function rememberFlashNamespace(Submission $submission, Form $form): void
+    {
+        // The payment status page reports the outcome from its own URL, without the form page's draft context or
+        // render ID, so keep the namespace the form page reads its messages from.
+        if (!$submission->id || Craft::$app->getRequest()->getIsConsoleRequest()) {
+            return;
+        }
+
+        Craft::$app->getSession()->set(self::FLASH_NAMESPACE_SESSION_KEY . $submission->id, $form->getFlashNamespace());
+    }
+
+    public function getFlashNamespace(Submission $submission, Form $form): string
+    {
+        if ($submission->id && !Craft::$app->getRequest()->getIsConsoleRequest()) {
+            $namespace = Craft::$app->getSession()->get(self::FLASH_NAMESPACE_SESSION_KEY . $submission->id);
+
+            if (is_string($namespace) && $namespace !== '') {
+                return $namespace;
+            }
+        }
+
+        return $form->getFlashNamespace();
     }
 
     public function savePayment(Payment $payment, bool $runValidation = true): bool

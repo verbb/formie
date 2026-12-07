@@ -20,6 +20,7 @@ use verbb\formie\helpers\Table;
 use verbb\formie\helpers\TypeHelper;
 use verbb\formie\models\HtmlSubmissionRequest;
 use verbb\formie\models\PageTransitionRequest;
+use verbb\formie\models\PaymentDecision;
 use verbb\formie\models\Settings;
 use verbb\formie\models\SubmissionCommand;
 use verbb\formie\models\SubmissionErrors;
@@ -720,6 +721,10 @@ class SubmissionsController extends Controller
         $response = $result->response;
         $form = $response->form;
         $submission = $response->submission;
+
+        if ($submission && ($response->payment['status'] ?? null) === PaymentDecision::STATUS_ACTION_REQUIRED->value) {
+            Formie::$plugin->getPayments()->rememberFlashNamespace($submission, $form);
+        }
 
         if (!$response->success) {
             $responseSubmission = $response->submission ?? $submission;
