@@ -88,14 +88,18 @@ trait DateSubFieldValueTrait
             }
         }
 
-        // Date picker datetime mode posts a single `datetime` input, so render the
-        // combined parent value instead of the date-only sub-field projection.
-        if (
-            FieldRenderCallContext::get('inputName') === 'datetime'
-            && $parent->getDisplayType() === 'datePicker'
-            && $parent->getIsDateTime()
-        ) {
-            return $parent->getValueAsString($value, null);
+        // The date picker posts the combined parent value in a single `datetime` input, which it reads as a machine value.
+        // A value in the Date Format, such as `d-m-Y`, would be read month-first.
+        if (FieldRenderCallContext::get('inputName') === 'datetime' && $parent->getDisplayType() === 'datePicker') {
+            $date = $value instanceof DateFieldValue ? $value : new DateFieldValue($value);
+
+            if ($date->getRawInput() === null) {
+                return $parent->getDatePickerInputValue($date);
+            }
+
+            if ($parent->getIsDateTime()) {
+                return $parent->getValueAsString($value, null);
+            }
         }
 
         return $parent->getSubFieldPartValue($value, $this->handle);

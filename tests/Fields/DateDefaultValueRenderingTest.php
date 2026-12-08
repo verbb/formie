@@ -62,7 +62,7 @@ it('renders date picker default values from the parent default', function (): vo
 
     $html = (string)Formie::$plugin->getRendering()->renderField($form, 'eventDate');
 
-    expect($html)->toContain('value="2024-06-15 14:30"');
+    expect($html)->toContain('value="2024-06-15 14:30:00"');
 });
 
 it('resolves date sub-field initial values as scalar parts', function (): void {

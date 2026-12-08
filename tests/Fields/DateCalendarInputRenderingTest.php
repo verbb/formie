@@ -41,11 +41,8 @@ it('renders the correct calendar controls and initial values', function (string 
             $expected[] = ['time', '14:30', '[time]'];
         }
     } else {
-        $value = implode(' ', array_filter([
-            $dateEnabled ? '15/06/2024' : null,
-            $timeEnabled ? '02:30 PM' : null,
-        ]));
-        $expected = [['text', $value, '[datetime]']];
+        // The picker reads a machine value and shows the Date and Time Formats in its own input.
+        $expected = [['text', $timeEnabled ? '2024-06-15 14:30:00' : '2024-06-15', '[datetime]']];
     }
 
     expect($inputs->length)->toBe(count($expected));

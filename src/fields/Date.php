@@ -1235,17 +1235,13 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
         }
 
         $parts = $side === 'end' ? $rangeValue->getEndParts() : $rangeValue->getStartParts();
-        $dateTime = DateFieldValue::partsToDateTime($parts);
 
-        if (!$dateTime instanceof DateTime) {
-            return '';
-        }
+        return $this->_formatDatePickerInputValue(DateFieldValue::partsToDateTime($parts));
+    }
 
-        if ($this->getIsDateTime() || $this->getIsTime()) {
-            return $dateTime->format('Y-m-d H:i:s');
-        }
-
-        return $dateTime->format('Y-m-d');
+    public function getDatePickerInputValue(mixed $value): string
+    {
+        return $this->_formatDatePickerInputValue($this->dateTimeFromValue($value));
     }
 
     public function getWeekDayNamesOptions(): array
@@ -2396,6 +2392,16 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
 
     // Private Methods
     // =========================================================================
+
+    private function _formatDatePickerInputValue(?DateTime $dateTime): string
+    {
+        if (!$dateTime instanceof DateTime) {
+            return '';
+        }
+
+        // The date picker reads its input in this format whatever the Date Format, which it shows in its own input.
+        return $dateTime->format($this->getIsDateTime() || $this->getIsTime() ? 'Y-m-d H:i:s' : 'Y-m-d');
+    }
 
     private function _resolveTodayDefaultDateTime(): DateTime
     {

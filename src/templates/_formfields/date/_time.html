@@ -24,7 +24,7 @@
         autocomplete: false,
         size: 10,
         placeholder: ' ',
-        value: displayTime,
+        value: field.displayType == 'datePicker' and not field.getIsDateTime() ? field.getDatePickerInputValue(value) : displayTime,
         inputAttributes: field.displayType == 'datePicker' and not field.getIsDateTime() ? {
             'data-formie-date-datepicker-input': true,
         } : {},
