@@ -26,7 +26,7 @@ Create and manage stencils under **Formie → Stencils** (requires the **Access 
 
 Choose **New Stencil**, or open the arrow beside it and choose **New project stencil**, using the [storage and deployment guidance below](#project-stencils-developers). Both use the same builder. Once saved, the stencil becomes an option when creating a new form.
 
-Saving a form as a stencil from the form builder creates a new stencil you can edit later.
+To turn an existing form into a stencil, open the arrow beside **Save** in the form builder and choose **Save as a new stencil**. The stencil takes the form’s name and handle, with a number added to the handle if a stencil already uses it. Choose **Save as a new project stencil** instead to store it in project config, as described [below](#project-stencils-developers).
 
 ### Synced Fields
 
@@ -49,6 +49,8 @@ The choice between an instance-level stencil and a project stencil controls stor
 **New project stencil** stores the stencil under `formie.stencils` in project config, ready to commit and deploy with your Craft project. This option is available when admin changes are enabled; creating, editing and deleting project stencils also requires **Access stencils**. When admin changes are disabled, they are view-only. Choose this option for an application template your development team maintains in version control and deploys across environments.
 
 Project stencils display **Project** in the list’s **Scope** column; instance-level stencils leave it blank. Handles must be unique across both types.
+
+You can also start a project stencil from something you've already built. In the form builder, open the arrow beside **Save** and choose **Save as a new project stencil**. On an instance-level stencil, the same menu has **Save as a new project stencil**, which copies it to project config with a new handle and leaves the original in place. Delete the original if you no longer need it. Both options only show when admin changes are enabled.
 
 Project config sync leaves instance-level stencils unchanged, including those in the trash. Updates and removal in project config apply only to project stencils.
 

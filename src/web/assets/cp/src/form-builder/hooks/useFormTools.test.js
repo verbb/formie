@@ -149,3 +149,22 @@ describe('integration actions', () => {
         expect(await sendIntegrationTestPayload('webhook', {}, { formId: 42 })).toMatchObject({ ok: false, error: 'Failed to send test data.' });
     });
 });
+
+describe('save as stencil', () => {
+    it('sends the chosen stencil type only when one is given', async() => {
+        const calls = [];
+        Craft.sendActionRequest = async(method, action, options) => {
+            calls.push({ method, action, data: options.data });
+            return { data: { success: true } };
+        };
+        const { saveAsStencil } = await import('./useFormTools');
+        const values = { title: 'Contact', handle: 'contact', pages: [] };
+
+        expect(await saveAsStencil(values, { scope: 'project' })).toEqual({ ok: true, data: { success: true } });
+        expect(await saveAsStencil(values)).toEqual({ ok: true, data: { success: true } });
+        expect(calls).toEqual([
+            { method: 'POST', action: 'formie/forms/save-as-stencil', data: { ...values, scope: 'project' } },
+            { method: 'POST', action: 'formie/forms/save-as-stencil', data: values },
+        ]);
+    });
+});

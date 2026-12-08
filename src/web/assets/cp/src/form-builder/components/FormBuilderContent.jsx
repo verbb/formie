@@ -29,7 +29,7 @@ function FormBuilderContent({
 }) {
     const {
         setSaving, setSaveFeedbackState, setTitle, saveAction, setSaveAction, saveActionUrl, saveRequestData,
-        saveDuplicateRequestData, saveSuccessMessage,
+        saveDuplicateRequestData, saveProjectCopyRequestData, saveSuccessMessage,
     } = useFormBuilderApp();
     const allowedSubmitMethods = useAppStore((state) => state.allowedSubmitMethods);
     const setSelectedTemplateId = useAppStore((state) => {
@@ -197,7 +197,7 @@ function FormBuilderContent({
         setSaving(true);
         const currentSaveAction = useAppStore.getState().saveAction || saveAction;
         const shouldSaveAsNew = currentSaveAction === 'saveAsNew';
-        const shouldSaveAsStencil = currentSaveAction === 'saveAsStencil';
+        const shouldSaveAsStencil = currentSaveAction === 'saveAsStencil' || currentSaveAction === 'saveAsProjectStencil';
         const isDuplicateSave = currentSaveAction !== 'save' && !shouldSaveAsStencil;
 
         const {
@@ -211,13 +211,14 @@ function FormBuilderContent({
             && (currentSaveAction === 'save' || shouldSaveAsNew || shouldSaveAsStencil || entityType === 'stencil');
         const baseRequestData = isDuplicateSave ? {
             ...saveRequestData,
-            ...saveDuplicateRequestData,
+            ...(currentSaveAction === 'saveAsProjectCopy' ? saveProjectCopyRequestData : saveDuplicateRequestData),
         } : saveRequestData;
 
         let result;
 
         if (shouldSaveAsStencil) {
             result = await saveAsStencil(data, {
+                scope: currentSaveAction === 'saveAsProjectStencil' ? 'project' : null,
                 canonicalData: shouldSaveSiteTranslations ? canonicalData : null,
                 sourceSiteId: multiSite?.sourceSiteId ?? null,
                 siteId: activeSiteId,

@@ -130,6 +130,8 @@ class StencilsController extends Controller
         $request = $this->request;
         $duplicate = (bool)$request->getParam('duplicateStencil');
         $duplicateToSite = (bool)$request->getParam('duplicateToSite');
+        $duplicateToProject = !$duplicateToSite && (bool)$request->getParam('duplicateToProject');
+        $isCopy = $duplicate || $duplicateToSite || $duplicateToProject;
 
         $stencilId = $request->getParam('stencilId');
         $stencil = $stencilId ? Formie::$plugin->getStencils()->getStencilById((int)$stencilId) : null;
@@ -147,7 +149,7 @@ class StencilsController extends Controller
             $stencil->scope = StencilsService::resolveScopeForNew($request->getParam('scope', $stencil->scope));
         }
 
-        if ($duplicate || $duplicateToSite) {
+        if ($isCopy) {
             $stencil = clone $stencil;
             $stencil->id = null;
             $stencil->uid = null;
@@ -158,6 +160,11 @@ class StencilsController extends Controller
 
             if ($duplicateToSite) {
                 $stencil->scope = StencilsService::SCOPE_SITE;
+            }
+
+            // saveStencil() refuses this when admin changes are disabled, rather than saving an instance copy.
+            if ($duplicateToProject) {
+                $stencil->scope = StencilsService::SCOPE_PROJECT;
             }
         }
 
@@ -171,7 +178,7 @@ class StencilsController extends Controller
         }
 
         // Keep the saved policy baseline before replacing the editable stencil data.
-        $oldIntegrationPolicySettings = ($duplicate || $duplicateToSite) ? [] : ($stencil->data->settings->integrations ?? []);
+        $oldIntegrationPolicySettings = $isCopy ? [] : ($stencil->data->settings->integrations ?? []);
         $storedTranslations = $stencil->data->translations ?? [];
         $stencil->data = new StencilData([
             'translations' => $storedTranslations,
@@ -224,7 +231,7 @@ class StencilsController extends Controller
             $builderVariables = $this->_getStencilBuilderVariables($stencil);
 
             $builderVariables['success'] = true;
-            $builderVariables['redirect'] = ($duplicate || $duplicateToSite || !$request->getParam('stencilId')) ? $stencil->getCpEditUrl() : null;
+            $builderVariables['redirect'] = ($isCopy || !$request->getParam('stencilId')) ? $stencil->getCpEditUrl() : null;
 
             return $this->asJson($builderVariables);
         }
@@ -297,6 +304,9 @@ class StencilsController extends Controller
         $variables['saveDuplicateRequestData'] = $canEdit
             ? ['duplicateStencil' => true]
             : ['duplicateToSite' => true];
+        $variables['saveProjectCopyRequestData'] = $stencil->isSiteScope() && Craft::$app->getConfig()->getGeneral()->allowAdminChanges
+            ? ['duplicateStencil' => true, 'duplicateToProject' => true]
+            : null;
         $variables['saveSuccessMessage'] = Craft::t('formie', 'Stencil saved.');
         $variables['deleteAction'] = 'formie/stencils/delete';
         $variables['deleteRequestData'] = [

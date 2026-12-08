@@ -426,6 +426,7 @@ const saveAsStencil = async(formValues, options = {}) => {
     }
 
     const {
+        scope = null,
         canonicalData = null,
         sourceSiteId = null,
         siteId = null,
@@ -441,6 +442,7 @@ const saveAsStencil = async(formValues, options = {}) => {
             Craft.sendActionRequest('POST', 'formie/forms/save-as-stencil', {
                 data: {
                     ...data,
+                    ...(scope ? { scope } : {}),
                     ...(translations !== null ? { siteId, translations } : {}),
                 },
             }),

@@ -2510,6 +2510,7 @@ To review it please log into your control panel.
   'Save' => 'Save',
   'Save a copy' => 'Save a copy',
   'Save as a new form' => 'Save as a new form',
+  'Save as a new project stencil' => 'Save as a new project stencil',
   'Save as a new stencil' => 'Save as a new stencil',
   'Save Button Label' => 'Save Button Label',
   'Save Button Style' => 'Save Button Style',

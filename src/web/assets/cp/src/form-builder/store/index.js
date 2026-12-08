@@ -30,6 +30,7 @@ const createAppStore = (set, get) => {
         saveDuplicateAction: 'saveAsNew',
         saveDuplicateLabel: null,
         saveDuplicateRequestData: {},
+        saveProjectCopyRequestData: null,
         saveSuccessMessage: null,
         deleteAction: 'formie/forms/delete-form',
         deleteRequestData: null,

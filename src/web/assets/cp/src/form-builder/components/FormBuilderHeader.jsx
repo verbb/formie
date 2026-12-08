@@ -12,7 +12,7 @@ import { cn } from '@verbb/plugin-kit-react/utils';
 function FormBuilderHeader({ formRef }) {
     const {
         isSaving, saveFeedbackState, viewSubmissionsUrl, title, newItemTitle, setSaveAction, setSaving, formId, entityId, entityType,
-        allowAdminChanges, canEdit, readOnlyMessage, stencilScopeLabel, saveDuplicateAction, saveDuplicateLabel, saveDuplicateRequestData, saveRequestData,
+        allowAdminChanges, canEdit, readOnlyMessage, stencilScopeLabel, saveDuplicateAction, saveDuplicateLabel, saveDuplicateRequestData, saveProjectCopyRequestData, saveRequestData,
         deleteAction, deleteRequestData, deleteRedirectUrl, deleteConfirmMessage, deleteErrorMessage, activeTab, setIsFieldTypeSidebarOpen,
     } = useFormBuilderApp();
     const templateFieldLayoutInfo = useAppStore((state) => {
@@ -86,6 +86,15 @@ function FormBuilderHeader({ formRef }) {
         setSaveAction(saveDuplicateAction || 'saveAsNew');
         formRef.current?.handleSubmit?.();
     };
+
+    const submitWithAction = (action) => {
+        setSaveAction(action);
+        formRef.current?.handleSubmit?.();
+    };
+
+    // Project stencils live in project config, so only offer them where admin changes are allowed.
+    const showSaveAsProjectStencil = entityType !== 'stencil' && allowAdminChanges;
+    const showSaveProjectCopy = entityType === 'stencil' && Boolean(saveProjectCopyRequestData);
 
     const handlePreview = async (event) => {
         event?.currentTarget?.blur?.();
@@ -240,15 +249,19 @@ function FormBuilderHeader({ formRef }) {
                                 <DropdownItem value="save-as-new" onPkSelect={handleDuplicateSave}>
                                     {saveDuplicateLabel || Craft.t('formie', 'Save as a new form')}
                                 </DropdownItem>
+                                {showSaveProjectCopy ? (
+                                    <DropdownItem value="save-as-project-stencil" onPkSelect={() => { submitWithAction('saveAsProjectCopy'); }}>
+                                        {Craft.t('formie', 'Save as a new project stencil')}
+                                    </DropdownItem>
+                                ) : null}
                                 {entityType !== 'stencil' ? (
-                                    <DropdownItem
-                                        value="save-as-stencil"
-                                        onPkSelect={() => {
-                                            setSaveAction('saveAsStencil');
-                                            formRef.current?.handleSubmit?.();
-                                        }}
-                                    >
+                                    <DropdownItem value="save-as-stencil" onPkSelect={() => { submitWithAction('saveAsStencil'); }}>
                                         {Craft.t('formie', 'Save as a new stencil')}
+                                    </DropdownItem>
+                                ) : null}
+                                {showSaveAsProjectStencil ? (
+                                    <DropdownItem value="save-as-project-stencil" onPkSelect={() => { submitWithAction('saveAsProjectStencil'); }}>
+                                        {Craft.t('formie', 'Save as a new project stencil')}
                                     </DropdownItem>
                                 ) : null}
                                 <DropdownSeparator />

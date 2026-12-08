@@ -792,8 +792,9 @@ class FormsController extends Controller
         $stencilHandles = ArrayHelper::getColumn($stencils, 'handle');
         $handle = $this->request->getParam('handle');
 
+        // Instance stencils by default. A project stencil must be asked for, and saveStencil() refuses it when admin changes are disabled.
         $stencil = new Stencil([
-            'scope' => Stencils::SCOPE_SITE,
+            'scope' => $this->request->getParam('scope') === Stencils::SCOPE_PROJECT ? Stencils::SCOPE_PROJECT : Stencils::SCOPE_SITE,
         ]);
         $stencil->name = $this->request->getParam('title');
 

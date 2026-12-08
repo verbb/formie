@@ -71,11 +71,11 @@ The result is an independent form. Editing the stencil later does not change exi
 
 From the form builder on any live form:
 
-1. Open the form menu
-2. Choose **Save as stencil**
-3. Name the new stencil
+1. Open the arrow beside **Save**
+2. Choose **Save as a new stencil**, or **Save as a new project stencil** to store it in project config
+3. Rename the new stencil if you need to. It starts with the form’s name and handle.
 
-Use this when an existing form would make a useful starting point for future forms.
+Use this when an existing form would make a useful starting point for future forms. **Save as a new project stencil** only shows when admin changes are enabled.
 
 ## Step 6 — Project Stencils (Developers)
 

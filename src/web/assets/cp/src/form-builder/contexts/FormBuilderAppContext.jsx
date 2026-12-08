@@ -25,6 +25,7 @@ export const FormBuilderAppProvider = ({ children }) => {
     const saveDuplicateAction = useAppStore((state) => { return state.saveDuplicateAction; });
     const saveDuplicateLabel = useAppStore((state) => { return state.saveDuplicateLabel; });
     const saveDuplicateRequestData = useAppStore((state) => { return state.saveDuplicateRequestData; });
+    const saveProjectCopyRequestData = useAppStore((state) => { return state.saveProjectCopyRequestData; });
     const saveSuccessMessage = useAppStore((state) => { return state.saveSuccessMessage; });
     const deleteAction = useAppStore((state) => { return state.deleteAction; });
     const deleteRequestData = useAppStore((state) => { return state.deleteRequestData; });
@@ -70,6 +71,7 @@ export const FormBuilderAppProvider = ({ children }) => {
             saveDuplicateAction,
             saveDuplicateLabel,
             saveDuplicateRequestData,
+            saveProjectCopyRequestData,
             saveSuccessMessage,
             deleteAction,
             deleteRequestData,
@@ -115,6 +117,7 @@ export const FormBuilderAppProvider = ({ children }) => {
         saveDuplicateAction,
         saveDuplicateLabel,
         saveDuplicateRequestData,
+        saveProjectCopyRequestData,
         saveSuccessMessage,
         deleteAction,
         deleteRequestData,

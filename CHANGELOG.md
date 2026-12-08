@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Added **Save as a new project stencil** to the form builder’s save menu, so a form can be saved straight to a project stencil, as saving a form as a stencil did before Formie 4. Instance-level stencils have it too, to copy them to a project stencil. It shows when admin changes are enabled. ([#3192](https://github.com/verbb/formie/issues/3192))
 - Added `reference` to fields in GraphQL, so headless front ends can match a field’s `conditions` to the field they depend on. Conditions name that field with a `{field:…}` token holding its reference, which isn’t its `uid` or `handle`. See [Matching Conditions to Fields](https://verbb.io/craft-plugins/formie/docs/v4/graphql/graphql-form-reference#matching-conditions-to-fields).
 
 ### Fixed
