@@ -1254,7 +1254,7 @@ class Table extends Field
         // Keep each cell addressable by both the internal column ID and the
         // authored handle. Builder/editor paths prefer handles, while persisted
         // data and schema definitions still key by column ID.
-        $value = array_values($value);
+        $value = $fromRequest ? array_values($value) : $this->_restoreRowPositions($value);
 
         if ($this->staticRows) {
             $valueRows = count($value);
@@ -1304,6 +1304,33 @@ class Table extends Field
         }
 
         return $value;
+    }
+
+    /**
+     * Stored content leaves out empty rows but keeps the others' positions, which heading cells and default rows rely on.
+     * Put empty rows back in their place rather than moving later rows up.
+     */
+    private function _restoreRowPositions(array $value): array
+    {
+        $keys = array_keys($value);
+
+        foreach ($keys as $key) {
+            if (!is_int($key) || $key < 0) {
+                return array_values($value);
+            }
+        }
+
+        if (!$keys) {
+            return [];
+        }
+
+        $rows = array_fill(0, max($keys) + 1, []);
+
+        foreach ($value as $key => $row) {
+            $rows[$key] = $row;
+        }
+
+        return $rows;
     }
 
     private function _validateCellValue(string $type, mixed $value, string &$error = null, ?string $label = null): bool
