@@ -1612,6 +1612,11 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
                 'name' => 'minDate',
                 'type' => DateTimeType::getType(),
                 'resolve' => function($field) {
+                    // The date stays in settings when the option changes, so only a specific date is a limit
+                    if ($field->minDateOption !== 'date') {
+                        return null;
+                    }
+
                     if ($field->minDate instanceof DateTime) {
                         return $field->minDate->format('Y-m-d\TH:i:s');
                     }
@@ -1623,6 +1628,10 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
                 'name' => 'maxDate',
                 'type' => DateTimeType::getType(),
                 'resolve' => function($field) {
+                    if ($field->maxDateOption !== 'date') {
+                        return null;
+                    }
+
                     if ($field->maxDate instanceof DateTime) {
                         return $field->maxDate->format('Y-m-d\TH:i:s');
                     }
