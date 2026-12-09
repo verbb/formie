@@ -219,7 +219,7 @@ class Recaptcha extends Captcha
                 if (!$scoreRating) {
                     $reasonsString = $reasons ? (' Reasons: ' . implode(', ', $reasons) . '.') : '';
 
-                    $this->spamReason = 'Score ' . $score . ' is below threshold ' . $minScore . $reasonsString . '.';
+                    $this->spamReason = 'Score ' . $score . ' is below threshold ' . $minScore . '.' . $reasonsString;
                 }
 
                 return $scoreRating;
@@ -257,10 +257,18 @@ class Recaptcha extends Captcha
         if (!$success && !$this->spamReason) {
             $this->spamReason = Json::encode($result);
 
-            Formie::error(Craft::t('formie', '{token}:{spamReason}', [
+            $message = Craft::t('formie', '{token}:{spamReason}', [
                 'token' => $responseToken,
                 'spamReason' => $this->spamReason,
-            ]));
+            ]);
+
+            // A bad, missing or expired token comes from the visitor (often a bot) and is already caught as spam.
+            // Anything else, such as an invalid secret key, is a site configuration problem.
+            if ($this->_isVisitorTokenError($result)) {
+                Formie::warning($message);
+            } else {
+                Formie::error($message);
+            }
         }
 
         return $success;
@@ -546,5 +554,12 @@ class Recaptcha extends Captcha
         }
 
         return $options;
+    }
+
+    private function _isVisitorTokenError(mixed $result): bool
+    {
+        $errorCodes = is_array($result) ? (array)($result['error-codes'] ?? []) : [];
+
+        return $errorCodes && !array_diff($errorCodes, ['invalid-input-response', 'missing-input-response', 'timeout-or-duplicate']);
     }
 }

@@ -22,6 +22,8 @@
 - Fixed a Date/Time field’s `minDate` and `maxDate` in GraphQL still returning the previous date after **Min Date** or **Max Date** was changed from a specific date to **None** or **Today’s Date/Time**. They now return `null` unless the setting is a specific date. ([#3194](https://github.com/verbb/formie/issues/3194))
 - Fixed the message for a failed or cancelled payment with an off-site provider, such as Mollie, not showing on the form when the visitor was sent back to it. ([#3188](https://github.com/verbb/formie/issues/3188))
 - Fixed project integrations that use an API key, such as Mailchimp, having no **Connect** or **Refresh** button when `allowAdminChanges` is `false`. They showed as not connected on that environment, and refreshing their lists in the form builder failed with “Connect to the integration provider first.” The check there uses the integration’s saved settings. ([#3189](https://github.com/verbb/formie/issues/3189))
+- Fixed failed reCAPTCHA checks being logged as errors when the visitor’s token was invalid, missing or expired, such as one posted by a bot or vulnerability scanner. These are now logged as warnings, and problems with the secret key are still logged as errors. ([#3195](https://github.com/verbb/formie/issues/3195))
+- Fixed the spam reason for a reCAPTCHA Enterprise submission scored below the threshold running the score and its reasons together, with a doubled full stop at the end. ([#3195](https://github.com/verbb/formie/issues/3195))
 
 ## 4.4.0 - 2026-12-05
 
