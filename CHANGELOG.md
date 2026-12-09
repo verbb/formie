@@ -4,6 +4,9 @@
 
 ### Fixed
 - Fixed Number fields with decimal points showing empty when viewing a submission in the control panel in a language that uses a decimal comma, such as Dutch or German. Calculations fields that use them also showed a different total, and saving the submission cleared the value.
+- Fixed the token refresh for a form returning a 500 error with “Argument #1 ($form) must be of type verbb\formie\elements\Form, null given” when asked for a form that doesn’t exist, such as by a vulnerability scanner. It now returns a 404. ([#3195](https://github.com/verbb/formie/issues/3195))
+- Fixed failed reCAPTCHA checks being logged as errors when the visitor’s token was invalid, missing or expired, such as one posted by a bot or vulnerability scanner. These are now logged as warnings, and problems with the secret key are still logged as errors. ([#3195](https://github.com/verbb/formie/issues/3195))
+- Fixed reCAPTCHA Enterprise not including its reasons, such as `AUTOMATION`, in the spam reason for a submission scored below the threshold. ([#3195](https://github.com/verbb/formie/issues/3195))
 
 ## 3.3.2 - 2026-12-05
 
