@@ -69,6 +69,12 @@ class Signature extends Field implements PreviewableFieldInterface
         ];
     }
 
+    public function isSearchableField(): bool
+    {
+        // The value is a base64 image, which no search would match, so keep it out of the search index.
+        return false;
+    }
+
     public function getImageUrl(Submission $submission, mixed $value)
     {
         // If `devMode` is on, assume local development, and use base64 as image
