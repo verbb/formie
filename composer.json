@@ -68,7 +68,8 @@
             "pestphp/pest-plugin": true,
             "yiisoft/yii2-composer": true,
             "craftcms/plugin-installer": true
-        }
+        },
+        "sort-packages": true
     },
     "scripts": {
         "perf": "ddev test --task=profile",
