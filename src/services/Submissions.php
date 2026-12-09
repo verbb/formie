@@ -38,6 +38,7 @@ use craft\helpers\UrlHelper;
 
 use yii\base\Component;
 use yii\base\Event;
+use yii\db\Schema;
 
 use DateInterval;
 use DateTime;
@@ -211,7 +212,7 @@ class Submissions extends Component
                 continue;
             }
 
-            $keywords = " $keywords ";
+            $keywords = $this->_truncateSearchKeywords(" $keywords ");
             $columns = [
                 'elementId' => $submission->id,
                 'attribute' => 'field',
@@ -595,6 +596,41 @@ class Submissions extends Component
                 }
             }
         }
+    }
+
+    /**
+     * Cuts keywords to what Craft's search index column holds, the way Craft limits its own rows, so a large value such
+     * as a Signature's data URI can't fail the insert. Formie writes its field rows itself, before Craft's limit applies.
+     */
+    private function _truncateSearchKeywords(string $keywords): string
+    {
+        if (Craft::$app->getDb()->getIsPgsql()) {
+            $maxSize = Craft::$app->getSearch()->maxPostgresKeywordLength;
+        } else {
+            $maxSize = Db::getTextualColumnStorageCapacity(Schema::TYPE_TEXT);
+        }
+
+        if (!$maxSize) {
+            return $keywords;
+        }
+
+        // Leave the same headroom Craft does.
+        $maxSize = (int)ceil($maxSize * 0.95);
+
+        if (strlen($keywords) <= $maxSize) {
+            return $keywords;
+        }
+
+        $keywords = mb_strcut($keywords, 0, $maxSize);
+
+        // Drop a word left cut in half.
+        $position = strrpos($keywords, ' ');
+
+        if ($position) {
+            $keywords = substr($keywords, 0, $position + 1);
+        }
+
+        return $keywords;
     }
 
     private function _getEmailPreviewFieldHandles(Notification $notification): array
