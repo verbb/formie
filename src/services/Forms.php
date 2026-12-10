@@ -349,16 +349,20 @@ class Forms extends Component
             ]);
         }
 
-        $tabs = [
-            [
+        // Stencils are edited under their own permission, which always includes their fields.
+        $canEditFields = $isStencilBuilder || $permissions->canShowFormBuilderTab($user, $form, Permissions::PERM_SHOW_FORM_FIELDS);
+        $tabs = [];
+
+        if ($canEditFields) {
+            $tabs[] = [
                 'handle' => 'fields',
                 'label' => Craft::t('formie', 'Fields'),
                 'content' => $form->defineFieldsSchema(),
                 'props' => [
                     'padded' => false,
                 ],
-            ],
-        ];
+            ];
+        }
 
         if ($permissions->canViewSubmissions($user, $form)) {
             $tabs[] = [
@@ -476,8 +480,12 @@ class Forms extends Component
             ],
         ]);
 
+        // Open on the first tab the user can access. Results only shows for some forms, so it can't be first.
+        $openingTabs = array_filter($tabs, fn($tab) => empty($tab['if']));
+
         return [
-            'activeTab' => 'fields',
+            'activeTab' => reset($openingTabs)['handle'] ?? 'fields',
+            'canEditFields' => $canEditFields,
             'allowAdminChanges' => (bool)Craft::$app->getConfig()->getGeneral()->allowAdminChanges,
             'baseUrl' => $form->getCpEditUrl(),
             'tabLabels' => array_column($tabs, 'label', 'handle'),
@@ -915,6 +923,16 @@ class Forms extends Component
         $request = Craft::$app->getRequest();
         $bodyParams = $request->getBodyParams();
         $isNewForm = !$form->id;
+        $user = Craft::$app->getUser()->getIdentity();
+        $isStencilForm = $form->getBuilderEntityType() === Form::BUILDER_ENTITY_TYPE_STENCIL;
+
+        // Check against the saved form, before a posted group or setting can change which grant applies.
+        $canEditFields = $isNewForm || $isStencilForm || Formie::$plugin->getPermissions()->canShowFormBuilderTab($user, $form, Permissions::PERM_SHOW_FORM_FIELDS);
+
+        // A stencil replaces the form's fields, so applying one needs the fields tab too.
+        if (!$canEditFields && $request->getParam('applyStencilId')) {
+            throw new ForbiddenHttpException('User is not permitted to perform this action');
+        }
 
         if ($bodyParams) {
             $this->_normalizeBuilderFieldReferences($bodyParams);
@@ -936,8 +954,8 @@ class Forms extends Component
             $request->getParam('redirectEntry', $request->getParam('submitActionEntry')),
         );
 
-        // Populate the form builder layout (pages/rows/fields)
-        if ($pages = $request->getParam('pages')) {
+        // Populate the form builder layout (pages/rows/fields), keeping the saved one for users without the fields tab
+        if ($canEditFields && $pages = $request->getParam('pages')) {
             $serializer = new FormSerializer();
             $form->getFormLayout()->setPages($serializer->hydrateBuilder(Json::decodeIfJson($pages), $form));
             $form->layoutSaveContext = new LayoutSaveContext('builder');
@@ -949,8 +967,6 @@ class Forms extends Component
             $form->addError('pages', Craft::t('formie', 'Multi-page forms are disabled in Formie settings.'));
         }
 
-        $user = Craft::$app->getUser()->getIdentity();
-        $isStencilForm = $form->getBuilderEntityType() === Form::BUILDER_ENTITY_TYPE_STENCIL;
         $canManageIntegrations = $isStencilForm
             ? ($user && $user->can('formie-showFormIntegrations'))
             : Formie::$plugin->getPermissions()->canShowFormBuilderTab($user, $form, 'formie-showFormIntegrations');

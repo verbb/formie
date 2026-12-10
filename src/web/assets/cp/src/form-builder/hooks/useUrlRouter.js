@@ -62,7 +62,8 @@ const getRoutePath = ({ activeTab, activePageHandle, activeIntegrationHandle }) 
 // Standalone initialization function that can be called outside of React components
 export const initializeRouterState = () => {
     const {
-        setActiveTab, setActivePageHandle, setActiveIntegrationHandle, baseUrl,
+        setActiveTab, setActivePageHandle, setActiveIntegrationHandle, baseUrl, tabLabels,
+        activeTab: openingTab,
     } = useAppStore.getState();
 
     // Parse current URL and set initial state
@@ -98,9 +99,18 @@ export const initializeRouterState = () => {
         activeTab = match[1];
     }
 
-    // Default to the fields tab when landing on the root URL
+    // The server sends the tabs this user can open, and the one to start on. A saved or shared URL
+    // can name a tab they can't open, such as Fields for someone who only edits notifications.
+    const availableTabs = Object.keys(tabLabels || {});
+
+    if (activeTab && availableTabs.length && !availableTabs.includes(activeTab)) {
+        activeTab = null;
+        activePageHandle = null;
+        activeIntegrationHandle = null;
+    }
+
     if (!activeTab) {
-        activeTab = 'fields';
+        activeTab = openingTab || 'fields';
     }
 
     // Set the state directly in the store

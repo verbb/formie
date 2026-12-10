@@ -25,6 +25,7 @@ function FormBuilderTabs({
     const formValues = useFormValues();
     const getFieldTypeByType = useAppStore((state) => { return state.getFieldTypeByType; });
     const hasQuestionnaireFields = formHasQuestionnaireFields(formValues, getFieldTypeByType);
+    const tabLabels = useAppStore((state) => { return state.tabLabels; });
 
     // Only pane-level FormBuilderTabTrigger values. Nested ModalTabs emit pk-change after
     // their own select; kit pk-tabs ignores foreign selects, but fail-closed here too.
@@ -67,9 +68,10 @@ function FormBuilderTabs({
 
     useEffect(() => {
         if (activeTab === 'results' && !hasQuestionnaireFields) {
-            router.navigateToTab('fields');
+            // Fields comes first when the user can open it, but some users can only open later tabs.
+            router.navigateToTab(Object.keys(tabLabels || {}).find((tab) => { return tab !== 'results'; }) || 'fields');
         }
-    }, [activeTab, hasQuestionnaireFields, router]);
+    }, [activeTab, hasQuestionnaireFields, router, tabLabels]);
 
     return (
         <TabErrorsContext.Provider value={tabErrors}>

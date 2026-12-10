@@ -43,6 +43,7 @@ class Permissions extends Component
     public const PERM_EXPORT_FORMS = 'formie-exportForms';
     public const PERM_MANAGE_FORMS = 'formie-manageForms';
     public const PERM_VIEW_FORMS = 'formie-viewForms';
+    public const PERM_SHOW_FORM_FIELDS = 'formie-showFormFields';
 
     public const PERM_VIEW_SUBMISSIONS = 'formie-viewSubmissions';
     public const PERM_CREATE_SUBMISSIONS = 'formie-createSubmissions';
@@ -747,6 +748,7 @@ class Permissions extends Component
             : $this->groupScope($this->getFormGroupHandle($form));
 
         $permissions[] = $this->scopedPermission(self::PERM_MANAGE_FORMS, $scope);
+        $permissions[] = $this->scopedPermission(self::PERM_SHOW_FORM_FIELDS, $scope);
         $permissions = $this->_appendNestedManagePermissions($user, $permissions, $scope);
 
         if ($user->can(self::PERM_VIEW_SUBMISSIONS) || $user->can($this->scopedPermission(self::PERM_VIEW_SUBMISSIONS, $scope))) {
@@ -1017,6 +1019,7 @@ class Permissions extends Component
         $suffix = $scope ? ":{$scope}" : '';
 
         return [
+            self::PERM_SHOW_FORM_FIELDS . $suffix => ['label' => Craft::t('formie', 'Access form fields tab')],
             "formie-showFormAppearance{$suffix}" => ['label' => Craft::t('formie', 'Access form appearance tab')],
             "formie-showFormBehavior{$suffix}" => ['label' => Craft::t('formie', 'Access form behaviour tab')],
             "formie-showNotifications{$suffix}" => [

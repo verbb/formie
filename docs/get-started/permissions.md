@@ -20,7 +20,8 @@ Some permissions are generated from your content. Each form group adds its own f
 | Access form settings tab | Get the **Settings** tab on forms they create. |
 | Delete forms | Delete forms they can manage. |
 | View all forms | See every form in the Forms index, without opening the form builder. |
-| Manage all forms | Open every form in the form builder and save changes to its fields and pages, change its status and move it between groups. |
+| Manage all forms | Open every form in the form builder and save it, change its status and move it between groups. The tab permissions below decide which parts of the form they can change. |
+| Access form fields tab | Show the **Fields** tab, and change the form's fields and pages, including their translations on other sites and applying a stencil. |
 | Access form appearance tab | Show the **Appearance** tab in the form builder. |
 | Access form behaviour tab | Show the **Behaviour** tab in the form builder. |
 | Access form email notifications tab | Show the **Email Notifications** tab, and add, edit and remove the form's email notifications. |
@@ -35,7 +36,9 @@ Some permissions are generated from your content. Each form group adds its own f
 | Manage ungrouped forms | Manage forms that aren't in a form group, with the same form builder tab permissions. |
 | Manage “{form}” form | Manage one form that uses dedicated permissions, with the same form builder tab permissions. |
 
-The **Fields** tab is always available to anyone who can manage a form. The tab permissions nested under **Create forms** decide which tabs a person receives on the forms they create, described in [Permissions Given to Form Creators](#permissions-given-to-form-creators). The tab permissions nested under **Manage all forms** and each **Manage** permission work on the forms that permission covers.
+Without **Access form fields tab**, the form builder opens on the first tab the person can use, and saving keeps the form's fields and pages as they are. That lets someone such as a client keep a form's email notification recipients up to date without being able to change its fields. Give them **Manage all forms**, or the **Manage** permission for the forms' group, with **Access form email notifications tab** and without **Access form fields tab**.
+
+The **Fields** tab is always available on forms a person creates. The tab permissions nested under **Create forms** decide which tabs a person receives on the forms they create, described in [Permissions Given to Form Creators](#permissions-given-to-form-creators). The tab permissions nested under **Manage all forms** and each **Manage** permission work on the forms that permission covers.
 
 **Delete forms** only works together with permission to manage the form being deleted. On Craft Team, creating forms also needs **Manage all forms**.
 
@@ -132,7 +135,7 @@ The form group and per-form permissions sit beside the **View all** and **Manage
 On Craft Pro, someone who creates or duplicates a form they couldn't otherwise manage is given permission to manage it straight away, so they can keep working on it. Formie adds these to their own user permissions when the form is first saved.
 
 - **Manage “{group}” forms** for the new form's group, or **Manage ungrouped forms**. When the form uses dedicated permissions, it's **Manage “{form}” form** instead.
-- The form builder tab permissions they hold under **Create forms** or **Manage all forms**, for the same group or form.
+- **Access form fields tab** for the same group or form, and the other form builder tab permissions they hold under **Create forms** or **Manage all forms**.
 - If they can view submissions for all forms or for that group or form, permission to view, create, save and delete its submissions.
 
 Because these are group permissions, creating a form in a group gives its creator access to the other forms in that group too. If that's not what you want, give the person **Manage all forms** or a group's **Manage** permission directly, so they already manage the forms they create.

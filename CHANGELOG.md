@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Added the **Access form fields tab** permission, nested under **Manage all forms** and each group’s and form’s **Manage** permission, so someone can edit a form’s email notifications or other tabs without changing its fields. Without it, the form builder opens on the first tab they can use and saving keeps the form’s fields and pages. Everyone who can manage forms is given it when updating, so nobody loses access, but it now needs selecting alongside **Manage** permissions granted later. See [Permissions](https://verbb.io/craft-plugins/formie/docs/v4/get-started/permissions#forms). ([#3196](https://github.com/verbb/formie/issues/3196))
 - Added **Save as a new project stencil** to the form builder’s save menu, so a form can be saved straight to a project stencil, as saving a form as a stencil did before Formie 4. Instance-level stencils have it too, to copy them to a project stencil. It shows when admin changes are enabled. ([#3192](https://github.com/verbb/formie/issues/3192))
 - Added `reference` to fields in GraphQL, so headless front ends can match a field’s `conditions` to the field they depend on. Conditions name that field with a `{field:…}` token holding its reference, which isn’t its `uid` or `handle`. See [Matching Conditions to Fields](https://verbb.io/craft-plugins/formie/docs/v4/graphql/graphql-form-reference#matching-conditions-to-fields).
 

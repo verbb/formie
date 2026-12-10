@@ -21,7 +21,7 @@ beforeEach(function (): void {
     }
 });
 
-function translationAclFixture(bool $notifications = false, bool $allSites = true): array
+function translationAclFixture(bool $notifications = false, bool $allSites = true, bool $fields = true): array
 {
     $foreign = formie()->form(['title' => 'Foreign translation form'])->singleLineTextField('privateField')->create();
     $rows = [['fields' => [['type' => SingleLineText::class, 'handle' => 'nested', 'label' => 'Nested']]]];
@@ -43,6 +43,9 @@ function translationAclFixture(bool $notifications = false, bool $allSites = tru
     }
     if ($notifications) {
         $permissions[] = 'formie-showNotifications:' . $form->uid;
+    }
+    if ($fields) {
+        $permissions[] = Permissions::PERM_SHOW_FORM_FIELDS . ':' . $form->uid;
     }
     Craft::$app->set('userPermissions', new \craft\services\UserPermissions());
     expect(Craft::$app->getUserPermissions()->saveUserPermissions($user->id, $permissions))->toBeTrue();
@@ -146,6 +149,29 @@ it('allows authorized nested and shared definition translations and notification
     Formie::$plugin->getForms()->invalidateFormCaches();
     expect(Formie::$plugin->getForms()->getFormById($shared->id, $site)->getFieldByHandle('message')->label)->toBe('Translated ' . $sharedId);
 });
+
+it('preserves page and field translations for editors without the fields tab', function (): void {
+    $fixture = translationAclFixture(notifications: true, fields: false);
+    ['form' => $form, 'site' => $site] = $fixture;
+    $fieldId = $form->getFieldByHandle('message')->definitionId;
+    $overrides = Formie::$plugin->getFormSiteOverrides();
+    $pageId = $form->getPages()[0]->id;
+    $translations = [
+        'title' => 'Translated title',
+        'pages' => [$pageId => ['label' => 'Forged page']],
+        'fieldOverrides' => [$fieldId => ['label' => 'Forged label']],
+        'notifications' => ['notice' => ['subject' => 'Allowed subject']],
+    ];
+
+    $response = translationAclSave($fixture, ['translations' => $translations]);
+
+    $stored = $overrides->getOverrides($form->id, $site);
+    expect($response)->not->toHaveKey('errors')
+        ->and($stored['title'])->toBe('Translated title')
+        ->and($stored['notifications']['notice']['subject'])->toBe('Allowed subject')
+        ->and($stored)->not->toHaveKey('pages')
+        ->and(Formie::$plugin->getFieldSiteOverrides()->getOverride($fieldId, $site))->toBeEmpty();
+})->group('security');
 
 function translationAclSyncedSave(array $fixture, ?int $grantFormId, ?int $grantUserId, string $label): mixed
 {

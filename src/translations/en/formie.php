@@ -50,6 +50,7 @@ return [
   'Access form appearance tab' => 'Access form appearance tab',
   'Access form behaviour tab' => 'Access form behaviour tab',
   'Access form email notifications tab' => 'Access form email notifications tab',
+  'Access form fields tab' => 'Access form fields tab',
   'Access form integrations tab' => 'Access form integrations tab',
   'Access form settings tab' => 'Access form settings tab',
   'Access form usage tab' => 'Access form usage tab',
