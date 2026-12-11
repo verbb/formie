@@ -249,13 +249,15 @@ class FieldLayoutPage extends SavableComponent implements TranslatableProperties
         if (!$this->hasConditions()) {
             return false;
         }
+
         $settings = $this->getConditions();
+
         return ConditionsHelper::evaluate($settings, $submission)->hides($settings['showRule'] ?? $settings['effect'] ?? 'show');
     }
 
     public function hasConditions(): bool
     {
-        return ($this->getPageSettings()->enablePageConditions && $this->getConditions());
+        return ($this->getPageSettings()->enablePageConditions && $this->getConditions() && !$this->isFirstPage());
     }
 
     public function getConditions(): array
@@ -282,7 +284,7 @@ class FieldLayoutPage extends SavableComponent implements TranslatableProperties
 
     public function getConditionsJson(): ?string
     {
-        if (!$this->getPageSettings()->enablePageConditions) {
+        if (!$this->hasConditions()) {
             return null;
         }
 
@@ -376,6 +378,7 @@ class FieldLayoutPage extends SavableComponent implements TranslatableProperties
         foreach ($submission?->getSubmissionErrors()->forPage((int)$this->id) ?? [] as $item) {
             $errors[$item['valuePath']][] = $item['message'];
         }
+
         return $errors;
     }
 
@@ -392,5 +395,26 @@ class FieldLayoutPage extends SavableComponent implements TranslatableProperties
         $rules[] = [['rows'], 'validateRows'];
 
         return $rules;
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function isFirstPage(): bool
+    {
+        // The first page always shows, as there's no earlier page whose answers its conditions could use
+        $pages = $this->getForm()?->getPages() ?? $this->getLayout()?->getPages() ?? [];
+        $firstPage = $pages[0] ?? null;
+
+        if (!$firstPage) {
+            return false;
+        }
+
+        if ($firstPage === $this) {
+            return true;
+        }
+
+        return ($firstPage->uid && $firstPage->uid === $this->uid) || ($firstPage->id && $firstPage->id === $this->id);
     }
 }
