@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Added the Flodesk email marketing integration, which adds subscribers to a segment with your mapped standard and custom fields, and can use Flodesk’s double opt-in. See [Flodesk](https://verbb.io/craft-plugins/formie/docs/v4/integrations/email-marketing/flodesk). ([#2607](https://github.com/verbb/formie/issues/2607))
+
 ## 4.5.0 - 2026-12-11
 
 ### Added

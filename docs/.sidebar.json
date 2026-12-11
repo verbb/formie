@@ -250,6 +250,7 @@
                     "integrations/email-marketing/drip",
                     "integrations/email-marketing/ecomail",
                     "integrations/email-marketing/emailoctopus",
+                    "integrations/email-marketing/flodesk",
                     "integrations/email-marketing/getresponse",
                     "integrations/email-marketing/icontact",
                     "integrations/email-marketing/iterable",

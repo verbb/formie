@@ -108,6 +108,7 @@ use verbb\formie\integrations\emailmarketing\CustomerIo;
 use verbb\formie\integrations\emailmarketing\Drip;
 use verbb\formie\integrations\emailmarketing\Ecomail;
 use verbb\formie\integrations\emailmarketing\EmailOctopus;
+use verbb\formie\integrations\emailmarketing\Flodesk;
 use verbb\formie\integrations\emailmarketing\GetResponse;
 use verbb\formie\integrations\emailmarketing\IContact;
 use verbb\formie\integrations\emailmarketing\IterableIntegration;
@@ -281,6 +282,7 @@ class Integrations extends Component
             Drip::class,
             Ecomail::class,
             EmailOctopus::class,
+            Flodesk::class,
             GetResponse::class,
             IContact::class,
             IterableIntegration::class,

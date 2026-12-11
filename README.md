@@ -244,6 +244,7 @@ Connect forms to third-party services, or create your own integrations through t
 - Drip
 - Ecomail
 - EmailOctopus
+- Flodesk
 - GetResponse
 - iContact
 - Iterable
