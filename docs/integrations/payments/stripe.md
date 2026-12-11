@@ -52,6 +52,12 @@ The Stripe payment integration supports both once-off payments and subscription-
 
 Formie records subscription setup separately from money collected. Each paid or failed Stripe invoice is retained as its own payment, while trials, pauses, past-due periods and scheduled cancellation remain part of the subscription lifecycle. Cancelling from Formie defaults to the end of the current billing period; API callers can explicitly request immediate cancellation.
 
+### Payment Methods
+By default, the Payment field offers the payment methods turned on in your Stripe Dashboard. To offer only some of them on a form, such as cards only, edit the **Payment** field and select them under **Payment Methods** on its **Appearance** tab. Apple Pay and Google Pay are offered with cards. Formie asks Stripe for the same payment methods when it creates the payment or subscription, so the two always match.
+
+- Turn on **Hide Link** to hide Link, Stripe’s option to save payment details for faster checkout. To remove Link entirely, select payment methods without **Link**.
+- Turn on **Hide Apple Pay and Google Pay** to hide those buttons while still accepting cards.
+
 ### Subscription Payment Limits
 For subscription payments, you can optionally limit how many recurring payments Stripe collects before the subscription is cancelled automatically.
 

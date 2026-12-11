@@ -1201,7 +1201,7 @@ var rn = class {
 	paypal: () => import("./chunks/paypal-OQ1b6wJ3.js").then((e) => e.paypalModule),
 	payway: () => import("./chunks/payway-DAwpKCzY.js").then((e) => e.paywayModule),
 	square: () => import("./chunks/square-88aBHE19.js").then((e) => e.squareModule),
-	stripe: () => import("./chunks/stripe-vgpi630r.js").then((e) => e.stripeModule)
+	stripe: () => import("./chunks/stripe-C3eXMkPT.js").then((e) => e.stripeModule)
 }, un = {
 	...cn,
 	...on,

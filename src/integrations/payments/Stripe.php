@@ -163,6 +163,27 @@ class Stripe extends Payment
     private const THREE_DECIMAL_CURRENCIES = ['BHD', 'JOD', 'KWD', 'OMR', 'TND'];
     private const STRIPE_EVENT_PAYMENT_INTENT_PROCESSING = 'payment_intent.processing';
     private const STRIPE_PAYMENT_INTENT_STATUS_PROCESSING = 'processing';
+    // Payment method types a Payment field can be limited to. Apple Pay and Google Pay are part of cards.
+    private const PAYMENT_METHOD_TYPES = [
+        'card' => 'Cards',
+        'link' => 'Link',
+        'us_bank_account' => 'ACH Direct Debit',
+        'acss_debit' => 'Canadian Pre-authorized Debit',
+        'au_becs_debit' => 'BECS Direct Debit',
+        'bacs_debit' => 'Bacs Direct Debit',
+        'sepa_debit' => 'SEPA Direct Debit',
+        'affirm' => 'Affirm',
+        'afterpay_clearpay' => 'Afterpay / Clearpay',
+        'klarna' => 'Klarna',
+        'alipay' => 'Alipay',
+        'amazon_pay' => 'Amazon Pay',
+        'bancontact' => 'Bancontact',
+        'cashapp' => 'Cash App Pay',
+        'eps' => 'EPS',
+        'ideal' => 'iDEAL',
+        'p24' => 'Przelewy24',
+        'revolut_pay' => 'Revolut Pay',
+    ];
 
 
     // Properties
@@ -262,6 +283,9 @@ class Stripe extends Payment
                 'billingDetails' => $billingDetails,
                 'hidePostalCode' => $hidePostalCode,
                 'hideIcon' => $hideIcon,
+                'paymentMethodTypes' => $this->getPaymentMethodTypes(),
+                'hideLink' => (bool)$this->getFieldSetting('hideLink', false),
+                'hideWallets' => (bool)$this->getFieldSetting('hideWallets', false),
                 'paymentType' => $paymentType,
                 'amountType' => $this->getFieldSetting('amountType'),
                 'currencyType' => $this->getFieldSetting('currencyType'),
@@ -429,6 +453,11 @@ class Stripe extends Payment
                 'payment_settings' => ['save_default_payment_method' => 'on_subscription'],
                 'expand' => ['latest_invoice.payment_intent', 'pending_setup_intent'],
             ];
+
+            // The browser offers the same payment methods, which Stripe requires.
+            if ($paymentMethodTypes = $this->getPaymentMethodTypes()) {
+                $payload['payment_settings']['payment_method_types'] = $paymentMethodTypes;
+            }
 
             // Add in extra settings configured at the field level
             $this->_setPayloadDetails($payload, $submission, 'subscription');
@@ -676,6 +705,12 @@ class Stripe extends Payment
                 'automatic_payment_methods' => ['enabled' => true],
             ];
 
+            // The browser offers the same payment methods, which Stripe requires.
+            if ($paymentMethodTypes = $this->getPaymentMethodTypes()) {
+                unset($payload['automatic_payment_methods']);
+                $payload['payment_method_types'] = $paymentMethodTypes;
+            }
+
             // Resolve the customer for this payment operation.
             if ($customer = $this->_getCustomer($submission)) {
                 $payload['customer'] = $customer['id'];
@@ -917,6 +952,20 @@ class Stripe extends Payment
             'api_key' => App::parseEnv($this->secretKey),
             'stripe_version' => '2020-08-27',
         ]);
+    }
+
+    /**
+     * The payment method types the field is limited to, or none for the methods turned on in the Stripe Dashboard.
+     */
+    public function getPaymentMethodTypes(): array
+    {
+        $types = $this->getFieldSetting('paymentMethodTypes', []);
+
+        if (!is_array($types)) {
+            return [];
+        }
+
+        return array_values(array_intersect(array_keys(self::PAYMENT_METHOD_TYPES), $types));
     }
 
     public function getPaymentEnvironment(): string
@@ -1190,6 +1239,25 @@ class Stripe extends Payment
     public function defineFormBuilderAppearanceSchema(): array
     {
         return [
+            SchemaHelper::checkboxSelectField([
+                'label' => Craft::t('formie', 'Payment Methods'),
+                'instructions' => Craft::t('formie', 'Select the payment methods to offer. Leave all unselected to offer the payment methods turned on in your Stripe Dashboard. Apple Pay and Google Pay are offered with cards.'),
+                'name' => 'paymentMethodTypes',
+                'options' => array_map(fn($value, $label) => [
+                    'label' => $value === 'card' ? Craft::t('formie', 'Cards') : $label,
+                    'value' => $value,
+                ], array_keys(self::PAYMENT_METHOD_TYPES), self::PAYMENT_METHOD_TYPES),
+            ]),
+            SchemaHelper::lightswitchField([
+                'label' => Craft::t('formie', 'Hide Link'),
+                'instructions' => Craft::t('formie', 'Whether to hide Link, Stripe’s option to save payment details for faster checkout.'),
+                'name' => 'hideLink',
+            ]),
+            SchemaHelper::lightswitchField([
+                'label' => Craft::t('formie', 'Hide Apple Pay and Google Pay'),
+                'instructions' => Craft::t('formie', 'Whether to hide the Apple Pay and Google Pay buttons.'),
+                'name' => 'hideWallets',
+            ]),
             SchemaHelper::lightswitchField([
                 'label' => Craft::t('formie', 'Hide ZIP / Postal Code'),
                 'instructions' => Craft::t('formie', 'Whether to hide the zip/postal code field, shown alongside credit card number fields.'),

@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Added `paymentMethodTypes`, `hideLink` and `hideWallets` options to the `formie:stripe` module. The Payment Element is limited to the payment methods the server limits the PaymentIntent or subscription to, and Link and the Apple Pay and Google Pay buttons can be hidden. ([#2887](https://github.com/verbb/formie/issues/2887))
 - Added the `formie:mapbox` address provider module, which lists Mapbox Search Box suggestions under the Address field’s auto-complete input as an accessible combobox and fills the sub-fields from the picked address, with `formie:address:mapbox:before-init` and `formie:address:mapbox:populate` events. ([#1671](https://github.com/verbb/formie/issues/1671))
 
 ## 4.5.0 - 2026-12-11

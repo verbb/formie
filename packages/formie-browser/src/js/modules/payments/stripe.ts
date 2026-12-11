@@ -47,6 +47,9 @@ type StripeProviderOptions = {
     currencyType?: string;
     billingDetails?: Record<string, string> | null;
     initialPaymentInformation?: Record<string, unknown>;
+    paymentMethodTypes?: string[];
+    hideLink?: boolean;
+    hideWallets?: boolean;
 };
 
 const SCRIPT_ID = 'FORMIE_STRIPE_SCRIPT';
@@ -161,6 +164,9 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
         }
 
         const initial = (provider.initialPaymentInformation as Record<string, unknown>) || {};
+        const paymentMethodTypes = Array.isArray(provider.paymentMethodTypes)
+            ? provider.paymentMethodTypes.filter((type) => typeof type === 'string' && type !== '')
+            : [];
         const dynamicHandles = [initial.amount, initial.currency]
             .map((value) => String(value ?? '').trim())
             .filter((value, index) => {
@@ -202,8 +208,25 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
                     appearance: {},
                     amount: amountValue,
                     currency: currencyCode,
+                    // The server limits the payment to the same methods, which Stripe requires.
+                    ...(paymentMethodTypes.length > 0 ? { paymentMethodTypes } : {}),
                 },
             };
+        };
+
+        const getPaymentElementOptions = (): Record<string, unknown> => {
+            const wallets: Record<string, string> = {};
+
+            if (provider.hideWallets) {
+                wallets.applePay = 'never';
+                wallets.googlePay = 'never';
+            }
+
+            if (provider.hideLink) {
+                wallets.link = 'never';
+            }
+
+            return Object.keys(wallets).length > 0 ? { wallets } : {};
         };
 
         const destroyWidget = () => {
@@ -242,7 +265,7 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
 
                 renderPlaceholderLoading(loadingPlaceholder, themeSource);
                 const elements = api.elements(resolved.value);
-                const paymentElement = elements.create('payment', {});
+                const paymentElement = elements.create('payment', getPaymentElementOptions());
                 paymentElement.mount(placeholder);
 
                 paymentElement.on?.('loaderror', (event) => {

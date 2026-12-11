@@ -64,7 +64,7 @@ var g = n({
 	mount: async (e) => {
 		let { api: t, field: n, services: r, provider: i } = e, a = n.querySelector("[data-formie-stripe-elements]"), o = n.querySelector(l), s = n, c = r.form || r.root;
 		if (!a || !t) return null;
-		let u = i.initialPaymentInformation || {}, d = [u.amount, u.currency].map((e) => String(e ?? "").trim()).filter((e, t) => (t === 0 ? i.amountType : i.currencyType) === "dynamic" && e !== ""), g = () => {
+		let u = i.initialPaymentInformation || {}, d = Array.isArray(i.paymentMethodTypes) ? i.paymentMethodTypes.filter((e) => typeof e == "string" && e !== "") : [], g = [u.amount, u.currency].map((e) => String(e ?? "").trim()).filter((e, t) => (t === 0 ? i.amountType : i.currencyType) === "dynamic" && e !== ""), _ = () => {
 			let e = r.resolveAmount({
 				type: i.amountType,
 				value: u.amount
@@ -90,27 +90,31 @@ var g = n({
 					mode: i.paymentType === "subscription" ? "subscription" : "payment",
 					appearance: {},
 					amount: a,
-					currency: n
+					currency: n,
+					...d.length > 0 ? { paymentMethodTypes: d } : {}
 				}
 			};
-		}, _ = () => {
+		}, v = () => {
+			let e = {};
+			return i.hideWallets && (e.applePay = "never", e.googlePay = "never"), i.hideLink && (e.link = "never"), Object.keys(e).length > 0 ? { wallets: e } : {};
+		}, y = () => {
 			try {
 				s.__formieStripeWidget?.paymentElement?.destroy?.();
 			} catch {}
 			s.__formieStripeWidget = null, s.__formieStripeElements = void 0, a.innerHTML = "";
-		}, v = () => {
-			let e = g();
-			if (!e.ok) _(), h(o, c, "error" in e ? e.error : "Unable to resolve payment details.");
+		}, b = () => {
+			let e = _();
+			if (!e.ok) y(), h(o, c, "error" in e ? e.error : "Unable to resolve payment details.");
 			else try {
 				if (s.__formieStripeWidget && s.__formieStripeElements) {
 					s.__formieStripeElements.update(e.value), p(o, c), o?.setAttribute("hidden", "hidden");
 					return;
 				}
 				m(o, c);
-				let n = t.elements(e.value), r = n.create("payment", {});
+				let n = t.elements(e.value), r = n.create("payment", v());
 				r.mount(a), r.on?.("loaderror", (e) => {
 					let t = e?.error?.message || "Unable to load payment options.";
-					_(), h(o, c, t);
+					y(), h(o, c, t);
 				}), r.on?.("ready", () => {
 					p(o, c), o?.setAttribute("hidden", "hidden");
 				}), s.__formieStripeElements = n, s.__formieStripeInstance = t, s.__formieStripeWidget = {
@@ -118,12 +122,12 @@ var g = n({
 					paymentElement: r
 				}, r.on || (p(o, c), o?.setAttribute("hidden", "hidden"));
 			} catch (e) {
-				_(), h(o, c, e instanceof Error ? e.message : "Unable to initialize Stripe payment element.");
+				y(), h(o, c, e instanceof Error ? e.message : "Unable to initialize Stripe payment element.");
 			}
 		};
-		return s.__formieStripeEvaluateAndRender = v, s.__formieStripeDynamicUnbind?.(), d.length > 0 && (s.__formieStripeDynamicUnbind = r.watchFieldValueChanges(d, () => {
-			v();
-		}, 600)), v(), s.__formieStripeWidget || null;
+		return s.__formieStripeEvaluateAndRender = b, s.__formieStripeDynamicUnbind?.(), g.length > 0 && (s.__formieStripeDynamicUnbind = r.watchFieldValueChanges(g, () => {
+			b();
+		}, 600)), b(), s.__formieStripeWidget || null;
 	},
 	unmount: async (e) => {
 		let t = e.field;
