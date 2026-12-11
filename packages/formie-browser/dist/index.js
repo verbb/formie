@@ -1,17 +1,17 @@
 import { n as e } from "./chunks/request-profile-DhwkeCpS.js";
-import { g as t, i as n, n as r, t as i } from "./chunks/dist-qbOmGR5G.js";
+import { n as t, o as n, s as r, v as i } from "./chunks/dist-Uc1-BSOr.js";
 import { c as a, d as o, l as s, o as c, r as l, t as u, u as d } from "./chunks/event-names-BCI2FLD8.js";
-import { _ as f, a as p, b as m, c as h, d as g, f as _, g as v, h as y, i as b, l as ee, m as te, o as x, p as S, s as C, t as ne, u as w, v as re, x as T, y as ie } from "./chunks/api-C4VdYjX4.js";
+import { _ as f, a as p, b as m, c as h, d as g, f as _, g as v, h as y, i as b, l as ee, m as te, o as x, p as S, s as C, t as ne, u as w, v as re, x as T, y as ie } from "./chunks/api-DxQLZTar.js";
 import { a as E, i as D, n as O, r as ae, t as k } from "./chunks/debug-rhzqP1j2.js";
 import { i as A, r as oe, t as j } from "./chunks/theme-classes-DAQuEqdP.js";
 import { n as M } from "./chunks/skip-CEW89ExY.js";
 import { i as se, t as ce } from "./chunks/csrf-DxHg_ZYt.js";
-import { n as le, t as ue } from "./chunks/http-DbnsIZCC.js";
+import { n as le, t as ue } from "./chunks/http-CKxwX0vC.js";
 import { i as de } from "./chunks/async-2GdXNFCE.js";
 import { a as fe, i as pe, n as me, r as he, t as ge } from "./chunks/i18n-BY1ds1BL.js";
 import { n as _e, t as ve } from "./chunks/api-BPtH5RBA.js";
 import { n as ye, r as be, t as xe } from "./chunks/field-references.keys-58ZSTrCW.js";
-import { i as Se, n as Ce, r as we, t as Te } from "./chunks/field-references.resolver-C9fww6Zm.js";
+import { i as Se, n as Ce, r as we, t as Te } from "./chunks/field-references.resolver-BZCdWMaX.js";
 import { t as Ee } from "./chunks/api-CmuOZ0i3.js";
 //#region src/js/compatibility/event-map.ts
 var De = [
@@ -690,37 +690,37 @@ async function Rt(e, t, n) {
 	}
 	return z.log("requestSetPage complete.", a), a;
 }
-function zt(e, t) {
-	let n = new URL(e, window.location.origin), r = new FormData();
+function zt(e, n) {
+	let r = new URL(e, window.location.origin), i = new FormData();
 	[
 		"handle",
 		"renderId",
 		"draftContextToken",
 		"draftContext"
 	].forEach((e) => {
-		let n = t.querySelector(`input[name="${e}"]`)?.value?.trim();
-		n && r.append(e, n);
-	}), ce(r, t), z.log("clearSubmissionOnUnload start.", { requestUrl: n.toString() });
+		let t = n.querySelector(`input[name="${e}"]`)?.value?.trim();
+		t && i.append(e, t);
+	}), ce(i, n), z.log("clearSubmissionOnUnload start.", { requestUrl: r.toString() });
 	try {
-		if (t.dataset.formieRequestProfile !== "cross-origin-public" && typeof navigator.sendBeacon == "function" && navigator.sendBeacon(n.toString(), r)) return;
+		if (n.dataset.formieRequestProfile !== "cross-origin-public" && typeof navigator.sendBeacon == "function" && navigator.sendBeacon(r.toString(), i)) return;
 	} catch {}
-	i(n.toString(), {
+	t(r.toString(), {
 		method: "POST",
-		body: r,
+		body: i,
 		keepalive: !0,
 		headers: { Accept: "application/json" }
-	}, { profile: t.dataset.formieRequestProfile });
+	}, { profile: n.dataset.formieRequestProfile });
 }
-async function Bt(e, t) {
-	let n = (e.getAttribute("method") || "POST").toUpperCase(), r = e.getAttribute("action") || window.location.href, a = e.dataset.formieErrorMessage?.trim() || "Submission failed.";
+async function Bt(e, n) {
+	let r = (e.getAttribute("method") || "POST").toUpperCase(), i = e.getAttribute("action") || window.location.href, a = e.dataset.formieErrorMessage?.trim() || "Submission failed.";
 	z.log("submitForm start.", {
-		method: n,
-		action: r,
-		submitAction: t.get("submitAction")
+		method: r,
+		action: i,
+		submitAction: n.get("submitAction")
 	});
-	let o = await i(r, {
-		method: n,
-		body: t,
+	let o = await t(i, {
+		method: r,
+		body: n,
 		headers: { Accept: "application/json" }
 	}, { profile: e.dataset.formieRequestProfile }), s = o.headers.get("content-type") || "";
 	if (!s.includes("application/json")) return o.ok ? (z.log("submitForm non-JSON success response.", {
@@ -1149,7 +1149,7 @@ var rn = class {
 	}
 }, an = new H(), on = {
 	"address-finder": () => import("./chunks/address-finder-ChSNCcm_.js").then((e) => e.addressFinderModule),
-	"google-address": () => import("./chunks/google-address-ioG_UCEh.js").then((e) => e.googleAddressModule),
+	"google-address": () => import("./chunks/google-address-DF_rBAYe.js").then((e) => e.googleAddressModule),
 	loqate: () => import("./chunks/loqate-BdJ6dlN4.js").then((e) => e.loqateModule),
 	"place-kit": () => import("./chunks/place-kit-BUOGAm6N.js").then((e) => e.placeKitModule)
 }, sn = {
@@ -1165,42 +1165,42 @@ var rn = class {
 	snaptcha: () => import("./chunks/snaptcha-P3EoSQud.js").then((e) => e.snaptchaModule),
 	turnstile: () => import("./chunks/turnstile-DQF_MuTJ.js").then((e) => e.turnstileModule)
 }, cn = {
-	calculations: () => import("./chunks/calculations-BViA7y6y.js").then((e) => e.calculationsModule),
+	calculations: () => import("./chunks/calculations-BY78uAHy.js").then((e) => e.calculationsModule),
 	"checkbox-radio": () => import("./chunks/checkbox-radio-CjN5R4ag.js").then((e) => e.checkboxRadioModule),
 	combobox: () => import("./chunks/combobox-BbVhQgqc.js").then((e) => e.comboboxModule),
-	conditions: () => import("./chunks/conditions-BSkzPqVY.js").then((e) => e.conditionsModule),
+	conditions: () => import("./chunks/conditions-CLNqsbfu.js").then((e) => e.conditionsModule),
 	"custom-google-maps": () => import("./chunks/custom-google-maps-C40-YCBv.js").then((e) => e.customGoogleMapsModule),
 	"custom-link": () => import("./chunks/custom-link-DKvWIulB.js").then((e) => e.customLinkModule),
 	"custom-maps": () => import("./chunks/custom-maps-Zu-jYSvi.js").then((e) => e.customMapsModule),
 	"date-picker": () => import("./chunks/date-picker-BwDikhcw.js").then((e) => e.datePickerModule),
-	"file-upload": () => import("./chunks/file-upload-CY1vEqNT.js").then((e) => e.fileUploadModule),
-	"upload-manager": () => import("./chunks/upload-manager-D47qHW0m.js").then((e) => e.uploadManagerModule),
+	"file-upload": () => import("./chunks/file-upload-2X04JVsj.js").then((e) => e.fileUploadModule),
+	"upload-manager": () => import("./chunks/upload-manager-BgRElrcY.js").then((e) => e.uploadManagerModule),
 	hidden: () => import("./chunks/hidden-BAXPyKuF.js").then((e) => e.hiddenModule),
-	"phone-country": () => import("./chunks/phone-country-BVAZNBAr.js").then((e) => e.phoneCountryModule),
-	"password-validation": () => import("./chunks/password-validation-B3V6Oduq.js").then((e) => e.passwordValidationModule),
-	"address-country": () => import("./chunks/address-country-DV9De3nt.js").then((e) => e.addressCountryModule),
-	"address-state": () => import("./chunks/address-state-64GxuZaL.js").then((e) => e.addressStateModule),
+	"phone-country": () => import("./chunks/phone-country-CCGgfFuc.js").then((e) => e.phoneCountryModule),
+	"password-validation": () => import("./chunks/password-validation-BG09yju3.js").then((e) => e.passwordValidationModule),
+	"address-country": () => import("./chunks/address-country-vox4xPVP.js").then((e) => e.addressCountryModule),
+	"address-state": () => import("./chunks/address-state-BB_5Ejyh.js").then((e) => e.addressStateModule),
 	repeater: () => import("./chunks/repeater-CTB3FkTL.js").then((e) => e.repeaterModule),
 	"rich-text": () => import("./chunks/rich-text-DpLZkVj_.js").then((e) => e.richTextModule),
 	signature: () => import("./chunks/signature-DbAgNbAk.js").then((e) => e.signatureModule),
-	summary: () => import("./chunks/summary-5AeIBgXe.js").then((e) => e.summaryModule),
+	summary: () => import("./chunks/summary-CHyfgcwE.js").then((e) => e.summaryModule),
 	"survey-likert": () => import("./chunks/survey-likert-Cs6ZyCzO.js").then((e) => e.surveyLikertModule),
 	"survey-rank": () => import("./chunks/survey-rank-Du6kuO4T.js").then((e) => e.surveyRankModule),
 	"survey-rating": () => import("./chunks/survey-rating-DgZuY18y.js").then((e) => e.surveyRatingModule),
 	table: () => import("./chunks/table-Byo-2UU-.js").then((e) => e.tableModule),
-	"text-limit": () => import("./chunks/text-limit-DD4GoDd0.js").then((e) => e.textLimitModule)
+	"text-limit": () => import("./chunks/text-limit-DVUd5IzB.js").then((e) => e.textLimitModule)
 }, ln = {
-	bpoint: () => import("./chunks/bpoint-nGpbd0il.js").then((e) => e.bpointModule),
-	eway: () => import("./chunks/eway-CpjmV1dP.js").then((e) => e.ewayModule),
-	"go-cardless": () => import("./chunks/go-cardless-BgE8aXQ2.js").then((e) => e.goCardlessModule),
-	mollie: () => import("./chunks/mollie-C4lmzTvL.js").then((e) => e.mollieModule),
-	moneris: () => import("./chunks/moneris-B5vZS8Jj.js").then((e) => e.monerisModule),
-	opayo: () => import("./chunks/opayo-BtShX3ez.js").then((e) => e.opayoModule),
-	paddle: () => import("./chunks/paddle-CAnjv7Nm.js").then((e) => e.paddleModule),
-	paypal: () => import("./chunks/paypal-OQ1b6wJ3.js").then((e) => e.paypalModule),
-	payway: () => import("./chunks/payway-DAwpKCzY.js").then((e) => e.paywayModule),
-	square: () => import("./chunks/square-88aBHE19.js").then((e) => e.squareModule),
-	stripe: () => import("./chunks/stripe-vgpi630r.js").then((e) => e.stripeModule)
+	bpoint: () => import("./chunks/bpoint-CVlDtp4y.js").then((e) => e.bpointModule),
+	eway: () => import("./chunks/eway-BUF-nfwV.js").then((e) => e.ewayModule),
+	"go-cardless": () => import("./chunks/go-cardless-C76cWVbo.js").then((e) => e.goCardlessModule),
+	mollie: () => import("./chunks/mollie-DdQYnLau.js").then((e) => e.mollieModule),
+	moneris: () => import("./chunks/moneris-DoKFROKL.js").then((e) => e.monerisModule),
+	opayo: () => import("./chunks/opayo-0SAZ5fP2.js").then((e) => e.opayoModule),
+	paddle: () => import("./chunks/paddle-DCNm2KWK.js").then((e) => e.paddleModule),
+	paypal: () => import("./chunks/paypal-DUCouNcI.js").then((e) => e.paypalModule),
+	payway: () => import("./chunks/payway-Djh2H2i9.js").then((e) => e.paywayModule),
+	square: () => import("./chunks/square-BNPanYLM.js").then((e) => e.squareModule),
+	stripe: () => import("./chunks/stripe-DnyHwDen.js").then((e) => e.stripeModule)
 }, un = {
 	...cn,
 	...on,
@@ -1272,28 +1272,28 @@ function gn(e, t, n) {
 		return [...t.matches(r) ? [t] : [], ...t.querySelectorAll(r)];
 	}))].filter((e) => !e.closest("[hidden], [data-formie-hidden=\"true\"], [data-formie-conditionally-hidden], [data-formie-page-hidden]"));
 }
-async function _n(e, n) {
-	t(e);
-	let r = e.surface;
-	if (n.matchContext.surface !== r || n.setupContext.surface !== r) throw Error(`Browser module manifest surface ${r} cannot mount as ${n.matchContext.surface}.`);
-	let { root: i, form: a } = n.setupContext, o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = /* @__PURE__ */ new Map(), l = [], u = !1, d = Promise.resolve(), f = !1, p = async (e, t) => {
+async function _n(e, t) {
+	r(e);
+	let n = e.surface;
+	if (t.matchContext.surface !== n || t.setupContext.surface !== n) throw Error(`Browser module manifest surface ${n} cannot mount as ${t.matchContext.surface}.`);
+	let { root: i, form: a } = t.setupContext, o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = /* @__PURE__ */ new Map(), l = [], u = !1, d = Promise.resolve(), f = !1, p = async (e, r) => {
 		let i = {
 			key: e.key,
 			moduleId: e.moduleId,
 			required: e.required,
-			surface: r,
+			surface: n,
 			code: "MODULE_UNAVAILABLE",
 			message: "A form feature could not start. Reload the page or contact the site administrator."
 		};
-		s.set(e.key, i), c.set(e.key, fn(t)), console.error("[formie] Browser module failure", i, t), await n.setupContext.emit("formie:browser:module:error", i);
+		s.set(e.key, i), c.set(e.key, fn(r)), console.error("[formie] Browser module failure", i, r), await t.setupContext.emit("formie:browser:module:error", i);
 	}, m = async (e) => {
 		try {
 			await e.destroy();
-		} catch (t) {
-			console.error("[formie] Browser module disposal failed", t), await n.setupContext.emit("formie:browser:module:error", {
+		} catch (r) {
+			console.error("[formie] Browser module disposal failed", r), await t.setupContext.emit("formie:browser:module:error", {
 				key: e.key,
 				moduleId: e.moduleId,
-				surface: r,
+				surface: n,
 				code: "MODULE_DISPOSE_FAILED",
 				message: "A form feature could not clean up. Reload the page before continuing."
 			});
@@ -1303,19 +1303,19 @@ async function _n(e, n) {
 		let e = a.querySelector("[data-formie-module-error]");
 		if (!e) {
 			let t = document.createElement("p");
-			t.textContent = r === "cp-edit" ? "Reload the page. If the problem continues, copy the technical details below." : "Reload the page or contact the site administrator.";
-			let n = document.createElement("pre");
-			if (n.dataset.formieModuleErrorDetails = "true", n.tabIndex = 0, r === "cp-edit") e = document.createElement("pk-alert"), e.className = "formie-module-error", e.setAttribute("variant", "error"), e.setAttribute("announce", "assertive"), e.setAttribute("heading", "A required form feature could not start."), e.setAttribute("details-label", "Details"), e.setAttribute("copy-label", "Copy details"), e.setAttribute("copied-label", "Details copied."), e.setAttribute("copyable", ""), n.slot = "details", e.append(t, n);
+			t.textContent = n === "cp-edit" ? "Reload the page. If the problem continues, copy the technical details below." : "Reload the page or contact the site administrator.";
+			let r = document.createElement("pre");
+			if (r.dataset.formieModuleErrorDetails = "true", r.tabIndex = 0, n === "cp-edit") e = document.createElement("pk-alert"), e.className = "formie-module-error", e.setAttribute("variant", "error"), e.setAttribute("announce", "assertive"), e.setAttribute("heading", "A required form feature could not start."), e.setAttribute("details-label", "Details"), e.setAttribute("copy-label", "Copy details"), e.setAttribute("copied-label", "Details copied."), e.setAttribute("copyable", ""), r.slot = "details", e.append(t, r);
 			else {
 				e = document.createElement("div"), e.className = "formie-module-error formie-module-error--fallback";
-				let r = document.createElement("div");
-				r.className = "formie-module-error__notice", r.setAttribute("role", "alert");
+				let n = document.createElement("div");
+				n.className = "formie-module-error__notice", n.setAttribute("role", "alert");
 				let i = document.createElement("span");
 				i.className = "formie-module-error__indicator", i.setAttribute("aria-hidden", "true"), i.textContent = "!";
 				let a = document.createElement("div");
 				a.className = "formie-module-error__content";
 				let o = document.createElement("strong");
-				o.className = "formie-module-error__title", o.textContent = "A required form feature could not start.", a.append(o, t), r.append(i, a);
+				o.className = "formie-module-error__title", o.textContent = "A required form feature could not start.", a.append(o, t), n.append(i, a);
 				let s = document.createElement("details");
 				s.className = "formie-module-error__details";
 				let c = document.createElement("summary");
@@ -1327,132 +1327,132 @@ async function _n(e, n) {
 				let d = document.createElement("span");
 				d.className = "formie-module-error__copy-status", d.setAttribute("role", "status"), d.setAttribute("aria-live", "polite"), u.addEventListener("click", async () => {
 					try {
-						await mn(n.textContent || ""), d.textContent = "Details copied.";
+						await mn(r.textContent || ""), d.textContent = "Details copied.";
 					} catch {
 						d.textContent = "Copy failed. Select the details above and copy them manually.";
 						let e = document.createRange();
-						e.selectNodeContents(n), window.getSelection()?.removeAllRanges(), window.getSelection()?.addRange(e);
+						e.selectNodeContents(r), window.getSelection()?.removeAllRanges(), window.getSelection()?.addRange(e);
 					}
-				}), l.append(u, d), s.append(c, n, l), e.append(r, s);
+				}), l.append(u, d), s.append(c, r, l), e.append(n, s);
 			}
 			e.dataset.formieModuleError = "true", i !== a && a.contains(i) ? i.before(e) : a.prepend(e);
 		}
-		let t = e.querySelector("[data-formie-module-error-details]"), n = pn(r, s.values(), c);
-		t && t.textContent !== n && (t.textContent = n);
+		let t = e.querySelector("[data-formie-module-error-details]"), r = pn(n, s.values(), c);
+		t && t.textContent !== r && (t.textContent = r);
 	}, _ = (e) => {
 		h() && (e.preventDefault(), e.stopImmediatePropagation(), g());
 	}, v = async () => {
-		let t = new Set(e.entries.map((e) => e.key));
-		for (let e of s.keys()) t.has(e) || (s.delete(e), c.delete(e));
+		let r = new Set(e.entries.map((e) => e.key));
+		for (let e of s.keys()) r.has(e) || (s.delete(e), c.delete(e));
 		let d = [];
-		for (let [e, n] of o) t.has(e) || (d.push(...Array.from(n.values(), ({ instance: e }) => e)), o.delete(e), s.delete(e), c.delete(e));
+		for (let [e, t] of o) r.has(e) || (d.push(...Array.from(t.values(), ({ instance: e }) => e)), o.delete(e), s.delete(e), c.delete(e));
 		for (let e of d.reverse()) await m(e), l.splice(l.indexOf(e), 1);
-		for (let t of e.entries) {
+		for (let r of e.entries) {
 			if (u) continue;
-			let e = s.get(t.key);
-			e && s.set(t.key, {
+			let e = s.get(r.key);
+			e && s.set(r.key, {
 				...e,
-				required: t.required
+				required: r.required
 			});
 			let d;
 			try {
-				d = gn(t, i, a);
+				d = gn(r, i, a);
 			} catch (e) {
-				s.has(t.key) || await p(t, e);
+				s.has(r.key) || await p(r, e);
 				continue;
 			}
-			let f = o.get(t.key) ?? /* @__PURE__ */ new Map();
-			o.set(t.key, f);
+			let f = o.get(r.key) ?? /* @__PURE__ */ new Map();
+			o.set(r.key, f);
 			for (let [e, t] of Array.from(f.entries()).reverse()) d.includes(e) || (await m(t.instance), f.delete(e), l.splice(l.indexOf(t.instance), 1));
 			let h;
 			try {
-				h = await hn(t.moduleId, n.registry);
+				h = await hn(r.moduleId, t.registry);
 			} catch (e) {
-				s.has(t.key) || await p(t, e);
+				s.has(r.key) || await p(r, e);
 				continue;
 			}
 			let g = !1, _ = !1;
 			for (let e of d) {
 				if (u) return;
 				let a = JSON.stringify([
-					t.moduleId,
-					t.config,
-					t.required
+					r.moduleId,
+					r.config,
+					r.required
 				]), o = f.get(e);
 				if (o?.config === a) continue;
 				let c = {
-					...n.setupContext,
+					...t.setupContext,
 					target: e,
-					entryKey: t.key,
-					surface: r,
-					scope: t.targets[0]?.type ?? "form",
-					options: t.config
+					entryKey: r.key,
+					surface: n,
+					scope: r.targets[0]?.type ?? "form",
+					options: r.config
 				};
 				try {
 					if (o) {
-						if (o.instance.update && o.moduleId === t.moduleId && o.required === t.required) {
+						if (o.instance.update && o.moduleId === r.moduleId && o.required === r.required) {
 							await o.instance.update(c), o.config = a;
 							continue;
 						}
 						await m(o.instance), f.delete(e), l.splice(l.indexOf(o.instance), 1);
 					}
-					if (h.surfaces && !h.surfaces.includes(r)) throw Error(`Module ${t.moduleId} does not support ${r}.`);
-					if (h.kind !== t.kind) throw Error(`Module ${t.moduleId} is registered as ${h.kind}, not ${t.kind}.`);
+					if (h.surfaces && !h.surfaces.includes(n)) throw Error(`Module ${r.moduleId} does not support ${n}.`);
+					if (h.kind !== r.kind) throw Error(`Module ${r.moduleId} is registered as ${h.kind}, not ${r.kind}.`);
 					if (!h.match({
-						...n.matchContext,
+						...t.matchContext,
 						target: e,
 						scope: c.scope,
-						manifestItem: t
+						manifestItem: r
 					})) {
 						if (h.kind === "field" || h.kind === "core") {
 							_ = !0;
 							continue;
 						}
-						throw Error(`Module ${t.moduleId} does not support the rendered target.`);
+						throw Error(`Module ${r.moduleId} does not support the rendered target.`);
 					}
 					let s = await h.setup(c);
-					if (!s) throw Error(`Module ${t.moduleId} did not initialize.`);
+					if (!s) throw Error(`Module ${r.moduleId} did not initialize.`);
 					if (u || !i.contains(e) && e !== i) {
 						await m(s);
 						continue;
 					}
-					s.key = t.key, s.moduleId = t.moduleId, s.kind = t.kind, s.target = e;
+					s.key = r.key, s.moduleId = r.moduleId, s.kind = r.kind, s.target = e;
 					let d = s.assertReady;
 					s.assertReady = () => {
 						try {
 							d?.();
 						} catch (e) {
-							if (p(t, e), t.required) throw Error("A required form feature could not start.");
+							if (p(r, e), r.required) throw Error("A required form feature could not start.");
 						}
 					};
 					let g = s.beforeSubmit, v = s.afterSubmit;
 					s.beforeSubmit = async (e) => {
 						try {
 							await g?.(e);
-						} catch (n) {
-							await p(t, n), t.required && e.abort("A required form feature could not complete. Reload the page or contact the site administrator.");
+						} catch (t) {
+							await p(r, t), r.required && e.abort("A required form feature could not complete. Reload the page or contact the site administrator.");
 						}
-					}, s.afterSubmit = async (e, n) => {
+					}, s.afterSubmit = async (e, t) => {
 						try {
-							await v?.(e, n);
+							await v?.(e, t);
 						} catch (e) {
-							await p(t, e);
+							await p(r, e);
 						}
 					}, f.set(e, {
 						instance: s,
 						config: a,
-						moduleId: t.moduleId,
-						required: t.required
-					}), l.push(s), _ = !0, await n.setupContext.emit("formie:browser:module:mount", {
-						key: t.key,
-						moduleId: t.moduleId,
+						moduleId: r.moduleId,
+						required: r.required
+					}), l.push(s), _ = !0, await t.setupContext.emit("formie:browser:module:mount", {
+						key: r.key,
+						moduleId: r.moduleId,
 						target: e
 					});
 				} catch (e) {
-					g = !0, s.has(t.key) || await p(t, e);
+					g = !0, s.has(r.key) || await p(r, e);
 				}
 			}
-			!g && (_ || d.length === 0) && (s.delete(t.key), c.delete(t.key));
+			!g && (_ || d.length === 0) && (s.delete(r.key), c.delete(r.key));
 		}
 		h() ? g() : a?.querySelector("[data-formie-module-error]")?.remove();
 	}, y = new MutationObserver(() => {
@@ -1488,9 +1488,9 @@ async function _n(e, n) {
 			for (let e of Array.from(o.values()).reverse()) for (let { instance: t } of Array.from(e.values()).reverse()) await m(t);
 			o.clear(), l.splice(0), s.clear(), c.clear(), a?.querySelector("[data-formie-module-error]")?.remove();
 		},
-		updateManifest: async (n) => {
-			if (t(n), n.surface !== r) throw Error("A mounted browser module runtime cannot change surfaces.");
-			e = n, d = d.then(v), await d;
+		updateManifest: async (t) => {
+			if (r(t), t.surface !== n) throw Error("A mounted browser module runtime cannot change surfaces.");
+			e = t, d = d.then(v), await d;
 		}
 	};
 }
@@ -1653,7 +1653,7 @@ var In = {
 }, Ln = {
 	rule: ({ input: e, getRule: t }) => {
 		let n = t("email");
-		return !n || r(e.value, {
+		return !n || i(e.value, {
 			...typeof n == "object" ? n : {},
 			type: "email"
 		}) === null;
@@ -1688,7 +1688,7 @@ var Bn = {
 				let t = e.form?.querySelectorAll(`[name="${e.name}"]:not([type="hidden"]):not([disabled])`) || [];
 				return t.length ? Array.from(t).some((e) => e instanceof HTMLInputElement && e.checked) : e instanceof HTMLInputElement ? e.checked : !0;
 			}
-			return r(e.value, { type: "required" }) === null;
+			return i(e.value, { type: "required" }) === null;
 		},
 		message: ({ input: e, label: t, t: n }) => e.getAttribute("data-formie-required-message") ?? e.getAttribute("data-required-message") ?? n("{label} cannot be blank.", { label: t })
 	},
@@ -1696,7 +1696,7 @@ var Bn = {
 	url: {
 		rule: ({ input: e, getRule: t }) => {
 			let n = t("url");
-			return !n || r(e.value, {
+			return !n || i(e.value, {
 				...typeof n == "object" ? n : {},
 				type: "url"
 			}) === null;
@@ -1706,23 +1706,23 @@ var Bn = {
 	number: {
 		rule: ({ input: e, getRule: t }) => {
 			let n = t("number");
-			return !n || r(e.value, {
+			return !n || i(e.value, {
 				...typeof n == "object" ? n : {},
 				type: "number"
 			}) === null;
 		},
-		message: ({ input: e, label: t, getRule: n, t: i }) => {
+		message: ({ input: e, label: t, getRule: n, t: r }) => {
 			let a = n("number");
-			return r(e.value, {
+			return i(e.value, {
 				...typeof a == "object" ? a : {},
 				type: "number"
-			}, { label: t }) ?? i("{label} is not a valid number.", { label: t });
+			}, { label: t }) ?? r("{label} is not a valid number.", { label: t });
 		}
 	},
 	match: {
 		rule: (e) => {
 			let t = zn(e);
-			return !t || r(e.input.value, { type: "match" }, { comparison: t.value }) === null;
+			return !t || i(e.input.value, { type: "match" }, { comparison: t.value }) === null;
 		},
 		message: (e) => {
 			let t = zn(e)?.closest("[data-formie-field-handle]"), n = Rn(t);
@@ -2381,7 +2381,7 @@ async function Fr(e, t, n) {
 	o && n && (Ar(n, o), jr(n, o), m(e, "formie:refresh-tokens:after", o));
 }
 function Ir() {
-	let n = /* @__PURE__ */ new Map(), r = new H(), i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), o = [
+	let t = /* @__PURE__ */ new Map(), n = new H(), i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), o = [
 		"prepare",
 		"normalize",
 		"validate",
@@ -2390,19 +2390,19 @@ function Ir() {
 		"send",
 		"result"
 	], s = async (e) => {
-		let t = a.get(e);
-		if (t) {
-			await t;
+		let n = a.get(e);
+		if (n) {
+			await n;
 			return;
 		}
 		let r = (async () => {
 			q.log("Unmount requested.", { target: $(e) });
-			let t = i.get(e);
-			t && (t(), i.delete(e));
-			let r = n.get(e);
+			let n = i.get(e);
+			n && (n(), i.delete(e));
+			let r = t.get(e);
 			r ? (m(e, "formie:unmount:before", { id: r.instance.id }), r.unbinds.forEach((e) => {
 				e();
-			}), r.unbinds = [], r.validator?.destroy(), r.validator = null, await r.modules.destroy(), r.bus.clear(), n.delete(e), m(e, "formie:unmount:after", { id: r.instance.id }), r.unbindEventContext(), q.log("Unmount complete.", {
+			}), r.unbinds = [], r.validator?.destroy(), r.validator = null, await r.modules.destroy(), r.bus.clear(), t.delete(e), m(e, "formie:unmount:after", { id: r.instance.id }), r.unbindEventContext(), q.log("Unmount complete.", {
 				id: r.instance.id,
 				target: $(e)
 			})) : q.log("Unmount skipped (no mounted state).", { target: $(e) });
@@ -2418,12 +2418,12 @@ function Ir() {
 		});
 		let l = i.get(a);
 		l && (l(), i.delete(a));
-		let u = n.get(a);
+		let u = t.get(a);
 		if (u) return q.log("Mount skipped (already mounted).", {
 			id: u.instance.id,
 			target: $(a)
 		}), u.instance;
-		let d = new rn(), f = [], p = a?.id || `formie-${n.size + 1}`, h = Y(a), _ = {
+		let d = new rn(), f = [], p = a?.id || `formie-${t.size + 1}`, h = Y(a), _ = {
 			...h,
 			...c,
 			mode: ar(c.mode ?? h.mode),
@@ -2434,7 +2434,7 @@ function Ir() {
 		b && e(b, _), _.staticCache = c.staticCache ?? ir(b ? b.dataset : a.dataset);
 		let x;
 		try {
-			x = Dr(a, b), y?.modules && t(y.modules), x?.modules && t(x.modules);
+			x = Dr(a, b), y?.modules && r(y.modules), x?.modules && r(x.modules);
 		} catch (e) {
 			if (b) {
 				b.addEventListener("submit", (e) => {
@@ -2453,7 +2453,7 @@ function Ir() {
 			surface: "server-rendered",
 			entries: []
 		};
-		t(w), q.log("Resolved mount payload.", {
+		r(w), q.log("Resolved mount payload.", {
 			target: $(a),
 			hasRenderPayload: !!y,
 			hasEmbeddedPayload: !!x,
@@ -2480,7 +2480,7 @@ function Ir() {
 		}
 		b && (te(b), (y || _.endpoint || a.dataset.formieEndpoint) && pr(a, b, _), _.mode === "server-rendered" && Xe(b) && (Ye(b), F(b)), v(b)), Object.keys(T).length && m(a, "formie:theme:applied", { hasClasses: !0 }), b?.querySelector("craft-csrf-input") && await de("craft-csrf-input", b);
 		let D = await _n(w, {
-			registry: r,
+			registry: n,
 			matchContext: {
 				root: a,
 				form: b,
@@ -2632,7 +2632,7 @@ function Ir() {
 		}), M = d.on("formie:submit:final:after", async (e) => {
 			m(a, "formie:submit:final:after", e);
 		});
-		return f.push(k, A, j, M), n.set(a, {
+		return f.push(k, A, j, M), t.set(a, {
 			options: _,
 			bus: d,
 			form: b,
@@ -2650,13 +2650,13 @@ function Ir() {
 			target: $(a),
 			mode: _.mode
 		}), O;
-	}, l = (e, t) => {
-		if (!t.autoVisible || Or(e) || typeof IntersectionObserver > "u") return c(e, t);
-		if (n.has(e)) return Promise.resolve(n.get(e)?.instance || null);
+	}, l = (e, n) => {
+		if (!n.autoVisible || Or(e) || typeof IntersectionObserver > "u") return c(e, n);
+		if (t.has(e)) return Promise.resolve(t.get(e)?.instance || null);
 		if (i.has(e)) return q.log("Mount deferred (already waiting visibility).", { target: $(e) }), Promise.resolve(null);
-		let r = new IntersectionObserver((n) => {
-			n.some((t) => t.target === e && t.isIntersecting) && (r.disconnect(), i.delete(e), q.log("Visibility reached, proceeding mount.", { target: $(e) }), c(e, {
-				...t,
+		let r = new IntersectionObserver((t) => {
+			t.some((t) => t.target === e && t.isIntersecting) && (r.disconnect(), i.delete(e), q.log("Visibility reached, proceeding mount.", { target: $(e) }), c(e, {
+				...n,
 				autoVisible: !1
 			}));
 		}, { threshold: .01 });
@@ -2667,49 +2667,49 @@ function Ir() {
 	return {
 		mount: c,
 		unmount: s,
-		update: async (e, t) => {
-			let r = n.get(e);
+		update: async (e, n) => {
+			let r = t.get(e);
 			if (!r) return c(e, {
 				...Y(e),
-				...t,
-				mode: t.mode || "server-rendered"
+				...n,
+				mode: n.mode || "server-rendered"
 			});
 			r.options = {
 				...r.options,
-				...t
+				...n
 			};
-			let i = t.payload?.theme || r.options.payload?.theme || Dr(e, r.form)?.theme, a = oe(e, i, r.form);
+			let i = n.payload?.theme || r.options.payload?.theme || Dr(e, r.form)?.theme, a = oe(e, i, r.form);
 			return r.validator && (r.validator.config.fieldContainerErrorClass = a.fieldLayoutError || [], r.validator.config.inputErrorClass = a.fieldControlError || [], r.validator.config.messagesClass = a.fieldErrors || [], r.validator.config.messageClass = a.fieldError || []), Object.keys(a).length && m(e, "formie:theme:applied", {
 				hasClasses: !0,
 				reason: "update"
 			}), r.instance;
 		},
-		getInstance: (e) => n.get(e)?.instance || null,
+		getInstance: (e) => t.get(e)?.instance || null,
 		refreshForCache: async (e) => {
 			cr("refreshForCache", "Global `Formie.refreshForCache()` has been deprecated. Use built-in static-cache token refresh handling instead.");
-			let t = null;
-			if (t = typeof e == "string" ? document.getElementById(e) || document.querySelector(`[data-formie-form-id="${e}"]`) : e, !t) {
+			let n = null;
+			if (n = typeof e == "string" ? document.getElementById(e) || document.querySelector(`[data-formie-form-id="${e}"]`) : e, !n) {
 				q.warn("refreshForCache target not found.", { targetOrId: e });
 				return;
 			}
-			let r = n.get(t), i = sr(t), a = r?.options || Y(t);
+			let r = t.get(n), i = sr(n), a = r?.options || Y(n);
 			if (!i) {
-				q.warn("refreshForCache found no form element for target.", { target: $(t) });
+				q.warn("refreshForCache found no form element for target.", { target: $(n) });
 				return;
 			}
-			let o = a.formHandle || t.dataset.formieHandle || i.dataset.formieHandle, s = dr(a, t), c = i.querySelector("input[name=\"renderId\"]")?.value || void 0;
+			let o = a.formHandle || n.dataset.formieHandle || i.dataset.formieHandle, s = dr(a, n), c = i.querySelector("input[name=\"renderId\"]")?.value || void 0;
 			if (!o) {
-				q.warn("refreshForCache found no form handle for target.", { target: $(t) });
+				q.warn("refreshForCache found no form handle for target.", { target: $(n) });
 				return;
 			}
 			let l = await Lt(s, o, c, a, i.querySelector("input[name=\"requestToken\"]")?.value, i.querySelector("input[name=\"siteId\"]")?.value || a.siteId);
-			l && (Ar(i, l), m(t, "formie:refresh-tokens:after", l));
+			l && (Ar(i, l), m(n, "formie:refresh-tokens:after", l));
 		},
-		registerModule: (e, t) => r.register(e, t),
+		registerModule: (e, t) => n.register(e, t),
 		unregisterModule: (e) => {
-			r.unregister(e);
+			n.unregister(e);
 		},
-		getRegisteredModules: () => r.getAll(),
+		getRegisteredModules: () => n.getAll(),
 		scan: async (e) => {
 			let t = e || document, n = Array.from(t.querySelectorAll(K));
 			q.log("Scan started.", {
@@ -2727,8 +2727,8 @@ function Ir() {
 		},
 		observe: (e) => {
 			if (typeof MutationObserver > "u") return () => {};
-			let t = e || document;
-			q.log("Observer started.", { scope: t === document ? "document" : t });
+			let n = e || document;
+			q.log("Observer started.", { scope: n === document ? "document" : n });
 			let r = new MutationObserver((e) => {
 				e.forEach((e) => {
 					e.addedNodes.forEach((e) => {
@@ -2736,24 +2736,24 @@ function Ir() {
 							q.log("Observer detected new nested root.", { target: $(e) }), l(e, Y(e));
 						}));
 					}), e.removedNodes.forEach((e) => {
-						e instanceof Element && (n.has(e) && (q.log("Observer detected removed root.", { target: $(e) }), s(e)), e.querySelectorAll(K).forEach((e) => {
-							n.has(e) && (q.log("Observer detected removed nested root.", { target: $(e) }), s(e));
+						e instanceof Element && (t.has(e) && (q.log("Observer detected removed root.", { target: $(e) }), s(e)), e.querySelectorAll(K).forEach((e) => {
+							t.has(e) && (q.log("Observer detected removed nested root.", { target: $(e) }), s(e));
 						}));
 					});
 				});
 			});
-			return r.observe(t, {
+			return r.observe(n, {
 				childList: !0,
 				subtree: !0
 			}), () => {
-				r.disconnect(), q.log("Observer stopped."), i.forEach((e, n) => {
-					kr(n, t) && (e(), i.delete(n));
+				r.disconnect(), q.log("Observer stopped."), i.forEach((e, t) => {
+					kr(t, n) && (e(), i.delete(t));
 				});
 				let e = [];
-				t instanceof Element && t.matches(K) && e.push(t), t.querySelectorAll(K).forEach((t) => {
+				n instanceof Element && n.matches(K) && e.push(n), n.querySelectorAll(K).forEach((t) => {
 					e.push(t);
 				}), e.forEach((e) => {
-					n.has(e) && s(e);
+					t.has(e) && s(e);
 				});
 			};
 		}

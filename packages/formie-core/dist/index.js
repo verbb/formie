@@ -4005,14 +4005,30 @@ function xt(e) {
 //#region src/request-profile.ts
 var St = /* @__PURE__ */ new Map();
 async function Ct(e, t, n = {}) {
-	let r = n.profile ?? "same-origin-browser", i = wt(e, n, t.headers), a = await fetch(e, {
+	let r = n.profile ?? "same-origin-browser", i = Et(e, n, t.headers), a = await fetch(e, {
 		...t,
 		headers: i,
 		credentials: r === "cross-origin-public" ? "omit" : "same-origin"
 	}), o = new URL(e, typeof location > "u" ? "http://localhost" : location.href).origin, s = a.headers.get("X-Formie-Session");
 	return r === "cross-origin-public" && s && St.set(o, s), a;
 }
-function wt(e, t = {}, n) {
+var wt = () => {};
+async function Tt(e = {}) {
+	let t = Symbol.for("verbb.formie.uploadSession"), n = globalThis, r = n[t] ??= {
+		started: !1,
+		tail: Promise.resolve()
+	};
+	if ((e.profile ?? "same-origin-browser") !== "same-origin-browser" || r.started) return wt;
+	let i = wt, a = r.tail;
+	if (r.tail = new Promise((e) => {
+		i = e;
+	}), await a, r.started) return i(), wt;
+	let o = !1;
+	return (e) => {
+		o || (o = !0, r.started ||= e, i());
+	};
+}
+function Et(e, t = {}, n) {
 	let r = t.profile ?? "same-origin-browser";
 	if (!["same-origin-browser", "cross-origin-public"].includes(r)) throw Error("Client-rendered forms require a public browser profile. Use administrative API mutations for trusted administration.");
 	let i = new Headers(n);
@@ -4026,11 +4042,11 @@ function wt(e, t = {}, n) {
 }
 //#endregion
 //#region src/address-state.ts
-var Tt = /* @__PURE__ */ new Map(), Et = /* @__PURE__ */ new Map();
-function Dt(e) {
+var Dt = /* @__PURE__ */ new Map(), Ot = /* @__PURE__ */ new Map();
+function kt(e) {
 	return e.type === "address-state" && e.input.inputMode === "dropdownWhenAvailable" && typeof e.input.subdivisionsUrl == "string";
 }
-function Ot(e, t) {
+function At(e, t) {
 	return [
 		e.input.subdivisionsUrl,
 		t,
@@ -4038,13 +4054,13 @@ function Ot(e, t) {
 		e.input.optionValue
 	].join("|");
 }
-function kt(e, t) {
-	return Tt.get(Ot(e, t));
+function jt(e, t) {
+	return Dt.get(At(e, t));
 }
-function At(e, t, n = {}) {
-	let r = Ot(e, t);
-	if (Tt.has(r)) return Promise.resolve(Tt.get(r) ?? null);
-	let i = Et.get(r);
+function Mt(e, t, n = {}) {
+	let r = At(e, t);
+	if (Dt.has(r)) return Promise.resolve(Dt.get(r) ?? null);
+	let i = Ot.get(r);
 	if (!i) {
 		let a = new URL(String(e.input.subdivisionsUrl), typeof location > "u" ? "http://localhost" : location.href);
 		a.searchParams.set("country", t), a.searchParams.set("optionLabel", e.input.optionLabel === "short" ? "short" : "name"), a.searchParams.set("optionValue", e.input.optionValue === "short" ? "short" : "name"), i = Ct(a.toString(), { headers: { Accept: "application/json" } }, n).then(async (e) => {
@@ -4055,11 +4071,11 @@ function At(e, t, n = {}) {
 				used: t.administrativeAreaUsed !== !1,
 				options: n.filter((e) => !!e && typeof e.value == "string")
 			};
-		}).catch(() => null).then((e) => (Tt.set(r, e), Et.delete(r), e)), Et.set(r, i);
+		}).catch(() => null).then((e) => (Dt.set(r, e), Ot.delete(r), e)), Ot.set(r, i);
 	}
 	return i;
 }
-function jt(e, t) {
+function Nt(e, t) {
 	let n = e.trim().toLowerCase();
 	return n ? t.find((e) => [
 		e.value,
@@ -4068,9 +4084,9 @@ function jt(e, t) {
 		e.label
 	].some((e) => (e ?? "").toLowerCase() === n))?.value ?? null : null;
 }
-function Mt(e, t, n) {
+function Pt(e, t, n) {
 	let r = typeof n == "string" ? n : "";
-	if (!Dt(e)) return {
+	if (!kt(e)) return {
 		field: e,
 		hidden: !1,
 		value: r,
@@ -4094,7 +4110,7 @@ function Mt(e, t, n) {
 		value: r,
 		loading: !1
 	};
-	let o = kt(e, a);
+	let o = jt(e, a);
 	if (o === void 0) return {
 		field: e,
 		hidden: !1,
@@ -4117,7 +4133,7 @@ function Mt(e, t, n) {
 		value: r,
 		loading: !1
 	};
-	let l = jt(r, c) ?? "", u = typeof e.input.placeholder == "string" && e.input.placeholder ? e.input.placeholder : "";
+	let l = Nt(r, c) ?? "", u = typeof e.input.placeholder == "string" && e.input.placeholder ? e.input.placeholder : "";
 	return {
 		field: {
 			...e,
@@ -4143,7 +4159,7 @@ function Mt(e, t, n) {
 }
 //#endregion
 //#region src/text.ts
-var Nt = (() => {
+var Ft = (() => {
 	if (typeof Intl > "u") return null;
 	let e = Intl.Segmenter;
 	if (!e) return null;
@@ -4152,48 +4168,48 @@ var Nt = (() => {
 	} catch {
 		return null;
 	}
-})(), Pt = /[^\s\u0085]+/gu, Ft = (() => {
+})(), It = /[^\s\u0085]+/gu, Lt = (() => {
 	try {
 		return /* @__PURE__ */ RegExp("(?:\\p{Regional_Indicator}{2}|\\p{Extended_Pictographic}[\\p{Emoji_Modifier}\\p{M}\\u{E0020}-\\u{E007F}]*(?:\\u{200D}\\p{Extended_Pictographic}[\\p{Emoji_Modifier}\\p{M}\\u{E0020}-\\u{E007F}]*)*|[\\s\\S])\\p{M}*", "gu");
 	} catch {
 		return null;
 	}
 })();
-function It(e) {
+function Rt(e) {
 	return typeof DOMParser < "u" ? new DOMParser().parseFromString(e, "text/html").body.textContent || "" : e.replace(/<[^>]*>/g, "");
 }
-function Lt(e) {
-	return It(e);
-}
-function Rt(e) {
-	return Lt(e).replace(/[\s\u0085]+/g, " ").trim();
-}
 function zt(e) {
-	return Nt ? Array.from(Nt.segment(e)).length : Ft ? e.match(Ft)?.length || 0 : Array.from(e).length;
+	return Rt(e);
 }
 function Bt(e) {
-	return e.match(Pt)?.length || 0;
+	return zt(e).replace(/[\s\u0085]+/g, " ").trim();
 }
 function Vt(e) {
-	let t = Lt(e), n = Rt(e);
+	return Ft ? Array.from(Ft.segment(e)).length : Lt ? e.match(Lt)?.length || 0 : Array.from(e).length;
+}
+function Ht(e) {
+	return e.match(It)?.length || 0;
+}
+function Ut(e) {
+	let t = zt(e), n = Bt(e);
 	return {
-		graphemeCount: zt(t),
-		wordCount: Bt(n)
+		graphemeCount: Vt(t),
+		wordCount: Ht(n)
 	};
 }
 //#endregion
 //#region src/validation.ts
-var Ht = /* @__PURE__ */ new Map();
-function Ut(e, t) {
-	return Ht.set(e, t), () => {
-		Ht.get(e) === t && Ht.delete(e);
+var Wt = /* @__PURE__ */ new Map();
+function Gt(e, t) {
+	return Wt.set(e, t), () => {
+		Wt.get(e) === t && Wt.delete(e);
 	};
 }
-function Wt(e) {
+function Kt(e) {
 	return e == null || e === !1 || typeof e == "string" && e.trim() === "" || Array.isArray(e) && e.length === 0;
 }
-function Gt(e, t, n = {}) {
-	let r = n.empty ?? Wt(e), i = n.label ?? "This field", a = (e, n) => t.messages?.[e] ?? t.message ?? n;
+function qt(e, t, n = {}) {
+	let r = n.empty ?? Kt(e), i = n.label ?? "This field", a = (e, n) => t.messages?.[e] ?? t.message ?? n;
 	if (t.type === "required") return r ? a("required", `${i} cannot be blank.`) : null;
 	if (r) return null;
 	if (t.type === "email") return typeof e == "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? null : a("email", `${i} is not a valid email address.`);
@@ -4220,19 +4236,19 @@ function Gt(e, t, n = {}) {
 		return typeof t.min == "number" && [...n].length < t.min ? a("minCharacters", `${i} must be no less than ${t.min} characters.`) : t.uppercase === !0 && !/[A-Z]/.test(n) ? a("passwordUppercase", `${i} must contain at least one uppercase letter.`) : t.lowercase === !0 && !/[a-z]/.test(n) ? a("passwordLowercase", `${i} must contain at least one lowercase letter.`) : t.specialCharacter === !0 && !/[^a-zA-Z0-9]/.test(n) ? a("passwordSpecialCharacter", `${i} must contain at least one special character.`) : null;
 	}
 	if (t.type === "textLimit") {
-		let n = Vt(String(e)), r = (e) => e === "words" ? n.wordCount : n.graphemeCount, o = (e) => e === "words" ? "Words" : "Characters";
+		let n = Ut(String(e)), r = (e) => e === "words" ? n.wordCount : n.graphemeCount, o = (e) => e === "words" ? "Words" : "Characters";
 		return typeof t.min == "number" && t.min > 0 && r(t.minType) < t.min ? a(`min${o(t.minType)}`, `${i} must be no less than ${t.min} ${o(t.minType).toLowerCase()}.`) : typeof t.max == "number" && t.max > 0 && r(t.maxType) > t.max ? a(`max${o(t.maxType)}`, `${i} must be no greater than ${t.max} ${o(t.maxType).toLowerCase()}.`) : null;
 	}
 	if (t.type === "minmaxOptions" && Array.isArray(e)) {
 		if (t.min != null && e.length < t.min) return a("minOptions", `Please select at least ${t.min} options.`);
 		if (t.max != null && e.length > t.max) return a("maxOptions", `Please select no more than ${t.max} options.`);
 	}
-	return Ht.get(t.type)?.(e, t, n) ?? null;
+	return Wt.get(t.type)?.(e, t, n) ?? null;
 }
 //#endregion
 //#region src/browser-modules.ts
-var Kt = 2;
-function qt(e) {
+var Jt = 2;
+function Yt(e) {
 	let t = e;
 	if (!t || t.contractVersion !== 2 || ![
 		"server-rendered",
@@ -4257,49 +4273,49 @@ function qt(e) {
 }
 //#endregion
 //#region src/contract.ts
-var Jt = 1;
-function Yt(e) {
+var Xt = 1;
+function Zt(e) {
 	let t = e;
 	if (!t || t.contractVersion !== 1) throw Error("Unsupported client-rendered contractVersion. Update Formie and the client-rendered packages together.");
 	if (!t.definition || !Array.isArray(t.definition.pages) || !t.session) throw Error("Invalid client-rendered bootstrap: definition, pages and session are required.");
-	qt(t.definition.modules);
+	Yt(t.definition.modules);
 }
 //#endregion
 //#region src/date-parts-validation.ts
 function Q(e) {
 	return e == null ? "" : String(e).trim();
 }
-function Xt(e) {
+function Qt(e) {
 	return L(e).filter((e) => e.meta?.hidden !== !0).map((e) => e.handle).filter((e) => [
 		"year",
 		"month",
 		"day"
 	].includes(e));
 }
-function Zt(e, t) {
-	let n = Xt(t);
+function $t(e, t) {
+	let n = Qt(t);
 	return n.length !== 0 && n.every((t) => Q(e[t]) !== "");
 }
-function Qt(e, t, n) {
+function en(e, t, n) {
 	if (!Number.isInteger(e) || !Number.isInteger(t) || !Number.isInteger(n)) return !1;
 	let r = new Date(e, t - 1, n);
 	return r.getFullYear() === e && r.getMonth() === t - 1 && r.getDate() === n;
 }
-function $t(e) {
+function tn(e) {
 	let t = Number.parseInt(Q(e.year), 10), n = Number.parseInt(Q(e.month), 10), r = Number.parseInt(Q(e.day), 10), i = Q(e.hour) === "" ? 0 : Number.parseInt(Q(e.hour), 10), a = Q(e.minute) === "" ? 0 : Number.parseInt(Q(e.minute), 10), o = Q(e.second) === "" ? 0 : Number.parseInt(Q(e.second), 10);
 	return new Date(t, n - 1, r, i, a, o);
 }
-function en(e, t, n, r) {
+function nn(e, t, n, r) {
 	let i = e.validation.find((e) => e.type === "dateParts");
 	if (!i || e.input.dateEnabled === !1) return;
 	let a = t && typeof t == "object" ? t : {};
-	if (!Zt(a, e)) return;
-	if (!Qt(Number.parseInt(Q(a.year), 10), Number.parseInt(Q(a.month), 10), Number.parseInt(Q(a.day), 10))) {
+	if (!$t(a, e)) return;
+	if (!en(Number.parseInt(Q(a.year), 10), Number.parseInt(Q(a.month), 10), Number.parseInt(Q(a.day), 10))) {
 		let e = `${n}.day`;
 		r[e] || (r[e] = ["Day is invalid."]);
 		return;
 	}
-	let o = $t(a);
+	let o = tn(a);
 	if (i.minDate) {
 		let e = new Date(i.minDate);
 		if (Number.isFinite(e.getTime()) && o < e) {
@@ -4314,7 +4330,7 @@ function en(e, t, n, r) {
 }
 //#endregion
 //#region src/events.ts
-var tn = class {
+var rn = class {
 	listeners = /* @__PURE__ */ new Map();
 	on(e, t) {
 		let n = this.listeners.get(e) ?? /* @__PURE__ */ new Set();
@@ -4331,10 +4347,10 @@ var tn = class {
 };
 //#endregion
 //#region src/form-instance.ts
-function nn(e) {
-	return Array.isArray(e) ? e.map((e) => nn(e)) : !e || typeof e != "object" || typeof File < "u" && e instanceof File || typeof Blob < "u" && e instanceof Blob ? e : Object.fromEntries(Object.entries(e).map(([e, t]) => [e, nn(t)]));
+function an(e) {
+	return Array.isArray(e) ? e.map((e) => an(e)) : !e || typeof e != "object" || typeof File < "u" && e instanceof File || typeof Blob < "u" && e instanceof Blob ? e : Object.fromEntries(Object.entries(e).map(([e, t]) => [e, an(t)]));
 }
-function rn(e) {
+function on(e) {
 	return {
 		...e,
 		session: {
@@ -4342,7 +4358,7 @@ function rn(e) {
 			tokens: { ...e.session.tokens },
 			continuation: e.session.continuation ? { ...e.session.continuation } : null
 		},
-		values: nn(e.values),
+		values: an(e.values),
 		errors: {
 			form: [...e.errors.form],
 			fields: Object.fromEntries(Object.entries(e.errors.fields).map(([e, t]) => [e, [...t]]))
@@ -4364,19 +4380,19 @@ function rn(e) {
 		} : null
 	};
 }
-function an(e) {
+function sn(e) {
 	return Object.fromEntries(y(e.definition).map((e) => [e.id, V(e)]));
 }
-function on(e) {
+function cn(e) {
 	return Object.fromEntries(y(e).map((e) => [e.id, {
 		hidden: e.meta?.hidden === !0,
 		disabled: e.meta?.disabled === !0
 	}]));
 }
-function sn(e) {
+function ln(e) {
 	return Object.fromEntries(e.pages.map((e) => [e.id, { hidden: !1 }]));
 }
-function cn(e, t) {
+function un(e, t) {
 	let n = e.definition.pages.find((e) => e.id === t);
 	if (!n) return [];
 	let r = [];
@@ -4389,7 +4405,7 @@ function cn(e, t) {
 function $(e) {
 	return tt(xt(tt(e)));
 }
-function ln(e, t) {
+function dn(e, t) {
 	if (e.type === "checkboxes") return !Array.isArray(t) || t.length === 0;
 	if (Ie(e)) return t !== !0;
 	if (e.type === "survey" && Oe(e).length > 0) {
@@ -4408,19 +4424,19 @@ function ln(e, t) {
 	}
 	return w(e) && t && typeof t == "object" ? Object.values(t).every((e) => e == null || e === !1 || Array.isArray(e) && e.length === 0 || typeof e == "string" && e.trim() === "") : t == null || typeof t == "string" && t.trim() === "";
 }
-function un(e) {
+function fn(e) {
 	return e.label?.trim() || e.handle;
 }
-function dn(e, t, n, r, i) {
+function pn(e, t, n, r, i) {
 	if (n.fieldStates[r]?.hidden || n.fieldStates[r]?.disabled) return;
 	let a = e.validation.slice();
 	e.required && !a.some((e) => e.type === "required") && a.unshift({ type: "required" });
 	for (let o of a) {
-		let a = (o.fieldId ? b(n.definition, o.fieldId) : void 0) || (o.fieldHandle ? ee(n.definition, o.fieldHandle) : void 0), s = Gt(t, o, {
-			label: un(e),
-			empty: ln(e, t),
+		let a = (o.fieldId ? b(n.definition, o.fieldId) : void 0) || (o.fieldHandle ? ee(n.definition, o.fieldHandle) : void 0), s = qt(t, o, {
+			label: fn(e),
+			empty: dn(e, t),
 			comparison: a ? n.values[a.id] : void 0,
-			comparisonLabel: a ? un(a) : void 0
+			comparisonLabel: a ? fn(a) : void 0
 		});
 		if (s) {
 			i[r] = [s];
@@ -4431,32 +4447,32 @@ function dn(e, t, n, r, i) {
 		if (w(e)) {
 			let a = L(e), o = t && typeof t == "object" ? t : {};
 			a.forEach((e) => {
-				e.meta?.hidden !== !0 && (Mt(e, o.country, o[e.handle]).hidden || dn(e, o[e.handle], n, `${r}.${e.handle}`, i));
-			}), en(e, o, r, i);
+				e.meta?.hidden !== !0 && (Pt(e, o.country, o[e.handle]).hidden || pn(e, o[e.handle], n, `${r}.${e.handle}`, i));
+			}), nn(e, o, r, i);
 		} else if (P(e)) {
 			let a = Array.isArray(t) ? t : [], o = z(e);
 			a.forEach((e, t) => {
 				let a = e && typeof e == "object" ? e : {};
 				o.forEach((e) => {
-					dn(e, a[e.handle], n, `${r}.${t}.${e.handle}`, i);
+					pn(e, a[e.handle], n, `${r}.${t}.${e.handle}`, i);
 				});
 			});
 		}
 	}
 }
-function fn(e) {
+function mn(e) {
 	let t = {
 		form: [],
 		fields: {}
 	};
-	return cn(e, e.currentPageId).forEach((n) => {
+	return un(e, e.currentPageId).forEach((n) => {
 		let r = b(e.definition, n);
-		r && e.fieldStates[n]?.hidden !== !0 && e.fieldStates[n]?.disabled !== !0 && dn(r, e.values[n], e, n, t.fields);
+		r && e.fieldStates[n]?.hidden !== !0 && e.fieldStates[n]?.disabled !== !0 && pn(r, e.values[n], e, n, t.fields);
 	}), Object.keys(t.fields).length > 0 && (t.form = [e.definition.settings.validation.formErrorMessage || "Please correct the highlighted fields."]), t;
 }
-function pn({ envelope: e, transport: t }) {
-	Yt(e);
-	let n = new tn(), r = /* @__PURE__ */ new Set(), i = an(e), a = 0, o = e.session, s = {
+function hn({ envelope: e, transport: t }) {
+	Zt(e);
+	let n = new rn(), r = /* @__PURE__ */ new Set(), i = sn(e), a = 0, o = e.session, s = {
 		status: "ready",
 		definition: e.definition,
 		session: e.session,
@@ -4465,15 +4481,15 @@ function pn({ envelope: e, transport: t }) {
 			form: [],
 			fields: {}
 		},
-		fieldStates: on(e.definition),
-		pageStates: sn(e.definition),
+		fieldStates: cn(e.definition),
+		pageStates: ln(e.definition),
 		currentPageId: e.session.currentPageId || e.definition.settings.initialPageId,
 		lastSubmitResult: null
 	};
 	s = $(s);
 	let c = () => {
 		if (s.status === "destroyed") return;
-		let e = rn(s);
+		let e = on(s);
 		r.forEach((t) => {
 			t(e);
 		});
@@ -4494,10 +4510,10 @@ function pn({ envelope: e, transport: t }) {
 		},
 		id: e.session.id,
 		getState() {
-			return rn(s);
+			return on(s);
 		},
 		subscribe(e) {
-			return r.add(e), e(rn(s)), () => {
+			return r.add(e), e(on(s)), () => {
 				r.delete(e);
 			};
 		},
@@ -4549,7 +4565,7 @@ function pn({ envelope: e, transport: t }) {
 			};
 			let r = s.definition.pages.find((e) => e.id === s.currentPageId), i = e || r?.actions.primary.type || "submit", c = i === "next" ? "submit" : i;
 			if (c !== "back" && c !== "save" && s.definition.settings.validation.onSubmit) {
-				let e = fn(s);
+				let e = mn(s);
 				if (e.form.length > 0 || Object.keys(e.fields).length > 0) {
 					let t = {
 						success: !1,
@@ -4705,7 +4721,7 @@ function pn({ envelope: e, transport: t }) {
 				...t,
 				status: "ready",
 				session: o,
-				values: nn(i),
+				values: an(i),
 				errors: {
 					form: [],
 					fields: {}
@@ -4730,7 +4746,7 @@ function pn({ envelope: e, transport: t }) {
 }
 //#endregion
 //#region src/event-names.ts
-var mn = [
+var gn = [
 	"formie:client:ready",
 	"formie:submit:result",
 	"formie:page:navigate",
@@ -4738,8 +4754,8 @@ var mn = [
 	"formie:session:refreshed",
 	"formie:session:refresh:error",
 	"formie:state:reset"
-], hn = /* @__PURE__ */ new WeakMap();
-async function gn(e, t, n, r) {
+], _n = /* @__PURE__ */ new WeakMap();
+async function vn(e, t, n, r) {
 	let i = async (n, a) => {
 		if (typeof Blob < "u" && n instanceof Blob) {
 			let i = JSON.stringify([
@@ -4747,23 +4763,28 @@ async function gn(e, t, n, r) {
 				t.tokens.render,
 				t.continuation?.draftContextToken,
 				a
-			]), o = hn.get(n) ?? /* @__PURE__ */ new Map();
-			if (hn.set(n, o), o.has(i)) return o.get(i);
+			]), o = _n.get(n) ?? /* @__PURE__ */ new Map();
+			if (_n.set(n, o), o.has(i)) return o.get(i);
 			let s = (async () => {
 				let i = new FormData();
 				i.set("file", n, n instanceof File ? n.name : "upload"), i.set("handle", e.handle), e.siteId && i.set("siteId", String(e.siteId)), i.set("fieldHandle", a.replace(/\.\d+$/, "")), i.set("renderId", t.tokens.render ?? ""), i.set("draftContext", String(t.continuation?.draftContext ?? "")), i.set("draftContextToken", String(t.continuation?.draftContextToken ?? "")), i.set("uploadCreateToken", t.tokens.uploadCreate ?? ""), t.continuation?.submissionId && i.set("submissionId", String(t.continuation.submissionId)), t.tokens.csrf && i.set(t.tokens.csrf.name, t.tokens.csrf.value);
 				let o = e.submission.uploadEndpoint;
 				if (!o) throw Error("The form bootstrap does not provide a staged upload endpoint.");
-				let s = await Ct(o, {
-					method: "POST",
-					headers: { Accept: "application/json" },
-					body: i
-				}, r), c = await s.json();
-				if (!s.ok || !c.success || !c.uploadUid || !c.attachToken) throw Error("The file could not be staged. Please select it again.");
-				return {
-					uploadUid: c.uploadUid,
-					attachToken: c.attachToken
-				};
+				let s = await Tt(r), c = !1;
+				try {
+					let e = await Ct(o, {
+						method: "POST",
+						headers: { Accept: "application/json" },
+						body: i
+					}, r), t = await e.json();
+					if (!e.ok || !t.success || !t.uploadUid || !t.attachToken) throw Error("The file could not be staged. Please select it again.");
+					return c = !0, {
+						uploadUid: t.uploadUid,
+						attachToken: t.attachToken
+					};
+				} finally {
+					s(c);
+				}
 			})();
 			o.set(i, s);
 			try {
@@ -4778,7 +4799,7 @@ async function gn(e, t, n, r) {
 }
 //#endregion
 //#region src/grants.ts
-function _n(e) {
+function yn(e) {
 	if (!e || typeof window > "u") return;
 	let t = new URL(window.location.href), n = !1;
 	for (let r of [
@@ -4790,7 +4811,7 @@ function _n(e) {
 }
 //#endregion
 //#region src/rest.ts
-function vn(e, t) {
+function bn(e, t) {
 	if (t.startsWith("http://") || t.startsWith("https://")) return t;
 	let n = t.startsWith("/") ? t : `/${t}`;
 	if (e.startsWith("http://") || e.startsWith("https://")) {
@@ -4800,7 +4821,7 @@ function vn(e, t) {
 	let r = e.trim();
 	return !r || r === "/" ? n : `${r.replace(/\/+$/, "")}${n}`;
 }
-async function yn(e, t, n) {
+async function xn(e, t, n) {
 	let r = await Ct(e, t, n), i = await r.json();
 	if (!r.ok && !(typeof i.outcome == "string" && [
 		403,
@@ -4810,34 +4831,34 @@ async function yn(e, t, n) {
 	].includes(r.status))) throw Error(`Request failed with status ${r.status}.`);
 	return i;
 }
-function bn(e, t) {
+function Sn(e, t) {
 	let n = t?.tokens?.csrf;
 	n?.name && n.value && (e[n.name] = n.value);
 }
-async function xn(e) {
-	let t = vn(e.endpoint, "/actions/formie/client/forms/load"), n = JSON.stringify({
+async function Cn(e) {
+	let t = bn(e.endpoint, "/actions/formie/client/forms/load"), n = JSON.stringify({
 		handle: e.formHandle,
 		siteId: e.siteId,
 		grantToken: e.grantToken,
 		grantPurpose: e.grantPurpose,
 		draftContext: e.draftContext,
 		query: e.query
-	}), r = await yn(t, {
+	}), r = await xn(t, {
 		method: "POST",
 		credentials: e.credentials ?? "same-origin",
 		headers: { "Content-Type": "application/json" },
 		body: n
 	}, e);
-	return Yt(r), _n(e.grantToken), r;
+	return Zt(r), yn(e.grantToken), r;
 }
-function Sn(e) {
+function wn(e) {
 	return {
 		browserRequestOptions: {
 			profile: e.profile ?? "same-origin-browser",
 			publicSession: e.publicSession
 		},
 		async submit({ definition: t, session: n, values: r, action: i, browserData: a }) {
-			let o = vn(e.endpoint, "/actions/formie/client/submissions/submit"), s = await Y(t, await gn(t, n, r, e)), c = {
+			let o = bn(e.endpoint, "/actions/formie/client/submissions/submit"), s = await Y(t, await vn(t, n, r, e)), c = {
 				handle: e.formHandle,
 				siteId: e.siteId,
 				action: i,
@@ -4845,7 +4866,7 @@ function Sn(e) {
 				session: n,
 				values: s
 			};
-			return bn(c, n), yn(o, {
+			return Sn(c, n), xn(o, {
 				method: "POST",
 				credentials: e.credentials ?? "same-origin",
 				headers: { "Content-Type": "application/json" },
@@ -4853,12 +4874,12 @@ function Sn(e) {
 			}, e);
 		},
 		async refreshSession({ session: t }) {
-			let n = vn(e.endpoint, "/actions/formie/client/sessions/refresh"), r = {
+			let n = bn(e.endpoint, "/actions/formie/client/sessions/refresh"), r = {
 				handle: e.formHandle,
 				siteId: e.siteId,
 				session: t
 			};
-			return bn(r, t), yn(n, {
+			return Sn(r, t), xn(n, {
 				method: "POST",
 				credentials: e.credentials ?? "same-origin",
 				headers: { "Content-Type": "application/json" },
@@ -4866,7 +4887,7 @@ function Sn(e) {
 			}, e);
 		},
 		async setPage({ definition: t, session: n, values: r, currentPageId: i, targetPageId: a }) {
-			let o = vn(e.endpoint, "/actions/formie/client/forms/page"), s = await Y(t, await gn(t, n, r, e)), c = {
+			let o = bn(e.endpoint, "/actions/formie/client/forms/page"), s = await Y(t, await vn(t, n, r, e)), c = {
 				handle: e.formHandle,
 				siteId: e.siteId,
 				currentPageId: i,
@@ -4874,7 +4895,7 @@ function Sn(e) {
 				session: n,
 				values: s
 			};
-			return bn(c, n), yn(o, {
+			return Sn(c, n), xn(o, {
 				method: "POST",
 				credentials: e.credentials ?? "same-origin",
 				headers: { "Content-Type": "application/json" },
@@ -4885,7 +4906,7 @@ function Sn(e) {
 }
 //#endregion
 //#region src/graphql.ts
-var Cn = "\n    id\n    version\n    currentPageId\n    tokens\n    continuation\n", wn = `
+var Tn = "\n    id\n    version\n    currentPageId\n    tokens\n    continuation\n", En = `
     success
     outcome
     version
@@ -4903,19 +4924,19 @@ var Cn = "\n    id\n    version\n    currentPageId\n    tokens\n    continuation
     payment
     summaryTokens
     session {
-        ${Cn}
+        ${Tn}
     }
     quizResult
     completion
     redirect
 `;
-function Tn(e) {
+function Dn(e) {
 	if (e.startsWith("http://") || e.startsWith("https://")) return e;
 	let t = e.trim();
 	return !t || t === "/" ? "/api" : t;
 }
-async function En(e, t, n) {
-	let r = await Ct(Tn(e.endpoint), {
+async function On(e, t, n) {
+	let r = await Ct(Dn(e.endpoint), {
 		method: "POST",
 		credentials: e.credentials ?? "same-origin",
 		headers: {
@@ -4933,14 +4954,14 @@ async function En(e, t, n) {
 	if (!i.data) throw Error("GraphQL returned no data.");
 	return i.data;
 }
-async function Dn(e) {
-	let t = await En(e, `
+async function kn(e) {
+	let t = await On(e, `
             query ClientForm($handle: String!, $siteId: Int, $grantToken: String, $grantPurpose: String, $draftContext: String, $query: Json) {
                 formieClientForm(handle: $handle, siteId: $siteId, grantToken: $grantToken, grantPurpose: $grantPurpose, draftContext: $draftContext, query: $query) {
                     contractVersion
                     definition
                     session {
-                        ${Cn}
+                        ${Tn}
                     }
                 }
             }
@@ -4953,21 +4974,21 @@ async function Dn(e) {
 		query: e.query
 	});
 	if (!t.formieClientForm) throw Error("No client form definition was returned.");
-	return Yt(t.formieClientForm), _n(e.grantToken), t.formieClientForm;
+	return Zt(t.formieClientForm), yn(e.grantToken), t.formieClientForm;
 }
-function On(e) {
+function An(e) {
 	return {
 		browserRequestOptions: {
 			profile: e.profile ?? "same-origin-browser",
 			publicSession: e.publicSession
 		},
 		async submit({ definition: t, session: n, values: r, action: i, browserData: a }) {
-			let o = await Y(t, await gn(t, n, r, e)), s = await En(e, `
+			let o = await Y(t, await vn(t, n, r, e)), s = await On(e, `
                     mutation SubmitFormieClientForm(
                         $input: FormieClientSubmitInput!
                     ) {
                         submitFormieClientForm(input: $input) {
-                            ${wn}
+                            ${En}
                         }
                     }
                 `, { input: {
@@ -4982,12 +5003,12 @@ function On(e) {
 			return s.submitFormieClientForm;
 		},
 		async refreshSession({ session: t }) {
-			let n = await En(e, `
+			let n = await On(e, `
                     mutation RefreshFormieClientSession(
                         $input: FormieClientSessionRefreshInput!
                     ) {
                         refreshFormieClientSession(input: $input) {
-                            ${Cn}
+                            ${Tn}
                         }
                     }
                 `, { input: {
@@ -4999,12 +5020,12 @@ function On(e) {
 			return n.refreshFormieClientSession;
 		},
 		async setPage({ definition: t, session: n, values: r, currentPageId: i, targetPageId: a }) {
-			let o = await Y(t, await gn(t, n, r, e)), s = await En(e, `
+			let o = await Y(t, await vn(t, n, r, e)), s = await On(e, `
                     mutation SetFormieClientPage(
                         $input: FormieClientSetPageInput!
                     ) {
                         setFormieClientPage(input: $input) {
-                            success outcome httpStatus errors messages currentPageId nextPageId version session { ${Cn} }
+                            success outcome httpStatus errors messages currentPageId nextPageId version session { ${Tn} }
                         }
                     }
                 `, { input: {
@@ -5022,7 +5043,7 @@ function On(e) {
 }
 //#endregion
 //#region src/reorder.ts
-function kn(e, t, n) {
+function jn(e, t, n) {
 	let r = -1, i = 0, a = !1, o = -1, s = () => Array.from(e.querySelectorAll(t)).filter((t) => t.parentElement === e), c = (e) => {
 		let t = s(), n = t.findIndex((t) => {
 			let n = t.getBoundingClientRect();
@@ -5055,14 +5076,14 @@ function kn(e, t, n) {
 }
 //#endregion
 //#region src/accessibility.ts
-function An(e) {
+function Mn(e) {
 	return e.settings.validation.errorAriaLive || "polite";
 }
-function jn(e, t) {
-	return `${Fn(e, t)}-errors`;
+function Nn(e, t) {
+	return `${Ln(e, t)}-errors`;
 }
-function Mn(e, t) {
-	let n = Fn(e, t);
+function Pn(e, t) {
+	let n = Ln(e, t);
 	return {
 		input: `${n}-input`,
 		label: `${n}-label`,
@@ -5070,7 +5091,7 @@ function Mn(e, t) {
 		errors: `${n}-errors`
 	};
 }
-function Nn(e, t) {
+function Fn(e, t) {
 	return U(e) || t === "signature" || t === "section" || e.type === "payment" || e.type === "summary" || he(e) !== null ? "none" : xe(e) || we(e) ? "control" : [
 		"radio",
 		"checkboxes",
@@ -5081,14 +5102,14 @@ function Nn(e, t) {
 		"survey-rating"
 	].includes(t) || w(e) || P(e) ? "group" : "control";
 }
-function Pn(...e) {
+function In(...e) {
 	let t = e.filter((e) => typeof e == "string" && e !== "");
 	return t.length > 0 ? t.join(" ") : void 0;
 }
-function Fn(e, t) {
+function Ln(e, t) {
 	return `formie-${e.tokens.render || e.id}-${t}`;
 }
-var In = {
+var Rn = {
 	addRow: "Add another row",
 	remove: "Remove",
 	removeRow: "Remove row",
@@ -5104,10 +5125,10 @@ var In = {
 	textLimitWordsLeft: "{count, plural, one{word left} other{words left}}",
 	textLimitWordsOver: "{count, plural, one{word over limit} other{words over limit}}"
 };
-function Ln(e, t) {
-	return e?.settings?.strings?.[t] || In[t];
+function zn(e, t) {
+	return e?.settings?.strings?.[t] || Rn[t];
 }
-function Rn(e) {
+function Bn(e) {
 	let t = e.input.labelPosition;
 	return {
 		label: t === "below" || t === "left" || t === "right" || t === "hidden" ? t : "above",
@@ -5115,10 +5136,10 @@ function Rn(e) {
 		errors: e.input.errorMessagePosition === "above" ? "above" : "below"
 	};
 }
-function zn(e) {
+function Vn(e) {
 	return e.input.labelPosition === "hidden";
 }
-var Bn = {
+var Hn = {
 	position: "absolute",
 	width: "1px",
 	height: "1px",
@@ -5128,13 +5149,13 @@ var Bn = {
 	clip: "rect(0, 0, 0, 0)",
 	whiteSpace: "nowrap",
 	border: "0"
-}, Vn = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
-function Hn(e, t) {
+}, Un = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
+function Wn(e, t) {
 	if (!e) return;
 	let n = e.querySelector("[aria-invalid=\"true\"]"), r = e.querySelector("[data-formie-form-message]"), i = e.querySelector("[data-page-id]"), a = t != null && i?.getAttribute("data-page-id") !== t;
 	(n || r || (a && i ? i.hasAttribute("tabindex") ? i : i.querySelector("input:not([type=\"hidden\"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])") : null))?.focus();
 }
-function Un(e, t) {
+function Gn(e, t) {
 	let n = e.settings.progress, r = e.pages.length;
 	if (!n?.display || r < 2) return null;
 	let i = Math.max(0, e.pages.findIndex((e) => e.id === t)), a = n.calculation === "page-position" ? i + 1 : i;
@@ -5144,12 +5165,12 @@ function Un(e, t) {
 		valuePosition: n.valuePosition || "inside-center"
 	};
 }
-function Wn(e) {
+function Kn(e) {
 	return e.settings.displayCurrentPageTitle === !0;
 }
 //#endregion
 //#region src/text-limit.ts
-function Gn(e) {
+function qn(e) {
 	let t = e.input.textLimit;
 	if (!t || typeof t != "object") return null;
 	let n = t, r = (e) => typeof e == "number" && e > 0 ? e : null;
@@ -5160,7 +5181,7 @@ function Gn(e) {
 		maxType: n.maxType === "words" ? "words" : "characters"
 	};
 }
-function Kn(e, t, n) {
+function Jn(e, t, n) {
 	let r = "", i = 0;
 	for (; i < e.length;) {
 		let a = e[i] === "{" ? e.slice(i).match(/^\{\w+,\s*plural,\s*/) : null;
@@ -5189,19 +5210,19 @@ function Kn(e, t, n) {
 	}
 	return r;
 }
-function qn(e, t, n) {
-	let r = Gn(e);
+function Yn(e, t, n) {
+	let r = qn(e);
 	if (!r?.max) return null;
-	let i = typeof t == "string" ? t : "", a = r.maxType === "words", o = Vt(i), s = r.max - (a ? o.wordCount : o.graphemeCount), c = (a ? i.trim() === "" : i === "") ? "Allowed" : s < 0 ? "Over" : "Left", l = c === "Allowed" ? r.max : Math.abs(s), u = `textLimit${a ? "Words" : "Characters"}${c}`, d = n?.locale ?? void 0;
+	let i = typeof t == "string" ? t : "", a = r.maxType === "words", o = Ut(i), s = r.max - (a ? o.wordCount : o.graphemeCount), c = (a ? i.trim() === "" : i === "") ? "Allowed" : s < 0 ? "Over" : "Left", l = c === "Allowed" ? r.max : Math.abs(s), u = `textLimit${a ? "Words" : "Characters"}${c}`, d = n?.locale ?? void 0;
 	return {
 		count: l,
-		text: Kn(Ln(n, u), l, d),
+		text: Jn(zn(n, u), l, d),
 		over: c === "Over"
 	};
 }
 //#endregion
 //#region src/references.ts
-var Jn = { username: "user:name" };
+var Xn = { username: "user:name" };
 Object.entries({
 	form: ["name", "handle"],
 	submission: [
@@ -5222,7 +5243,7 @@ Object.entries({
 	]
 }).forEach(([e, t]) => {
 	t.forEach((t) => {
-		Jn[`${e}.${t}`] = `${e}:${t}`;
+		Xn[`${e}.${t}`] = `${e}:${t}`;
 	});
 }), Object.entries({
 	form: ["Name", "Handle"],
@@ -5257,7 +5278,7 @@ Object.entries({
 	]
 }).forEach(([e, t]) => {
 	t.forEach((t) => {
-		Jn[e + t] = `${e}:${t[0].toLowerCase()}${t.slice(1)}`;
+		Xn[e + t] = `${e}:${t[0].toLowerCase()}${t.slice(1)}`;
 	});
 }), Object.entries({
 	dateUs: "m/d/Y",
@@ -5265,9 +5286,9 @@ Object.entries({
 	time12: "h:i a",
 	time24: "H:i"
 }).forEach(([e, t]) => {
-	Jn[e] = `timestamp;transform=format;preset=custom;pattern=${encodeURIComponent(t)}`;
+	Xn[e] = `timestamp;transform=format;preset=custom;pattern=${encodeURIComponent(t)}`;
 });
-function Yn(e) {
+function Zn(e) {
 	let t = {
 		raw: e,
 		target: "",
@@ -5286,7 +5307,7 @@ function Yn(e) {
 	let i = r[1].replace(/^field\./, "field:"), a = i.indexOf("|"), o = a < 0 ? "" : i.slice(a + 1);
 	i = a < 0 ? i : i.slice(0, a);
 	let s = i.indexOf(";"), c = s < 0 ? i : i.slice(0, s);
-	i = (Object.prototype.hasOwnProperty.call(Jn, c) ? Jn[c] : c) + (s < 0 ? "" : i.slice(s));
+	i = (Object.prototype.hasOwnProperty.call(Xn, c) ? Xn[c] : c) + (s < 0 ? "" : i.slice(s));
 	let [l, ...u] = i.split(";"), d = Object.create(null);
 	try {
 		for (let e of u) {
@@ -5324,15 +5345,15 @@ function Yn(e) {
 		return n("invalidEncoding");
 	}
 }
-function Xn(e) {
+function Qn(e) {
 	if (!e.isValid || e.version !== 1) throw Error("Cannot serialize an invalid reference expression.");
 	let t = (e) => encodeURIComponent(e).replace(/[!'()*]/g, (e) => `%${e.charCodeAt(0).toString(16).toUpperCase()}`), n = (e) => t(e).replace(/%2F/g, "/"), r = e.target;
 	e.identifier && (r += `:${n(e.identifier)}`), e.selector && (r += `:${n(e.selector).replace(/%3A/g, ":")}`), e.transformerId && (r += `;transform=${t(e.transformerId)}`);
 	for (let [n, i] of Object.entries(e.transformerParams)) r += `;${n}=${t(i)}`;
 	return e.default && (r += `|${t(e.default)}`), `{${r}}`;
 }
-function Zn(e, t) {
-	let n = Yn(e);
+function $n(e, t) {
+	let n = Zn(e);
 	if (!n.isValid) return {
 		expression: n,
 		diagnostic: "invalidExpression"
@@ -5389,4 +5410,4 @@ function Zn(e, t) {
 	};
 }
 //#endregion
-export { Kt as BROWSER_MODULE_CONTRACT_VERSION, Jt as CLIENT_FORM_CONTRACT_VERSION, mn as CLIENT_FORM_EVENT_NAMES, je as PHONE_COUNTRY_CHANGE_EVENT, Vn as VISUALLY_HIDDEN_CSS, Bn as VISUALLY_HIDDEN_STYLE, ue as addressAutocompleteMarkup, le as addressPartMarker, Mt as addressStatePart, y as allFields, ve as allOptionsSelected, qt as assertBrowserModuleManifest, Yt as assertClientFormBootstrap, kn as attachPointerReorder, Ct as browserRequest, wt as browserRequestHeaders, Wt as browserValueEmpty, vn as buildActionUrl, kt as cachedAddressSubdivisions, _e as checkboxToggle, bt as clientActionAllowed, m as coerceCalculationVariables, ft as combineConditions, L as compositePartDefinitions, ct as conditionNumber, zt as countGraphemes, pn as createClientFormInstance, On as createGraphqlClientTransport, W as createRepeaterRowValue, Sn as createRestClientTransport, N as createTableRowValue, he as customFieldMarkup, Se as datePickerInputValue, De as datePickerParts, Ce as datePickerValue, Te as dateRangePickerMarkup, Ee as dateRangePickerValue, V as defaultValueForField, tt as deriveCalculationValues, U as displayFieldContent, k as dropdownOptions, _ as evaluateCalculationExpression, yt as evaluateClientCondition, dt as evaluateCondition, pt as evaluateConditionDefinition, se as fieldContentPath, D as fieldOptions, Gn as fieldTextLimit, G as fieldValueAsStrings, S as fieldValueContract, C as fieldValueStructure, mt as finalizeConditionEvaluation, ee as findFieldByHandle, b as findFieldById, Hn as focusClientFormResult, h as formatCalculationValue, Kn as formatPluralMessage, f as getCalculationFormula, p as getCalculationVariableEntries, An as getClientErrorAriaLive, jn as getClientFieldErrorId, Mn as getClientFieldIds, Nn as getClientFieldLabelTarget, Rn as getClientFieldLayout, Un as getClientPageProgress, Ln as getClientString, Vt as getTextLimitMetrics, Bt as getWordCount, T as isAddressAutocompletePart, de as isAddressField, O as isArrayValuedField, Ie as isBooleanField, ae as isCalculationField, w as isCompositeField, xe as isDatePickerField, we as isDateRangePickerField, Dt as isDynamicAddressStatePart, Re as isEmailField, ze as isFieldLabelHidden, zn as isFieldLabelVisuallyHidden, F as isFileField, x as isKnownClientFieldType, I as isMultiValueField, Le as isNumericField, Ne as isPhoneCountryEnabled, P as isRepeatableField, be as isRichTextField, A as isSearchableDropdown, Pn as joinIdReferences, At as loadAddressSubdivisions, xn as loadClientFormBootstrap, Dn as loadGraphqlClientFormBootstrap, Ae as moveListItem, Rt as normalizeText, Yn as parseReference, qe as parseRowsExpression, me as paymentFieldMarkup, Me as phoneFieldValue, rt as projectElementConditionValues, E as readAddressParts, g as readCalculationVariableValue, ge as readCustomFieldControls, Xe as readFieldValueByKey, Pe as readPhoneFieldControls, pe as readUploadManagerEntries, Ut as registerBrowserValidationRule, z as repeaterFieldDefinitions, R as repeaterRowDefinitions, ie as resolveClientRendererType, Zn as resolveReference, j as searchableDropdownMarkup, Fe as searchableDropdownValue, nt as selectConditionRows, te as serializeFieldValues, Xn as serializeReference, Y as serializeTransportFieldValues, Wn as showsClientPageTitle, oe as summaryFieldMarkup, Oe as surveyLikertRows, ke as surveyRankOrder, M as tableColumns, qn as textLimitCounter, ye as toggleAllOptions, fe as uploadManagerMarkup, Gt as validateBrowserValue };
+export { Jt as BROWSER_MODULE_CONTRACT_VERSION, Xt as CLIENT_FORM_CONTRACT_VERSION, gn as CLIENT_FORM_EVENT_NAMES, je as PHONE_COUNTRY_CHANGE_EVENT, Un as VISUALLY_HIDDEN_CSS, Hn as VISUALLY_HIDDEN_STYLE, ue as addressAutocompleteMarkup, le as addressPartMarker, Pt as addressStatePart, y as allFields, ve as allOptionsSelected, Yt as assertBrowserModuleManifest, Zt as assertClientFormBootstrap, jn as attachPointerReorder, Ct as browserRequest, Et as browserRequestHeaders, Kt as browserValueEmpty, bn as buildActionUrl, jt as cachedAddressSubdivisions, _e as checkboxToggle, bt as clientActionAllowed, m as coerceCalculationVariables, ft as combineConditions, L as compositePartDefinitions, ct as conditionNumber, Vt as countGraphemes, hn as createClientFormInstance, An as createGraphqlClientTransport, W as createRepeaterRowValue, wn as createRestClientTransport, N as createTableRowValue, he as customFieldMarkup, Se as datePickerInputValue, De as datePickerParts, Ce as datePickerValue, Te as dateRangePickerMarkup, Ee as dateRangePickerValue, V as defaultValueForField, tt as deriveCalculationValues, U as displayFieldContent, k as dropdownOptions, _ as evaluateCalculationExpression, yt as evaluateClientCondition, dt as evaluateCondition, pt as evaluateConditionDefinition, se as fieldContentPath, D as fieldOptions, qn as fieldTextLimit, G as fieldValueAsStrings, S as fieldValueContract, C as fieldValueStructure, mt as finalizeConditionEvaluation, ee as findFieldByHandle, b as findFieldById, Wn as focusClientFormResult, h as formatCalculationValue, Jn as formatPluralMessage, f as getCalculationFormula, p as getCalculationVariableEntries, Mn as getClientErrorAriaLive, Nn as getClientFieldErrorId, Pn as getClientFieldIds, Fn as getClientFieldLabelTarget, Bn as getClientFieldLayout, Gn as getClientPageProgress, zn as getClientString, Ut as getTextLimitMetrics, Ht as getWordCount, T as isAddressAutocompletePart, de as isAddressField, O as isArrayValuedField, Ie as isBooleanField, ae as isCalculationField, w as isCompositeField, xe as isDatePickerField, we as isDateRangePickerField, kt as isDynamicAddressStatePart, Re as isEmailField, ze as isFieldLabelHidden, Vn as isFieldLabelVisuallyHidden, F as isFileField, x as isKnownClientFieldType, I as isMultiValueField, Le as isNumericField, Ne as isPhoneCountryEnabled, P as isRepeatableField, be as isRichTextField, A as isSearchableDropdown, In as joinIdReferences, Mt as loadAddressSubdivisions, Cn as loadClientFormBootstrap, kn as loadGraphqlClientFormBootstrap, Ae as moveListItem, Bt as normalizeText, Zn as parseReference, qe as parseRowsExpression, me as paymentFieldMarkup, Me as phoneFieldValue, rt as projectElementConditionValues, E as readAddressParts, g as readCalculationVariableValue, ge as readCustomFieldControls, Xe as readFieldValueByKey, Pe as readPhoneFieldControls, pe as readUploadManagerEntries, Gt as registerBrowserValidationRule, z as repeaterFieldDefinitions, R as repeaterRowDefinitions, ie as resolveClientRendererType, $n as resolveReference, j as searchableDropdownMarkup, Fe as searchableDropdownValue, nt as selectConditionRows, te as serializeFieldValues, Qn as serializeReference, Y as serializeTransportFieldValues, Kn as showsClientPageTitle, oe as summaryFieldMarkup, Oe as surveyLikertRows, ke as surveyRankOrder, M as tableColumns, Yn as textLimitCounter, ye as toggleAllOptions, fe as uploadManagerMarkup, qt as validateBrowserValue, Tt as waitForUploadSession };
