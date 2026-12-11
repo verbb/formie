@@ -988,8 +988,10 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
             // own and the submit refuses the files staged under the sessions the browser didn't keep.
             const finished = await waitForUploadSession({ profile });
 
-            // Removing a file while it waited aborts its request before it was sent, so it never ends on its own.
-            if (xhr.readyState !== XMLHttpRequest.OPENED) {
+            // Removing a file while it waited aborts its request, but a request aborted before it was sent stays open, and Uppy
+            // still sends it after this returns. Its send is replaced, so the removed file isn't uploaded, and it gives up its turn.
+            if (files.some((file) => !uppy.getFile(file.id))) {
+                xhr.send = () => {};
                 finished(false);
 
                 return;
