@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.5.0 - 2026-12-11
+
 ### Fixed
 - Fixed someone returning to a multi-page form on a statically cached page, after already moving past the first page, having their first submit refused as a state conflict. The token refresh on load now sends the form’s `draftContextToken` and copies the `version` Formie returns into `expectedVersion`. This needs the matching Formie release. ([#3184](https://github.com/verbb/formie/issues/3184))
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 4.5.0 - 2026-12-11
+
+### Changed
+- Released alongside Formie 4.5.0 with no changes to this package.
+
 ## 4.4.0 - 2026-12-04
 
 ### Changed
