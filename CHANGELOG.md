@@ -6,6 +6,7 @@
 - Added **Only when run manually** to an integration’s re-run options in **Integrations → Settings → Per-integration behaviour**. The integration stays enabled on the form but only runs when chosen from the **Integrations** menu on a submission’s edit page, such as to send only checked leads to a CRM. ([#2962](https://github.com/verbb/formie/issues/2962))
 
 ### Changed
+- Entries, Categories, Tags, Products and Variants fields in email notifications now show each element using the field’s **Label Source** setting, as the form and the field’s variables already do, instead of always showing its title. Fields left on the default **Title** label source are unchanged. Custom email field templates can use `field.getElementDisplayLabel(element)` for the same label. ([#3000](https://github.com/verbb/formie/issues/3000))
 - The unload warning now ignores the hidden `altcha` field, so a form using ALTCHA, such as through the ALTCHA plugin, no longer asks visitors to confirm leaving the page once the challenge is solved in the background. ([#3003](https://github.com/verbb/formie/issues/3003))
 
 ## 4.5.0 - 2026-12-11

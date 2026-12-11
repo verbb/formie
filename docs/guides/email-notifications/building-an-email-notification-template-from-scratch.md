@@ -112,4 +112,6 @@ Example — `/templates/_forms/email-template/fields/email.html`:
 </p>
 ```
 
+Element fields such as Entries, Categories, Tags, Products and Variants show each element with `field.getElementDisplayLabel(element)`, which follows the field's **Label Source** setting. Use it in your own partials to match.
+
 See [Template Overrides](/theming/template-overrides) for the full override map.
