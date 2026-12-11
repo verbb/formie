@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Fixed the upload manager module’s files chosen together on a visitor’s first visit being refused on submit, because each upload started a session of its own. Uploads now wait for the first to start the session. This needs the matching `@verbb/formie-core` release. ([#3197](https://github.com/verbb/formie/issues/3197))
 - Fixed the upload manager module adding none of the files in a selection or drop that took the field over its file limit. Each file is now checked against the places left, so the ones that fit are added and the field’s message names the rest. ([#3198](https://github.com/verbb/formie/issues/3198))
 - Fixed the upload manager module showing Uppy’s English message for a file that’s already in the list. It now goes through Formie’s translations as `“{file}” has already been added.` ([#3200](https://github.com/verbb/formie/issues/3200))
 

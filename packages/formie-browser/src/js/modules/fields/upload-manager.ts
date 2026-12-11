@@ -1,4 +1,4 @@
-import { browserRequestHeaders, type BrowserRequestOptions } from '@verbb/formie-core';
+import { browserRequestHeaders, waitForUploadSession, type BrowserRequestOptions } from '@verbb/formie-core';
 import Uppy from '@uppy/core';
 import XHRUpload from '@uppy/xhr-upload';
 import uploadManagerCss from '#theme-css/fields/_upload-manager.css?inline';
@@ -978,8 +978,22 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
                 return {};
             }
         },
-        onBeforeRequest(xhr, _retryCount, files) {
-            browserRequestHeaders(uploadEndpoint, { profile: resolvedForm?.dataset.formieRequestProfile as BrowserRequestOptions['profile'] }).forEach((value, name) => xhr.setRequestHeader(name, value));
+        async onBeforeRequest(xhr, _retryCount, files) {
+            const profile = resolvedForm?.dataset.formieRequestProfile as BrowserRequestOptions['profile'];
+
+            // Uppy sends a batch of files at once. Hold this one until the visitor has a session, or each upload starts its
+            // own and the submit refuses the files staged under the sessions the browser didn't keep.
+            const finished = await waitForUploadSession({ profile });
+
+            // Removing a file while it waited aborts its request before it was sent, so it never ends on its own.
+            if (xhr.readyState !== XMLHttpRequest.OPENED) {
+                finished(false);
+
+                return;
+            }
+
+            xhr.addEventListener('loadend', () => finished(xhr.status >= 200 && xhr.status < 300), { once: true });
+            browserRequestHeaders(uploadEndpoint, { profile }).forEach((value, name) => xhr.setRequestHeader(name, value));
             // Header works regardless of csrfTokenName / allowedMetaFields.
             const csrf = getFormCsrfToken(resolvedForm);
 

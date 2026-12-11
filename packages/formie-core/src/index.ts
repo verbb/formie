@@ -140,7 +140,7 @@ export * from './contract.js';
 
 export type { RequestProfile, BrowserRequestOptions } from './request-profile.js';
 
-export { browserRequest, browserRequestHeaders } from './request-profile.js';
+export { browserRequest, browserRequestHeaders, waitForUploadSession } from './request-profile.js';
 
 export { evaluateCondition, combineConditions, conditionNumber } from './conditions.js';
 export type { BrowserConditionRule, BrowserConditionSettings, ConditionEvaluation, ConditionValueType } from './conditions.js';

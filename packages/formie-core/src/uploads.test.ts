@@ -1,9 +1,28 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { stageTransportFiles } from './uploads';
 import { browserRequest } from './request-profile';
 import type { ClientFormDefinition, ClientFormSession } from './types';
 
 afterEach(() => vi.unstubAllGlobals());
+
+// Each test starts as a new visitor, before any upload has started their session.
+beforeEach(() => {
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('verbb.formie.uploadSession')];
+});
+
+const sessionDefinition = { handle: 'contact', pages: [{ rows: [{ fields: [{ id: 'files-id', handle: 'files', input: {} }] }] }], submission: { uploadEndpoint: '/upload' } } as unknown as ClientFormDefinition;
+const sessionState = { tokens: { render: 'render-id' } } as unknown as ClientFormSession;
+const staged = (uid: string) => new Response(JSON.stringify({ success: true, uploadUid: uid, attachToken: 'token-' + uid }));
+const textFile = (name: string) => new File([name], name, { type: 'text/plain' });
+
+// Resolves each fetch only when the test says so, to see which uploads are in flight together.
+function deferredFetch() {
+    const pending: Array<(response: Response) => void> = [];
+    const fetch = vi.fn(() => new Promise<Response>((resolve) => pending.push(resolve)));
+    vi.stubGlobal('fetch', fetch);
+
+    return { fetch, pending, settle: () => new Promise((resolve) => setTimeout(resolve, 0)) };
+}
 
 it('stages nested files with scoped multipart context and carries public session credentials', async() => {
     const fetch = vi.fn()
@@ -45,4 +64,51 @@ it('cannot elevate a public browser transport into trusted administration', asyn
     const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
     await expect(browserRequest('https://example.test/submit', {}, { profile: 'trusted-administrative' as any })).rejects.toThrow(/administrative/);
     expect(fetch).not.toHaveBeenCalled();
+});
+
+it('stages files sent together one at a time until the first upload has started the session', async() => {
+    const { fetch, pending, settle } = deferredFetch();
+    const values = { 'files-id': [textFile('a.txt'), textFile('b.txt'), textFile('c.txt')] };
+    const result = stageTransportFiles(sessionDefinition, sessionState, values, {});
+
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    pending[0](staged('a'));
+    await settle();
+
+    // With the session started, the rest go together.
+    expect(fetch).toHaveBeenCalledTimes(3);
+    pending[1](staged('b'));
+    pending[2](staged('c'));
+    expect(await result).toEqual({ 'files-id': ['a', 'b', 'c'].map((uid) => ({ uploadUid: uid, attachToken: 'token-' + uid })) });
+
+    // Later uploads don't wait at all.
+    const later = stageTransportFiles(sessionDefinition, sessionState, { 'files-id': [textFile('d.txt'), textFile('e.txt')] }, {});
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(5);
+    pending[3](staged('d'));
+    pending[4](staged('e'));
+    await later;
+});
+
+it('stages cross-origin uploads without waiting, and passes the turn on when the first upload fails', async() => {
+    const { fetch, pending, settle } = deferredFetch();
+
+    // Cross-origin uploads carry their bootstrap's session, so they go together even before any upload succeeded.
+    const crossOrigin = stageTransportFiles(sessionDefinition, sessionState, { 'files-id': [textFile('a.txt'), textFile('b.txt')] }, { profile: 'cross-origin-public' });
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    pending[0](staged('a'));
+    pending[1](staged('b'));
+    await crossOrigin;
+
+    // They didn't start the same-origin session, and a failed upload doesn't either, so the next file goes after it.
+    const result = stageTransportFiles(sessionDefinition, sessionState, { 'files-id': [textFile('c.txt'), textFile('d.txt')] }, {}).catch((error: Error) => error);
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(3);
+    pending[2](new Response(JSON.stringify({ success: false }), { status: 400 }));
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(4);
+    pending[3](staged('d'));
+    expect(await result).toBeInstanceOf(Error);
 });
