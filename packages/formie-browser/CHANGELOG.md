@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- Fixed the upload manager module adding none of the files in a selection or drop that took the field over its file limit. Each file is now checked against the places left, so the ones that fit are added and the field’s message names the rest. ([#3198](https://github.com/verbb/formie/issues/3198))
+
 ## 4.5.0 - 2026-12-11
 
 ### Fixed

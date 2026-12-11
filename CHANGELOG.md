@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed a File Upload field on a multi-page form dropping all of its stored files when a page was submitted without the first or a middle one, such as when custom JavaScript lets visitors remove a file after going back. The files still posted are now kept. ([#3201](https://github.com/verbb/formie/issues/3201))
+- Fixed the Upload Manager adding none of the chosen files when they took the field over its **Limit Number of Files**, such as four files at once on a three-file field. The files that fit are now added, and the message names the ones left out. ([#3198](https://github.com/verbb/formie/issues/3198))
 - Fixed the Upload Manager’s “Drop files here or browse to upload.” text and **Browse files** button showing in English on Dutch sites, along with the Signature field’s message for visitors without JavaScript and the Mollie redirect notice. ([#3200](https://github.com/verbb/formie/issues/3200))
 
 ## 4.5.0 - 2026-12-11

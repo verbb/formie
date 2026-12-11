@@ -3428,6 +3428,7 @@ Per rivederla, accedi al tuo pannello di controllo.
   'Yet To Start' => 'Ancora da iniziare',
   'You are about to resend {desc}. You can resend each notification to their original recipients, or choose specific recipients.' => 'Stai per reinviare {desc}. Puoi reinviare ogni notifica ai destinatari originali o scegliere destinatari specifici.',
   'You can only upload {count, plural, one{# file} other{# files}}' => 'Puoi caricare al massimo {count, plural, one{# file} other{# file}}',
+  'You can only upload {count, plural, one{# file} other{# files}}, so {files} {skipped, plural, one{wasn’t} other{weren’t}} added.' => 'Puoi caricare al massimo {count, plural, one{# file} other{# file}}, quindi {files} non {skipped, plural, one{è stato aggiunto} other{sono stati aggiunti}}.',
   'You can only upload: {types}' => 'Puoi caricare solo questi tipi di file: {types}',
   'You have already completed this quiz.' => 'Hai già completato questo quiz.',
   'You must be logged in to submit this form.' => 'Devi essere autenticato per inviare questo modulo.',

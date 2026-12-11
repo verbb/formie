@@ -3428,6 +3428,7 @@ Zur Überprüfung bitte im Bedienfeld anmelden.
   'Yet To Start' => 'Noch nicht begonnen',
   'You are about to resend {desc}. You can resend each notification to their original recipients, or choose specific recipients.' => 'Du bist dabei, {desc} erneut zu senden. Du kannst jede Benachrichtigung erneut an ihre ursprünglichen Empfänger senden oder spezifische Empfänger auswählen.',
   'You can only upload {count, plural, one{# file} other{# files}}' => 'Sie können nur {count, plural, one{# Datei} other{# Dateien}} hochladen',
+  'You can only upload {count, plural, one{# file} other{# files}}, so {files} {skipped, plural, one{wasn’t} other{weren’t}} added.' => 'Sie können nur {count, plural, one{# Datei} other{# Dateien}} hochladen, daher {skipped, plural, one{wurde} other{wurden}} {files} nicht hinzugefügt.',
   'You can only upload: {types}' => 'Sie können nur diese Dateitypen hochladen: {types}',
   'You have already completed this quiz.' => 'Sie haben dieses Quiz bereits absolviert.',
   'You must be logged in to submit this form.' => 'Du musst angemeldet sein, um dieses Formular einzureichen.',

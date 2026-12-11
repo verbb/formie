@@ -3062,6 +3062,7 @@ Om het te bekijken, log in op uw controlepaneel.
   'Yoruba' => 'Yoruba',
   'You are about to resend {desc}. You can resend each notification to their original recipients, or choose specific recipients.' => 'U staat op het punt {desc} opnieuw te verzenden. U kunt elke melding opnieuw verzenden naar hun oorspronkelijke ontvangers, of specifieke ontvangers kiezen.',
   'You can only upload {count, plural, one{# file} other{# files}}' => 'U kunt maximaal {count, plural, one{# bestand} other{# bestanden}} uploaden',
+  'You can only upload {count, plural, one{# file} other{# files}}, so {files} {skipped, plural, one{wasn’t} other{weren’t}} added.' => 'U kunt maximaal {count, plural, one{# bestand} other{# bestanden}} uploaden, dus {files} {skipped, plural, one{is} other{zijn}} niet toegevoegd.',
   'You can only upload: {types}' => 'U kunt alleen deze bestandstypen uploaden: {types}',
   'You must be logged in to submit this form.' => 'U moet ingelogd zijn om dit formulier in te dienen.',
   'You must enter at least one name and email.' => 'U moet ten minste één naam en e-mailadres invoeren.',

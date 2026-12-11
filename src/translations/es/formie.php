@@ -3428,6 +3428,7 @@ To review it please log into your control panel.
   'Yet To Start' => 'Aún por empezar',
   'You are about to resend {desc}. You can resend each notification to their original recipients, or choose specific recipients.' => 'Estás a punto de reenviar {desc}. Puedes reenviar cada notificación a sus destinatarios originales o seleccionar destinatarios concretos.',
   'You can only upload {count, plural, one{# file} other{# files}}' => 'Solo puedes subir {count, plural, one{# archivo} other{# archivos}}',
+  'You can only upload {count, plural, one{# file} other{# files}}, so {files} {skipped, plural, one{wasn’t} other{weren’t}} added.' => 'Solo puedes subir {count, plural, one{# archivo} other{# archivos}}, así que {files} no se {skipped, plural, one{añadió} other{añadieron}}.',
   'You can only upload: {types}' => 'Solo puedes subir estos tipos de archivo: {types}',
   'You have already completed this quiz.' => 'Ya has completado este cuestionario.',
   'You must be logged in to submit this form.' => 'Debes haber iniciado sesión para enviar este formulario.',

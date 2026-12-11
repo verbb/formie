@@ -893,9 +893,30 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
         restrictions.allowedFileTypes = allowedFileTypes;
     }
 
+    // Names of the files in the current selection that didn't fit under the field's limit.
+    let filesOverLimit: string[] = [];
+
+    // Uppy refuses a whole selection that takes the field over its limit, so each file is checked against the places left
+    // and only the ones past it are left out. Files already on the field from an earlier render aren't in Uppy's state.
+    const onBeforeFileAdded = (file: { id: string; name?: string }, files: Record<string, { isGhost?: boolean }>): boolean => {
+        // Uppy's own duplicate check only runs when this returns false.
+        if (Object.prototype.hasOwnProperty.call(files, file.id)) {
+            return false;
+        }
+
+        if (maxFiles && countListedFiles(files) >= maxFiles) {
+            filesOverLimit.push(file.name || 'Upload');
+
+            return false;
+        }
+
+        return true;
+    };
+
     const uppy = new Uppy({
         autoProceed: true,
         restrictions,
+        onBeforeFileAdded,
         // Uppy's types require a pluralize rule with any locale, so this repeats its English one.
         locale: { strings, pluralize: (count: number) => (count === 1 ? 0 : 1) },
     });
@@ -1010,6 +1031,12 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
     };
     const listeners = new AbortController();
     let hydrationToken = 0;
+
+    const countListedFiles = (uppyFiles: Record<string, { isGhost?: boolean }>): number => {
+        const hydratedCount = state.files.filter((managedFile) => managedFile.uppyFileId === null).length;
+
+        return Object.values(uppyFiles).filter((uppyFile) => !uppyFile.isGhost).length + hydratedCount;
+    };
 
     const remainingUploadCapacity = (): number | null => {
         if (!maxFiles) {
@@ -1357,6 +1384,36 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
         syncSortControls();
     });
 
+    const addSelectedFiles = (files: File[]) => {
+        clearSelectionError();
+        filesOverLimit = [];
+        const wasFull = maxFiles ? countListedFiles(uppy.getState().files) >= maxFiles : false;
+
+        try {
+            uppy.addFiles(files.map((file) => {
+                return {
+                    name: file.name,
+                    type: file.type,
+                    data: file,
+                };
+            }));
+        } catch (error) {
+            if (error instanceof Error) {
+                uppy.info(error.message, 'error', 3000);
+            }
+        }
+
+        if (wasFull) {
+            uppy.info(translateMessage('File limit reached.'), 'error', 3000);
+        } else if (filesOverLimit.length) {
+            uppy.info(translateMessage('You can only upload {count, plural, one{# file} other{# files}}, so {files} {skipped, plural, one{wasn’t} other{weren’t}} added.', {
+                count: maxFiles ?? 0,
+                files: filesOverLimit.join(', '),
+                skipped: filesOverLimit.length,
+            }), 'error', 3000);
+        }
+    };
+
     const openBrowseDialog = () => {
         browseInput.click();
     };
@@ -1389,21 +1446,7 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
 
         const files = Array.from(browseInput.files);
         browseInput.value = '';
-        clearSelectionError();
-
-        try {
-            uppy.addFiles(files.map((file) => {
-                return {
-                    name: file.name,
-                    type: file.type,
-                    data: file,
-                };
-            }));
-        } catch (error) {
-            if (error instanceof Error) {
-                uppy.info(error.message, 'error', 3000);
-            }
-        }
+        addSelectedFiles(files);
     }, { signal: listeners.signal });
 
     ['dragenter', 'dragover'].forEach((eventName) => {
@@ -1429,22 +1472,7 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
             return;
         }
 
-        const files = Array.from(transfer.files);
-        clearSelectionError();
-
-        try {
-            uppy.addFiles(files.map((file) => {
-                return {
-                    name: file.name,
-                    type: file.type,
-                    data: file,
-                };
-            }));
-        } catch (error) {
-            if (error instanceof Error) {
-                uppy.info(error.message, 'error', 3000);
-            }
-        }
+        addSelectedFiles(Array.from(transfer.files));
     }, { signal: listeners.signal });
 
     const resetHandler = () => {

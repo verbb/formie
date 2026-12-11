@@ -255,6 +255,7 @@ class ValidationMessagesHelper
             'File limit reached.',
             'Failed to upload {file}',
             'You can only upload {count, plural, one{# file} other{# files}}',
+            'You can only upload {count, plural, one{# file} other{# files}}, so {files} {skipped, plural, one{wasn’t} other{weren’t}} added.',
             'You can only upload: {types}',
             '{file} exceeds maximum allowed size of {size} MB',
             'This file is smaller than the allowed size of {size} MB',

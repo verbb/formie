@@ -3428,6 +3428,7 @@ Pour la consulter, veuillez vous connecter à votre panneau de contrôle.
   'Yet To Start' => 'Pas encore commencé',
   'You are about to resend {desc}. You can resend each notification to their original recipients, or choose specific recipients.' => 'Vous êtes sur le point de renvoyer {desc}. Vous pouvez renvoyer chaque notification à ses destinataires d’origine, ou choisir des destinataires spécifiques.',
   'You can only upload {count, plural, one{# file} other{# files}}' => 'Vous ne pouvez téléverser que {count, plural, one{# fichier} other{# fichiers}}',
+  'You can only upload {count, plural, one{# file} other{# files}}, so {files} {skipped, plural, one{wasn’t} other{weren’t}} added.' => 'Vous ne pouvez téléverser que {count, plural, one{# fichier} other{# fichiers}}, donc {files} {skipped, plural, one{n’a pas été ajouté} other{n’ont pas été ajoutés}}.',
   'You can only upload: {types}' => 'Vous ne pouvez téléverser que ces types de fichiers : {types}',
   'You have already completed this quiz.' => 'Vous avez déjà répondu à ce quiz.',
   'You must be logged in to submit this form.' => 'Vous devez être connecté pour soumettre ce formulaire.',
