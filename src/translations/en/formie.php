@@ -1329,6 +1329,17 @@ To review it please log into your control panel.
 {{ submission.cpEditUrl }}',
   'formie_failed_notification_heading' => 'When an email notification fails to send:',
   'formie_failed_notification_subject' => 'Email notification failed to send for form "{{ form.title }}" on {{ siteName }}.',
+  'formie_failed_submission_body' => 'A submission to the form “{{ form.title }}” failed because of an error on the server, not because of what the visitor entered. They were shown an error, and their submission may not have been saved.
+
+The error was: {{ errorType }}: {{ errorMessage }}
+
+It happened in {{ errorLocation }}{% if requestUrl %}, when submitting to {{ requestUrl }}{% endif %}. Craft’s logs have the full error.
+
+{% if submissionUrl %}{{ submissionUrl }}
+
+{% endif %}Formie sends this alert at most once every 15 minutes for each form, so any more failures in that time are only in the logs.',
+  'formie_failed_submission_heading' => 'When a submission fails because of an error on the server:',
+  'formie_failed_submission_subject' => 'A submission failed for form "{{ form.title }}" on {{ siteName }}.',
   'Form imported.' => 'Form imported.',
   'Form moved.' => 'Form moved.',
   'Form Name' => 'Form Name',
@@ -3842,4 +3853,14 @@ To review it please log into your control panel.
   'Removes these fields: {fields}.' => 'Removes these fields: {fields}.',
   'Removes these notifications: {notifications}.' => 'Removes these notifications: {notifications}.',
   'Links these fields to synced fields and keeps their saved answers: {fields}.' => 'Links these fields to synced fields and keeps their saved answers: {fields}.',
+  'Send Email Alert for Failed Submission' => 'Send Email Alert for Failed Submission',
+  'Enable this option to send nominated email addresses an alert email when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. At most one alert is sent for each form every 15 minutes.' => 'Enable this option to send nominated email addresses an alert email when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. At most one alert is sent for each form every 15 minutes.',
+  'Submission Alert User Group' => 'Submission Alert User Group',
+  'Select the user group to receive failed submission alerts. Each user in this group will receive an email.' => 'Select the user group to receive failed submission alerts. Each user in this group will receive an email.',
+  'Submission Alert Email Addresses' => 'Submission Alert Email Addresses',
+  'Enter any additional email addresses to receive failed submission alerts. These recipients do not need to be Craft users.' => 'Enter any additional email addresses to receive failed submission alerts. These recipients do not need to be Craft users.',
+  'Submission fail alert not configured to send.' => 'Submission fail alert not configured to send.',
+  'No submission fail alert recipients are configured.' => 'No submission fail alert recipients are configured.',
+  'Submission failure alert email could not be sent for form “{form}”. Error: {error} {file}:{line}' => 'Submission failure alert email could not be sent for form “{form}”. Error: {error} {file}:{line}',
+  'Submission fail alert for “{form}” not sent, as one was sent for it in the last 15 minutes.' => 'Submission fail alert for “{form}” not sent, as one was sent for it in the last 15 minutes.',
 ];

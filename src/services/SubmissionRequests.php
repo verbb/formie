@@ -39,6 +39,8 @@ use yii\web\BadRequestHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\web\HttpException;
 
+use Throwable;
+
 class SubmissionRequests extends Component
 {
     // Public Methods
@@ -650,20 +652,26 @@ class SubmissionRequests extends Component
             ]);
         }
 
-        $outcome = $guardReason === null
-            ? Formie::$plugin->getSubmissionProcessor()->executeCommand($command, $populate)
-            : $operations->execute($command, static function() use ($form, $submission): SubmissionOutcome {
-                $fakeSuccess = Formie::$plugin->getSettings()->spamBehaviour === Settings::SPAM_BEHAVIOUR_SUCCESS;
-                $data = ['fakeSuccess' => $fakeSuccess];
+        try {
+            $outcome = $guardReason === null
+                ? Formie::$plugin->getSubmissionProcessor()->executeCommand($command, $populate)
+                : $operations->execute($command, static function() use ($form, $submission): SubmissionOutcome {
+                    $fakeSuccess = Formie::$plugin->getSettings()->spamBehaviour === Settings::SPAM_BEHAVIOUR_SUCCESS;
+                    $data = ['fakeSuccess' => $fakeSuccess];
 
-                if ($fakeSuccess) {
-                    $completion = (new CompletionResolver())->resolve($form, $submission, raiseEvents: false);
-                    $data['completion'] = $completion->toArray();
-                    $data['redirect'] = $completion->url ? ['url' => $completion->url, 'target' => $completion->target->value] : null;
-                }
+                    if ($fakeSuccess) {
+                        $completion = (new CompletionResolver())->resolve($form, $submission, raiseEvents: false);
+                        $data['completion'] = $completion->toArray();
+                        $data['redirect'] = $completion->url ? ['url' => $completion->url, 'target' => $completion->target->value] : null;
+                    }
 
-                return new SubmissionOutcome(SubmissionOutcomeType::REJECTED, data: $data);
-            });
+                    return new SubmissionOutcome(SubmissionOutcomeType::REJECTED, data: $data);
+                });
+        } catch (Throwable $e) {
+            $this->_alertServerFailure($form, $submission, $authorityType, $e);
+
+            throw $e;
+        }
 
         // A lost-response retry may resolve a new in-memory element. Restore the durable identity for adapters.
         if ($outcome->submissionId && (int)$submission->id !== $outcome->submissionId) {
@@ -683,6 +691,19 @@ class SubmissionRequests extends Component
         }
 
         return new SubmissionExecutionResult(['command' => $command, 'response' => $response]);
+    }
+
+    private function _alertServerFailure(Form $form, Submission $submission, SubmissionAuthorityType $authorityType, Throwable $exception): void
+    {
+        // Someone saving in the control panel sees the error themselves. Client errors, such as a refused or expired
+        // request, a version conflict or a continuation that no longer applies, come from the request, not the server.
+        if ($authorityType === SubmissionAuthorityType::CONTROL_PANEL
+            || ($exception instanceof HttpException && $exception->statusCode < 500)
+            || $exception instanceof SubmissionUnavailableException) {
+            return;
+        }
+
+        Formie::$plugin->getEmails()->sendSubmissionFailAlertEmail($form, $submission, $exception);
     }
 
     private function _sessionScope(): string
