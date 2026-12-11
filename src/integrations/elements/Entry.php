@@ -274,7 +274,7 @@ class Entry extends Element
                 $fieldValues = $this->withoutEmptyMappedValues($fieldValues);
             }
 
-            $entry->setFieldValues($fieldValues);
+            $entry->setFieldValues($this->prepareCompoundFieldValues($entry, $fieldValues));
             $entry->updateTitle();
 
             // If we're not mapping to the status, ensure it's inherited from the section's default

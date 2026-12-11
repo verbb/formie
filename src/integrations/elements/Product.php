@@ -291,7 +291,7 @@ class Product extends Element
                 $fieldValues = $this->withoutEmptyMappedValues($fieldValues);
             }
 
-            $product->setFieldValues($fieldValues);
+            $product->setFieldValues($this->prepareCompoundFieldValues($product, $fieldValues));
 
             // Although empty, because we pass via reference, we need variables
             $endpoint = '';

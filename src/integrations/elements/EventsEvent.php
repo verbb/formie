@@ -227,7 +227,7 @@ class EventsEvent extends Element
                 $fieldValues = $this->withoutEmptyMappedValues($fieldValues);
             }
 
-            $event->setFieldValues($fieldValues);
+            $event->setFieldValues($this->prepareCompoundFieldValues($event, $fieldValues));
 
             // Although empty, because we pass via reference, we need variables
             $endpoint = '';
