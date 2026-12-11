@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Added a `--field` option to the `formie/submissions/delete` console command, to delete only submissions where a field has a given value, such as `--field=email:testing@example.com` to clear repeated spam from one address. The value must match exactly, and nothing is deleted if a selected form has no such field. See [Console Commands](https://verbb.io/craft-plugins/formie/docs/v4/developers/console-commands#formie-submissions-delete). ([#2880](https://github.com/verbb/formie/issues/2880))
 - Added the `formie/submissions/export` console command, to export a form’s submissions to CSV, JSON, XML, Excel or text without the control panel, such as for forms with thousands of submissions. It takes the same columns as exporting from the Submissions index, and options for spam, incomplete submissions, dates and sites. See [Console Commands](https://verbb.io/craft-plugins/formie/docs/v4/developers/console-commands#formie-submissions-export). ([#2938](https://github.com/verbb/formie/issues/2938))
 - Added **Only when run manually** to an integration’s re-run options in **Integrations → Settings → Per-integration behaviour**. The integration stays enabled on the form but only runs when chosen from the **Integrations** menu on a submission’s edit page, such as to send only checked leads to a CRM. ([#2962](https://github.com/verbb/formie/issues/2962))
 

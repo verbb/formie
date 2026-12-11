@@ -118,10 +118,12 @@ Deletes the submissions of one or more forms, including incomplete and spam subm
 | `--spam-only` | Deletes only spam submissions. | `false` |
 | `--before` | Deletes only submissions created before this date. Accepts a date or a relative date such as `-30 days`. | |
 | `--after` | Deletes only submissions created after this date. Accepts a date or a relative date such as `-30 days`. | |
+| `--field` | Deletes only submissions where a field has this exact value, written as the field’s handle and the value with a colon between them, such as `email:spam@example.com`. The field must be on every selected form and not inside a Group or Repeater field, or nothing is deleted. Encrypted fields can’t be used. | |
 
 ```shell
 php craft formie/submissions/delete --form-handle=contactForm,newsletter
 php craft formie/submissions/delete --form-handle=contactForm --spam-only --before="-30 days"
+php craft formie/submissions/delete --form-handle=contactForm --field=email:testing@example.com
 ```
 :::
 

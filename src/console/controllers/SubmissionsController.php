@@ -39,6 +39,7 @@ class SubmissionsController extends Controller
     public bool $includeSpam = false;
     public bool $includeIncomplete = true;
     public ?string $site = null;
+    public ?string $field = null;
 
 
     // Public Methods
@@ -55,6 +56,7 @@ class SubmissionsController extends Controller
             $options[] = 'incompleteOnly';
             $options[] = 'before';
             $options[] = 'after';
+            $options[] = 'field';
         }
 
         if ($actionID === 'export') {
@@ -117,6 +119,12 @@ class SubmissionsController extends Controller
             return ExitCode::USAGE;
         }
 
+        $fieldFilter = $this->_parseFieldFilter($formIds);
+
+        if ($fieldFilter === false) {
+            return ExitCode::USAGE;
+        }
+
         foreach ($formIds as $formId) {
             $query = Submission::find()->formId($formId);
 
@@ -140,6 +148,10 @@ class SubmissionsController extends Controller
 
             if (isset($dates['after'])) {
                 $query->after($dates['after']);
+            }
+
+            if ($fieldFilter) {
+                $query->field($fieldFilter[0], $fieldFilter[1]);
             }
 
             $count = (int)$query->count();
@@ -401,6 +413,62 @@ class SubmissionsController extends Controller
         }
 
         return $dates;
+    }
+
+
+    /**
+     * Reads `--field=handle:value`, checking every form can match it before anything is deleted. A field criterion
+     * the query can't apply would otherwise be dropped, and every submission deleted.
+     */
+    private function _parseFieldFilter(array $formIds): array|false|null
+    {
+        if ($this->field === null) {
+            return null;
+        }
+
+        $parts = explode(':', $this->field, 2);
+        $handle = trim($parts[0]);
+        $value = $parts[1] ?? '';
+
+        if ($handle === '' || $value === '') {
+            $this->stderr('The --field option needs a field handle and a value, such as --field=email:spam@example.com.' . PHP_EOL, Console::FG_RED);
+
+            return false;
+        }
+
+        foreach ($formIds as $formId) {
+            $form = Form::find()->id($formId)->site('*')->unique()->status(null)->one();
+            $field = null;
+
+            foreach ($form?->getFields() ?? [] as $formField) {
+                if ($formField->handle === $handle) {
+                    $field = $formField;
+
+                    break;
+                }
+            }
+
+            if (!$field) {
+                $this->stderr("Form #{$formId} has no field with the handle “{$handle}”. Use the handle of a field on the form itself, not one inside a Group or Repeater." . PHP_EOL, Console::FG_RED);
+
+                return false;
+            }
+
+            if ($field->enableContentEncryption) {
+                $this->stderr("The “{$handle}” field on form #{$formId} is encrypted, so its values can't be matched." . PHP_EOL, Console::FG_RED);
+
+                return false;
+            }
+
+            if ($field->getValueSql() === null) {
+                $this->stderr("Submissions can't be matched by the “{$handle}” field on form #{$formId}." . PHP_EOL, Console::FG_RED);
+
+                return false;
+            }
+        }
+
+        // Match the value exactly, so commas and asterisks in it can't widen what gets deleted.
+        return [$handle, Db::escapeParam($value)];
     }
 
 
