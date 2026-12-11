@@ -7,6 +7,7 @@
 - Fixed the Upload Manager adding none of the chosen files when they took the field over its **Limit Number of Files**, such as four files at once on a three-file field. The files that fit are now added, and the message names the ones left out. ([#3198](https://github.com/verbb/formie/issues/3198))
 - Fixed the Upload Manager’s “Drop files here or browse to upload.” text and **Browse files** button showing in English on Dutch sites, along with the Signature field’s message for visitors without JavaScript and the Mollie redirect notice. ([#3200](https://github.com/verbb/formie/issues/3200))
 - Fixed the Upload Manager’s message for a file that’s already in the list showing in English on sites in other languages. It now reads “photo.jpg” has already been added. ([#3200](https://github.com/verbb/formie/issues/3200))
+- Fixed the “Save this link to continue later.” link shown after saving progress on a form, and the GoCardless redirect notice, showing in English on sites in other languages. A Stripe payment’s **Recurring Payment** type and its **View in Stripe** and **View invoice in Stripe** links on a submission are translated too. ([#3200](https://github.com/verbb/formie/issues/3200))
 
 ## 4.5.0 - 2026-12-11
 
