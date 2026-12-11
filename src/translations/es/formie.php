@@ -2008,7 +2008,6 @@ To review it please log into your control panel.
   'Payment currency must be a valid 3-letter code.' => 'La divisa de pago debe ser un código válido de tres letras.',
   'Payment Description' => 'Descripción del pago',
   'Payment error: “{message}” {file}:{line}. Payload: “{payload}”. Response: “{response}”' => 'Error de pago: «{message}» {file}:{line}. Carga útil: «{payload}». Respuesta: «{response}»',
-  'Payment error: “{message}” {file}:{line}. Response: “{response}. Payload: “{payload}”' => 'Error de pago: «{message}» {file}:{line}. Respuesta: «{response}». Carga útil: «{payload}»',
   'Payment error: “{message}” {file}:{line}. Response: “{response}”' => 'Error de pago: «{message}» {file}:{line}. Respuesta: «{response}»',
   'Payment error: “{message}” {file}:{line}. Response: “{response}”. Payload: “{payload}”' => 'Error de pago: «{message}» {file}:{line}. Respuesta: «{response}». Carga útil: «{payload}»',
   'Payment failed. Please try again.' => 'El pago no se ha realizado correctamente. Inténtalo de nuevo.',

@@ -2008,7 +2008,6 @@ Zur Überprüfung bitte im Bedienfeld anmelden.
   'Payment currency must be a valid 3-letter code.' => 'Die Zahlungswährung muss ein gültiger 3-Buchstaben-Code sein.',
   'Payment Description' => 'Zahlungsbeschreibung',
   'Payment error: “{message}” {file}:{line}. Payload: “{payload}”. Response: “{response}”' => 'Zahlungsfehler: „{message}“ {file}:{line}. Nutzdaten: „{payload}“. Antwort: „{response}“',
-  'Payment error: “{message}” {file}:{line}. Response: “{response}. Payload: “{payload}”' => 'Zahlungsfehler: „{message}“ {file}:{line}. Antwort: „{response}“. Nutzdaten: „{payload}“',
   'Payment error: “{message}” {file}:{line}. Response: “{response}”' => 'Zahlungsfehler: „{message}“ {file}:{line}. Antwort: „{response}“',
   'Payment error: “{message}” {file}:{line}. Response: “{response}”. Payload: “{payload}”' => 'Zahlungsfehler: „{message}“ {file}:{line}. Antwort: „{response}“. Nutzdaten: „{payload}“',
   'Payment failed. Please try again.' => 'Die Zahlung ist fehlgeschlagen. Bitte versuchen Sie es erneut.',

@@ -2854,7 +2854,6 @@ Om het te bekijken, log in op uw controlepaneel.
   'Payment currency must be a valid 3-letter code.' => 'De betalingsvaluta moet een geldige code van 3 letters zijn.',
   'Payment Description' => 'Betalingsomschrijving',
   'Payment error: “{message}” {file}:{line}. Payload: “{payload}”. Response: “{response}”' => 'Betalingsfout: “{message}” {file}:{line}. Payload: “{payload}”. Antwoord: “{response}”',
-  'Payment error: “{message}” {file}:{line}. Response: “{response}. Payload: “{payload}”' => 'Betalingsfout: “{message}” {file}:{line}. Antwoord: “{response}. Payload: “{payload}”',
   'Payment error: “{message}” {file}:{line}. Response: “{response}”' => 'Betalingsfout: “{message}” {file}:{line}. Antwoord: “{response}”',
   'Payment error: “{message}” {file}:{line}. Response: “{response}”. Payload: “{payload}”' => 'Betalingsfout: “{message}” {file}:{line}. Antwoord: “{response}”. Payload: “{payload}”',
   'Payment failed. Please try again.' => 'Betaling mislukt. Probeer het opnieuw.',

@@ -2149,7 +2149,6 @@ To review it please log into your control panel.
   'Payment currency must be a valid 3-letter code.' => 'Payment currency must be a valid 3-letter code.',
   'Payment Description' => 'Payment Description',
   'Payment error: “{message}” {file}:{line}. Payload: “{payload}”. Response: “{response}”' => 'Payment error: “{message}” {file}:{line}. Payload: “{payload}”. Response: “{response}”',
-  'Payment error: “{message}” {file}:{line}. Response: “{response}. Payload: “{payload}”' => 'Payment error: “{message}” {file}:{line}. Response: “{response}. Payload: “{payload}”',
   'Payment error: “{message}” {file}:{line}. Response: “{response}”' => 'Payment error: “{message}” {file}:{line}. Response: “{response}”',
   'Payment error: “{message}” {file}:{line}. Response: “{response}”. Payload: “{payload}”' => 'Payment error: “{message}” {file}:{line}. Response: “{response}”. Payload: “{payload}”',
   'Payment failed. Please try again.' => 'Payment failed. Please try again.',
