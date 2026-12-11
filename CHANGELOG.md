@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Added communication preferences to the HubSpot integration, so a contact can be subscribed to the subscription types you select, with a legal basis for accounts with data privacy settings on. This needs two more private app scopes, only for forms that use it. See [HubSpot](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/hubspot#communication-preferences). ([#2891](https://github.com/verbb/formie/issues/2891))
 - Added the Mapbox address provider, which suggests addresses from Mapbox’s Search Box API as visitors type in an Address field, optionally limited to some countries. See [Mapbox](https://verbb.io/craft-plugins/formie/docs/v4/integrations/address-providers/mapbox). ([#1671](https://github.com/verbb/formie/issues/1671))
 - Added the Mautic email marketing integration, which creates or updates a contact with your mapped contact fields and adds it to a segment. See [Mautic](https://verbb.io/craft-plugins/formie/docs/v4/integrations/email-marketing/mautic). ([#2633](https://github.com/verbb/formie/issues/2633))
 - Added groups and mailing lists to the CiviCRM integration, so a new contact can be added to the groups you select. See [CiviCRM](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/civicrm#groups-and-mailing-lists). ([#2274](https://github.com/verbb/formie/issues/2274))

@@ -124,6 +124,8 @@ class HubSpot extends Crm
         'TICKET' => '0-5',
     ];
 
+    // HubSpot's communication preferences API is versioned by date.
+    private const COMMUNICATION_PREFERENCES_VERSION = '2026-09';
     private const MARKETING_CONSENT_HANDLE = 'legalConsentOptionsMarketing';
     private const MARKETING_CONSENT_HANDLE_PREFIX = self::MARKETING_CONSENT_HANDLE . '__';
 
@@ -166,6 +168,18 @@ class HubSpot extends Crm
 
     #[FormIntegrationSetting]
     public ?string $formId = null;
+
+    #[FormIntegrationSetting]
+    public bool $mapToSubscriptions = false;
+
+    #[FormIntegrationSetting]
+    public ?array $subscriptionIds = null;
+
+    #[FormIntegrationSetting]
+    public ?string $legalBasis = null;
+
+    #[FormIntegrationSetting]
+    public ?string $legalBasisExplanation = null;
 
     private ?Client $_formsClient = null;
     private ?Client $_uploadClient = null;
@@ -257,6 +271,11 @@ class HubSpot extends Crm
                             'required' => true,
                         ]),
                     ], $this->_getCustomFields($fields, ['email']));
+
+                    // Subscription types need extra scopes, so they're only fetched for forms that use them.
+                    if ($this->mapToSubscriptions) {
+                        $settings['subscriptions'] = $this->_getSubscriptionDefinitions();
+                    }
                 }
 
                 // Get Companies fields
@@ -612,6 +631,24 @@ class HubSpot extends Crm
 
                     return $this->resultForPayload(false);
                 }
+
+                if ($this->mapToSubscriptions) {
+                    foreach ($this->_getSelectedSubscriptionIds() as $subscriptionId) {
+                        $subscriptionPayload = array_filter([
+                            'channel' => 'EMAIL',
+                            'statusState' => 'SUBSCRIBED',
+                            'subscriptionId' => $subscriptionId,
+                            'legalBasis' => $this->legalBasis ?: null,
+                            'legalBasisExplanation' => $this->legalBasis ? trim((string)$this->legalBasisExplanation) : null,
+                        ], fn($value) => $value !== null && $value !== '');
+
+                        $response = $this->deliverPayload($submission, 'communication-preferences/' . self::COMMUNICATION_PREFERENCES_VERSION . '/statuses/' . rawurlencode((string)$email), $subscriptionPayload);
+
+                        if ($response === false) {
+                            return $this->resultForPayload(true);
+                        }
+                    }
+                }
             }
 
             if ($this->mapToDeal) {
@@ -910,6 +947,32 @@ class HubSpot extends Crm
             'dataKey' => 'contact',
         ]);
         $schema[] = SchemaHelper::lightswitchField([
+            'name' => 'mapToSubscriptions',
+            'label' => Craft::t('formie', 'Subscribe to Communication Preferences'),
+            'instructions' => Craft::t('formie', 'Whether to subscribe the contact to {name} subscription types. Refresh the contact fields after turning this on to load your subscription types.', ['name' => $this->displayName()]),
+            'if' => 'mapToContact',
+        ]);
+        $schema[] = SchemaHelper::checkboxSelectField([
+            'name' => 'subscriptionIds',
+            'label' => Craft::t('formie', 'Subscription Types'),
+            'instructions' => Craft::t('formie', 'Select the subscription types to subscribe the contact to.'),
+            'if' => 'mapToContact && mapToSubscriptions',
+            'options' => $this->_getSubscriptionOptions(),
+        ]);
+        $schema[] = SchemaHelper::selectField([
+            'name' => 'legalBasis',
+            'label' => Craft::t('formie', 'Legal Basis'),
+            'instructions' => Craft::t('formie', 'The lawful basis for communicating with the contact, which {name} requires when its data privacy settings are on.', ['name' => $this->displayName()]),
+            'if' => 'mapToContact && mapToSubscriptions',
+            'options' => $this->_getLegalBasisOptions(),
+        ]);
+        $schema[] = SchemaHelper::textField([
+            'name' => 'legalBasisExplanation',
+            'label' => Craft::t('formie', 'Legal Basis Explanation'),
+            'instructions' => Craft::t('formie', 'Explain how the contact gave consent, such as the wording of your form’s opt-in.'),
+            'if' => 'mapToContact && mapToSubscriptions',
+        ]);
+        $schema[] = SchemaHelper::lightswitchField([
             'name' => 'mapToDeal',
             'label' => Craft::t('formie', 'Map to {name}', ['name' => 'Deal']),
             'instructions' => Craft::t('formie', 'Whether to map form data to {name} {label}.', ['name' => $this->displayName(), 'label' => 'Deals']),
@@ -967,6 +1030,70 @@ class HubSpot extends Crm
 
     // Private Methods
     // =========================================================================
+
+    private function _getSubscriptionDefinitions(): array
+    {
+        $response = $this->request('GET', 'communication-preferences/' . self::COMMUNICATION_PREFERENCES_VERSION . '/definitions');
+        $subscriptions = [];
+
+        foreach (is_array($response['results'] ?? null) ? $response['results'] : [] as $definition) {
+            $id = $definition['id'] ?? null;
+            $name = $definition['name'] ?? null;
+
+            // Internal types are HubSpot's own, such as its one-to-one emails, and inactive ones can't be subscribed to.
+            if (!is_scalar($id) || !is_scalar($name) || ($definition['isActive'] ?? true) === false || !empty($definition['isInternal'])) {
+                continue;
+            }
+
+            $subscriptions[] = [
+                'id' => (string)$id,
+                'name' => (string)$name,
+            ];
+        }
+
+        return $subscriptions;
+    }
+
+    private function _getSubscriptionOptions(): array
+    {
+        $options = [];
+        $subscriptions = $this->getConfigValue('subscriptions');
+
+        foreach (is_array($subscriptions) ? $subscriptions : [] as $subscription) {
+            if (isset($subscription['id'], $subscription['name'])) {
+                $options[] = ['label' => (string)$subscription['name'], 'value' => (string)$subscription['id']];
+            }
+        }
+
+        return $options;
+    }
+
+    private function _getSelectedSubscriptionIds(): array
+    {
+        $ids = [];
+
+        foreach ((array)($this->subscriptionIds ?? []) as $id) {
+            if (is_numeric($id) && (int)$id > 0) {
+                $ids[] = (int)$id;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    private function _getLegalBasisOptions(): array
+    {
+        return [
+            ['label' => Craft::t('formie', 'None'), 'value' => ''],
+            ['label' => Craft::t('formie', 'Consent with notice'), 'value' => 'CONSENT_WITH_NOTICE'],
+            ['label' => Craft::t('formie', 'Legitimate interest (existing customer)'), 'value' => 'LEGITIMATE_INTEREST_CLIENT'],
+            ['label' => Craft::t('formie', 'Legitimate interest (prospect or lead)'), 'value' => 'LEGITIMATE_INTEREST_PQL'],
+            ['label' => Craft::t('formie', 'Legitimate interest (other)'), 'value' => 'LEGITIMATE_INTEREST_OTHER'],
+            ['label' => Craft::t('formie', 'Performance of a contract'), 'value' => 'PERFORMANCE_OF_CONTRACT'],
+            ['label' => Craft::t('formie', 'Process and store'), 'value' => 'PROCESS_AND_STORE'],
+            ['label' => Craft::t('formie', 'Not subject to GDPR'), 'value' => 'NON_GDPR'],
+        ];
+    }
 
     private function _getValidTrackingId(mixed $value): ?string
     {
