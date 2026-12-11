@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a File Upload field on a multi-page form dropping all of its stored files when a page was submitted without the first or a middle one, such as when custom JavaScript lets visitors remove a file after going back. The files still posted are now kept. ([#3201](https://github.com/verbb/formie/issues/3201))
+
 ## 4.5.0 - 2026-12-11
 
 ### Added

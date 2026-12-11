@@ -336,7 +336,8 @@ class FileUpload extends ElementField
             }
         }
 
-        if (is_array($value) && !isset($value['mutationData']) && array_is_list($value)) {
+        // Stored files are posted with numbered keys, and removing one in the browser can leave a gap.
+        if (is_array($value) && !isset($value['mutationData']) && !array_filter(array_keys($value), 'is_string')) {
             foreach ($value as $item) {
                 if (is_array($item) && (isset($item['assetId']) || isset($item['fileData']) || isset($item['uploadUid']) || isset($item['attachToken']))) {
                     // Client envelopes and GraphQL share one decoder and retained-ID contract.
