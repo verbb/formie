@@ -259,6 +259,7 @@ class ValidationMessagesHelper
             'You can only upload: {types}',
             '{file} exceeds maximum allowed size of {size} MB',
             'This file is smaller than the allowed size of {size} MB',
+            '“{file}” has already been added.',
         ];
     }
 

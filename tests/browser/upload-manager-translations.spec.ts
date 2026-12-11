@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { build } from 'esbuild';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 // The Upload Manager's own labels, buttons and messages, and the Uppy restriction messages it shows, come from Formie's
@@ -28,6 +29,7 @@ const dutch: Record<string, string> = {
     'You can only upload: {types}': 'U kunt alleen deze bestandstypen uploaden: {types}',
     '{file} exceeds maximum allowed size of {size} MB': '{file} is groter dan de maximale grootte van {size} MB',
     'This file is smaller than the allowed size of {size} MB': 'Dit bestand is kleiner dan de minimale grootte van {size} MB',
+    '“{file}” has already been added.': '“{file}” is al toegevoegd.',
 };
 
 test.beforeAll(async () => {
@@ -182,6 +184,20 @@ test('restriction messages use the page translations', async ({ page }) => {
     await open(page, { minSize: '0.001' });
     await page.locator('[data-formie-upload-manager-input]').setInputFiles(png('small.png'));
     await expect(selectionMessage(page)).toHaveText('Dit bestand is kleiner dan de minimale grootte van 0.001 MB');
+});
+
+// Issue 3200: Uppy refuses the same file picked again. A file from disk keeps its last-modified time, so Uppy sees it as
+// the same file, which a buffer (given a new time on every pick) never is.
+test('picking a file already in the list says so in the page language', async ({ page }) => {
+    const file = path.join(mkdtempSync(path.join(tmpdir(), 'upload-manager-')), 'foto.png');
+    writeFileSync(file, Buffer.alloc(70, 1));
+
+    await open(page, { limit: 3 });
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles(file);
+    await expect(page.locator('[data-formie-upload-manager-list] li.is-complete')).toHaveCount(1);
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles(file);
+    await expect(selectionMessage(page)).toHaveText('“foto.png” is al toegevoegd.');
+    await expect(rows(page)).toHaveCount(1);
 });
 
 test('a field already holding its limit says so in the page language', async ({ page }) => {

@@ -3151,6 +3151,7 @@ Om het te bekijken, log in op uw controlepaneel.
   '{title} Copy' => '{title} Kopie',
   '“channel” not configured.' => '“kanaal” niet geconfigureerd.',
   '“{domain}” is not allowed.' => '“{domain}” is niet toegestaan.',
+  '“{file}” has already been added.' => '“{file}” is al toegevoegd.',
   '“{handle}” isn’t a valid handle.' => '“{handle}” is geen geldige handle.',
   '“{id}” does not support connection.' => '“{id}” ondersteunt geen verbinding.',
   '“{label}” must be unique.' => '“{label}” moet uniek zijn.',

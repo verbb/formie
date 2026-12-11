@@ -3539,6 +3539,7 @@ Per rivederla, accedi al tuo pannello di controllo.
   '“{email}” is not a valid email address.' => '“{email}” non è un indirizzo e-mail valido.',
   '“{filename}” does not match its detected file type.' => '“{filename}” non corrisponde al tipo di file rilevato.',
   '“{filename}” exceeds the maximum email attachment size of {limit} MB.' => '“{filename}” supera la dimensione massima consentita per gli allegati e-mail, pari a {limit} MB.',
+  '“{file}” has already been added.' => '“{file}” è già stato aggiunto.',
   '“{handle}” isn’t a valid handle.' => '“{handle}” non è un handle valido.',
   '“{id}” does not support connection.' => '“{id}” non supporta la connessione.',
   '“{label}” must be unique.' => '“{label}” deve essere univoco.',

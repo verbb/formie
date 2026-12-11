@@ -3539,6 +3539,7 @@ To review it please log into your control panel.
   '“{email}” is not a valid email address.' => '«{email}» não é um endereço de e-mail válido.',
   '“{filename}” does not match its detected file type.' => '«{filename}» não corresponde ao tipo de ficheiro detetado.',
   '“{filename}” exceeds the maximum email attachment size of {limit} MB.' => '«{filename}» excede o tamanho máximo permitido para anexos de e-mail, que é de {limit} MB.',
+  '“{file}” has already been added.' => '«{file}» já foi adicionado.',
   '“{handle}” isn’t a valid handle.' => '«{handle}» não é um identificador válido.',
   '“{id}” does not support connection.' => '«{id}» não suporta ligação.',
   '“{label}” must be unique.' => '«{label}» deve ser único.',

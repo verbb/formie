@@ -3539,6 +3539,7 @@ Pour la consulter, veuillez vous connecter à votre panneau de contrôle.
   '“{email}” is not a valid email address.' => '« {email} » n\'est pas une adresse e-mail valide.',
   '“{filename}” does not match its detected file type.' => '« {filename} » ne correspond pas au type de fichier détecté.',
   '“{filename}” exceeds the maximum email attachment size of {limit} MB.' => '« {filename} » dépasse la taille maximale autorisée pour les pièces jointes aux e-mails, qui est de {limit} Mo.',
+  '“{file}” has already been added.' => '« {file} » a déjà été ajouté.',
   '“{handle}” isn’t a valid handle.' => '« {handle} » n’est pas un identifiant valide.',
   '“{id}” does not support connection.' => '« {id} » ne prend pas en charge la connexion.',
   '“{label}” must be unique.' => '« {label} » doit être unique.',

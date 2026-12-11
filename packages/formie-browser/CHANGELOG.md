@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed the upload manager module adding none of the files in a selection or drop that took the field over its file limit. Each file is now checked against the places left, so the ones that fit are added and the field’s message names the rest. ([#3198](https://github.com/verbb/formie/issues/3198))
+- Fixed the upload manager module showing Uppy’s English message for a file that’s already in the list. It now goes through Formie’s translations as `“{file}” has already been added.` ([#3200](https://github.com/verbb/formie/issues/3200))
 
 ## 4.5.0 - 2026-12-11
 

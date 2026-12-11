@@ -3539,6 +3539,7 @@ Zur Überprüfung bitte im Bedienfeld anmelden.
   '“{email}” is not a valid email address.' => '„{email}“ ist keine gültige E-Mail-Adresse.',
   '“{filename}” does not match its detected file type.' => '„{filename}“ stimmt nicht mit dem erkannten Dateityp überein.',
   '“{filename}” exceeds the maximum email attachment size of {limit} MB.' => '„{filename}“ überschreitet die maximale Größe für E-Mail-Anhänge von {limit} MB.',
+  '“{file}” has already been added.' => '„{file}“ wurde bereits hinzugefügt.',
   '“{handle}” isn’t a valid handle.' => '„{handle}“ ist kein gültiger Handle.',
   '“{id}” does not support connection.' => '“{id}” unterstützt keine Verbindung.',
   '“{label}” must be unique.' => '“{label}” muss eindeutig sein.',

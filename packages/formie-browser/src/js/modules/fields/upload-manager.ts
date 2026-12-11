@@ -872,6 +872,7 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
     const strings: Record<string, string> = {
         failedToUpload: translateMessage('Failed to upload {file}', { file: '%{file}' }),
         youCanOnlyUploadFileTypes: translateMessage('You can only upload: {types}', { types: '%{types}' }),
+        noDuplicates: translateMessage('“{file}” has already been added.', { file: '%{fileName}' }),
     };
 
     if (maxFiles) {
