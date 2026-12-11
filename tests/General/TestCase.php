@@ -34,6 +34,10 @@ abstract class TestCase extends BaseTestCase
             \verbb\formie\Formie::$plugin->getSettings()->setAttributes($this->pluginSettingsBeforeTest, false);
             \verbb\formie\Formie::$plugin->getIntegrations()->resetCaptchaCaches();
             \verbb\formie\Formie::$plugin->getRenderCache()->reset();
+            // Craft keeps the first requested site for the whole process, and with it every later CP URL gets `site=`.
+            if (property_exists(\craft\helpers\Cp::class, '_requestedSite')) {
+                (new \ReflectionProperty(\craft\helpers\Cp::class, '_requestedSite'))->setValue(null, null);
+            }
         } finally {
             parent::tearDown();
         }
