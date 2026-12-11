@@ -2566,6 +2566,10 @@ class Form extends Element implements FormInterface
                         'value' => 'optional',
                         'label' => Craft::t('formie', 'Optional indicator for non-required fields'),
                     ],
+                    [
+                        'value' => 'required',
+                        'label' => Craft::t('formie', 'Text indicator for required fields'),
+                    ],
                 ],
             ]),
         ]);

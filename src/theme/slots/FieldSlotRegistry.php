@@ -24,6 +24,7 @@ class FieldSlotRegistry extends Component
             'fieldLabel' => $this->_fieldLabel($context),
             'fieldRequired' => $this->_fieldRequired($context),
             'fieldOptional' => $this->_fieldOptional($context),
+            'fieldRequiredText' => $this->_fieldRequiredText($context),
             'fieldInstructions' => $this->_fieldInstructions($context),
             'fieldContent' => $this->_fieldContent($context),
             'fieldControl' => $this->_fieldControl($context),
@@ -152,6 +153,21 @@ class FieldSlotRegistry extends Component
                 'class' => [
                     'formie-field-note',
                     'formie-field-optional',
+                ],
+            ]);
+    }
+
+    private function _fieldRequiredText(RenderContext $context): SlotTag
+    {
+        // Unlike the asterisk, the text is left for screen readers, as it's part of the label people see.
+        return SlotTag::make('span')
+            ->core([
+                'data-formie-field-required' => true,
+            ])
+            ->theme([
+                'class' => [
+                    'formie-field-note',
+                    'formie-field-required-text',
                 ],
             ]);
     }
