@@ -103,3 +103,36 @@ $form->settings->integrations['entry']['trigger'] = [
         );
     }
 });
+
+it('resolves the manual policy to manual runs only', function (): void {
+    $form = new Form();
+    $form->settings->integrations['hubspot']['trigger'] = [
+        'policy' => IntegrationRerunPolicies::POLICY_MANUAL,
+    ];
+
+    $integration = new Entry(['handle' => 'hubspot']);
+
+    expect(IntegrationRerunPolicies::getPolicy($form, $integration))->toBe(IntegrationRerunPolicies::POLICY_MANUAL)
+        ->and(IntegrationRerunPolicies::getAllowedEvents($form, $integration))->toBe([IntegrationTriggerEvents::MANUAL])
+        ->and(IntegrationRerunPolicies::isEventAllowed($form, $integration, IntegrationTriggerEvents::SUBMIT))->toBeFalse()
+        ->and(IntegrationRerunPolicies::isEventAllowed($form, $integration, IntegrationTriggerEvents::FRONTEND_EDIT))->toBeFalse()
+        ->and(IntegrationRerunPolicies::isEventAllowed($form, $integration, IntegrationTriggerEvents::CP_SAVE))->toBeFalse()
+        ->and(IntegrationRerunPolicies::isEventAllowed($form, $integration, IntegrationTriggerEvents::UNMARK_SPAM, true))->toBeFalse()
+        ->and(IntegrationRerunPolicies::isEventAllowed($form, $integration, IntegrationTriggerEvents::MANUAL, true))->toBeTrue()
+        ->and(IntegrationRerunPolicies::policyLabels())->toHaveKey(IntegrationRerunPolicies::POLICY_MANUAL);
+});
+
+it('accepts the manual policy in a form integration binding', function (): void {
+    // The form builder saves the policy as this string.
+    $binding = \verbb\formie\models\FormIntegration::fromSettings(new Entry(['handle' => 'entry']), [
+        'enabled' => true,
+        'trigger' => ['policy' => 'manual'],
+    ]);
+
+    expect($binding->trigger)->toBe(['policy' => 'manual']);
+
+    expect(fn() => \verbb\formie\models\FormIntegration::fromSettings(new Entry(['handle' => 'entry']), [
+        'enabled' => true,
+        'trigger' => ['policy' => 'sometimes'],
+    ]))->toThrow(InvalidArgumentException::class, 'Invalid integration trigger policy.');
+});

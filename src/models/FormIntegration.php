@@ -4,6 +4,7 @@ namespace verbb\formie\models;
 use verbb\formie\attributes\FormIntegrationSetting;
 use verbb\formie\base\Integration;
 use verbb\formie\base\IntegrationInterface;
+use verbb\formie\helpers\IntegrationRerunPolicies;
 
 use InvalidArgumentException;
 use ReflectionObject;
@@ -71,6 +72,7 @@ final class FormIntegration
         if (!in_array($execution, ['synchronous', 'queued'], true)) {
             throw new InvalidArgumentException('Invalid integration execution lane.');
         }
+
         $enabled = (bool)($settings['enabled'] ?? false);
         unset($settings['enabled'], $settings['execution']);
 
@@ -116,11 +118,12 @@ final class FormIntegration
         $this->optInField = isset($settings['optInField']) ? (string)$settings['optInField'] : null;
         $this->enableConditions = (bool)($settings['enableConditions'] ?? false);
         $this->conditions = (array)($settings['conditions'] ?? []);
-        $this->trigger = (array)($settings['trigger'] ?? ['policy' => 'submitOnly']);
+        $this->trigger = (array)($settings['trigger'] ?? ['policy' => IntegrationRerunPolicies::POLICY_SUBMIT_ONLY]);
 
-        if (!in_array($this->trigger['policy'] ?? 'submitOnly', ['submitOnly', 'onEdit', 'custom'], true)) {
+        if (!in_array($this->trigger['policy'] ?? IntegrationRerunPolicies::POLICY_SUBMIT_ONLY, IntegrationRerunPolicies::POLICIES, true)) {
             throw new InvalidArgumentException('Invalid integration trigger policy.');
         }
+
         $this->settings = array_intersect_key($settings, array_fill_keys(self::settingAttributes($integration), true));
         $this->formId = $formId;
         $this->formHandle = $formHandle;
@@ -134,6 +137,7 @@ final class FormIntegration
         if ($runtime instanceof Integration) {
             $runtime->setFormIntegration($this);
         }
+
         // Recheck at hydration even for bindings constructed directly by extensions.
         $settings = array_intersect_key($this->settings, array_fill_keys(self::settingAttributes($runtime), true));
         $runtime->setAttributes($settings, false);

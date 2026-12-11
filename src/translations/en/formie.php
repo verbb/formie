@@ -2063,6 +2063,7 @@ To review it please log into your control panel.
   'Only include submissions created on or after this date. Leave as “None” for no lower limit.' => 'Only include submissions created on or after this date. Leave as “None” for no lower limit.',
   'Only include submissions created on or before this date. Leave as “None” for no upper limit.' => 'Only include submissions created on or before this date. Leave as “None” for no upper limit.',
   'Only use this if your Salesforce account requires it.' => 'Only use this if your Salesforce account requires it.',
+  'Only when run manually' => 'Only when run manually',
   'Open' => 'Open',
   'Opportunity' => 'Opportunity',
   'Opportunity Name' => 'Opportunity Name',
