@@ -260,6 +260,7 @@
                     "integrations/email-marketing/mailcoach",
                     "integrations/email-marketing/mailerlite",
                     "integrations/email-marketing/mailjet",
+                    "integrations/email-marketing/mautic",
                     "integrations/email-marketing/moosend",
                     "integrations/email-marketing/omnisend",
                     "integrations/email-marketing/ontraport",

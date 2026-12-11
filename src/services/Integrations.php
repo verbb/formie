@@ -118,6 +118,7 @@ use verbb\formie\integrations\emailmarketing\Mailchimp;
 use verbb\formie\integrations\emailmarketing\Mailcoach;
 use verbb\formie\integrations\emailmarketing\MailerLite;
 use verbb\formie\integrations\emailmarketing\Mailjet;
+use verbb\formie\integrations\emailmarketing\Mautic;
 use verbb\formie\integrations\emailmarketing\Moosend;
 use verbb\formie\integrations\emailmarketing\Omnisend;
 use verbb\formie\integrations\emailmarketing\Ontraport;
@@ -293,6 +294,7 @@ class Integrations extends Component
             Mailcoach::class,
             Mailjet::class,
             MailerLite::class,
+            Mautic::class,
             Moosend::class,
             Omnisend::class,
             Ontraport::class,

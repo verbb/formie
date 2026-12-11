@@ -1111,6 +1111,7 @@ return [
   'Enter HTML or Twig content to be rendered for this field.' => 'Enter HTML or Twig content to be rendered for this field.',
   'Entering the query parameter to populate the value of the field when it loads.' => 'Entering the query parameter to populate the value of the field when it loads.',
   'Enter one domain per line, such as `mailinator.com` or `tempmail.net`.' => 'Enter one domain per line, such as `mailinator.com` or `tempmail.net`.',
+  'Enter the address of your {name} site, starting with {example}.' => 'Enter the address of your {name} site, starting with {example}.',
   'Enter the API host from {name}, such as {example}.' => 'Enter the API host from {name}, such as {example}.',
   'Enter one domain or full email address per line, such as `company.com` or `user@company.com`.' => 'Enter one domain or full email address per line, such as `company.com` or `user@company.com`.',
   'Enterprise Key Type' => 'Enterprise Key Type',
