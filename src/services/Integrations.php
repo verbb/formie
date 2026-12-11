@@ -67,6 +67,7 @@ use verbb\formie\integrations\crm\Infusionsoft;
 use verbb\formie\integrations\crm\Insightly;
 use verbb\formie\integrations\crm\IterableIntegration as CrmIterableIntegration;
 use verbb\formie\integrations\crm\Klaviyo as CrmKlaviyo;
+use verbb\formie\integrations\crm\LeadSquared;
 use verbb\formie\integrations\crm\Marketo;
 use verbb\formie\integrations\crm\Maximizer;
 use verbb\formie\integrations\crm\Mercury;
@@ -315,6 +316,7 @@ class Integrations extends Component
             Insightly::class,
             CrmIterableIntegration::class,
             CrmKlaviyo::class,
+            LeadSquared::class,
             Marketo::class,
             Maximizer::class,
             Mercury::class,

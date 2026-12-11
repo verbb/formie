@@ -198,6 +198,7 @@
                     "integrations/crm/insightly",
                     "integrations/crm/iterable",
                     "integrations/crm/klaviyo",
+                    "integrations/crm/leadsquared",
                     "integrations/crm/marketo",
                     "integrations/crm/maximizer",
                     "integrations/crm/mercury-by-connective",

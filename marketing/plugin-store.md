@@ -190,6 +190,7 @@ Connect forms to third-party services, or create your own integrations through t
 - Insightly
 - Iterable
 - Klaviyo
+- LeadSquared
 - Marketo
 - Maximizer
 - Mercury

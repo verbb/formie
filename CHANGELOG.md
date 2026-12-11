@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Added the LeadSquared CRM integration, which creates or updates leads with your mapped lead fields, matching existing leads on email or phone. See [LeadSquared](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/leadsquared). ([#2596](https://github.com/verbb/formie/issues/2596))
 - Added the Flodesk email marketing integration, which adds subscribers to a segment with your mapped standard and custom fields, and can use Flodesk’s double opt-in. See [Flodesk](https://verbb.io/craft-plugins/formie/docs/v4/integrations/email-marketing/flodesk). ([#2607](https://github.com/verbb/formie/issues/2607))
 
 ## 4.5.0 - 2026-12-11
