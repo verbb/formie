@@ -48,6 +48,9 @@ class CiviCrm extends Crm
     #[FormIntegrationSetting]
     public ?array $contactFieldMapping = null;
 
+    #[FormIntegrationSetting]
+    public ?array $groupIds = null;
+
 
     // Public Methods
     // =========================================================================
@@ -67,6 +70,7 @@ class CiviCrm extends Crm
                 $fields = $response['values'] ?? [];
 
                 $settings['contact'] = $this->_getCustomFields($fields);
+                $settings['groups'] = $this->_getGroups();
             }
         } catch (Throwable $e) {
             Integration::apiError($this, $e);
@@ -119,6 +123,34 @@ class CiviCrm extends Crm
                     ]), true);
 
                     return $this->resultForPayload(false);
+                }
+
+                foreach ($this->_getSelectedGroupIds() as $groupId) {
+                    // API4 reads its parameters from `params`, so the request is wrapped in it.
+                    $groupPayload = [
+                        'params' => [
+                            'values' => [
+                                'group_id' => $groupId,
+                                'contact_id' => (int)$contactId,
+                                'status' => 'Added',
+                            ],
+                        ],
+                    ];
+
+                    $response = $this->deliverPayload($submission, 'GroupContact/create', $groupPayload);
+
+                    if ($response === false) {
+                        return $this->resultForPayload(true);
+                    }
+
+                    if (empty($response['values'][0]['id'])) {
+                        Integration::error($this, Craft::t('formie', 'Missing return “groupContactId” {response}. Sent payload {payload}', [
+                            'response' => Json::encode($response),
+                            'payload' => Json::encode($groupPayload),
+                        ]), true);
+
+                        return $this->resultForPayload(false);
+                    }
                 }
             }
         } catch (Throwable $e) {
@@ -175,6 +207,13 @@ class CiviCrm extends Crm
             'dataLabel' => 'Contact',
             'dataKey' => 'contact',
         ]);
+        $schema[] = SchemaHelper::checkboxSelectField([
+            'name' => 'groupIds',
+            'label' => Craft::t('formie', 'Groups'),
+            'instructions' => Craft::t('formie', 'Select the {name} groups or mailing lists to add the contact to. Refresh the contact fields to load your groups.', ['name' => static::displayName()]),
+            'if' => 'mapToContact',
+            'options' => $this->_getGroupOptions(),
+        ]);
 
         return $schema;
     }
@@ -191,6 +230,81 @@ class CiviCrm extends Crm
         ];
 
         return $fieldTypes[$fieldType] ?? IntegrationField::TYPE_STRING;
+    }
+
+    private function _getGroups(): array
+    {
+        // API4 reads its parameters from `params`, so the request is wrapped in it.
+        $response = $this->request('POST', 'Group/get', [
+            'json' => [
+                'params' => [
+                    'select' => ['id', 'title', 'group_type:label'],
+                    'where' => [['is_active', '=', true], ['is_hidden', '=', false]],
+                    'orderBy' => ['title' => 'ASC'],
+                ],
+            ],
+        ]);
+
+        $groups = [];
+
+        foreach (is_array($response['values'] ?? null) ? $response['values'] : [] as $group) {
+            $id = $group['id'] ?? null;
+            $title = $group['title'] ?? null;
+
+            if (!is_scalar($id) || !is_scalar($title)) {
+                continue;
+            }
+
+            $types = $group['group_type:label'] ?? [];
+
+            $groups[] = [
+                'id' => (string)$id,
+                'name' => (string)$title,
+                'types' => is_array($types) ? array_values(array_filter($types, 'is_scalar')) : [],
+            ];
+        }
+
+        return $groups;
+    }
+
+    private function _getGroupOptions(): array
+    {
+        $groups = $this->getConfigValue('groups');
+        $options = [];
+
+        if (!is_array($groups)) {
+            return $options;
+        }
+
+        foreach ($groups as $group) {
+            if (!isset($group['id'], $group['name'])) {
+                continue;
+            }
+
+            $types = is_array($group['types'] ?? null) ? $group['types'] : [];
+            $label = (string)$group['name'];
+
+            if ($types) {
+                $label .= ' (' . implode(', ', $types) . ')';
+            }
+
+            $options[] = ['label' => $label, 'value' => (string)$group['id']];
+        }
+
+        return $options;
+    }
+
+    private function _getSelectedGroupIds(): array
+    {
+        $groupIds = [];
+
+        foreach ((array)($this->groupIds ?? []) as $groupId) {
+            if (is_numeric($groupId) && (int)$groupId > 0) {
+                $groupIds[] = (int)$groupId;
+            }
+        }
+
+        return array_values(array_unique($groupIds));
     }
 
     private function _getCustomFields(array $fields): array
