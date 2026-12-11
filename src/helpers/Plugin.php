@@ -14,11 +14,19 @@ use verbb\formie\web\assets\cp\WidgetsAsset;
 use verbb\formie\web\assets\cp\WidgetsVendorAsset;
 
 use Craft;
+use craft\helpers\Json;
+use craft\web\View;
 
 use verbb\base\helpers\Plugin as BasePlugin;
 
 class Plugin extends BasePlugin
 {
+    // Static Properties
+    // =========================================================================
+
+    private static ?View $_translationsView = null;
+
+
     // Static Methods
     // =========================================================================
 
@@ -100,8 +108,30 @@ class Plugin extends BasePlugin
         self::registerCpAsset('src/empty-states/formie-empty-states.js');
     }
 
+    // The control panel scripts translate with Craft.t('formie', …), which only finds messages registered on the page.
+    // The CP build lists the messages the scripts use in dist/messages.json. Craft only outputs those that the
+    // control panel's language translates.
+    public static function registerCpTranslations(): void
+    {
+        $view = Craft::$app->getView();
+
+        if (self::$_translationsView === $view) {
+            return;
+        }
+
+        self::$_translationsView = $view;
+        $file = Craft::getAlias('@verbb/formie/web/assets/cp/dist/messages.json');
+        $messages = is_file($file) ? Json::decodeIfJson((string)file_get_contents($file)) : null;
+
+        if (is_array($messages)) {
+            $view->registerTranslations('formie', array_values(array_filter($messages, 'is_string')));
+        }
+    }
+
     public static function registerCpAsset(string $path, string|array $devDepends = CpReactAsset::class, ?string $productionBundleClass = null): void
     {
+        self::registerCpTranslations();
+
         $viteService = Formie::$plugin->getCpAssets();
 
         if (!$viteService->devServerRunning() && $productionBundleClass) {

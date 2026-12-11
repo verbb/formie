@@ -26,6 +26,8 @@ These keys must match the **English source string** in the plugin exactly. Formi
 
 Browser JavaScript validation messages are seeded from the same strings via `Rendering::getBrowserJsTranslations()`. Override them in `formie.php` the same way.
 
+The control panel, including the form builder, uses the same `formie` category in the language each user picks under **My Account → Preferences**, so overrides in `formie.php` apply there too.
+
 ## Project Strings (`site` Category)
 
 Use `translations/{locale}/site.php` for your own plugin, module, or template strings — not for form field labels created in the Formie builder.
