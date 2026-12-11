@@ -321,6 +321,10 @@ class Form extends Element implements FormInterface
             'handle' => ['label' => Craft::t('app', 'Handle')],
         ];
 
+        if (Craft::$app->getIsMultiSite()) {
+            $attributes['sites'] = ['label' => Craft::t('app', 'Sites')];
+        }
+
         if (static::hasStatuses()) {
             $attributes['status'] = ['label' => Craft::t('formie', 'Form Status')];
         }
@@ -3675,6 +3679,7 @@ class Form extends Element implements FormInterface
     {
         return match ($attribute) {
             'status' => $this->_formStatusAttributeHtml(),
+            'sites' => $this->_sitesAttributeHtml(),
             'usageCount' => count(Formie::$plugin->getForms()->getFormUsage($this)),
             'pageCount' => count($this->getPages()),
             'createdBy' => ($user = $this->getCreatedBy()) ? Cp::elementChipHtml($user) : '',
@@ -4160,6 +4165,26 @@ class Form extends Element implements FormInterface
                 ];
             }, $groups)),
         ]);
+    }
+
+    private function _sitesAttributeHtml(): string
+    {
+        $sitesService = Craft::$app->getSites();
+        $siteIds = Formie::$plugin->getFormSitePropagation()->resolveSiteIdsForForm($this);
+
+        if (!array_diff($sitesService->getAllSiteIds(), $siteIds)) {
+            return Html::encode(Craft::t('formie', 'All sites'));
+        }
+
+        $names = [];
+
+        foreach ($siteIds as $siteId) {
+            if ($site = $sitesService->getSiteById($siteId, true)) {
+                $names[] = Html::encode($site->getName());
+            }
+        }
+
+        return implode(', ', $names);
     }
 
     private function _formStatusAttributeHtml(): string

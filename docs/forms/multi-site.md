@@ -102,6 +102,8 @@ The forms index respects the site you are viewing in the control panel (Craft’
 
 Switch sites in the CP header to confirm a restricted form appears only where you expect.
 
+To see every site a form is available on without switching, add the **Sites** column to the forms index through the table’s **Customize** option. It lists the sites from the form group’s **Site Policy**, or shows **All sites**.
+
 ## Content Translation
 
 <span id="canonical-content-and-overrides"></span>

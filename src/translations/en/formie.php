@@ -270,6 +270,7 @@ return [
   'All Forms' => 'All Forms',
   'All integrations run once on submit' => 'All integrations run once on submit',
   'All matching submissions' => 'All matching submissions',
+  'All sites' => 'All sites',
   'All non-cosmetic fields from the filtered forms are included automatically. Configure submission attributes below, or switch to manual selection to pick individual fields.' => 'All non-cosmetic fields from the filtered forms are included automatically. Configure submission attributes below, or switch to manual selection to pick individual fields.',
   'All Non Empty Fields' => 'All Non Empty Fields',
   'All notifications' => 'All notifications',
