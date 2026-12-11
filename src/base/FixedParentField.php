@@ -259,8 +259,9 @@ abstract class FixedParentField extends ContainerParentField implements FixedPar
 
         $defaultFieldsByHandle = [];
         $defaultFieldOrder = [];
+        $defaultRowKeys = [];
 
-        foreach ($defaultRows as $row) {
+        foreach ($defaultRows as $rowKey => $row) {
             foreach (($row['fields'] ?? []) as $field) {
                 $handle = $field['settings']['handle'] ?? $field['handle'] ?? null;
 
@@ -270,6 +271,7 @@ abstract class FixedParentField extends ContainerParentField implements FixedPar
 
                 $defaultFieldsByHandle[$handle] = $field;
                 $defaultFieldOrder[] = $handle;
+                $defaultRowKeys[$handle] = $rowKey;
             }
         }
 
@@ -298,17 +300,18 @@ abstract class FixedParentField extends ContainerParentField implements FixedPar
             }
         }
 
+        // Missing sub-fields keep the rows they share by default, such as a picker's Date and Time, which it renders as one input.
+        $missingRows = [];
+
         foreach ($defaultFieldOrder as $handle) {
             if (isset($seenHandles[$handle])) {
                 continue;
             }
 
-            $normalizedRows[] = [
-                'fields' => [$defaultFieldsByHandle[$handle]],
-            ];
+            $missingRows[$defaultRowKeys[$handle]]['fields'][] = $defaultFieldsByHandle[$handle];
         }
 
-        return array_values($normalizedRows);
+        return array_values([...$normalizedRows, ...array_values($missingRows)]);
     }
 
     protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed

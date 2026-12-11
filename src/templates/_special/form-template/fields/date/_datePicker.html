@@ -1,14 +1,18 @@
-{% fieldtag 'subFieldRows' %}
-    {% for row in field.getEnabledRows() %}
-        {% fieldtag 'subFieldRow' %}
-            {% for field in row.getEnabledFields() %}
-                {# Only display one field - the first one enabled #}
-                {% if loop.first %}
-                    {{ craft.formie.renderField(form, field, {
-                        inputName: 'datetime',
-                    }) }}
-                {% endif %}
-            {% endfor %}
-        {% endfieldtag %}
+{# The picker is one input, so only display the first enabled sub-field, even when an older layout put them in separate rows #}
+{% set pickerField = null %}
+
+{% for row in field.getEnabledRows() %}
+    {% for subField in row.getEnabledFields() %}
+        {% set pickerField = pickerField ?? subField %}
     {% endfor %}
+{% endfor %}
+
+{% fieldtag 'subFieldRows' %}
+    {% if pickerField %}
+        {% fieldtag 'subFieldRow' %}
+            {{ craft.formie.renderField(form, pickerField, {
+                inputName: 'datetime',
+            }) }}
+        {% endfieldtag %}
+    {% endif %}
 {% endfieldtag %}
