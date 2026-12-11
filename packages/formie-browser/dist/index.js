@@ -1508,7 +1508,8 @@ var vn = /* @__PURE__ */ new Set([
 	"pageId",
 	"draftContextToken",
 	"draftContext",
-	"progressId"
+	"progressId",
+	"altcha"
 ]);
 function yn(e) {
 	let t = /* @__PURE__ */ new Set(), n = !0;

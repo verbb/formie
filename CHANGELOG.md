@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The unload warning now ignores the hidden `altcha` field, so a form using ALTCHA, such as through the ALTCHA plugin, no longer asks visitors to confirm leaving the page once the challenge is solved in the background. ([#3003](https://github.com/verbb/formie/issues/3003))
+
 ## 4.5.0 - 2026-12-11
 
 ### Added
