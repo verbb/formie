@@ -15,7 +15,8 @@ $run = function (array $command, ?string $cwd = null): void {
     if (!is_resource($process) || proc_close($process) !== 0) { throw new RuntimeException('Upgrade contract command failed: ' . implode(' ', $command)); }
 };
 $manifest = ['name' => 'verbb/formie-upgrade-contract', 'require' => ['craftcms/cms' => '5.11.1', 'verbb/formie' => '3.1.39'],
-    'config' => ['allow-plugins' => ['craftcms/plugin-installer' => true, 'yiisoft/yii2-composer' => true]], 'minimum-stability' => 'stable'];
+    // The old Craft release is pinned on purpose, so Composer mustn't refuse it for its security advisories.
+    'config' => ['allow-plugins' => ['craftcms/plugin-installer' => true, 'yiisoft/yii2-composer' => true], 'audit' => ['block-insecure' => false]], 'minimum-stability' => 'stable'];
 file_put_contents($dir . '/composer.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 // The old and new versions are installed in separate processes; no class alias simulates an upgrade.
 copy(__DIR__ . '/upgrade-composer.lock', $dir . '/composer.lock');
