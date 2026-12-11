@@ -24,6 +24,7 @@ use verbb\formie\fields\Address;
 use verbb\formie\fields\Payment as PaymentField;
 use verbb\formie\Formie;
 use verbb\formie\helpers\Table;
+use verbb\formie\integrations\addressproviders\Mapbox;
 use verbb\formie\integrations\crm\Capsule;
 use verbb\formie\integrations\elements\CalendarEvent;
 use verbb\formie\integrations\miscellaneous\GoogleSheets;
@@ -368,6 +369,11 @@ function providerContractCredentials(string $class): array
 
     if ($class::supportsOAuthConnection()) {
         $settings += ['clientId' => 'contract-client', 'clientSecret' => 'contract-secret'];
+    }
+
+    // Mapbox only accepts public tokens, since its token is sent to the browser.
+    if (is_a($class, Mapbox::class, true)) {
+        $settings['accessToken'] = 'pk.contract-value';
     }
 
     if (property_exists($class, 'questions')) {

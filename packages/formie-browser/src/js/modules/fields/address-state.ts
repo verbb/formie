@@ -953,6 +953,7 @@ function initAddressStateField(field: HTMLElement, options: AddressStateOptions)
     addressRoot.addEventListener('formie:address:google:populate', onProviderPopulate);
     addressRoot.addEventListener('formie:address:address-finder:populate', onProviderPopulate);
     addressRoot.addEventListener('formie:address:loqate:populate', onProviderPopulate);
+    addressRoot.addEventListener('formie:address:mapbox:populate', onProviderPopulate);
     addressRoot.addEventListener('formie:address:place-kit:populate', onProviderPopulate);
 
     // Apply the empty-country visibility state on first mount as well.
@@ -978,6 +979,7 @@ function initAddressStateField(field: HTMLElement, options: AddressStateOptions)
         addressRoot.removeEventListener('formie:address:google:populate', onProviderPopulate);
         addressRoot.removeEventListener('formie:address:address-finder:populate', onProviderPopulate);
         addressRoot.removeEventListener('formie:address:loqate:populate', onProviderPopulate);
+        addressRoot.removeEventListener('formie:address:mapbox:populate', onProviderPopulate);
         addressRoot.removeEventListener('formie:address:place-kit:populate', onProviderPopulate);
     };
 }

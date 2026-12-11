@@ -207,6 +207,7 @@ export default defineConfig({
                                 { text: 'Address Finder', link: '/browser/modules/address/address-finder' },
                                 { text: 'Google Address', link: '/browser/modules/address/google-address' },
                                 { text: 'Loqate', link: '/browser/modules/address/loqate' },
+                                { text: 'Mapbox', link: '/browser/modules/address/mapbox' },
                                 { text: 'PlaceKit', link: '/browser/modules/address/place-kit' },
                             ],
                         },

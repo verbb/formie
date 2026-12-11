@@ -189,6 +189,7 @@ $addressProviders = [
     'Loqate' => ['apiKey' => 'parity-key'],
     'AddressFinder' => ['apiKey' => 'parity-key', 'countryCode' => 'AU'],
     'PlaceKit' => ['apiKey' => 'parity-key'],
+    'Mapbox' => ['accessToken' => 'pk.parity-token'],
 ];
 
 foreach ($addressProviders as $class => $settings) {

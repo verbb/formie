@@ -1,0 +1,39 @@
+{% extends 'formie/_layouts/integrations/plugin-settings' %}
+
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{% block content %}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'Access Token' | t('formie'),
+    instructions: 'Enter a public {name} access token, starting with `pk.`, which visitors’ browsers use to search for addresses.' | t('formie'),
+    name: 'accessToken',
+    required: true,
+    suggestEnvVars: true,
+    value: integration.settings.accessToken ?? '',
+    warning: macros.configWarning('accessToken', 'formie'),
+    errors: integration.getErrors('accessToken'),
+}) }}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'Countries' | t('formie'),
+    instructions: 'Enter two-letter country codes, separated by commas, to only suggest addresses in those countries, such as `au,nz`. Leave blank to search every country.' | t('formie'),
+    name: 'countries',
+    suggestEnvVars: true,
+    value: integration.settings.countries ?? '',
+    warning: macros.configWarning('countries', 'formie'),
+    errors: integration.getErrors('countries'),
+}) }}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'Language' | t('formie'),
+    instructions: 'Enter a language code for suggestions, such as `en` or `fr`. Leave blank for Mapbox’s default.' | t('formie'),
+    name: 'language',
+    suggestEnvVars: true,
+    value: integration.settings.language ?? '',
+    warning: macros.configWarning('language', 'formie'),
+    errors: integration.getErrors('language'),
+}) }}
+
+{% endblock %}

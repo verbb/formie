@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Added the `formie:mapbox` address provider module, which lists Mapbox Search Box suggestions under the Address field’s auto-complete input as an accessible combobox and fills the sub-fields from the picked address, with `formie:address:mapbox:before-init` and `formie:address:mapbox:populate` events. ([#1671](https://github.com/verbb/formie/issues/1671))
+
 ## 4.5.0 - 2026-12-11
 
 ### Fixed

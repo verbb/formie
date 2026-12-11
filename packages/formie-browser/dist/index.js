@@ -1151,6 +1151,7 @@ var rn = class {
 	"address-finder": () => import("./chunks/address-finder-ChSNCcm_.js").then((e) => e.addressFinderModule),
 	"google-address": () => import("./chunks/google-address-ioG_UCEh.js").then((e) => e.googleAddressModule),
 	loqate: () => import("./chunks/loqate-BdJ6dlN4.js").then((e) => e.loqateModule),
+	mapbox: () => import("./chunks/mapbox-NJ-duwZV.js").then((e) => e.mapboxModule),
 	"place-kit": () => import("./chunks/place-kit-BUOGAm6N.js").then((e) => e.placeKitModule)
 }, sn = {
 	"captcha-eu": () => import("./chunks/captcha-eu-D9AClU5R.js").then((e) => e.captchaEuModule),
@@ -1179,7 +1180,7 @@ var rn = class {
 	"phone-country": () => import("./chunks/phone-country-BVAZNBAr.js").then((e) => e.phoneCountryModule),
 	"password-validation": () => import("./chunks/password-validation-B3V6Oduq.js").then((e) => e.passwordValidationModule),
 	"address-country": () => import("./chunks/address-country-DV9De3nt.js").then((e) => e.addressCountryModule),
-	"address-state": () => import("./chunks/address-state-64GxuZaL.js").then((e) => e.addressStateModule),
+	"address-state": () => import("./chunks/address-state-CoZCDuhR.js").then((e) => e.addressStateModule),
 	repeater: () => import("./chunks/repeater-CTB3FkTL.js").then((e) => e.repeaterModule),
 	"rich-text": () => import("./chunks/rich-text-DpLZkVj_.js").then((e) => e.richTextModule),
 	signature: () => import("./chunks/signature-DbAgNbAk.js").then((e) => e.signatureModule),

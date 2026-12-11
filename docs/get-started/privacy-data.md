@@ -29,7 +29,7 @@ Captchas only load on forms where you’ve turned them on.
 
 ### Address Providers
 
-Google Places, AddressFinder, Loqate and PlaceKit run in the visitor’s browser on forms with an Address field that uses them, and receive what the visitor types. PlaceKit also loads country flag images from `flagcdn.com`. When a visitor fills in their address from their current location with Google Places, your server sends their coordinates to Google’s Geocoding API, so your API key isn’t exposed in the browser.
+Google Places, AddressFinder, Loqate, Mapbox and PlaceKit run in the visitor’s browser on forms with an Address field that uses them, and receive what the visitor types. PlaceKit also loads country flag images from `flagcdn.com`. When a visitor fills in their address from their current location with Google Places, your server sends their coordinates to Google’s Geocoding API, so your API key isn’t exposed in the browser.
 
 ### Payments
 

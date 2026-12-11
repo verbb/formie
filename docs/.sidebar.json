@@ -148,6 +148,7 @@
                     "integrations/address-providers/addressfinder",
                     "integrations/address-providers/google-places",
                     "integrations/address-providers/loqate",
+                    "integrations/address-providers/mapbox",
                     "integrations/address-providers/placekit"
                 ]
             },

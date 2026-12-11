@@ -35,6 +35,7 @@ use verbb\formie\helpers\Table;
 use verbb\formie\integrations\addressproviders\AddressFinder;
 use verbb\formie\integrations\addressproviders\Google;
 use verbb\formie\integrations\addressproviders\Loqate;
+use verbb\formie\integrations\addressproviders\Mapbox;
 use verbb\formie\integrations\addressproviders\PlaceKit;
 use verbb\formie\integrations\automations\Ifttt;
 use verbb\formie\integrations\automations\Make;
@@ -245,6 +246,7 @@ class Integrations extends Component
             Google::class,
             AddressFinder::class,
             Loqate::class,
+            Mapbox::class,
             PlaceKit::class,
         ];
 

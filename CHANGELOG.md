@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Added the Mapbox address provider, which suggests addresses from Mapbox’s Search Box API as visitors type in an Address field, optionally limited to some countries. See [Mapbox](https://verbb.io/craft-plugins/formie/docs/v4/integrations/address-providers/mapbox). ([#1671](https://github.com/verbb/formie/issues/1671))
 - Added the Mautic email marketing integration, which creates or updates a contact with your mapped contact fields and adds it to a segment. See [Mautic](https://verbb.io/craft-plugins/formie/docs/v4/integrations/email-marketing/mautic). ([#2633](https://github.com/verbb/formie/issues/2633))
 - Added groups and mailing lists to the CiviCRM integration, so a new contact can be added to the groups you select. See [CiviCRM](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/civicrm#groups-and-mailing-lists). ([#2274](https://github.com/verbb/formie/issues/2274))
 - Added the Smartsheet miscellaneous integration, which adds a row to a sheet for each submission, mapped to its columns. See [Smartsheet](https://verbb.io/craft-plugins/formie/docs/v4/integrations/miscellaneous/smartsheet). ([#2590](https://github.com/verbb/formie/issues/2590))

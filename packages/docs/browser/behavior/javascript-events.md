@@ -749,6 +749,28 @@ document.addEventListener('formie:address:place-kit:populate', (event) => {
 });
 ```
 
+### `mapbox`
+
+#### The `formie:address:mapbox:before-init` Event
+
+The event that is triggered before the Mapbox address provider starts listening to the auto-complete input. Use this to change the query options sent with each search.
+
+```js
+document.addEventListener('formie:address:mapbox:before-init', (event) => {
+  console.log('Before Mapbox init:', event.detail);
+});
+```
+
+#### The `formie:address:mapbox:populate` Event
+
+The event that is triggered when Mapbox writes selected address data into the field's sub-fields.
+
+```js
+document.addEventListener('formie:address:mapbox:populate', (event) => {
+  console.log('Mapbox populated address:', event.detail);
+});
+```
+
 ### `address-finder`
 
 #### The `formie:address:address-finder:populate` Event

@@ -155,6 +155,7 @@ Connect forms to third-party services, or create your own integrations through t
 - Address Finder (AU/NZ)
 - Google Places
 - Loqate
+- Mapbox
 - PlaceKit
 
 ### Automations
