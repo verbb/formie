@@ -277,6 +277,7 @@ Connect forms to third-party services, or create your own integrations through t
 - Google Sheets
 - Monday
 - Recruitee
+- Smartsheet
 - Trello
 
 ### Payments

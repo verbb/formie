@@ -300,6 +300,7 @@
                     "integrations/miscellaneous/google-sheets",
                     "integrations/miscellaneous/monday",
                     "integrations/miscellaneous/recruitee",
+                    "integrations/miscellaneous/smartsheet",
                     "integrations/miscellaneous/trello"
                 ]
             },

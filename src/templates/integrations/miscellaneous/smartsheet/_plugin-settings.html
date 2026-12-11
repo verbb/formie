@@ -1,0 +1,34 @@
+{% extends 'formie/_layouts/integrations/plugin-settings' %}
+
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{% block content %}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'Access Token' | t('formie'),
+    instructions: 'Enter your {name} {label} here.' | t('formie'),
+    name: 'accessToken',
+    required: true,
+    suggestEnvVars: true,
+    value: integration.settings.accessToken ?? '',
+    warning: macros.configWarning('accessToken', 'formie'),
+    errors: integration.getErrors('accessToken'),
+}) }}
+
+{{ macros.proxyField(fieldVariables, 'selectField', {
+    label: 'Region' | t('formie'),
+    instructions: 'Select your {name} {label} here.' | t('formie'),
+    name: 'region',
+    required: true,
+    value: integration.settings.region ?? 'us',
+    options: [
+        { label: 'US (smartsheet.com)', value: 'us' },
+        { label: 'EU (smartsheet.eu)', value: 'eu' },
+        { label: 'AU (smartsheet.au)', value: 'au' },
+    ],
+    warning: macros.configWarning('region', 'formie'),
+    errors: integration.getErrors('region'),
+}) }}
+
+{% endblock %}

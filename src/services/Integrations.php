@@ -140,6 +140,7 @@ use verbb\formie\integrations\miscellaneous\ClickUp;
 use verbb\formie\integrations\miscellaneous\GoogleSheets;
 use verbb\formie\integrations\miscellaneous\Monday;
 use verbb\formie\integrations\miscellaneous\Recruitee;
+use verbb\formie\integrations\miscellaneous\Smartsheet;
 use verbb\formie\integrations\miscellaneous\Trello;
 use verbb\formie\integrations\payments\Bpoint;
 use verbb\formie\integrations\payments\Eway;
@@ -385,6 +386,7 @@ class Integrations extends Component
             GoogleSheets::class,
             Monday::class,
             Recruitee::class,
+            Smartsheet::class,
             Trello::class,
         ];
 
