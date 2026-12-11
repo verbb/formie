@@ -179,6 +179,7 @@ class SlotTag extends Model
 
     private function _composeAttributes(array $themeAttributes, array $renderAttributes = []): array
     {
+        $emptyValue = ($renderAttributes['value'] ?? null) === '';
         $attributes = Html::mergeAttributes($themeAttributes, $this->instanceAttributes);
         $attributes = Html::mergeAttributes($attributes, ArrayHelper::filterEmptyFalse($renderAttributes));
         $attributes = Html::mergeAttributes($attributes, $this->coreAttributes);
@@ -193,6 +194,18 @@ class SlotTag extends Model
             unset($attributes[$name]);
         }
 
-        return ArrayHelper::filterEmptyFalse($attributes);
+        $attributes = ArrayHelper::filterEmptyFalse($attributes);
+
+        // A checked choice input with no value attribute posts "on", so an option's empty value has to stay
+        if ($emptyValue && !isset($attributes['value']) && !in_array('value', $this->_trustedAttributeRemovals, true) && $this->_isChoiceInput($attributes)) {
+            $attributes['value'] = '';
+        }
+
+        return $attributes;
+    }
+
+    private function _isChoiceInput(array $attributes): bool
+    {
+        return $this->tag === 'input' && in_array($attributes['type'] ?? null, ['checkbox', 'radio'], true);
     }
 }
