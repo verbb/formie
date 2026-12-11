@@ -126,6 +126,30 @@ php craft formie/submissions/delete --form-handle=contactForm --spam-only --befo
 :::
 
 ::: reference
+### `formie/submissions/export`
+
+Exports the submissions of one or more forms to a file, with the same columns as exporting from the Submissions index. It suits forms with too many submissions to export in the control panel. The command has no signed-in user, so it exports every matching submission and field. Pass `--form-id` or `--form-handle`. When you pass both, only `--form-handle` is used.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--form-id` | A comma-separated list of form IDs whose submissions to export. | |
+| `--form-handle` | A comma-separated list of form handles whose submissions to export. | |
+| `--format` | The file format: `csv`, `json`, `xml`, `xlsx` or `text`. | `csv` |
+| `--output` | The path to write the file to. Leave it out to write to the export folder, named like a control panel export. | |
+| `--include-incomplete` | Includes incomplete submissions. | `true` |
+| `--include-spam` | Includes spam submissions. | `false` |
+| `--before` | Exports only submissions created before this date. Accepts a date or a relative date such as `-30 days`. | |
+| `--after` | Exports only submissions created after this date. Accepts a date or a relative date such as `-30 days`. | |
+| `--site` | The handle of a site, to export only submissions made on it. | |
+
+```shell
+php craft formie/submissions/export --form-handle=contactForm
+php craft formie/submissions/export --form-handle=contactForm,newsletter --format=xlsx --output=storage/exports/enquiries.xlsx
+php craft formie/submissions/export --form-handle=contactForm --include-incomplete=0 --after="-30 days"
+```
+:::
+
+::: reference
 ### `formie/submissions/run-integration`
 
 Sends one or more submissions to an integration again, using the integration settings saved on each submission’s form. Only integrations that send data, such as CRM or email marketing integrations, can be run this way. The command reports each submission that failed and exits with an error when any did.

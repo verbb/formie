@@ -75,10 +75,10 @@ class ReportColumns extends Component
         return $this->_getFieldColumnsForFormIds($formIds, $user, $includeSubfields, true);
     }
 
-    public function getFieldColumnGroupsForFormIds(mixed $formIds, ?User $user = null): array
+    public function getFieldColumnGroupsForFormIds(mixed $formIds, ?User $user = null, bool $checkPermissions = true): array
     {
         $user ??= Craft::$app->getUser()->getIdentity();
-        $resolvedFormIds = Formie::$plugin->getReportQuery()->resolveFormIds($formIds, $user);
+        $resolvedFormIds = Formie::$plugin->getReportQuery()->resolveFormIds($formIds, $user, $checkPermissions);
 
         if ($resolvedFormIds === []) {
             return [];
