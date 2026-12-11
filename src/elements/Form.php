@@ -2307,13 +2307,15 @@ class Form extends Element implements FormInterface
             return false;
         }
 
-        // A permanent form deletion cascades its submission records before afterDelete().
+        // A permanent form deletion cascades its submission records before afterDelete(). They aren't sorted, because MySQL
+        // can't sort a submission wider than its sort buffer, and a form with one couldn't be deleted.
         $this->_submissionsToDelete = Submission::find()
             ->withoutCpIndexScope()
             ->formId($this->id)
             ->site('*')->unique()
             ->status(null)
             ->trashed($this->hardDelete ? null : false)
+            ->orderBy(null)
             ->all();
 
         foreach ($this->_submissionsToDelete as $submission) {
@@ -2388,9 +2390,9 @@ class Form extends Element implements FormInterface
 
     public function afterRestore(): void
     {
-        // Restore only submissions that were trashed with this form.
+        // Restore only submissions that were trashed with this form, unsorted for the same reason as in beforeDelete().
         $submissions = Submission::find()->withoutCpIndexScope()->formId($this->id)->site('*')->unique()->status(null)->trashed(true)
-            ->andWhere(['elements.deletedWithOwner' => true])->all();
+            ->andWhere(['elements.deletedWithOwner' => true])->orderBy(null)->all();
         $elementsService = Craft::$app->getElements();
 
         foreach ($submissions as $submission) {
