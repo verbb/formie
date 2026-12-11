@@ -1938,10 +1938,8 @@ class FileUpload extends ElementField
 
         if ($key === 'fieldDropzone') {
             return SlotTag::make('div')
-                ->core(array_merge($sharedAttributes, [
-                    'tabindex' => 0,
-                    'aria-describedby' => $this->hasInstructions() ? "{$id}-instructions" : null,
-                ]))
+                // The Browse button is the keyboard control and carries the instructions, so the dropzone isn't a tab stop.
+                ->core($sharedAttributes)
                 ->theme([
                     'class' => [
                         'formie-upload-manager-dropzone',
@@ -1955,6 +1953,7 @@ class FileUpload extends ElementField
                 ->core([
                     'type' => 'button',
                     'data-formie-upload-manager-browse' => true,
+                    'aria-describedby' => $this->hasInstructions() ? "{$id}-instructions" : null,
                 ])
                 ->theme([
                     'class' => [

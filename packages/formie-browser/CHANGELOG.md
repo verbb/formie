@@ -6,6 +6,7 @@
 - Fixed the upload manager module’s files chosen together on a visitor’s first visit being refused on submit, because each upload started a session of its own. Uploads now wait for the first to start the session. This needs the matching `@verbb/formie-core` release. ([#3197](https://github.com/verbb/formie/issues/3197))
 - Fixed the upload manager module adding none of the files in a selection or drop that took the field over its file limit. Each file is now checked against the places left, so the ones that fit are added and the field’s message names the rest. ([#3198](https://github.com/verbb/formie/issues/3198))
 - Fixed the upload manager module showing Uppy’s English message for a file that’s already in the list. It now goes through Formie’s translations as `“{file}” has already been added.` ([#3200](https://github.com/verbb/formie/issues/3200))
+- Fixed the upload manager module losing focus when a file was removed or sorted with the keyboard. Focus now moves to the next file’s remove button, the previous one or the browse button, and stays on a sorted file’s buttons. On a field at its file limit, the browse button gets `aria-disabled="true"` and shows the limit message instead of opening the file chooser, and the dropzone gets `formie-upload-manager-dropzone-full`. Remove and sort buttons are named after their file through the new `Remove {name}`, `Move {name} up` and `Move {name} down` translations. ([#3199](https://github.com/verbb/formie/issues/3199))
 
 ## 4.5.0 - 2026-12-11
 

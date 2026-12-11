@@ -36,6 +36,16 @@
         box-shadow: 0 0 0 var(--formie-focus-ring-width) var(--formie-color-focus-ring);
     }
 
+    .formie-upload-manager-dropzone-full {
+        cursor: not-allowed;
+    }
+
+    /* Unavailable on a full field, but still focusable and clickable, so it can say why. */
+    .formie-upload-manager-browse-button[aria-disabled="true"] {
+        opacity: var(--formie-button-opacity-disabled);
+        cursor: not-allowed;
+    }
+
     .formie-field-has-error .formie-upload-manager-dropzone {
         border-color: var(--formie-color-danger);
     }

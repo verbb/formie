@@ -1747,6 +1747,8 @@ Pour la consulter, veuillez vous connecter à votre panneau de contrôle.
   'Move right' => 'Aller à droite',
   'Move to {name}' => 'Aller à {name}',
   'Move up' => 'Remonter',
+  'Move {name} down' => 'Déplacer {name} vers le bas',
+  'Move {name} up' => 'Déplacer {name} vers le haut',
   'Mr.' => 'M.',
   'Mrs.' => 'Mme.',
   'Ms.' => 'Mme.',

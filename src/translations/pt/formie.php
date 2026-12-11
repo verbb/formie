@@ -1747,6 +1747,8 @@ To review it please log into your control panel.
   'Move right' => 'Desloca-te para a direita',
   'Move to {name}' => 'Mudar-se para {name}',
   'Move up' => 'Subir',
+  'Move {name} down' => 'Mover {name} para baixo',
+  'Move {name} up' => 'Mover {name} para cima',
   'Mr.' => 'Sr.',
   'Mrs.' => 'Sra.',
   'Ms.' => 'Sra.',

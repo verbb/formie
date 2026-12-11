@@ -3847,4 +3847,6 @@ To review it please log into your control panel.
   'Removes these fields: {fields}.' => 'Removes these fields: {fields}.',
   'Removes these notifications: {notifications}.' => 'Removes these notifications: {notifications}.',
   'Links these fields to synced fields and keeps their saved answers: {fields}.' => 'Links these fields to synced fields and keeps their saved answers: {fields}.',
+  'Move {name} down' => 'Move {name} down',
+  'Move {name} up' => 'Move {name} up',
 ];

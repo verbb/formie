@@ -1747,6 +1747,8 @@ Zur Überprüfung bitte im Bedienfeld anmelden.
   'Move right' => 'Nach rechts bewegen',
   'Move to {name}' => 'Zu {name} wechseln',
   'Move up' => 'Nach oben verschieben',
+  'Move {name} down' => '{name} nach unten verschieben',
+  'Move {name} up' => '{name} nach oben verschieben',
   'Mr.' => 'Herr',
   'Mrs.' => 'Frau',
   'Ms.' => 'Frau',

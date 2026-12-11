@@ -1747,6 +1747,8 @@ Per rivederla, accedi al tuo pannello di controllo.
   'Move right' => 'Spostati a destra',
   'Move to {name}' => 'Vai a {name}',
   'Move up' => 'Sposta su',
+  'Move {name} down' => 'Sposta {name} in basso',
+  'Move {name} up' => 'Sposta {name} in alto',
   'Mr.' => 'Sig.',
   'Mrs.' => 'Sig.ra',
   'Ms.' => 'Sig.na',

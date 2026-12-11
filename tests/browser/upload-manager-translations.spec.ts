@@ -22,6 +22,9 @@ const dutch: Record<string, string> = {
     Remove: 'Verwijderen',
     'Move file up': 'Bestand omhoog verplaatsen',
     'Move file down': 'Bestand omlaag verplaatsen',
+    'Remove {name}': '{name} verwijderen',
+    'Move {name} up': '{name} omhoog verplaatsen',
+    'Move {name} down': '{name} omlaag verplaatsen',
     'File limit reached.': 'Maximaal aantal bestanden bereikt.',
     'Failed to upload {file}': 'Uploaden van {file} mislukt',
     'You can only upload {count, plural, one{# file} other{# files}}': 'U kunt maximaal {count, plural, one{# bestand} other{# bestanden}} uploaden',
@@ -133,13 +136,13 @@ test('progress labels and the remove and sort buttons use the page translations'
 
     const remove = rows(page).first().locator('[data-formie-upload-manager-remove]');
     await expect(remove).toHaveAttribute('title', 'Bestand verwijderen');
-    await expect(remove).toHaveAttribute('aria-label', 'Bestand verwijderen');
+    await expect(remove).toHaveAttribute('aria-label', 'one.png verwijderen');
     await expect(remove).toHaveText('Verwijderen');
 
-    for (const [direction, label] of [['up', 'Bestand omhoog verplaatsen'], ['down', 'Bestand omlaag verplaatsen']]) {
+    for (const [direction, label, name] of [['up', 'Bestand omhoog verplaatsen', 'one.png omhoog verplaatsen'], ['down', 'Bestand omlaag verplaatsen', 'one.png omlaag verplaatsen']]) {
         const button = rows(page).first().locator(`[data-formie-upload-manager-sort="${direction}"]`);
         await expect(button).toHaveAttribute('title', label);
-        await expect(button).toHaveAttribute('aria-label', label);
+        await expect(button).toHaveAttribute('aria-label', name);
         await expect(button).toHaveText(label);
     }
 });

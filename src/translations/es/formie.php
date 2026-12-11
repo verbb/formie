@@ -1747,6 +1747,8 @@ To review it please log into your control panel.
   'Move right' => 'Muérete hacia la derecha',
   'Move to {name}' => 'Ir a {name}',
   'Move up' => 'Subir',
+  'Move {name} down' => 'Mover {name} hacia abajo',
+  'Move {name} up' => 'Mover {name} hacia arriba',
   'Mr.' => 'Sr.',
   'Mrs.' => 'Sra.',
   'Ms.' => 'Sra.',

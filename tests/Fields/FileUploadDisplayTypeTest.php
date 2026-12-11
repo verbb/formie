@@ -114,6 +114,30 @@ it('opts the upload manager browse input out of client validation', function ():
         ->and($browseInputTag?->coreAttributes['data']['formie-validation-skip'] ?? null)->toBeTrue();
 });
 
+// Issue 3199: the dropzone was an unnamed tab stop ahead of Browse, which now carries the field's instructions.
+it('makes Browse the upload manager keyboard control, described by the instructions', function (): void {
+    $form = formie()
+        ->form(['title' => 'Upload Manager Keyboard'])
+        ->fileUploadField('attachments', [
+            'displayType' => 'uploadManager',
+            'instructions' => 'Up to three files.',
+        ])
+        ->create();
+
+    $document = new DOMDocument();
+    @$document->loadHTML((string)Formie::$plugin->getRendering()->renderField($form, 'attachments'));
+    $xpath = new DOMXPath($document);
+    $dropzone = $xpath->query('//div[@data-formie-upload-manager]')->item(0);
+    $browse = $xpath->query('//button[@data-formie-upload-manager-browse]')->item(0);
+    $describedBy = $browse?->getAttribute('aria-describedby') ?? '';
+
+    expect($dropzone)->not->toBeNull()
+        ->and($dropzone->hasAttribute('tabindex'))->toBeFalse()
+        ->and($dropzone->hasAttribute('aria-describedby'))->toBeFalse()
+        ->and($describedBy)->not->toBe('')
+        ->and(trim($xpath->query("//*[@id='{$describedBy}']")->item(0)?->textContent ?? ''))->toBe('Up to three files.');
+});
+
 it('renders the file input without a value attribute', function (): void {
     $form = formie()
         ->form(['title' => 'File Input Value'])
