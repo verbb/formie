@@ -2884,6 +2884,8 @@ Om het te bekijken, log in op uw controlepaneel.
   'View all forms' => 'Alle formulieren bekijken',
   'View all sent notifications' => 'Bekijk alle verzonden meldingen',
   'View all submissions' => 'Alle inzendingen bekijken',
+  'View in Mollie' => 'Bekijken in Mollie',
+  'View in PayPal' => 'Bekijken in PayPal',
   'View in Stripe' => 'Bekijken in Stripe',
   'View invoice in Stripe' => 'Factuur bekijken in Stripe',
   'View Submissions' => 'Inzendingen bekijken',

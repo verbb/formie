@@ -31,6 +31,22 @@ it('has every front-end template string in the English file', function (): void 
     expect(array_values(array_filter(frontEndTemplateMessages(), fn (string $message): bool => !array_key_exists($message, $english))))->toBe([]);
 });
 
+// Link text written straight into a template, such as a payment summary's link to the provider, can't be translated.
+it('has no untranslated link text in the front-end templates', function (): void {
+    $bare = [];
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/src/templates/_special/form-template', FilesystemIterator::SKIP_DOTS));
+
+    foreach ($files as $file) {
+        preg_match_all('/<a\\b[^>]*>\\s*([^\\s<{][^<{]*?)\\s*<\\/a>/', file_get_contents($file->getPathname()), $matches);
+
+        foreach ($matches[1] as $text) {
+            $bare[] = $text;
+        }
+    }
+
+    expect($bare)->toBe([]);
+});
+
 // Visitors see the front-end form templates, so every string they translate that the English file has should be in each
 // shipped language, or it shows in English on that language's sites.
 it('has every front-end template string the English file has', function (string $language): void {

@@ -3439,6 +3439,8 @@ To review it please log into your control panel.
   'View all submissions' => 'View all submissions',
   'View all synced fields' => 'View all synced fields',
   'Viewer and export headers use field handles. Custom labels are not shown while that display setting is enabled.' => 'Viewer and export headers use field handles. Custom labels are not shown while that display setting is enabled.',
+  'View in Mollie' => 'View in Mollie',
+  'View in PayPal' => 'View in PayPal',
   'View in Stripe' => 'View in Stripe',
   'View invoice in Stripe' => 'View invoice in Stripe',
   'View report in the control panel' => 'View report in the control panel',

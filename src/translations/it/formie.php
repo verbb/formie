@@ -3241,6 +3241,8 @@ Per rivederla, accedi al tuo pannello di controllo.
   'View all submissions' => 'Visualizza tutte le sottomissioni',
   'View all synced fields' => 'Visualizza tutti i campi sincronizzati',
   'Viewer and export headers use field handles. Custom labels are not shown while that display setting is enabled.' => 'Le intestazioni della visualizzazione e dell\'esportazione utilizzano gli identificatori dei campi. Le etichette personalizzate non vengono visualizzate quando tale impostazione di visualizzazione è abilitata.',
+  'View in Mollie' => 'Visualizza in Mollie',
+  'View in PayPal' => 'Visualizza in PayPal',
   'View in Stripe' => 'Visualizza in Stripe',
   'View invoice in Stripe' => 'Visualizza la fattura in Stripe',
   'View report in the control panel' => 'Visualizza il rapporto nel pannello di controllo',

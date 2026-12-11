@@ -3241,6 +3241,8 @@ Zur Überprüfung bitte im Bedienfeld anmelden.
   'View all submissions' => 'Alle Einreichungen anzeigen',
   'View all synced fields' => 'Alle synchronisierten Felder anzeigen',
   'Viewer and export headers use field handles. Custom labels are not shown while that display setting is enabled.' => 'Der Viewer und die Export-Kopfzeilen verwenden Feld-Handles. Benutzerdefinierte Bezeichnungen werden nicht angezeigt, solange diese Anzeigeeinstellung aktiviert ist.',
+  'View in Mollie' => 'In Mollie anzeigen',
+  'View in PayPal' => 'In PayPal anzeigen',
   'View in Stripe' => 'In Stripe anzeigen',
   'View invoice in Stripe' => 'Rechnung in Stripe anzeigen',
   'View report in the control panel' => 'Bericht im Kontrollpanel anzeigen',

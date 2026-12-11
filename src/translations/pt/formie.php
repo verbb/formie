@@ -3241,6 +3241,8 @@ To review it please log into your control panel.
   'View all submissions' => 'Ver todas as submissões',
   'View all synced fields' => 'Ver todos os campos sincronizados',
   'Viewer and export headers use field handles. Custom labels are not shown while that display setting is enabled.' => 'Os cabeçalhos do visualizador e de exportação utilizam identificadores de campo. Os rótulos personalizados não são apresentados enquanto essa configuração de visualização estiver ativada.',
+  'View in Mollie' => 'Ver no Mollie',
+  'View in PayPal' => 'Ver no PayPal',
   'View in Stripe' => 'Ver no Stripe',
   'View invoice in Stripe' => 'Ver a fatura no Stripe',
   'View report in the control panel' => 'Ver o relatório no painel de controlo',

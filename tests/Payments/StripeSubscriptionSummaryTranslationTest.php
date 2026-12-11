@@ -45,6 +45,10 @@ it('translates the Stripe subscription summary link', function (): void {
     ]);
     expect(Formie::$plugin->getSubscriptions()->saveSubscription($subscription, false))->toBeTrue();
 
+    // Craft builds its formatter and locale from the language the first time they're used, so build them now, or later
+    // tests format numbers and dates in Dutch.
+    Craft::$app->getFormatter();
+    Craft::$app->getLocale();
     $language = Craft::$app->language;
     Craft::$app->language = 'nl';
 
