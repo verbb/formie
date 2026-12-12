@@ -102,7 +102,13 @@ class FileUploadController extends Controller
             throw new BadRequestHttpException('Invalid form handle.');
         }
 
-        $this->_enforceUploadRateLimit($formHandle, $fieldHandle);
+        // Upload Manager posts data-formie-field-handle (valueKey), including nested
+        // Group/Repeater paths like `group.documents` or `repeater.0.documents`.
+        $field = FileUploadRetentionHelper::resolveFileUploadFieldForContentKey($form, $fieldHandle);
+
+        // Several paths can lead to one field, so count by the field rather than the posted path.
+        // Paths that match no field share one allowance.
+        $this->_enforceUploadRateLimit((int)$form->id, (string)$field?->uid);
 
         if ($renderId !== '') {
             $form->setRenderId($renderId);
@@ -123,9 +129,6 @@ class FileUploadController extends Controller
         }
 
         $submissionId = $this->_resolveSubmissionId($form, $submissionId, $submissionUid);
-        // Upload Manager posts data-formie-field-handle (valueKey), including nested
-        // Group/Repeater paths like `group.documents` or `repeater.0.documents`.
-        $field = FileUploadRetentionHelper::resolveFileUploadFieldForContentKey($form, $fieldHandle);
 
         if (!$field) {
             throw new BadRequestHttpException('Invalid file upload field.');
@@ -161,7 +164,16 @@ class FileUploadController extends Controller
         $asset->avoidFilenameConflicts = true;
         $asset->setScenario(Asset::SCENARIO_CREATE);
 
-        if (!Formie::$plugin->getFileUploads()->saveStagedAsset($asset, $form, $submissionId, $field->uid, $fieldHandle)) {
+        try {
+            $saved = Formie::$plugin->getFileUploads()->saveStagedAsset($asset, $form, $submissionId, $field->uid, $fieldHandle);
+        } finally {
+            // A saved asset has already moved its file, so this only clears up after a rejected upload.
+            if (!$asset->id) {
+                FileHelper::unlink($tempPath);
+            }
+        }
+
+        if (!$saved) {
             return $this->asJson([
                 'success' => false,
                 'errors' => $asset->getErrors(),
@@ -468,11 +480,11 @@ class FileUploadController extends Controller
         return (int)$submission->id;
     }
 
-    private function _enforceUploadRateLimit(string $formHandle, string $fieldHandle): void
+    private function _enforceUploadRateLimit(int $formId, string $fieldUid): void
     {
         $window = self::UPLOAD_RATE_WINDOW_SECONDS;
         $ipAddress = Craft::$app->getRequest()->getUserIP();
-        $fingerprint = md5($formHandle . '|' . $fieldHandle . '|' . $ipAddress);
+        $fingerprint = md5($formId . '|' . $fieldUid . '|' . $ipAddress);
         $cacheKey = 'formie.file-upload-rate.' . $fingerprint;
         $mutexKey = 'formie.file-upload-rate-lock.' . $fingerprint;
         $cache = Craft::$app->getCache();

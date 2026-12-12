@@ -26,6 +26,8 @@
 - Fixed Address fields still offering **Auto-Complete** with an address provider integration that was deleted while it was enabled.
 - Fixed keyboard and screen reader use of the Upload Manager. Removing a file with the keyboard now moves focus to the next file’s **Remove** button, the previous one or **Browse files**, rather than losing it, and sorting a file keeps focus on its buttons. Once the field reaches its **Limit Number of Files**, **Browse files** is marked unavailable and says the limit is reached instead of opening the file chooser. Each file’s remove and sort buttons are named after the file, such as “Remove photo.jpg”, and the dropzone is no longer an unnamed tab stop ahead of **Browse files**, which now carries the field’s instructions. ([#3199](https://github.com/verbb/formie/issues/3199))
 - Fixed an error when rolling back the migration that added form groups.
+- Fixed a moderate-severity denial of service vulnerability.
+- Fixed temporary files being left behind when Formie rejected an uploaded file.
 
 ## 4.5.0 - 2026-12-11
 
