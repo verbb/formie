@@ -47,9 +47,18 @@ function civiCrmRequests(array $history): array
     return array_map(fn($entry) => $entry['request']->getMethod() . ' ' . (string)$entry['request']->getUri(), $history);
 }
 
-function civiCrmBody(array $history, int $index): mixed
+// Reads a request as CiviCRM 5.69 to 6.21 does, which take API4 parameters from the `params` query or form value only.
+function civiCrmGroupsParams(array $history, int $index): array
 {
-    return json_decode((string)$history[$index]['request']->getBody(), true);
+    $request = $history[$index]['request'];
+    parse_str($request->getUri()->getQuery(), $values);
+
+    if (str_starts_with($request->getHeaderLine('Content-Type'), 'application/x-www-form-urlencoded')) {
+        parse_str((string)$request->getBody(), $body);
+        $values = $body + $values;
+    }
+
+    return isset($values['params']) ? json_decode($values['params'], true, 512, JSON_THROW_ON_ERROR) : [];
 }
 
 function civiCrmSubmission(CiviCrmGroupsFixture $integration): mixed
@@ -85,11 +94,11 @@ it('loads active groups with their types when the contact fields refresh', funct
         'GET https://example.org/civicrm/ajax/api4/Contact/getFields',
         'POST https://example.org/civicrm/ajax/api4/Group/get',
     ])
-        ->and(civiCrmBody($history, 2))->toBe(['params' => [
+        ->and(civiCrmGroupsParams($history, 2))->toBe([
             'select' => ['id', 'title', 'group_type:label'],
             'where' => [['is_active', '=', true], ['is_hidden', '=', false]],
             'orderBy' => ['title' => 'ASC'],
-        ]])
+        ])
         ->and($groups)->toBe([
             ['id' => '4', 'name' => 'Newsletter', 'types' => ['Mailing List']],
             ['id' => '7', 'name' => 'Volunteers', 'types' => []],
@@ -112,8 +121,8 @@ it('adds the new contact to each selected group', function(): void {
             'POST https://example.org/civicrm/ajax/api4/GroupContact/create',
             'POST https://example.org/civicrm/ajax/api4/GroupContact/create',
         ])
-        ->and(civiCrmBody($history, 1))->toBe(['params' => ['values' => ['group_id' => 4, 'contact_id' => 42, 'status' => 'Added']]])
-        ->and(civiCrmBody($history, 2))->toBe(['params' => ['values' => ['group_id' => 7, 'contact_id' => 42, 'status' => 'Added']]]);
+        ->and(civiCrmGroupsParams($history, 1))->toBe(['values' => ['group_id' => 4, 'contact_id' => 42, 'status' => 'Added']])
+        ->and(civiCrmGroupsParams($history, 2))->toBe(['values' => ['group_id' => 7, 'contact_id' => 42, 'status' => 'Added']]);
 });
 
 it('creates only the contact when no group is selected', function(): void {

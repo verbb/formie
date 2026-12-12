@@ -92,6 +92,18 @@ class CiviCrm extends Crm
         return true;
     }
 
+    public function request(string $method, string $uri, array $options = []): mixed
+    {
+        // CiviCRM reads API parameters from a `params` form value holding JSON. Most versions ignore a JSON body, and run
+        // the call with no values at all.
+        if (array_key_exists('json', $options)) {
+            $options['form_params'] = ['params' => Json::encode($options['json'])];
+            unset($options['json']);
+        }
+
+        return parent::request($method, $uri, $options);
+    }
+
 
     // Protected Methods
     // =========================================================================
@@ -126,14 +138,11 @@ class CiviCrm extends Crm
                 }
 
                 foreach ($this->_getSelectedGroupIds() as $groupId) {
-                    // API4 reads its parameters from `params`, so the request is wrapped in it.
                     $groupPayload = [
-                        'params' => [
-                            'values' => [
-                                'group_id' => $groupId,
-                                'contact_id' => (int)$contactId,
-                                'status' => 'Added',
-                            ],
+                        'values' => [
+                            'group_id' => $groupId,
+                            'contact_id' => (int)$contactId,
+                            'status' => 'Added',
                         ],
                     ];
 
@@ -234,14 +243,11 @@ class CiviCrm extends Crm
 
     private function _getGroups(): array
     {
-        // API4 reads its parameters from `params`, so the request is wrapped in it.
         $response = $this->request('POST', 'Group/get', [
             'json' => [
-                'params' => [
-                    'select' => ['id', 'title', 'group_type:label'],
-                    'where' => [['is_active', '=', true], ['is_hidden', '=', false]],
-                    'orderBy' => ['title' => 'ASC'],
-                ],
+                'select' => ['id', 'title', 'group_type:label'],
+                'where' => [['is_active', '=', true], ['is_hidden', '=', false]],
+                'orderBy' => ['title' => 'ASC'],
             ],
         ]);
 
