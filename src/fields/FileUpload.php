@@ -1415,9 +1415,15 @@ class FileUpload extends ElementField
                 $asset->avoidFilenameConflicts = true;
                 $asset->setScenario(Asset::SCENARIO_CREATE);
 
-                $saved = $staging
-                    ? Formie::$plugin->getFileUploads()->saveStagedAsset($asset, $element->getForm(), $element->id ? (int)$element->id : null, $this->uid, $this->valueKey())
-                    : Craft::$app->getElements()->saveElement($asset);
+                try {
+                    $saved = $staging
+                        ? Formie::$plugin->getFileUploads()->saveStagedAsset($asset, $element->getForm(), $element->id ? (int)$element->id : null, $this->uid, $this->valueKey())
+                        : Craft::$app->getElements()->saveElement($asset);
+                } finally {
+                    if (!$asset->id) {
+                        FileHelper::unlink($tempPath);
+                    }
+                }
 
                 if ($saved) {
                     $assetIds[] = $asset->id;

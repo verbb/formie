@@ -161,7 +161,16 @@ class FileUploadController extends Controller
         $asset->avoidFilenameConflicts = true;
         $asset->setScenario(Asset::SCENARIO_CREATE);
 
-        if (!Formie::$plugin->getFileUploads()->saveStagedAsset($asset, $form, $submissionId, $field->uid, $fieldHandle)) {
+        try {
+            $saved = Formie::$plugin->getFileUploads()->saveStagedAsset($asset, $form, $submissionId, $field->uid, $fieldHandle);
+        } finally {
+            // Quota and validation failures occur after the request file is copied into Craft's temporary path.
+            if (!$asset->id) {
+                FileHelper::unlink($tempPath);
+            }
+        }
+
+        if (!$saved) {
             return $this->asJson([
                 'success' => false,
                 'errors' => $asset->getErrors(),

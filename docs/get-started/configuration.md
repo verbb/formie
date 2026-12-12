@@ -450,6 +450,54 @@ Limits the number of files awaiting completion for one browser/form instance acr
 Limits the combined bytes awaiting completion within the same browser/form instance. This applies alongside the file-count limit, Craft's maximum per-file size and each field's own limits. Removing unused files or completing the submission releases the corresponding budget. Expiry alone does not release storage until cleanup succeeds. Staged capabilities expire within 30 days, or the shorter positive `maxIncompleteSubmissionAge`, even when incomplete-submission retention is unlimited. This is a per-instance budget, not a server-wide storage quota.
 :::
 
+::: reference
+#### `maxStagedUploadFilesPerSource`
+
+**Type:** `int` · **Default:** `200`
+
+Limits retained staged files for one source IP across browser sessions and forms. The source is stored as a keyed fingerprint rather than a raw IP address.
+:::
+
+::: reference
+#### `maxStagedUploadBytesPerSource`
+
+**Type:** `int` · **Default:** `268435456` (256 MiB)
+
+Limits retained staged bytes for one source IP across browser sessions and forms. Configure this for legitimate shared networks without removing the form and installation bounds.
+:::
+
+::: reference
+#### `maxStagedUploadFilesPerForm`
+
+**Type:** `int` · **Default:** `1000`
+
+Limits retained staged files for one form across sites, browser sessions and source addresses.
+:::
+
+::: reference
+#### `maxStagedUploadBytesPerForm`
+
+**Type:** `int` · **Default:** `1073741824` (1 GiB)
+
+Limits retained staged bytes for one form across sites, browser sessions and source addresses.
+:::
+
+::: reference
+#### `maxStagedUploadFilesTotal`
+
+**Type:** `int` · **Default:** `2000`
+
+Limits retained staged files across the installation. Set this below the staging filesystem's safe capacity.
+:::
+
+::: reference
+#### `maxStagedUploadBytesTotal`
+
+**Type:** `int` · **Default:** `2147483648` (2 GiB)
+
+Limits retained staged bytes across the installation. Set this below the staging filesystem's safe capacity; finalized uploads no longer count.
+:::
+
 ### Submissions
 
 ::: reference

@@ -779,6 +779,8 @@ class Install extends Migration
             'state' => $this->string(16)->notNull()->defaultValue('staged'),
             'siteId' => $this->integer(),
             'browserHash' => $this->char(64),
+            'sourceHash' => $this->char(64),
+            'size' => $this->bigInteger(),
             'contentKey' => $this->string(255),
             'progressId' => $this->integer(),
             'expiresAt' => $this->integer(),
@@ -949,6 +951,8 @@ class Install extends Migration
         $this->createIndex(null, Table::FORMIE_TRASHED_SUBMISSION_FILES, 'submissionId', true);
         $this->createIndex(null, Table::FORMIE_PENDING_UPLOADS, 'assetId', true);
         $this->createIndex(null, Table::FORMIE_PENDING_UPLOADS, 'submissionId', false);
+        $this->createIndex(null, Table::FORMIE_PENDING_UPLOADS, ['sourceHash', 'state'], false);
+        $this->createIndex(null, Table::FORMIE_PENDING_UPLOADS, ['formId', 'state'], false);
         $this->createIndex(null, Table::FORMIE_PENDING_UPLOADS, ['isFinalized', 'dateUpdated'], false);
         $this->createIndex(null, '{{%formie_delivery_attempts}}', 'uid', true);
         $this->createIndex(null, '{{%formie_delivery_attempts}}', 'identity', true);

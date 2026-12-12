@@ -99,6 +99,12 @@ class Settings extends Model
     public int $maxIncompleteSubmissionAge = 30;
     public int $maxStagedUploadFiles = 50;
     public int $maxStagedUploadBytes = 67108864;
+    public int $maxStagedUploadFilesPerSource = 200;
+    public int $maxStagedUploadBytesPerSource = 268435456;
+    public int $maxStagedUploadFilesPerForm = 1000;
+    public int $maxStagedUploadBytesPerForm = 1073741824;
+    public int $maxStagedUploadFilesTotal = 2000;
+    public int $maxStagedUploadBytesTotal = 2147483648;
     public bool $enableCsrfValidationForGuests = true;
     public array $allowedOrigins = [];
     public bool $useQueueForNotifications = true;
@@ -455,7 +461,16 @@ class Settings extends Model
         $rules[] = [['pluginName', 'defaultPage', 'maxIncompleteSubmissionAge', 'maxSentNotificationsAge'], 'required'];
         $rules[] = [['pluginName'], 'string', 'max' => 52];
         $rules[] = [['maxIncompleteSubmissionAge', 'maxSentNotificationsAge'], 'number', 'integerOnly' => true];
-        $rules[] = [['maxStagedUploadFiles', 'maxStagedUploadBytes'], 'number', 'integerOnly' => true, 'min' => 1];
+        $rules[] = [[
+            'maxStagedUploadFiles',
+            'maxStagedUploadBytes',
+            'maxStagedUploadFilesPerSource',
+            'maxStagedUploadBytesPerSource',
+            'maxStagedUploadFilesPerForm',
+            'maxStagedUploadBytesPerForm',
+            'maxStagedUploadFilesTotal',
+            'maxStagedUploadBytesTotal',
+        ], 'number', 'integerOnly' => true, 'min' => 1];
         $rules[] = [['reportTablePageSize'], 'number', 'integerOnly' => true, 'min' => 1, 'max' => 100];
         $rules[] = [['reportAsyncExportRowThreshold'], 'number', 'integerOnly' => true, 'min' => 1];
         $rules[] = [['reportInteractiveExportExpiryHours', 'reportScheduledExportExpiryHours'], 'number', 'integerOnly' => true, 'min' => 1];

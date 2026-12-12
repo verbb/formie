@@ -110,33 +110,57 @@ class FileUploads extends Component
         }
 
         $browserHash = Formie::$plugin->getSubmissionGrants()->browserHash($form);
+        $sourceHash = $this->_uploadSourceHash();
         $mutex = Craft::$app->getMutex();
-        $key = 'formie.upload-budget.' . $browserHash;
+        // Every staged upload shares this lock so session or source rotation cannot race the durable scopes.
+        $key = 'formie.staged-upload-budget';
 
         if (!$mutex->acquire($key, 5)) {
             throw new TooManyRequestsHttpException('Another upload is being saved. Please retry.');
         }
 
         try {
-            // Count abandoned/expired files until physical cleanup, not only live capabilities.
-            $usage = (new Query())->select([
-                'files' => 'COUNT(*)', 'bytes' => 'COALESCE(SUM([[assets.size]]), 0)',
-            ])->from(['uploads' => Table::FORMIE_PENDING_UPLOADS])
-                ->innerJoin(['assets' => '{{%assets}}'], '[[assets.id]] = [[uploads.assetId]]')
-                ->where(['uploads.formId' => (int)$form->id, 'uploads.siteId' => (int)$form->siteId, 'uploads.browserHash' => $browserHash])
-                ->andWhere(['not', ['uploads.state' => SubmissionUploadStatus::FINALIZED->value]])->one();
             $settings = Formie::$plugin->getSettings();
+            $budgets = [
+                [
+                    ['uploads.formId' => (int)$form->id, 'uploads.siteId' => (int)$form->siteId, 'uploads.browserHash' => $browserHash],
+                    $settings->maxStagedUploadFiles,
+                    $settings->maxStagedUploadBytes,
+                ],
+            ];
 
-            if ((int)$usage['files'] + 1 > max(1, $settings->maxStagedUploadFiles)
-                || (int)$usage['bytes'] + $bytes > max(1, $settings->maxStagedUploadBytes)) {
-                throw new BadRequestHttpException('The staged upload budget has been reached. Remove unused files before uploading more.');
+            if ($sourceHash !== null) {
+                $budgets[] = [
+                    ['uploads.sourceHash' => $sourceHash],
+                    $settings->maxStagedUploadFilesPerSource,
+                    $settings->maxStagedUploadBytesPerSource,
+                ];
+            }
+
+            $budgets[] = [
+                ['uploads.formId' => (int)$form->id],
+                $settings->maxStagedUploadFilesPerForm,
+                $settings->maxStagedUploadBytesPerForm,
+            ];
+            $budgets[] = [
+                [],
+                $settings->maxStagedUploadFilesTotal,
+                $settings->maxStagedUploadBytesTotal,
+            ];
+
+            foreach ($budgets as [$where, $maxFiles, $maxBytes]) {
+                $usage = $this->_stagedUploadUsage($where);
+
+                if ($usage['files'] + 1 > max(1, $maxFiles) || $usage['bytes'] + $bytes > max(1, $maxBytes)) {
+                    throw new BadRequestHttpException('The staged upload budget has been reached. Remove unused files before uploading more.');
+                }
             }
 
             if (!Craft::$app->getElements()->saveElement($asset)) {
                 return false;
             }
 
-            $this->trackSubmissionAsset($asset, (int)$form->id, $submissionId, $fieldUid, $form, $contentKey);
+            $this->trackSubmissionAsset($asset, (int)$form->id, $submissionId, $fieldUid, $form, $contentKey, $sourceHash, $bytes);
 
             return true;
         } finally {
@@ -144,7 +168,7 @@ class FileUploads extends Component
         }
     }
 
-    public function trackSubmissionAsset(Asset $asset, int $formId, ?int $submissionId, ?string $fieldUid = null, ?Form $form = null, ?string $contentKey = null): void
+    public function trackSubmissionAsset(Asset $asset, int $formId, ?int $submissionId, ?string $fieldUid = null, ?Form $form = null, ?string $contentKey = null, ?string $sourceHash = null, ?int $size = null): void
     {
         $form ??= Form::find()->id($formId)->site('*')->status(null)->one();
 
@@ -169,6 +193,8 @@ class FileUploads extends Component
             'state' => SubmissionUploadStatus::STAGED->value,
             'siteId' => (int)$form->siteId,
             'browserHash' => Formie::$plugin->getSubmissionGrants()->browserHash($form),
+            'sourceHash' => $sourceHash,
+            'size' => $size,
             'contentKey' => $contentKey,
             'progressId' => $progress?->id,
             'expiresAt' => $this->_uploadExpiry(),
@@ -1068,6 +1094,48 @@ class FileUploads extends Component
         $days = Formie::$plugin->getSettings()->maxIncompleteSubmissionAge;
 
         return time() + 86400 * min(30, $days > 0 ? $days : 30);
+    }
+
+    /**
+     * Count retained allocations, including expired or rejected uploads whose physical cleanup has not completed.
+     */
+    private function _stagedUploadUsage(array $where): array
+    {
+        $query = (new Query())->select([
+            'files' => 'COUNT(*)',
+            'bytes' => 'COALESCE(SUM(COALESCE([[uploads.size]], [[assets.size]], 0)), 0)',
+        ])->from(['uploads' => Table::FORMIE_PENDING_UPLOADS])
+            ->innerJoin(['assets' => '{{%assets}}'], '[[assets.id]] = [[uploads.assetId]]')
+            ->where(['not', ['uploads.state' => SubmissionUploadStatus::FINALIZED->value]]);
+
+        if ($where) {
+            $query->andWhere($where);
+        }
+
+        $usage = $query->one();
+
+        return [
+            'files' => (int)($usage['files'] ?? 0),
+            'bytes' => (int)($usage['bytes'] ?? 0),
+        ];
+    }
+
+    private function _uploadSourceHash(): ?string
+    {
+        $request = Craft::$app->getRequest();
+
+        // Trusted console imports still use the form and installation budgets, but have no remote actor.
+        if (!method_exists($request, 'getUserIP')) {
+            return null;
+        }
+
+        $ipAddress = trim((string)$request->getUserIP());
+
+        if ($ipAddress === '') {
+            throw new BadRequestHttpException('Unable to establish an upload budget identity.');
+        }
+
+        return hash_hmac('sha256', "formie:staged-upload-source:v1\0" . $ipAddress, Craft::$app->getConfig()->getGeneral()->securityKey);
     }
 
     private function _promote(Asset $asset, VolumeFolder $folder, ?string $filename = null): void

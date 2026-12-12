@@ -54,6 +54,78 @@ it('enforces an aggregate staging budget across fields including expired files',
     });
 })->with(['file count' => [2, 1024], 'byte count' => [50, 2]]);
 
+it('keeps the source staging budget across guest session rotation', function (): void {
+    WebRequestTestHelper::withWebRequestContext(function (): void {
+        UploadTestHelper::ensureUploadVolume();
+        $form = formie()->form()->fileUploadField('document')->create();
+        $settings = Formie::$plugin->getSettings();
+        $limits = [
+            'maxStagedUploadFilesPerSource' => 1,
+            'maxStagedUploadBytesPerSource' => 1024,
+            'maxStagedUploadFilesPerForm' => 10,
+            'maxStagedUploadBytesPerForm' => 10240,
+            'maxStagedUploadFilesTotal' => 10,
+            'maxStagedUploadBytesTotal' => 10240,
+        ];
+        $original = [];
+
+        foreach ($limits as $name => $value) {
+            $original[$name] = $settings->$name;
+            $settings->$name = $value;
+        }
+
+        $uploads = Formie::$plugin->getFileUploads();
+        $folder = $uploads->getStagingFolder();
+        $paths = [];
+        $assets = [];
+        $makeAsset = function (string $name) use ($folder, &$paths, &$assets): Asset {
+            $path = Assets::tempFilePath($name);
+            file_put_contents($path, 'x');
+            $paths[] = $path;
+            $asset = new Asset(['tempFilePath' => $path, 'filename' => $name, 'newFolderId' => $folder->id]);
+            $asset->setVolumeId($folder->volumeId);
+            $asset->setScenario(Asset::SCENARIO_CREATE);
+            $assets[] = $asset;
+
+            return $asset;
+        };
+
+        try {
+            $first = $makeAsset('durable-budget-first-' . uniqid() . '.txt');
+            expect($uploads->saveStagedAsset($first, $form, null, $form->getFieldByHandle('document')->uid, 'document'))->toBeTrue();
+            $firstRow = $uploads->getTrackedUploadByAssetId((int)$first->id);
+
+            Craft::$app->getSession()->set('formie:authority', 'rotated-budget-session');
+            expect(Formie::$plugin->getSubmissionGrants()->browserHash($form))->not->toBe($firstRow['browserHash']);
+
+            $second = $makeAsset('durable-budget-second-' . uniqid() . '.txt');
+            $saveSecond = fn() => $uploads->saveStagedAsset($second, $form, null, $form->getFieldByHandle('document')->uid, 'document');
+            expect($saveSecond)->toThrow(BadRequestHttpException::class, 'staged upload budget')
+                ->and($second->id)->toBeNull()
+                ->and($firstRow['sourceHash'])->not->toBeNull();
+
+            expect($uploads->removeUploadByAssetId((int)$first->id))->toBeTrue()
+                ->and($saveSecond())->toBeTrue();
+        } finally {
+            foreach ($original as $name => $value) {
+                $settings->$name = $value;
+            }
+
+            foreach ($assets as $asset) {
+                if ($asset->id) {
+                    $uploads->removeUploadByAssetId((int)$asset->id);
+                }
+            }
+
+            foreach ($paths as $path) {
+                if (is_file($path)) {
+                    unlink($path);
+                }
+            }
+        }
+    });
+});
+
 it('bounds staged expiry independently of unlimited or long submission retention', function (int $retention, int $days): void {
     UploadTestHelper::ensureUploadVolume();
     $form = formie()->form()->fileUploadField('document')->create();
