@@ -202,6 +202,9 @@ class Stripe extends Payment
 
     private ?StripeClient $_stripe = null;
     private ?PaymentAction $_confirmationAction = null;
+    private array $_promotionCodes = [];
+    private bool $_beforeDiscount = false;
+    private ?string $_promotionCodeRefusal = null;
 
 
     // Public Methods
@@ -335,6 +338,30 @@ class Stripe extends Payment
 
     public function getPaymentAmount(Submission $submission): string|int|float
     {
+        $amount = $this->_getAmountBeforeDiscount($submission);
+
+        // A single payment is recorded at the amount after its promotion code, which Formie charges itself.
+        if ($this->_beforeDiscount || $this->getFieldSetting('type') !== self::PAYMENT_TYPE_SINGLE || ($code = $this->_getPromotionCodeValue($submission)) === null) {
+            return $amount;
+        }
+
+        // A payment already taken for the code keeps its amount if the code changes in Stripe afterwards.
+        foreach (Formie::$plugin->getPayments()->getSubmissionPayments($submission) as $payment) {
+            if ((int)$payment->fieldId === (int)$this->getField()?->id && (int)$payment->integrationId === (int)$this->id
+                && strcasecmp((string)($payment->response['metadata']['promotionCode'] ?? ''), $code) === 0
+                && !in_array($payment->status, [PaymentModel::STATUS_FAILED, PaymentModel::STATUS_CANCELLED], true)) {
+                return $payment->amount;
+            }
+        }
+
+        $currency = (string)$this->getCurrency($submission);
+        $discounted = $this->_lookupPromotionCode($submission, self::PAYMENT_TYPE_SINGLE, (int)self::toStripeAmount($amount, $currency), $currency)['amount'] ?? null;
+
+        return $discounted === null ? $amount : self::fromStripeAmount($discounted, $currency);
+    }
+
+    private function _getAmountBeforeDiscount(Submission $submission): string|int|float
+    {
         // Older overrides supply provider units; canonical overrides and the field default supply major units.
         $amount = $this->callLegacyIntegrationMethod('getAmount', Stripe::class, [$submission], fn() => $this->resolvePaymentAmount($submission), fn($amount) => self::fromStripeAmount($amount, (string)$this->getCurrency($submission)), 'getPaymentAmount');
         $currency = strtoupper((string)$this->getCurrency($submission));
@@ -432,6 +459,14 @@ class Stripe extends Payment
                 return in_array($stripeSubscription->status, ['active', 'trialing'], true);
             }
 
+            // Stripe applies a promotion code to a subscription's invoices itself, and checks its restrictions. It's
+            // looked up first, so a code that can't be used leaves nothing behind in Stripe.
+            $promotion = $this->_resolvePromotionCode($submission, self::PAYMENT_TYPE_SUBSCRIPTION);
+
+            if ($promotion === false) {
+                return false;
+            }
+
             // Get or create the plan (product) first
             $plan = $this->_getOrCreatePlan($submission);
 
@@ -459,9 +494,17 @@ class Stripe extends Payment
                 $payload['payment_settings']['payment_method_types'] = $paymentMethodTypes;
             }
 
+            if ($promotion) {
+                $payload['discounts'] = [['promotion_code' => $promotion['promotionCode']['id']]];
+            }
+
             // Add in extra settings configured at the field level
             $this->_setPayloadDetails($payload, $submission, 'subscription');
             $this->_applySubscriptionSetupFee($payload, $submission);
+
+            if ($promotion) {
+                $payload['metadata']['promotionCode'] = $promotion['promotionCode']['code'];
+            }
 
             $setupFeeType = $this->getFieldSetting('subscriptionSetupFeeType');
 
@@ -614,6 +657,7 @@ class Stripe extends Payment
                                 'data' => [
                                     'clientSecret' => $paymentIntent->client_secret,
                                     'paymentIntentId' => $paymentIntent->id,
+                                    'amount' => (int)$paymentIntent->amount,
                                     'returnUrl' => $this->createPaymentReturnUrl($submission),
                                 ],
                             ]);
@@ -674,11 +718,12 @@ class Stripe extends Payment
 
                 $this->_setConfirmationAction([
                     'event' => 'formie:payment:stripe:confirm',
-                    'data' => [
+                    'data' => array_filter([
                         'clientSecret' => $existingClientSecret,
                         'paymentIntentId' => $existingPaymentIntentId,
+                        'amount' => isset($existingPendingPayment->response['amount']) ? (int)$existingPendingPayment->response['amount'] : null,
                         'returnUrl' => $this->createPaymentReturnUrl($submission),
-                    ],
+                    ], fn($value) => $value !== null),
                 ]);
 
                 return false;
@@ -687,8 +732,15 @@ class Stripe extends Payment
             $amount = 0;
             $currency = null;
 
-            // Get the amount from the field, which handles dynamic fields
-            $amount = $this->getProviderAmount($submission);
+            // Get the amount from the field, which handles dynamic fields, before any promotion code
+            $this->_beforeDiscount = true;
+
+            try {
+                $amount = $this->getProviderAmount($submission);
+            } finally {
+                $this->_beforeDiscount = false;
+            }
+
             $currency = $this->getCurrency($submission);
 
             if (!$amount) {
@@ -697,6 +749,18 @@ class Stripe extends Payment
 
             if (!$currency) {
                 throw new Exception("Missing `currency` from payload: {$currency}.");
+            }
+
+            // The server works out the discount, so the browser can't change what's charged.
+            $amountBeforeDiscount = $amount;
+            $promotion = $this->_resolvePromotionCode($submission, self::PAYMENT_TYPE_SINGLE, $amount, $currency);
+
+            if ($promotion === false) {
+                return false;
+            }
+
+            if ($promotion) {
+                $amount = $promotion['amount'];
             }
 
             $payload = [
@@ -718,6 +782,12 @@ class Stripe extends Payment
 
             // Add in extra settings configured at the field level
             $this->_setPayloadDetails($payload, $submission, 'single');
+
+            if ($promotion) {
+                $payload['metadata']['promotionCode'] = $promotion['promotionCode']['code'];
+                $payload['metadata']['promotionCodeId'] = $promotion['promotionCode']['id'];
+                $payload['metadata']['amountBeforeDiscount'] = self::fromStripeAmount($amountBeforeDiscount, $currency);
+            }
 
             // Raise a `modifySinglePayload` event
             $event = new ModifyPaymentPayloadEvent([
@@ -744,12 +814,13 @@ class Stripe extends Payment
 
             Formie::$plugin->getPayments()->savePayment($payment);
 
-            // Tell the front-end to stop the submission and to confirm the Payment Intent.
+            // Tell the front-end to stop the submission and to confirm the Payment Intent, for the amount it was created with.
             $this->_setConfirmationAction([
                 'event' => 'formie:payment:stripe:confirm',
                 'data' => [
                     'clientSecret' => $response->client_secret,
                     'paymentIntentId' => $response->id,
+                    'amount' => (int)$response->amount,
                     'returnUrl' => $this->createPaymentReturnUrl($submission),
                 ],
             ]);
@@ -1187,6 +1258,26 @@ class Stripe extends Payment
                 'name' => 'paymentDescription',
                 'variables' => 'plainTextVariables',
             ]),
+            SchemaHelper::lightswitchField([
+                'label' => Craft::t('formie', 'Promotion Codes'),
+                'instructions' => Craft::t('formie', 'Whether to apply a {name} promotion code that visitors enter in a field.', ['name' => static::displayName()]),
+                'name' => 'promotionCodes',
+            ]),
+            SchemaHelper::fieldSelectField([
+                'label' => Craft::t('formie', 'Promotion Code Field'),
+                'instructions' => Craft::t('formie', 'Select the field visitors enter a promotion code in.'),
+                'name' => 'promotionCodeField',
+                'referenceContext' => 'client',
+                'includeSelectors' => false,
+                'topLevelOnly' => true,
+                'required' => true,
+                'fieldTypes' => [
+                    Dropdown::class,
+                    Hidden::class,
+                    SingleLineText::class,
+                ],
+                'if' => 'promotionCodes',
+            ]),
             SchemaHelper::staticTableField([
                 'label' => Craft::t('formie', 'Billing Details'),
                 'instructions' => Craft::t('formie', 'Whether to send billing details alongside the payment.'),
@@ -1324,6 +1415,7 @@ class Stripe extends Payment
     protected function executePayment(Submission $submission): PaymentDecision
     {
         $this->_confirmationAction = null;
+        $this->_promotionCodeRefusal = null;
         $result = false;
 
         $type = $this->getFieldSetting('type');
@@ -1333,6 +1425,11 @@ class Stripe extends Payment
             $result = $this->processSinglePayment($submission);
         } elseif ($type === self::PAYMENT_TYPE_SUBSCRIPTION) {
             $result = $this->processSubscriptionPayment($submission);
+        }
+
+        // Nothing was sent to Stripe, so the visitor can correct the code and submit again.
+        if ($this->_promotionCodeRefusal !== null) {
+            return PaymentDecision::failed($this->_promotionCodeRefusal, $this->handle);
         }
 
 
@@ -1913,6 +2010,10 @@ class Stripe extends Payment
             $phase['add_invoice_items'] = $subscriptionPayload['add_invoice_items'];
         }
 
+        if (!empty($subscriptionPayload['discounts'])) {
+            $phase['discounts'] = $subscriptionPayload['discounts'];
+        }
+
         $schedulePayload = [
             'customer' => $subscriptionPayload['customer'],
             'start_date' => 'now',
@@ -2073,6 +2174,132 @@ class Stripe extends Payment
                 }
             }
         }
+    }
+
+    /**
+     * The promotion code entered for this payment, with its coupon and, for a single payment, the discounted amount.
+     * Null when no code is entered, or false when the code can't be used, after adding an error to the field.
+     */
+    private function _resolvePromotionCode(Submission $submission, string $type, int $amount = 0, ?string $currency = null): array|false|null
+    {
+        $promotion = $this->_lookupPromotionCode($submission, $type, $amount, $currency);
+
+        if (isset($promotion['error'])) {
+            $this->_promotionCodeRefusal = $promotion['error'] === 'invalid'
+                ? Craft::t('formie', 'The promotion code “{code}” isn’t valid.', ['code' => $promotion['code']])
+                : Craft::t('formie', 'The promotion code “{code}” can’t be used for this payment.', ['code' => $promotion['code']]);
+            $this->addFieldError($submission, $this->_promotionCodeRefusal);
+
+            return false;
+        }
+
+        return $promotion;
+    }
+
+    private function _getPromotionCodeValue(Submission $submission): ?string
+    {
+        $reference = $this->getFieldSetting('promotionCodeField');
+
+        if (!$this->getFieldSetting('promotionCodes') || !is_string($reference) || $reference === '') {
+            return null;
+        }
+
+        $value = References::resolveValue($reference, ReferenceContext::forSubmission($submission))->value;
+        $code = is_scalar($value) ? trim((string)$value) : '';
+
+        return $code === '' ? null : $code;
+    }
+
+    /**
+     * Looks up the promotion code entered for this payment once per request. Returns null when no code is entered,
+     * or the reason it can't be used under `error`.
+     */
+    private function _lookupPromotionCode(Submission $submission, string $type, int $amount = 0, ?string $currency = null): ?array
+    {
+        if (($code = $this->_getPromotionCodeValue($submission)) === null) {
+            return null;
+        }
+
+        $key = implode('|', [$submission->id, $this->getField()?->id, $type, $code, $amount, $currency]);
+
+        return $this->_promotionCodes[$key] ??= $this->_checkPromotionCode($code, $type, $amount, (string)$currency);
+    }
+
+    private function _checkPromotionCode(string $code, string $type, int $amount, string $currency): array
+    {
+        $invalid = ['code' => $code, 'error' => 'invalid'];
+        $unusable = ['code' => $code, 'error' => 'unusable'];
+
+        // Stripe matches codes without regard to case.
+        $promotionCode = $this->getStripe()->promotionCodes->all(['code' => $code, 'active' => true, 'limit' => 1])->data[0] ?? null;
+
+        if (!$promotionCode || (!empty($promotionCode['expires_at']) && (int)$promotionCode['expires_at'] <= time())) {
+            return $invalid;
+        }
+
+        // Newer Stripe API versions keep the coupon under `promotion`, by its ID.
+        $coupon = $promotionCode['coupon'] ?? $promotionCode['promotion']['coupon'] ?? null;
+
+        if (is_string($coupon)) {
+            $coupon = $this->getStripe()->coupons->retrieve($coupon);
+        }
+
+        if (!$coupon || empty($coupon['valid'])) {
+            return $invalid;
+        }
+
+        // Formie creates a Stripe customer for each payment, so a code for one customer can't apply.
+        if (!empty($promotionCode['customer'])) {
+            return $unusable;
+        }
+
+        $promotion = ['code' => $code, 'promotionCode' => $promotionCode, 'coupon' => $coupon];
+
+        if ($type !== self::PAYMENT_TYPE_SINGLE) {
+            return $promotion;
+        }
+
+        // Stripe doesn't count a single payment as a use of a code, so limits on how often it's used can't be kept, and
+        // a coupon for products has none to apply to.
+        $restrictions = $promotionCode['restrictions'] ?? [];
+
+        if (!empty($restrictions['first_time_transaction']) || !empty($promotionCode['max_redemptions']) || !empty($coupon['max_redemptions']) || !empty($coupon['applies_to']['products'])) {
+            return $unusable;
+        }
+
+        if (!empty($restrictions['minimum_amount']) && (strcasecmp((string)($restrictions['minimum_amount_currency'] ?? ''), $currency) !== 0 || $amount < (int)$restrictions['minimum_amount'])) {
+            return $unusable;
+        }
+
+        $promotion['amount'] = $this->_getDiscountedAmount($amount, $currency, $coupon);
+
+        return $promotion['amount'] === null ? $unusable : $promotion;
+    }
+
+    /**
+     * The amount, in Stripe's units, after a coupon's discount. Null when the coupon has no discount in the payment's
+     * currency, or would leave nothing to pay.
+     */
+    private function _getDiscountedAmount(int $amount, string $currency, mixed $coupon): ?int
+    {
+        $currencyKey = strtolower($currency);
+
+        if (($coupon['percent_off'] ?? null) !== null) {
+            $discount = (int)round($amount * (float)$coupon['percent_off'] / 100);
+        } elseif (($coupon['amount_off'] ?? null) !== null && strtolower((string)($coupon['currency'] ?? '')) === $currencyKey) {
+            $discount = (int)$coupon['amount_off'];
+        } elseif (isset($coupon['currency_options'][$currencyKey]['amount_off'])) {
+            $discount = (int)$coupon['currency_options'][$currencyKey]['amount_off'];
+        } else {
+            return null;
+        }
+
+        if ($amount - $discount <= 0) {
+            return null;
+        }
+
+        // Stripe charges three-decimal currencies in multiples of ten.
+        return (int)self::toStripeAmount(self::fromStripeAmount($amount - $discount, $currency), $currency);
     }
 
     private function _resolveWebhookSubscription(array $remote): ?Subscription

@@ -21,11 +21,14 @@ final class StripeStubClient extends StripeClient
     /** @var array<int, array{resource: string, method: string, arguments: array}> */
     public array $calls = [];
 
-    /** @var array<string, array> Promotion codes by their code, as Stripe returns them. */
-    public array $promotionCodes = [];
+    /** @var array<int, array> Promotion codes as Stripe returns them. Not named after the service, which would hide it. */
+    public array $promotionCodeFixtures = [];
 
     /** @var array<string, array> Coupons by ID, for promotion codes that only give the coupon's ID. */
-    public array $coupons = [];
+    public array $couponFixtures = [];
+
+    /** @var array<string, array> PaymentIntents for `paymentIntents.retrieve`, by their ID. */
+    public array $paymentIntentStatuses = [];
 
     public function __construct()
     {
@@ -71,6 +74,8 @@ final class StripeStubClient extends StripeClient
                 'status' => 'requires_payment_method',
                 'metadata' => $payload['metadata'] ?? [],
             ]),
+            // Returns a created PaymentIntent with the status a test gives it, as after the visitor confirms it.
+            'paymentIntents.retrieve' => PaymentIntent::constructFrom($this->paymentIntentStatuses[$payload] ?? throw new \Stripe\Exception\InvalidRequestException('No such payment intent')),
             'subscriptions.create' => Subscription::constructFrom([
                 'id' => 'sub_stub',
                 'status' => 'incomplete',
@@ -82,11 +87,11 @@ final class StripeStubClient extends StripeClient
             'promotionCodes.all' => Collection::constructFrom([
                 'object' => 'list',
                 'data' => array_values(array_filter(
-                    array_map(fn($code) => PromotionCode::constructFrom($code), $this->promotionCodes),
+                    array_map(fn($code) => PromotionCode::constructFrom($code), $this->promotionCodeFixtures),
                     fn($code) => strcasecmp((string)$code->code, (string)($payload['code'] ?? '')) === 0 && (!isset($payload['active']) || $code->active === $payload['active']),
                 )),
             ]),
-            'coupons.retrieve' => Coupon::constructFrom($this->coupons[$payload] ?? throw new \Stripe\Exception\InvalidRequestException('No such coupon')),
+            'coupons.retrieve' => Coupon::constructFrom($this->couponFixtures[$payload] ?? throw new \Stripe\Exception\InvalidRequestException('No such coupon')),
             default => throw new RuntimeException("Unexpected Stripe call $resource.$method"),
         };
     }

@@ -58,6 +58,20 @@ By default, the Payment field offers the payment methods turned on in your Strip
 - Turn on **Hide Link** to hide Link, Stripe’s option to save payment details for faster checkout. To remove Link entirely, select payment methods without **Link**.
 - Turn on **Hide Apple Pay and Google Pay** to hide those buttons while still accepting cards.
 
+### Promotion Codes
+Visitors can enter a [promotion code](https://docs.stripe.com/billing/subscriptions/coupons) you’ve created in your Stripe Dashboard. Add a **Single-Line Text**, **Dropdown** or **Hidden** field for the code, then edit the **Payment** field, turn on **Promotion Codes** on its **Settings** tab and select that field under **Promotion Code Field**. A blank code charges the full amount. A code Stripe doesn’t recognise, or one that’s inactive or expired, stops the submission with an error on the Payment field, so the visitor can correct it.
+
+For a subscription, Formie passes the code to Stripe, which applies the coupon to the subscription’s invoices for as long as the coupon lasts and checks all of its restrictions.
+
+For a once-off payment, Formie works out the discount itself and charges the lower amount. Stripe only records a code as used on a subscription or Checkout, not on a once-off payment, so a once-off payment refuses codes it can’t check.
+
+- A code limited to first-time customers, a code or coupon with a redemption limit, or a coupon for particular products.
+- A code for one customer, because Formie creates a new Stripe customer for each payment. This applies to subscriptions too.
+- A code below its minimum amount, or with its minimum in another currency.
+- A coupon for a fixed amount without that amount in the payment’s currency, or a discount that leaves nothing to pay.
+
+The PaymentIntent’s metadata records the code under `promotionCode` and `promotionCodeId`, with the amount before the discount under `amountBeforeDiscount`. A subscription’s metadata records the code under `promotionCode`.
+
 ### Subscription Payment Limits
 For subscription payments, you can optionally limit how many recurring payments Stripe collects before the subscription is cancelled automatically.
 

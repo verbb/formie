@@ -66,6 +66,7 @@ type StripeFieldState = Element & {
     __formieStripeConfirming?: boolean;
     __formieStripeLastClientSecret?: string;
     __formieStripeEvaluateAndRender?: (() => void) | null;
+    __formieStripeAmount?: unknown;
 };
 
 const ZERO_DECIMAL_CURRENCIES = new Set([
@@ -256,6 +257,8 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
             }
 
             try {
+                stripeField.__formieStripeAmount = resolved.value.amount;
+
                 if (stripeField.__formieStripeWidget && stripeField.__formieStripeElements) {
                     stripeField.__formieStripeElements.update(resolved.value);
                     clearPlaceholderError(loadingPlaceholder, themeSource);
@@ -357,7 +360,7 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
 
         const handler = async (event: Event) => {
             try {
-                const e = event as CustomEvent<{ data?: { clientSecret?: string; returnUrl?: string; type?: string; subscriptionId?: string } }>;
+                const e = event as CustomEvent<{ data?: { clientSecret?: string; returnUrl?: string; type?: string; subscriptionId?: string; amount?: number } }>;
                 const data = e.detail?.data;
 
                 if (!data?.clientSecret) {
@@ -396,6 +399,21 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
                 }
 
                 field.__formieStripeConfirming = true;
+
+                // The server can charge less than the form shows, such as after a promotion code, so the Payment Element
+                // is given the amount of the PaymentIntent and checked again before it's confirmed.
+                if (data.type !== 'setup' && typeof data.amount === 'number' && data.amount !== field.__formieStripeAmount) {
+                    elements.update({ amount: data.amount });
+                    field.__formieStripeAmount = data.amount;
+                    const submitted = await elements.submit();
+
+                    if (submitted?.error) {
+                        services.releaseSubmitLoading();
+                        services.addError(submitted.error.message);
+                        return;
+                    }
+                }
+
                 const returnUrl = new URL(data.returnUrl || window.location.href);
                 returnUrl.searchParams.set('origin', window.location.href);
 

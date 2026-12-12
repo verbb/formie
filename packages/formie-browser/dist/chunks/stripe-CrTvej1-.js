@@ -106,7 +106,7 @@ var g = n({
 			let e = _();
 			if (!e.ok) y(), h(o, c, "error" in e ? e.error : "Unable to resolve payment details.");
 			else try {
-				if (s.__formieStripeWidget && s.__formieStripeElements) {
+				if (s.__formieStripeAmount = e.value.amount, s.__formieStripeWidget && s.__formieStripeElements) {
 					s.__formieStripeElements.update(e.value), p(o, c), o?.setAttribute("hidden", "hidden");
 					return;
 				}
@@ -155,7 +155,14 @@ var g = n({
 					n.addError("Stripe is not initialized.");
 					return;
 				}
-				a.__formieStripeConfirming = !0;
+				if (a.__formieStripeConfirming = !0, r.type !== "setup" && typeof r.amount == "number" && r.amount !== a.__formieStripeAmount) {
+					o.update({ amount: r.amount }), a.__formieStripeAmount = r.amount;
+					let e = await o.submit();
+					if (e?.error) {
+						n.releaseSubmitLoading(), n.addError(e.error.message);
+						return;
+					}
+				}
 				let l = new URL(r.returnUrl || window.location.href);
 				l.searchParams.set("origin", window.location.href);
 				let u = await (r.type === "setup" ? s.confirmSetup : s.confirmPayment)({
