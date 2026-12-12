@@ -267,8 +267,12 @@ class FormStatuses extends Component
             $status->sortOrder = (new Query())
                 ->from([Table::FORMIE_FORM_STATUSES])
                 ->max('[[sortOrder]]') + 1;
-        } elseif (!$status->uid) {
-            $status->uid = Db::uidById(Table::FORMIE_FORM_STATUSES, $status->id);
+        } else {
+            if (!$status->uid) {
+                $status->uid = Db::uidById(Table::FORMIE_FORM_STATUSES, $status->id);
+            }
+
+            $status->sortOrder ??= $this->getStatusById($status->id)?->sortOrder;
         }
 
         $existingStatus = $this->getStatusByHandle($status->handle);

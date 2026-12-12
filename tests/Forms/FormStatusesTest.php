@@ -75,3 +75,24 @@ it('replaces each previous default and honours a form-specific submission status
         }
     }
 });
+
+it('keeps a status in position when saved with only its editable attributes', function (string $serviceName, string $class): void {
+    $service = Formie::$plugin->$serviceName();
+    $attributes = ['name' => 'Ordered', 'handle' => 'ordered' . bin2hex(random_bytes(4)), 'color' => 'green'];
+    $created = new $class($attributes);
+    expect($service->saveStatus($created))->toBeTrue();
+
+    try {
+        $before = $service->getStatusById($created->id)->sortOrder;
+        $edit = new $class($attributes + ['id' => $created->id, 'description' => 'Edited description']);
+        expect($before)->toBeInt()
+            ->and($service->saveStatus($edit))->toBeTrue()
+            ->and($service->getStatusById($created->id)->description)->toBe('Edited description')
+            ->and($service->getStatusById($created->id)->sortOrder)->toBe($before);
+    } finally {
+        $service->deleteStatusById($created->id);
+    }
+})->with([
+    ['getFormStatuses', FormStatus::class],
+    ['getSubmissionStatuses', \verbb\formie\models\SubmissionStatus::class],
+]);
