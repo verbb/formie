@@ -267,7 +267,7 @@ class ActiveCampaign extends Crm
                 $phone = ArrayHelper::remove($contactValues, 'phone');
                 $listId = ArrayHelper::remove($contactValues, 'listId');
                 $tags = ArrayHelper::remove($contactValues, 'tags');
-                $subscribed = ArrayHelper::remove($fieldValues, 'subscribed', 1);
+                $subscribed = ArrayHelper::remove($contactValues, 'subscribed', 1);
 
                 $contactPayload = [
                     'contact' => array_filter([

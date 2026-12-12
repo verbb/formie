@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Fixed the ActiveCampaign CRM integration subscribing a contact to the list when **Subscribe Status** was mapped to **Unsubscribe**. The status was also sent as one of the contact’s custom fields.
 - Fixed the Upload Manager refusing files a new visitor chose together, with “Upload is not available for this submission field.” when going to the next page or submitting. Viewing a form starts no session, so each file’s upload started one of its own and only one of them was kept. Uploads now wait for the first to start the session, then carry on together. Client-rendered forms submitting several files on a first visit had the same problem. ([#3197](https://github.com/verbb/formie/issues/3197))
 - Fixed a File Upload field on a multi-page form dropping all of its stored files when a page was submitted without the first or a middle one, such as when custom JavaScript lets visitors remove a file after going back. The files still posted are now kept. ([#3201](https://github.com/verbb/formie/issues/3201))
 - Fixed the Upload Manager adding none of the chosen files when they took the field over its **Limit Number of Files**, such as four files at once on a three-file field. The files that fit are now added, and the message names the ones left out. ([#3198](https://github.com/verbb/formie/issues/3198))
