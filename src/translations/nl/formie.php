@@ -5044,4 +5044,29 @@ Om het te bekijken, log in op uw controlepaneel.
   'Upload Location must be selected for the {field} field.' => 'Voor het veld {field} moet een uploadlocatie worden geselecteerd.',
   'Temporary Uploads cannot be used as a form upload location. Choose an asset volume instead.' => 'Tijdelijke uploads kunnen niet worden gebruikt als uploadlocatie voor formulieren. Kies in plaats daarvan een asset-volume.',
   'Upload Manager (Advanced)' => 'Uploadbeheer (geavanceerd)',
+  '(required)' => '(verplicht)',
+  'All sites' => 'Alle sites',
+  'formie_failed_submission_heading' => 'Wanneer een inzending mislukt door een fout op de server:',
+  'formie_failed_submission_subject' => 'Een inzending is mislukt voor formulier "{{ form.title }}" op {{ siteName }}.',
+  'formie_failed_submission_body' => 'Een inzending voor het formulier “{{ form.title }}” is mislukt door een fout op de server, niet door wat de bezoeker heeft ingevuld. De bezoeker kreeg een foutmelding te zien en de inzending is mogelijk niet opgeslagen.
+
+De fout was: {{ errorType }}: {{ errorMessage }}
+
+De fout trad op in {{ errorLocation }}{% if requestUrl %}, bij het verzenden naar {{ requestUrl }}{% endif %}. De volledige fout staat in de logs van Craft.
+
+{% if submissionUrl %}{{ submissionUrl }}
+
+{% endif %}Formie verstuurt deze waarschuwing hooguit één keer per 15 minuten voor elk formulier. Verdere fouten in die tijd staan dus alleen in de logs.',
+  'Only when run manually' => 'Alleen bij handmatig uitvoeren',
+  'Text indicator for required fields' => 'Tekstindicator voor verplichte velden',
+  'Send Email Alert for Failed Submission' => 'E-mailwaarschuwing verzenden bij mislukte inzending',
+  'Enable this option to send nominated email addresses an alert email when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. At most one alert is sent for each form every 15 minutes.' => 'Schakel deze optie in om opgegeven e-mailadressen een waarschuwingsmail te sturen wanneer een inzending mislukt door een fout op de server, zoals een databasefout, en niet door wat de bezoeker heeft ingevuld. Er wordt hooguit één waarschuwing per 15 minuten verzonden voor elk formulier.',
+  'Submission Alert User Group' => 'Gebruikersgroep voor inzendingswaarschuwingen',
+  'Select the user group to receive failed submission alerts. Each user in this group will receive an email.' => 'Selecteer de gebruikersgroep die waarschuwingen over mislukte inzendingen ontvangt. Elke gebruiker in deze groep ontvangt een e-mail.',
+  'Submission Alert Email Addresses' => 'E-mailadressen voor inzendingswaarschuwingen',
+  'Enter any additional email addresses to receive failed submission alerts. These recipients do not need to be Craft users.' => 'Voer eventuele extra e-mailadressen in die waarschuwingen over mislukte inzendingen moeten ontvangen. Deze ontvangers hoeven geen Craft-gebruikers te zijn.',
+  'Submission fail alert not configured to send.' => 'De waarschuwing bij mislukte inzendingen is niet geconfigureerd om te verzenden.',
+  'No submission fail alert recipients are configured.' => 'Er zijn geen ontvangers voor waarschuwingen bij mislukte inzendingen geconfigureerd.',
+  'Submission failure alert email could not be sent for form “{form}”. Error: {error} {file}:{line}' => 'Waarschuwingsmail voor mislukte inzending kon niet worden verzonden voor formulier “{form}”. Fout: {error} {file}:{line}',
+  'Submission fail alert for “{form}” not sent, as one was sent for it in the last 15 minutes.' => 'De waarschuwing over een mislukte inzending voor “{form}” is niet verzonden, omdat er in de afgelopen 15 minuten al een is verzonden.',
 ];

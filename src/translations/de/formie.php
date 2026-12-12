@@ -3854,4 +3854,29 @@ Zur Überprüfung bitte im Bedienfeld anmelden.
   'The “{field}” synced field has a different field type on this site. Change or detach it in the form builder, then export the form again.' => 'Das synchronisierte Feld „{field}“ hat auf dieser Website einen anderen Feldtyp. Ändern oder trennen Sie es im Formular-Builder und exportieren Sie das Formular dann erneut.',
   'The “{field}” synced field has different settings on this site.' => 'Das synchronisierte Feld „{field}“ hat auf dieser Website abweichende Einstellungen.',
   'Updating it changes every form using it: {forms}.' => 'Eine Aktualisierung ändert alle Formulare, die es verwenden: {forms}.',
+  '(required)' => '(erforderlich)',
+  'All sites' => 'Alle Websites',
+  'formie_failed_submission_heading' => 'Wenn eine Einreichung wegen eines Fehlers auf dem Server fehlschlägt:',
+  'formie_failed_submission_subject' => 'Eine Einreichung für das Formular „{{ form.title }}“ auf {{ siteName }} ist fehlgeschlagen.',
+  'formie_failed_submission_body' => 'Eine Einreichung für das Formular „{{ form.title }}“ ist wegen eines Fehlers auf dem Server fehlgeschlagen, nicht wegen der Eingaben des Besuchers. Dem Besucher wurde ein Fehler angezeigt, und die Einreichung wurde möglicherweise nicht gespeichert.
+
+Der Fehler war: {{ errorType }}: {{ errorMessage }}
+
+Er trat in {{ errorLocation }} auf{% if requestUrl %}, beim Absenden an {{ requestUrl }}{% endif %}. Die Protokolle von Craft enthalten den vollständigen Fehler.
+
+{% if submissionUrl %}{{ submissionUrl }}
+
+{% endif %}Formie sendet diese Benachrichtigung für jedes Formular höchstens einmal alle 15 Minuten. Weitere Fehler in dieser Zeit stehen daher nur in den Protokollen.',
+  'Only when run manually' => 'Nur bei manueller Ausführung',
+  'Text indicator for required fields' => 'Textkennzeichnung für Pflichtfelder',
+  'Send Email Alert for Failed Submission' => 'E-Mail-Benachrichtigung bei fehlgeschlagener Einreichung senden',
+  'Enable this option to send nominated email addresses an alert email when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. At most one alert is sent for each form every 15 minutes.' => 'Aktivieren Sie diese Option, um eine Benachrichtigungs-E-Mail an die angegebenen E-Mail-Adressen zu senden, wenn eine Einreichung wegen eines Fehlers auf dem Server fehlschlägt, etwa eines Datenbankfehlers, und nicht wegen der Eingaben des Besuchers. Für jedes Formular wird höchstens eine Benachrichtigung alle 15 Minuten gesendet.',
+  'Submission Alert User Group' => 'Benutzergruppe für Einreichungsbenachrichtigungen',
+  'Select the user group to receive failed submission alerts. Each user in this group will receive an email.' => 'Wählen Sie die Benutzergruppe aus, die Benachrichtigungen über fehlgeschlagene Einreichungen erhalten soll. Jeder Benutzer dieser Gruppe erhält eine E-Mail.',
+  'Submission Alert Email Addresses' => 'E-Mail-Adressen für Einreichungsbenachrichtigungen',
+  'Enter any additional email addresses to receive failed submission alerts. These recipients do not need to be Craft users.' => 'Geben Sie hier weitere E-Mail-Adressen ein, an die Benachrichtigungen über fehlgeschlagene Einreichungen gesendet werden sollen. Diese Empfänger müssen keine Craft-Nutzer sein.',
+  'Submission fail alert not configured to send.' => 'Das Senden von Benachrichtigungen über fehlgeschlagene Einreichungen ist nicht konfiguriert.',
+  'No submission fail alert recipients are configured.' => 'Es sind keine Empfänger für Benachrichtigungen über fehlgeschlagene Einreichungen konfiguriert.',
+  'Submission failure alert email could not be sent for form “{form}”. Error: {error} {file}:{line}' => 'Für das Formular „{form}“ konnte keine Benachrichtigungs-E-Mail über eine fehlgeschlagene Einreichung gesendet werden. Fehler: {error} {file}:{line}',
+  'Submission fail alert for “{form}” not sent, as one was sent for it in the last 15 minutes.' => 'Die Benachrichtigung über eine fehlgeschlagene Einreichung für „{form}“ wurde nicht gesendet, da in den letzten 15 Minuten bereits eine gesendet wurde.',
 ];

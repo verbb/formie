@@ -3854,4 +3854,29 @@ Pour la consulter, veuillez vous connecter à votre panneau de contrôle.
   'The “{field}” synced field has a different field type on this site. Change or detach it in the form builder, then export the form again.' => 'Le champ synchronisé « {field} » a un type de champ différent sur ce site. Modifiez-le ou détachez-le dans le générateur de formulaires, puis exportez de nouveau le formulaire.',
   'The “{field}” synced field has different settings on this site.' => 'Le champ synchronisé « {field} » a des paramètres différents sur ce site.',
   'Updating it changes every form using it: {forms}.' => 'Sa mise à jour modifie tous les formulaires qui l\'utilisent : {forms}.',
+  '(required)' => '(obligatoire)',
+  'All sites' => 'Tous les sites',
+  'formie_failed_submission_heading' => 'Lorsqu\'une soumission échoue en raison d\'une erreur sur le serveur :',
+  'formie_failed_submission_subject' => 'Une soumission a échoué pour le formulaire « {{ form.title }} » sur {{ siteName }}.',
+  'formie_failed_submission_body' => 'Une soumission du formulaire « {{ form.title }} » a échoué en raison d\'une erreur sur le serveur, et non à cause des données saisies par le visiteur. Une erreur lui a été affichée et sa soumission n\'a peut-être pas été enregistrée.
+
+L\'erreur était : {{ errorType }}: {{ errorMessage }}
+
+Elle s\'est produite dans {{ errorLocation }}{% if requestUrl %}, lors de l\'envoi à {{ requestUrl }}{% endif %}. Les journaux de Craft contiennent l\'erreur complète.
+
+{% if submissionUrl %}{{ submissionUrl }}
+
+{% endif %}Formie envoie cette alerte au maximum une fois toutes les 15 minutes pour chaque formulaire. Les autres échecs survenus pendant ce temps figurent donc uniquement dans les journaux.',
+  'Only when run manually' => 'Uniquement en cas d\'exécution manuelle',
+  'Text indicator for required fields' => 'Indicateur textuel pour les champs obligatoires',
+  'Send Email Alert for Failed Submission' => 'Envoyer une alerte par e-mail en cas d\'échec d\'une soumission',
+  'Enable this option to send nominated email addresses an alert email when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. At most one alert is sent for each form every 15 minutes.' => 'Activez cette option pour envoyer un e-mail d\'alerte aux adresses e-mail désignées lorsqu\'une soumission échoue en raison d\'une erreur sur le serveur, comme une erreur de base de données, et non à cause des données saisies par le visiteur. Une seule alerte au maximum est envoyée par formulaire toutes les 15 minutes.',
+  'Submission Alert User Group' => 'Groupe d\'utilisateurs pour les alertes de soumission',
+  'Select the user group to receive failed submission alerts. Each user in this group will receive an email.' => 'Sélectionnez le groupe d\'utilisateurs qui recevra les alertes d\'échec de soumission. Chaque utilisateur de ce groupe recevra un e-mail.',
+  'Submission Alert Email Addresses' => 'Adresses e-mail pour les alertes de soumission',
+  'Enter any additional email addresses to receive failed submission alerts. These recipients do not need to be Craft users.' => 'Saisissez les adresses e-mail supplémentaires auxquelles envoyer les alertes d\'échec de soumission. Ces destinataires ne doivent pas nécessairement être des utilisateurs de Craft.',
+  'Submission fail alert not configured to send.' => 'L\'alerte d\'échec de soumission n\'est pas configurée pour l\'envoi.',
+  'No submission fail alert recipients are configured.' => 'Aucun destinataire d\'alerte d\'échec de soumission n\'est configuré.',
+  'Submission failure alert email could not be sent for form “{form}”. Error: {error} {file}:{line}' => 'L\'e-mail d\'alerte d\'échec de soumission n\'a pas pu être envoyé pour le formulaire « {form} ». Erreur : {error} {file}:{line}',
+  'Submission fail alert for “{form}” not sent, as one was sent for it in the last 15 minutes.' => 'L\'alerte d\'échec de soumission pour « {form} » n\'a pas été envoyée, car une alerte a déjà été envoyée au cours des 15 dernières minutes.',
 ];
