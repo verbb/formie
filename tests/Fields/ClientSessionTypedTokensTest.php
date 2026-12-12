@@ -16,6 +16,10 @@ it('returns the session tokens as typed fields alongside the tokens JSON', funct
     try {
         WebRequestTestHelper::withWebRequestContext(function() use ($form): void {
             $gql = Craft::$app->getGql();
+            // The type registry is static but each app's service keeps its own field definitions, so types left by an
+            // earlier test can clash with new ones.
+            $gql->flushCaches();
+
             $schema = new GqlSchema(['name' => 'Typed session tokens', 'scope' => [
                 'formieForms.' . $form->uid . ':read',
                 'formieSubmissions.' . $form->uid . ':create',
@@ -59,6 +63,7 @@ it('returns the session tokens as typed fields alongside the tokens JSON', funct
                 ->and($refreshed['data']['refreshFormieClientSession']['typedTokens']['request'])->toBeString()->not->toBe('');
         }, ['method' => 'POST']);
     } finally {
+        Craft::$app->getGql()->flushCaches();
         Craft::$app->getElements()->deleteElement($form, true);
     }
 });
