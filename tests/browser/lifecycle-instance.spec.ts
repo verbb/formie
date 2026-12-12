@@ -263,3 +263,37 @@ test('failed cache refresh does not expose an abandoned instance during mount re
         };
     })).toEqual({ failed: true, clearedContext: true, mounted: true });
 });
+
+test('refreshForCache brings a returning visitor’s cached form up to their saved version', async ({ page }) => {
+    const requested: URLSearchParams[] = [];
+
+    await page.route('https://lifecycle-refresh.example.test/**', async (route) => {
+        const url = new URL(route.request().url());
+
+        if (url.pathname.startsWith('/browser/')) {
+            await route.fulfill({ path: path.resolve('packages/formie-browser/dist', url.pathname.replace('/browser/', '')), contentType: 'application/javascript; charset=utf-8' });
+        } else if (url.pathname === '/refresh') {
+            requested.push(url.searchParams);
+            await route.fulfill({ json: { refreshTokens: { requestToken: 'fresh-request', version: url.searchParams.get('draftContextToken') === 'page-context' ? 3 : undefined } } });
+        } else {
+            const form = (id: string, extra = '') => `<div id="${id}" data-formie data-formie-handle="cached"><form method="post" data-formie-refresh-tokens-endpoint="/refresh">
+                <input type="hidden" name="requestToken" value="cached-request"><input type="hidden" name="renderId" value="cached-render">
+                <input type="hidden" name="draftContextToken" value="page-context"><input type="hidden" name="expectedVersion" value="0">${extra}</form></div>`;
+            await route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><body>${form('cached')}${form('editing', '<input type="hidden" name="submissionUid" value="rendered-submission">')}</body>` });
+        }
+    });
+    await page.goto('https://lifecycle-refresh.example.test/');
+    const values = await page.evaluate(async () => {
+        const { createFormieClient } = await import('/browser/index.js' as string) as { createFormieClient: () => FormieClient };
+        const client = createFormieClient();
+        const read = (id: string) => ['requestToken', 'expectedVersion'].map((name) => document.querySelector<HTMLInputElement>(`#${id} input[name="${name}"]`)!.value);
+        await client.refreshForCache('cached');
+        await client.refreshForCache(document.querySelector('#editing')!);
+
+        return { cached: read('cached'), editing: read('editing') };
+    });
+
+    expect(requested.map((params) => params.get('draftContextToken'))).toEqual(['page-context', 'page-context']);
+    // A form rendered with a submission already has that submission's version.
+    expect(values).toEqual({ cached: ['fresh-request', '3'], editing: ['fresh-request', '0'] });
+});

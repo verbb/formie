@@ -46,6 +46,7 @@
 - Fixed temporary files being left behind when Formie rejected an uploaded file.
 - Fixed a low-severity broken access control vulnerability.
 - Fixed the message for a failed or cancelled off-site payment, such as Mollie’s, not showing when the visitor returns to a form that was loaded through Formie’s render endpoint or GraphQL.
+- Fixed `Formie.refreshForCache()` leaving a returning visitor’s cached form on the wrong version, so their first submit was refused when they already had progress on a multi-page form.
 
 ## 4.5.0 - 2026-12-11
 

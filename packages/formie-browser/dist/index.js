@@ -2376,12 +2376,14 @@ function Pr(e, t, n, r, i, a) {
 }
 async function Fr(e, t, n) {
 	if (t.refreshTokens === !1 || !t.staticCache) return;
-	let r = t.formHandle || e.dataset.formieHandle, i = dr(t, e), a = n?.querySelector("input[name=\"renderId\"]")?.value || void 0;
-	if (!r) return;
-	let o = await Lt(i, r, a, t, n?.querySelector("input[name=\"requestToken\"]")?.value, n?.querySelector("input[name=\"siteId\"]")?.value || t.siteId, n?.querySelector("input[name=\"draftContextToken\"]")?.value);
-	o && n && (Ar(n, o), jr(n, o), m(e, "formie:refresh-tokens:after", o));
+	let r = t.formHandle || e.dataset.formieHandle;
+	r && await Ir(e, t, n, r);
 }
-function Ir() {
+async function Ir(e, t, n, r) {
+	let i = await Lt(dr(t, e), r, n?.querySelector("input[name=\"renderId\"]")?.value || void 0, t, n?.querySelector("input[name=\"requestToken\"]")?.value, n?.querySelector("input[name=\"siteId\"]")?.value || t.siteId, n?.querySelector("input[name=\"draftContextToken\"]")?.value);
+	i && n && (Ar(n, i), jr(n, i), m(e, "formie:refresh-tokens:after", i));
+}
+function Lr() {
 	let t = /* @__PURE__ */ new Map(), n = new H(), r = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), o = [
 		"prepare",
 		"normalize",
@@ -2698,13 +2700,8 @@ function Ir() {
 				q.warn("refreshForCache found no form element for target.", { target: $(n) });
 				return;
 			}
-			let o = a.formHandle || n.dataset.formieHandle || i.dataset.formieHandle, s = dr(a, n), c = i.querySelector("input[name=\"renderId\"]")?.value || void 0;
-			if (!o) {
-				q.warn("refreshForCache found no form handle for target.", { target: $(n) });
-				return;
-			}
-			let l = await Lt(s, o, c, a, i.querySelector("input[name=\"requestToken\"]")?.value, i.querySelector("input[name=\"siteId\"]")?.value || a.siteId);
-			l && (Ar(i, l), m(n, "formie:refresh-tokens:after", l));
+			let o = a.formHandle || n.dataset.formieHandle || i.dataset.formieHandle;
+			o ? await Ir(n, a, i, o) : q.warn("refreshForCache found no form handle for target.", { target: $(n) });
 		},
 		registerModule: (e, t) => n.register(e, t),
 		unregisterModule: (e) => {
@@ -2762,8 +2759,8 @@ function Ir() {
 }
 //#endregion
 //#region src/js/core/hydrate-modules.ts
-var Lr = k("general", "module-hydrator");
-async function Rr(e) {
+var Rr = k("general", "module-hydrator");
+async function zr(e) {
 	let t = e.root, n = e.form ?? (t instanceof HTMLFormElement ? t : t.closest("form") ?? t.querySelector("form")), r = e.surface ?? "cp-edit", i = e.modules ?? {
 		contractVersion: 2,
 		surface: r,
@@ -2793,7 +2790,7 @@ async function Rr(e) {
 			surface: r
 		}
 	});
-	return Lr.log("Hydrated module manifest.", {
+	return Rr.log("Hydrated module manifest.", {
 		moduleCount: i.entries.length,
 		instanceCount: s.instances.length,
 		surface: r
@@ -2860,44 +2857,44 @@ async function Rr(e) {
 }
 //#endregion
 //#region src/js/core/formie.ts
-function zr(e) {
+function Br(e) {
 	return e instanceof Element;
 }
-function Br(e) {
+function Vr(e) {
 	return e.ok;
 }
-function Vr(e) {
-	return typeof e == "string" ? `selector "${e}"` : zr(e) ? `element "${e.tagName.toLowerCase()}"` : "provided element collection";
-}
 function Hr(e) {
-	let t = /* @__PURE__ */ new Set(), n = [];
-	for (let r of e) zr(r) && !t.has(r) && (t.add(r), n.push(r));
-	return n;
+	return typeof e == "string" ? `selector "${e}"` : Br(e) ? `element "${e.tagName.toLowerCase()}"` : "provided element collection";
 }
 function Ur(e) {
-	return typeof e == "string" ? Array.from(document.querySelectorAll(e)) : zr(e) ? [e] : Hr(e);
+	let t = /* @__PURE__ */ new Set(), n = [];
+	for (let r of e) Br(r) && !t.has(r) && (t.add(r), n.push(r));
+	return n;
 }
-function Wr() {
+function Wr(e) {
+	return typeof e == "string" ? Array.from(document.querySelectorAll(e)) : Br(e) ? [e] : Ur(e);
+}
+function Gr() {
 	return document.readyState === "loading" ? new Promise((e) => {
 		document.addEventListener("DOMContentLoaded", () => e(), { once: !0 });
 	}) : Promise.resolve();
 }
-async function Gr(e) {
-	let t = Ur(e);
-	return t.length > 0 || typeof e != "string" ? t : (await Wr(), Ur(e));
-}
-function Kr(e) {
-	return typeof e == "string" ? document : zr(e) ? e.getRootNode() : document;
+async function Kr(e) {
+	let t = Wr(e);
+	return t.length > 0 || typeof e != "string" ? t : (await Gr(), Wr(e));
 }
 function qr(e) {
+	return typeof e == "string" ? document : Br(e) ? e.getRootNode() : document;
+}
+function Jr(e) {
 	let { element: t, observe: n, allowEmpty: r, client: i, onReady: a, onResult: o, onSuccess: s, onError: c, onEvent: l, ...u } = e;
 	return {
 		mode: "server-rendered",
 		...u
 	};
 }
-async function Jr(e, t, n, r) {
-	let i = [], a = qr(e);
+async function Yr(e, t, n, r) {
+	let i = [], a = Jr(e);
 	for (let o of r) {
 		let r = n.get(o);
 		if (r) {
@@ -2907,7 +2904,7 @@ async function Jr(e, t, n, r) {
 		let s = await t.mount(o, a), c = [];
 		if (e.onReady?.(s), c.push(s.on("formie:submit:result", (t) => {
 			let n = t;
-			e.onResult?.(n, s), Br(n) ? e.onSuccess?.(n, s) : e.onError?.(n, s);
+			e.onResult?.(n, s), Vr(n) ? e.onSuccess?.(n, s) : e.onError?.(n, s);
 		})), e.onEvent) for (let t of u) c.push(s.on(t, (n) => {
 			e.onEvent?.({
 				name: t,
@@ -2921,11 +2918,11 @@ async function Jr(e, t, n, r) {
 	}
 	return i;
 }
-async function Yr(e) {
-	let t = e.client ?? Ir(), n = /* @__PURE__ */ new Map(), r = await Gr(e.element);
-	if (r.length === 0 && !e.allowEmpty) throw Error(`Formie could not find any elements for ${Vr(e.element)}.`);
-	await Jr(e, t, n, r);
-	let i = e.observe ? t.observe(Kr(e.element)) : null;
+async function Xr(e) {
+	let t = e.client ?? Lr(), n = /* @__PURE__ */ new Map(), r = await Kr(e.element);
+	if (r.length === 0 && !e.allowEmpty) throw Error(`Formie could not find any elements for ${Hr(e.element)}.`);
+	await Yr(e, t, n, r);
+	let i = e.observe ? t.observe(qr(e.element)) : null;
 	return {
 		client: t,
 		get instances() {
@@ -2936,8 +2933,8 @@ async function Yr(e) {
 			return r ? n.get(r)?.instance ?? t.getInstance(r) : null;
 		},
 		async rescan() {
-			let r = Ur(e.element);
-			return r.length === 0 ? Array.from(n.values()).map(({ instance: e }) => e) : Jr(e, t, n, r);
+			let r = Wr(e.element);
+			return r.length === 0 ? Array.from(n.values()).map(({ instance: e }) => e) : Yr(e, t, n, r);
 		},
 		async destroy() {
 			i?.();
@@ -2948,9 +2945,9 @@ async function Yr(e) {
 }
 //#endregion
 //#region src/js/core/craft-forms.ts
-var Xr = "form[data-formie-craft-form]:not([data-formie-init=\"false\"])", Zr = /* @__PURE__ */ new WeakMap();
-function Qr(e) {
-	let t = Zr.get(e);
+var Zr = "form[data-formie-craft-form]:not([data-formie-init=\"false\"])", Qr = /* @__PURE__ */ new WeakMap();
+function $r(e) {
+	let t = Qr.get(e);
 	if (t) return t;
 	let n = JSON.parse(e.dataset.formieThemeClasses || "{}"), r = oe(e, n), i = e.getAttribute("novalidate"), a = new Hn(e, {
 		live: e.dataset.formieValidationOnFocus === "true",
@@ -2964,7 +2961,7 @@ function Qr(e) {
 		t.defaultPrevented || i !== null || e.dataset.formieValidationOnSubmit === "false" || n?.hasAttribute("formnovalidate") || a.submit().length && (t.preventDefault(), F(e));
 	}, s = (t) => {
 		queueMicrotask(() => {
-			!t.defaultPrevented && Zr.has(e) && a.resetLiveState();
+			!t.defaultPrevented && Qr.has(e) && a.resetLiveState();
 		});
 	};
 	e.addEventListener("submit", o), e.addEventListener("reset", s);
@@ -2972,10 +2969,10 @@ function Qr(e) {
 		validator: a,
 		owners: /* @__PURE__ */ new Set(),
 		destroy: () => {
-			e.removeEventListener("submit", o), e.removeEventListener("reset", s), a.removeEventListeners(), a.resetLiveState(), i === null ? e.removeAttribute("novalidate") : e.setAttribute("novalidate", i), Zr.delete(e);
+			e.removeEventListener("submit", o), e.removeEventListener("reset", s), a.removeEventListeners(), a.resetLiveState(), i === null ? e.removeAttribute("novalidate") : e.setAttribute("novalidate", i), Qr.delete(e);
 		}
 	};
-	return Zr.set(e, c), e.dispatchEvent(new CustomEvent("formie:validator:ready", {
+	return Qr.set(e, c), e.dispatchEvent(new CustomEvent("formie:validator:ready", {
 		bubbles: !0,
 		detail: {
 			validator: a,
@@ -2984,16 +2981,16 @@ function Qr(e) {
 		}
 	})), c;
 }
-function $r({ root: e = document, observe: t = !1 } = {}) {
+function ei({ root: e = document, observe: t = !1 } = {}) {
 	let n = Symbol("craftForms"), r = /* @__PURE__ */ new Map(), i = !1, a = (e, t) => {
 		t.owners.delete(n), t.owners.size || t.destroy(), r.delete(e);
 	}, o = () => {
 		if (i) return;
-		let t = new Set(e.querySelectorAll(Xr));
-		e instanceof HTMLFormElement && e.matches(Xr) && t.add(e);
+		let t = new Set(e.querySelectorAll(Zr));
+		e instanceof HTMLFormElement && e.matches(Zr) && t.add(e);
 		for (let [e, n] of r) t.has(e) || a(e, n);
 		for (let e of t) if (!r.has(e)) try {
-			let t = Qr(e);
+			let t = $r(e);
 			t.owners.add(n), r.set(e, t);
 		} catch (e) {
 			console.warn("Formie could not initialize Craft form validation.", e);
@@ -3017,7 +3014,7 @@ function $r({ root: e = document, observe: t = !1 } = {}) {
 }
 //#endregion
 //#region src/js/core/client-rendered-modules.ts
-var ei = {
+var ti = {
 	conditions: {
 		kind: "core",
 		reason: "Core evaluates structured conditions and the adapter renders visibility."
@@ -3051,8 +3048,8 @@ var ei = {
 		reason: "The adapter owns table rows and core owns row values."
 	}
 };
-async function ti(t, r, i = an) {
-	for (let [e, t] of Object.entries(ei)) {
+async function ni(t, r, i = an) {
+	for (let [e, t] of Object.entries(ti)) {
 		let n = `formie:${e}`;
 		i.get(n) || i.register({
 			moduleId: n,
@@ -3092,7 +3089,7 @@ async function ti(t, r, i = an) {
 		subscribe: (e) => r.subscribe(() => e())
 	}, l = [t, a].filter((e) => !!e);
 	l.forEach((e) => b(e, c));
-	let u = await Rr({
+	let u = await zr({
 		root: t,
 		modules: r.getState().definition.modules,
 		surface: "client-rendered",
@@ -3134,4 +3131,4 @@ async function ti(t, r, i = an) {
 	};
 }
 //#endregion
-export { u as FORMIE_HTML_EVENT_NAMES, Hn as FormieValidator, De as LEGACY_FORMIE_DOM_EVENT_BRIDGES, Oe as LEGACY_FORMIE_VALIDATOR_EVENT_BRIDGES, H as ModuleRegistry, Pe as bindLegacyDomEventCompatibility, Ie as bindLegacyValidatorCompatibility, we as buildFieldValueRegistry, an as clientRenderedModuleRegistry, $r as craftForms, k as createDebug, Ir as createFormieClient, O as debugLog, ae as debugWarn, Ee as defineAddressModule, ve as defineCaptchaModule, _e as definePassiveCaptchaModule, ne as definePaymentModule, xe as fieldKeyToInputName, Yr as formie, l as getFieldModuleEventName, ge as getFormieTranslations, c as getGlobalModuleLifecycleEventName, a as getScopedModuleLifecycleEventName, Rr as hydrateFormieModules, ye as inputNameToFieldKey, D as isFormieDebugEnabled, me as mergeFormieTranslations, ti as mountClientRenderedModules, be as normalizeFieldKey, d as normalizeFormieEventName, Se as parseFieldReference, Te as resolveFieldReferenceFromFormData, Ce as resolveFieldReferenceLive, ke as resolveLegacyCompatibilityOptions, E as setFormieDebugEnabled, he as setFormieTranslations, pe as t, o as toDomEventName, fe as translate };
+export { u as FORMIE_HTML_EVENT_NAMES, Hn as FormieValidator, De as LEGACY_FORMIE_DOM_EVENT_BRIDGES, Oe as LEGACY_FORMIE_VALIDATOR_EVENT_BRIDGES, H as ModuleRegistry, Pe as bindLegacyDomEventCompatibility, Ie as bindLegacyValidatorCompatibility, we as buildFieldValueRegistry, an as clientRenderedModuleRegistry, ei as craftForms, k as createDebug, Lr as createFormieClient, O as debugLog, ae as debugWarn, Ee as defineAddressModule, ve as defineCaptchaModule, _e as definePassiveCaptchaModule, ne as definePaymentModule, xe as fieldKeyToInputName, Xr as formie, l as getFieldModuleEventName, ge as getFormieTranslations, c as getGlobalModuleLifecycleEventName, a as getScopedModuleLifecycleEventName, zr as hydrateFormieModules, ye as inputNameToFieldKey, D as isFormieDebugEnabled, me as mergeFormieTranslations, ni as mountClientRenderedModules, be as normalizeFieldKey, d as normalizeFormieEventName, Se as parseFieldReference, Te as resolveFieldReferenceFromFormData, Ce as resolveFieldReferenceLive, ke as resolveLegacyCompatibilityOptions, E as setFormieDebugEnabled, he as setFormieTranslations, pe as t, o as toDomEventName, fe as translate };
