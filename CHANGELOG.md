@@ -13,6 +13,7 @@
 - Fixed around 300 newer control panel and front-end messages showing in English on German, Spanish, French, Italian and Portuguese sites.
 - Fixed the **Submission Guards** setting having a mistranslated name in Spanish, French, Italian and Portuguese.
 - Fixed a form with a very large submission, around 256 KB of field content or more, failing to be deleted, trashed or restored with “Out of sort memory” on MySQL 8.
+- Fixed Address fields still offering **Auto-Complete** with an address provider integration that was deleted while it was enabled.
 - Fixed keyboard and screen reader use of the Upload Manager. Removing a file with the keyboard now moves focus to the next file’s **Remove** button, the previous one or **Browse files**, rather than losing it, and sorting a file keeps focus on its buttons. Once the field reaches its **Limit Number of Files**, **Browse files** is marked unavailable and says the limit is reached instead of opening the file chooser. Each file’s remove and sort buttons are named after the file, such as “Remove photo.jpg”, and the dropzone is no longer an unnamed tab stop ahead of **Browse files**, which now carries the field’s instructions. ([#3199](https://github.com/verbb/formie/issues/3199))
 
 ## 4.5.0 - 2026-12-11

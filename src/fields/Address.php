@@ -899,6 +899,7 @@ class Address extends FixedParentField implements ReportSubfieldsInterface, Prev
         $integrationRows = (new Query())
             ->select(['handle', 'name', 'type', 'enabled'])
             ->from(Table::FORMIE_INTEGRATIONS)
+            ->where(['dateDeleted' => null])
             ->all();
 
         foreach ($integrationRows as $integrationRow) {
