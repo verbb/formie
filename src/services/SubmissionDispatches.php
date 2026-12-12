@@ -105,17 +105,25 @@ class SubmissionDispatches extends Component
         ]);
     }
 
+    public function isEditRun(int $submissionId, string $uid): bool
+    {
+        return $this->get($submissionId, $uid)?->kind === 'edit';
+    }
+
     /** Direct/manual delivery still has a run, even without a completion workflow. */
     public function ensureRun(IntegrationExecutionContext $context): void
     {
-        $now = gmdate('Y-m-d H:i:s');
-        $version = (new Query())->select('stateVersion')->from(Table::FORMIE_SUBMISSIONS)->where(['id' => $context->submissionId])->scalar();
-        Craft::$app->getDb()->createCommand()->upsert(self::TABLE, [
-            'submissionId' => $context->submissionId, 'uid' => $context->executionUid,
-            'identity' => hash('sha256', Json::encode([$context->submissionId, 'manual:' . $context->executionUid])),
-            'kind' => 'manual', 'status' => 'scheduled', 'submissionVersion' => (int)$version,
-            'schedulingComplete' => true, 'dateCreated' => $now, 'dateUpdated' => $now,
-        ], false)->execute();
+        $this->_ensureRun($context->submissionId, $context->executionUid, 'manual');
+    }
+
+    /** Records an edit's run when the edit didn't go through the workflow. A run the workflow recorded is left as it is. */
+    public function ensureEditRun(Submission $submission, string $uid, ?string $authority = null): void
+    {
+        $this->_ensureRun((int)$submission->id, $uid, 'edit', Json::encode([
+            'operation' => SubmissionOperation::REVISE->value,
+            'authority' => $authority,
+            'siteId' => $submission->siteId,
+        ]));
     }
 
     /** Holds the run claim until the workflow's finally block releases it. */
@@ -242,6 +250,18 @@ class SubmissionDispatches extends Component
 
     // Private Methods
     // =========================================================================
+
+    private function _ensureRun(int $submissionId, string $uid, string $kind, ?string $command = null): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $version = (new Query())->select('stateVersion')->from(Table::FORMIE_SUBMISSIONS)->where(['id' => $submissionId])->scalar();
+        Craft::$app->getDb()->createCommand()->upsert(self::TABLE, [
+            'submissionId' => $submissionId, 'uid' => $uid,
+            'identity' => hash('sha256', Json::encode([$submissionId, 'manual:' . $uid])),
+            'kind' => $kind, 'status' => 'scheduled', 'submissionVersion' => (int)$version, 'command' => $command,
+            'schedulingComplete' => true, 'dateCreated' => $now, 'dateUpdated' => $now,
+        ], false)->execute();
+    }
 
     private function _refresh(int $submissionId, string $uid): void
     {
