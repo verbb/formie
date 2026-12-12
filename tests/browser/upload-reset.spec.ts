@@ -243,7 +243,7 @@ test('advanced upload removes the retained file after Back and saves only its re
         matchesAction(response.url(), 'formie/file-upload/delete'),
     );
     await form
-        .getByRole('button', { name: 'Remove file', exact: true })
+        .getByRole('button', { name: /^Remove / })
         .click();
     const stagedResponse = await stagedDelete;
     expect(stagedResponse.ok()).toBe(true);
@@ -285,7 +285,7 @@ test('advanced upload removes the retained file after Back and saves only its re
         form.locator('[data-formie-upload-manager-item].is-complete'),
     ).toHaveCount(1);
     await form
-        .getByRole('button', { name: 'Remove file', exact: true })
+        .getByRole('button', { name: /^Remove / })
         .click();
     await expect(assetInputs).toHaveCount(0);
     await expect(form.locator('[data-formie-upload-manager-item]')).toHaveCount(

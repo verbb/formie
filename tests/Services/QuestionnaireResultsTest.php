@@ -64,3 +64,22 @@ it('aggregates quiz summary totals in the database', function (): void {
         'passCount' => 1, 'passRate' => 50.0, 'passPercentage' => 70.0,
     ]);
 });
+
+it('counts grouped survey answers once per submission and includes the results tab', function (): void {
+    $field = ['type' => Survey::class, 'handle' => 'choice', 'label' => 'Choice', 'displayType' => 'radio', 'options' => [
+        ['label' => 'A', 'value' => 'a'], ['label' => 'B', 'value' => 'b'],
+    ]];
+    $form = formie()->form()
+        ->groupField('grouped', ['rows' => [['fields' => [$field]]]])
+        ->groupField('other', ['rows' => [['fields' => [$field]]]])
+        ->create();
+
+    expect($form->showsQuestionnaireResultsTab())->toBeTrue();
+
+    formie()->submission($form)->with(['grouped' => ['choice' => 'a'], 'other' => ['choice' => 'b']])->save();
+    $results = Formie::$plugin->getQuestionnaireResults()->getResults($form);
+    expect($results['totalResponses'])->toBe(1)
+        ->and(array_column(array_column($results['questions'], 'question'), 'handle'))->toBe(['grouped.choice', 'other.choice'])
+        ->and(array_column($results['questions'][0]['options'], 'count', 'value'))->toBe(['a' => 1, 'b' => 0])
+        ->and(array_column($results['questions'][1]['options'], 'count', 'value'))->toBe(['a' => 0, 'b' => 1]);
+});

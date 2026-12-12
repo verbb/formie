@@ -20,7 +20,7 @@ class QuestionnaireResults extends Component
 
     public function getResults(Form $form): ?array
     {
-        $questions = $this->_getQuestionnaireFields($form);
+        $questions = array_values(array_filter($form->getQuestionnaireFields(), static fn($field) => $field instanceof OptionsField));
 
         if ($questions === []) {
             return null;
@@ -55,11 +55,13 @@ class QuestionnaireResults extends Component
             $answered = false;
 
             foreach ($questions as $index => $field) {
-                if (!array_key_exists($field->uid, $content)) {
+                $parentUid = $field->getParentField()?->uid;
+                $stored = $parentUid ? ($content[$parentUid][$field->uid] ?? null) : ($content[$field->uid] ?? null);
+
+                if ($stored === null) {
                     continue;
                 }
 
-                $stored = $content[$field->uid];
                 $ranked = $field instanceof Survey && $field->displayType === Survey::DISPLAY_RANK;
                 $values = $ranked ? $this->_extractOrderedOptionValues($stored) : $this->_extractSelectedValues($field, $stored);
                 $aggregate = &$aggregates[$index];
@@ -124,19 +126,6 @@ class QuestionnaireResults extends Component
     // Private Methods
     // =========================================================================
 
-    private function _getQuestionnaireFields(Form $form): array
-    {
-        $fields = [];
-
-        foreach ($form->getFormLayout()->getFields() as $field) {
-            if ($field instanceof QuestionnaireFieldInterface && $field instanceof OptionsField && $field->supportsQuestionnaireResults()) {
-                $fields[] = $field;
-            }
-        }
-
-        return $fields;
-    }
-
     private function _getSubmissionContentRows(int $formId): iterable
     {
         $query = (new Query())
@@ -184,7 +173,7 @@ class QuestionnaireResults extends Component
         return [
             'question' => [
                 'label' => $questionField->getQuestionPlainText() ?: $questionField->label,
-                'handle' => $questionField->handle,
+                'handle' => implode('.', $questionField->handlePath()),
             ],
             'options' => $options,
             'totalResponses' => $totalResponses,
@@ -257,6 +246,7 @@ class QuestionnaireResults extends Component
         foreach ($stored as $item) {
             if (is_string($item) && $item !== '') {
                 $values[] = $item;
+
                 continue;
             }
 
@@ -279,6 +269,7 @@ class QuestionnaireResults extends Component
         foreach ($stored as $item) {
             if (is_string($item) && $item !== '') {
                 $values[] = $item;
+
                 continue;
             }
 
@@ -301,6 +292,7 @@ class QuestionnaireResults extends Component
         foreach ($stored as $item) {
             if (is_string($item) && $item !== '') {
                 $values[] = $item;
+
                 continue;
             }
 

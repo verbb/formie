@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- Fixed several files staged together on a visitor’s first visit being refused on submit, because each upload started a session of its own. Same-origin uploads now go one at a time until one has started the session, then together, through the new `waitForUploadSession()`. ([#3197](https://github.com/verbb/formie/issues/3197))
+
 ## 4.5.0 - 2026-12-11
 
 ### Changed

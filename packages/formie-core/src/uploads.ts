@@ -1,4 +1,4 @@
-import { browserRequest, type BrowserRequestOptions } from './request-profile.js';
+import { browserRequest, waitForUploadSession, type BrowserRequestOptions } from './request-profile.js';
 import { allFields } from './schema.js';
 import type { ClientFormDefinition, ClientFormSession } from './types.js';
 
@@ -26,10 +26,18 @@ export async function stageTransportFiles(definition: ClientFormDefinition, sess
                 if (session.tokens.csrf) data.set(session.tokens.csrf.name, session.tokens.csrf.value);
                 const endpoint = definition.submission.uploadEndpoint;
                 if (!endpoint) throw new Error('The form bootstrap does not provide a staged upload endpoint.');
-                const response = await browserRequest(endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: data }, options);
-                const uploaded = await response.json();
-                if (!response.ok || !uploaded.success || !uploaded.uploadUid || !uploaded.attachToken) throw new Error('The file could not be staged. Please select it again.');
-                return { uploadUid: uploaded.uploadUid, attachToken: uploaded.attachToken };
+                // Files staged together must share the session the first upload starts.
+                const finished = await waitForUploadSession(options);
+                let succeeded = false;
+                try {
+                    const response = await browserRequest(endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: data }, options);
+                    const uploaded = await response.json();
+                    if (!response.ok || !uploaded.success || !uploaded.uploadUid || !uploaded.attachToken) throw new Error('The file could not be staged. Please select it again.');
+                    succeeded = true;
+                    return { uploadUid: uploaded.uploadUid, attachToken: uploaded.attachToken };
+                } finally {
+                    finished(succeeded);
+                }
             })();
             staged.set(key, pending);
             try { return await pending; }

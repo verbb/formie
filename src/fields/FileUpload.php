@@ -336,7 +336,8 @@ class FileUpload extends ElementField
             }
         }
 
-        if (is_array($value) && !isset($value['mutationData']) && array_is_list($value)) {
+        // Stored files are posted with numbered keys, and removing one in the browser can leave a gap.
+        if (is_array($value) && !isset($value['mutationData']) && !array_filter(array_keys($value), 'is_string')) {
             foreach ($value as $item) {
                 if (is_array($item) && (isset($item['assetId']) || isset($item['fileData']) || isset($item['uploadUid']) || isset($item['attachToken']))) {
                     // Client envelopes and GraphQL share one decoder and retained-ID contract.
@@ -1414,9 +1415,16 @@ class FileUpload extends ElementField
                 $asset->avoidFilenameConflicts = true;
                 $asset->setScenario(Asset::SCENARIO_CREATE);
 
-                $saved = $staging
-                    ? Formie::$plugin->getFileUploads()->saveStagedAsset($asset, $element->getForm(), $element->id ? (int)$element->id : null, $this->uid, $this->valueKey())
-                    : Craft::$app->getElements()->saveElement($asset);
+                try {
+                    $saved = $staging
+                        ? Formie::$plugin->getFileUploads()->saveStagedAsset($asset, $element->getForm(), $element->id ? (int)$element->id : null, $this->uid, $this->valueKey())
+                        : Craft::$app->getElements()->saveElement($asset);
+                } finally {
+                    // A saved asset has already moved its file, so this only clears up after a rejected upload.
+                    if (!$asset->id) {
+                        FileHelper::unlink($tempPath);
+                    }
+                }
 
                 if ($saved) {
                     $assetIds[] = $asset->id;
@@ -1937,10 +1945,8 @@ class FileUpload extends ElementField
 
         if ($key === 'fieldDropzone') {
             return SlotTag::make('div')
-                ->core(array_merge($sharedAttributes, [
-                    'tabindex' => 0,
-                    'aria-describedby' => $this->hasInstructions() ? "{$id}-instructions" : null,
-                ]))
+                // The Browse button is the keyboard control and carries the instructions, so the dropzone isn't a tab stop.
+                ->core($sharedAttributes)
                 ->theme([
                     'class' => [
                         'formie-upload-manager-dropzone',
@@ -1954,6 +1960,7 @@ class FileUpload extends ElementField
                 ->core([
                     'type' => 'button',
                     'data-formie-upload-manager-browse' => true,
+                    'aria-describedby' => $this->hasInstructions() ? "{$id}-instructions" : null,
                 ])
                 ->theme([
                     'class' => [

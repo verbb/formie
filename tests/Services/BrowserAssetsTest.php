@@ -100,5 +100,6 @@ it('translates the Upload Manager strings for the browser', function (): void {
         ->toHaveKey('You can only upload {count, plural, one{# file} other{# files}}', 'U kunt maximaal {count, plural, one{# bestand} other{# bestanden}} uploaden')
         ->toHaveKey('You can only upload: {types}', 'U kunt alleen deze bestandstypen uploaden: {types}')
         ->toHaveKey('{file} exceeds maximum allowed size of {size} MB', '{file} is groter dan de maximale grootte van {size} MB')
-        ->toHaveKey('This file is smaller than the allowed size of {size} MB', 'Dit bestand is kleiner dan de minimale grootte van {size} MB');
+        ->toHaveKey('This file is smaller than the allowed size of {size} MB', 'Dit bestand is kleiner dan de minimale grootte van {size} MB')
+        ->toHaveKey('“{file}” has already been added.', '“{file}” is al toegevoegd.');
 });

@@ -23,6 +23,7 @@ use verbb\formie\enums\CompletionBehavior;
 use verbb\formie\events\ModifyFormSlotTagEvent;
 use verbb\formie\fields\Group;
 use verbb\formie\fields\Quiz;
+use verbb\formie\fields\Survey;
 use verbb\formie\helpers\ArrayHelper;
 use verbb\formie\helpers\ConditionsHelper;
 use verbb\formie\helpers\CpSubmissionFieldConditions;
@@ -765,7 +766,7 @@ class Form extends Element implements FormInterface
             if ($this->defaultStatusId) {
                 $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getStatusById($this->defaultStatusId);
             } else {
-                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getAllStatuses()[0] ?? null;
+                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getDefaultStatusOrFirst();
             }
         }
 
@@ -784,7 +785,7 @@ class Form extends Element implements FormInterface
                 }
 
                 // If there's _still_ not a status, just go ahead and create it...
-                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getAllStatuses()[0] ?? null;
+                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getDefaultStatusOrFirst();
 
                 if ($this->_defaultStatus === null) {
                     $this->_defaultStatus = new SubmissionStatus([
@@ -2311,13 +2312,15 @@ class Form extends Element implements FormInterface
             return false;
         }
 
-        // A permanent form deletion cascades its submission records before afterDelete().
+        // A permanent form deletion cascades its submission records before afterDelete(). They aren't sorted, because MySQL
+        // can't sort a submission wider than its sort buffer, and a form with one couldn't be deleted.
         $this->_submissionsToDelete = Submission::find()
             ->withoutCpIndexScope()
             ->formId($this->id)
             ->site('*')->unique()
             ->status(null)
             ->trashed($this->hardDelete ? null : false)
+            ->orderBy(null)
             ->all();
 
         foreach ($this->_submissionsToDelete as $submission) {
@@ -2392,9 +2395,9 @@ class Form extends Element implements FormInterface
 
     public function afterRestore(): void
     {
-        // Restore only submissions that were trashed with this form.
+        // Restore only submissions that were trashed with this form, unsorted for the same reason as in beforeDelete().
         $submissions = Submission::find()->withoutCpIndexScope()->formId($this->id)->site('*')->unique()->status(null)->trashed(true)
-            ->andWhere(['elements.deletedWithOwner' => true])->all();
+            ->andWhere(['elements.deletedWithOwner' => true])->orderBy(null)->all();
         $elementsService = Craft::$app->getElements();
 
         foreach ($submissions as $submission) {
@@ -2416,15 +2419,30 @@ class Form extends Element implements FormInterface
         ]);
     }
 
-    public function hasQuestionnaireFields(): bool
+    public function getQuestionnaireFields(): array
     {
+        $questions = [];
+
         foreach ($this->getFormLayout()->getFields() as $field) {
             if ($field instanceof QuestionnaireFieldInterface && $field->supportsQuestionnaireResults()) {
-                return true;
+                $questions[] = $field;
+            }
+
+            if ($field instanceof Group) {
+                foreach ($field->getFields() as $child) {
+                    if ($child instanceof Survey && $child->supportsQuestionnaireResults()) {
+                        $questions[] = $child;
+                    }
+                }
             }
         }
 
-        return false;
+        return $questions;
+    }
+
+    public function hasQuestionnaireFields(): bool
+    {
+        return $this->getQuestionnaireFields() !== [];
     }
 
     public function hasQuizFields(): bool
