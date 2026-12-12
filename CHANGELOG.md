@@ -15,6 +15,7 @@
 - The form builder and Formie’s other control panel screens now show Formie’s translations in the language each user picks for the control panel, including text the screens’ scripts add, such as buttons, menus and dialogs. Before, that text was always in English, so screens mixed the two. Overrides in a project’s `translations/{locale}/formie.php` apply too. ([#62](https://github.com/verbb/formie/issues/62))
 - Entries, Categories, Tags, Products and Variants fields in email notifications now show each element using the field’s **Label Source** setting, as the form and the field’s variables already do, instead of always showing its title. Fields left on the default **Title** label source are unchanged. Custom email field templates can use `field.getElementDisplayLabel(element)` for the same label. ([#3000](https://github.com/verbb/formie/issues/3000))
 - The unload warning now ignores the hidden `altcha` field, so a form using ALTCHA, such as through the ALTCHA plugin, no longer asks visitors to confirm leaving the page once the challenge is solved in the background. ([#3003](https://github.com/verbb/formie/issues/3003))
+- Giving a user’s submissions to someone else while deleting the user now needs the **Delete users** permission, as reassigning their entries does in Craft. People deleting their own account without it can still detach or delete their submissions.
 
 ### Fixed
 - Fixed forms ignoring Craft’s `asyncCsrfInputs` config setting, so pages with a form on them couldn’t be stored by full-page caches such as Craft Cloud’s. Forms follow the setting again, as in Formie 3, unless the `csrfInput` render option sets `async`. Forms fetched through GraphQL or Formie’s render endpoint always include their CSRF token. See [Cached Forms](https://verbb.io/craft-plugins/formie/docs/v4/frontend/cached-forms#craft-cloud-and-async-csrf).
@@ -43,6 +44,7 @@
 - Fixed an error when rolling back the migration that added form groups.
 - Fixed a moderate-severity denial of service vulnerability.
 - Fixed temporary files being left behind when Formie rejected an uploaded file.
+- Fixed a low-severity broken access control vulnerability.
 
 ## 4.5.0 - 2026-12-11
 

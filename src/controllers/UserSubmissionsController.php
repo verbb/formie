@@ -25,6 +25,7 @@ class UserSubmissionsController extends Controller
         // These only serve the CP user deletion flow.
         $this->requireCpRequest();
         $this->requireAcceptsJson();
+        $this->requirePermission('deleteUsers');
 
         $userIds = $this->_userIds();
 
@@ -54,6 +55,9 @@ class UserSubmissionsController extends Controller
         $this->requireCpRequest();
         $this->requirePostRequest();
         $this->requireAcceptsJson();
+
+        // Anyone can delete their own account, so being able to delete the user isn't enough here.
+        $this->requirePermission('deleteUsers');
 
         $userIds = $this->_userIds();
         $newUserId = (int)$this->request->getRequiredBodyParam('newUserId');

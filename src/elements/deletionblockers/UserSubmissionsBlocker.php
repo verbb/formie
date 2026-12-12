@@ -63,9 +63,11 @@ class UserSubmissionsBlocker extends BaseDeletionBlocker
     public function getActions(): array
     {
         $submissionCount = $this->_submissionIds->count();
+        $actions = [];
 
-        return [
-            [
+        // Users deleting their own account may not be able to reassign its submissions.
+        if (Craft::$app->getUser()->checkPermission('deleteUsers')) {
+            $actions[] = [
                 'icon' => 'user-plus',
                 'label' => Craft::t('formie', 'Reassign {numSubmissions, plural, =1{submission} other{submissions}}', [
                     'numSubmissions' => $submissionCount,
@@ -85,7 +87,11 @@ new Craft.CpModal('formie/user-submissions/reassign-modal', {
 JS, [
                     $this->elements->ids()->all(),
                 ]),
-            ],
+            ];
+        }
+
+        return [
+            ...$actions,
             [
                 'icon' => 'user-minus',
                 'label' => Craft::t('formie', 'Remove {numUsers, plural, =1{user} other{users}} from {numSubmissions, plural, =1{submission} other{submissions}}', [
