@@ -15,6 +15,7 @@ use verbb\formie\helpers\SiteHelper;
 use verbb\formie\helpers\StringHelper;
 use verbb\formie\models\HtmlSubmissionRequest;
 use verbb\formie\models\PageTransitionRequest;
+use verbb\formie\models\PaymentDecision;
 use verbb\formie\models\SubmissionCommand;
 use verbb\formie\models\SubmissionErrors;
 use verbb\formie\models\SubmissionResponse;
@@ -118,6 +119,10 @@ class SubmissionsController extends Controller
         $form = $response->form;
         $submission = $response->submission;
         $saveResumePayload = [];
+
+        if ($submission && ($response->payment['status'] ?? null) === PaymentDecision::STATUS_ACTION_REQUIRED->value) {
+            Formie::$plugin->getPayments()->rememberFlashNamespace($submission, $form);
+        }
 
         if ($response->success && $response->submitAction === 'save') {
             $saveResumePayload = $this->_createSaveResumePayload($form, $submission);
