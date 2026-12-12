@@ -200,6 +200,12 @@ Key | Description
 
 **Send to Formie:** `monerisTokenId`
 
+### Global Payments
+
+**BYO:** [Global Payments JavaScript library](https://developer.globalpayments.com/), with an access token your server requests.
+
+**Send to Formie:** `globalPaymentsTokenId`, the single-use payment token starting with `PMT_`
+
 ### eWAY
 
 **BYO:** eWAY Rapid client-side tokenization.

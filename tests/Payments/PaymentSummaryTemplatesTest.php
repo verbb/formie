@@ -3,6 +3,7 @@
 use Tests\Support\WebRequestTestHelper;
 use verbb\formie\Formie;
 use verbb\formie\enums\SubscriptionStatus;
+use verbb\formie\integrations\payments\GlobalPayments;
 use verbb\formie\integrations\payments\GoCardless;
 use verbb\formie\integrations\payments\Mollie;
 use verbb\formie\integrations\payments\Moneris;
@@ -54,7 +55,7 @@ it('renders saved payment summaries for each field through the submission API', 
     expect($first)->toContain($provider::displayName())->toContain('12.34')->toContain('Succeeded')->not->toContain('98.76')
         ->and($second)->toContain('98.76')->toContain('Failed')->not->toContain('12.34')
         ->and($summary)->toContain('12.34')->toContain('98.76');
-})->with([GoCardless::class, Moneris::class, Paddle::class, Square::class, Mollie::class]);
+})->with([GoCardless::class, Moneris::class, Paddle::class, Square::class, Mollie::class, GlobalPayments::class]);
 
 it('renders GoCardless subscriptions through the active template with cancellation permission enforced', function() {
     [$provider, $form, $submission] = paymentSummaryTemplateFixture(GoCardless::class);

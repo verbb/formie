@@ -146,6 +146,7 @@ use verbb\formie\integrations\miscellaneous\Smartsheet;
 use verbb\formie\integrations\miscellaneous\Trello;
 use verbb\formie\integrations\payments\Bpoint;
 use verbb\formie\integrations\payments\Eway;
+use verbb\formie\integrations\payments\GlobalPayments;
 use verbb\formie\integrations\payments\GoCardless;
 use verbb\formie\integrations\payments\Mollie;
 use verbb\formie\integrations\payments\Moneris;
@@ -366,6 +367,7 @@ class Integrations extends Component
         $payments = [
             Bpoint::class,
             Eway::class,
+            GlobalPayments::class,
             GoCardless::class,
             Mollie::class,
             Moneris::class,

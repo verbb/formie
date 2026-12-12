@@ -229,6 +229,7 @@ export default defineConfig({
                             items: [
                                 { text: 'Bpoint', link: '/browser/modules/payment/bpoint' },
                                 { text: 'Eway', link: '/browser/modules/payment/eway' },
+                                { text: 'Global Payments', link: '/browser/modules/payment/global-payments' },
                                 { text: 'GoCardless', link: '/browser/modules/payment/go-cardless' },
                                 { text: 'Mollie', link: '/browser/modules/payment/mollie' },
                                 { text: 'Moneris', link: '/browser/modules/payment/moneris' },

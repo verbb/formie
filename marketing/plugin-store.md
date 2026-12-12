@@ -286,6 +286,7 @@ Connect forms to third-party services, or create your own integrations through t
 
 - BPOINT
 - Eway
+- Global Payments
 - GoCardless
 - Mollie
 - Moneris

@@ -1,9 +1,9 @@
 {
-  "_DragHandle-CRkeVg0P.js": {
-    "file": "assets/DragHandle-CRkeVg0P.js",
+  "_DragHandle-De2K7geu.js": {
+    "file": "assets/DragHandle-De2K7geu.js",
     "name": "DragHandle",
     "imports": [
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js"
     ]
   },
@@ -11,11 +11,11 @@
     "file": "assets/FormieElementIndex-B7gDDK7v.js",
     "name": "FormieElementIndex"
   },
-  "_bridge-CvgU2JUf.js": {
-    "file": "assets/bridge-CvgU2JUf.js",
+  "_bridge-Dnzf3SCv.js": {
+    "file": "assets/bridge-Dnzf3SCv.js",
     "name": "bridge",
     "imports": [
-      "_plugin-kit-mLGbuubz.js"
+      "_plugin-kit-RC-tpBzQ.js"
     ]
   },
   "_createUid-BtKO1cQV.js": {
@@ -37,14 +37,14 @@
       "_rolldown-runtime-XKyaHtl9.js"
     ]
   },
-  "_formie-browser-pzPYXHvG.js": {
-    "file": "assets/formie-browser-pzPYXHvG.js",
+  "_formie-browser-hFPNAXn4.js": {
+    "file": "assets/formie-browser-hFPNAXn4.js",
     "name": "formie-browser",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js"
     ],
     "dynamicImports": [
-      "_formie-browser-pzPYXHvG.js"
+      "_formie-browser-hFPNAXn4.js"
     ]
   },
   "_lit-DR6Le7bS.js": {
@@ -55,29 +55,29 @@
     "file": "assets/plugin-kit-BHlkXbFY.css",
     "src": "_plugin-kit-BHlkXbFY.css"
   },
-  "_plugin-kit-core-DVvBvVSC.js": {
-    "file": "assets/plugin-kit-core-DVvBvVSC.js",
-    "name": "plugin-kit-core",
-    "imports": [
-      "_rolldown-runtime-XKyaHtl9.js"
-    ]
-  },
-  "_plugin-kit-mLGbuubz.js": {
-    "file": "assets/plugin-kit-mLGbuubz.js",
+  "_plugin-kit-RC-tpBzQ.js": {
+    "file": "assets/plugin-kit-RC-tpBzQ.js",
     "name": "plugin-kit",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
       "_dndkit-awNkxuqq.js",
       "_data-utils-n4oSH26Q.js",
       "_lit-DR6Le7bS.js",
-      "_formie-browser-pzPYXHvG.js"
+      "_formie-browser-hFPNAXn4.js"
     ],
     "dynamicImports": [
       "_plugin-kit-core-DVvBvVSC.js",
-      "_plugin-kit-mLGbuubz.js"
+      "_plugin-kit-RC-tpBzQ.js"
     ],
     "css": [
       "assets/plugin-kit-BHlkXbFY.css"
+    ]
+  },
+  "_plugin-kit-core-DVvBvVSC.js": {
+    "file": "assets/plugin-kit-core-DVvBvVSC.js",
+    "name": "plugin-kit-core",
+    "imports": [
+      "_rolldown-runtime-XKyaHtl9.js"
     ]
   },
   "_react-vendor-nQsSJz6r.js": {
@@ -88,26 +88,26 @@
       "_dndkit-awNkxuqq.js"
     ]
   },
-  "_registerFormieOwnedSchemaFields-C7GevTrL.js": {
-    "file": "assets/registerFormieOwnedSchemaFields-C7GevTrL.js",
+  "_registerFormieOwnedSchemaFields-CNG9rx_L.js": {
+    "file": "assets/registerFormieOwnedSchemaFields-CNG9rx_L.js",
     "name": "registerFormieOwnedSchemaFields",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js",
       "_plugin-kit-core-DVvBvVSC.js",
       "_dist-CsxsTVml.js"
     ]
   },
-  "_reportExport-6AULqpR1.js": {
-    "file": "assets/reportExport-6AULqpR1.js",
+  "_reportExport-DNpUNK6I.js": {
+    "file": "assets/reportExport-DNpUNK6I.js",
     "name": "reportExport",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js",
       "_reportViewerDates-B3_L8s96.js",
-      "_DragHandle-CRkeVg0P.js"
+      "_DragHandle-De2K7geu.js"
     ]
   },
   "_reportViewerDates-B3_L8s96.js": {
@@ -118,25 +118,25 @@
     "file": "assets/rolldown-runtime-XKyaHtl9.js",
     "name": "rolldown-runtime"
   },
-  "_style-BFiluSfZ.js": {
-    "file": "assets/style-BFiluSfZ.js",
+  "_style-CT_DB32E.js": {
+    "file": "assets/style-CT_DB32E.js",
     "name": "style",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js",
       "_createUid-BtKO1cQV.js",
-      "_utils-BZsAdsQV.js",
-      "_DragHandle-CRkeVg0P.js"
+      "_utils-xwzQnSwj.js",
+      "_DragHandle-De2K7geu.js"
     ]
   },
-  "_style-Db3VMXwQ.js": {
-    "file": "assets/style-Db3VMXwQ.js",
+  "_style-MMElweDD.js": {
+    "file": "assets/style-MMElweDD.js",
     "name": "style",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
-      "_registerFormieOwnedSchemaFields-C7GevTrL.js",
+      "_plugin-kit-RC-tpBzQ.js",
+      "_registerFormieOwnedSchemaFields-CNG9rx_L.js",
       "_dndkit-awNkxuqq.js"
     ]
   },
@@ -147,12 +147,12 @@
       "_reportViewerDates-B3_L8s96.js"
     ]
   },
-  "_utils-BZsAdsQV.js": {
-    "file": "assets/utils-BZsAdsQV.js",
+  "_utils-xwzQnSwj.js": {
+    "file": "assets/utils-xwzQnSwj.js",
     "name": "utils",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js",
       "_react-vendor-nQsSJz6r.js"
     ]
@@ -164,32 +164,32 @@
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
-      "_registerFormieOwnedSchemaFields-C7GevTrL.js",
+      "_plugin-kit-RC-tpBzQ.js",
+      "_registerFormieOwnedSchemaFields-CNG9rx_L.js",
       "_dndkit-awNkxuqq.js",
-      "_utils-BZsAdsQV.js",
-      "_style-Db3VMXwQ.js"
+      "_utils-xwzQnSwj.js",
+      "_style-MMElweDD.js"
     ]
   },
   "src/delivery/formie-delivery.js": {
-    "file": "assets/formie-delivery-Deu7DyHL.js",
+    "file": "assets/formie-delivery-B9FukLwF.js",
     "name": "formie-delivery",
     "src": "src/delivery/formie-delivery.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js",
-      "_utils-BZsAdsQV.js"
+      "_utils-xwzQnSwj.js"
     ]
   },
   "src/empty-states/formie-empty-states.js": {
-    "file": "assets/formie-empty-states-C2vONfg4.js",
+    "file": "assets/formie-empty-states-DkVkLN-i.js",
     "name": "formie-empty-states",
     "src": "src/empty-states/formie-empty-states.js",
     "isEntry": true,
     "imports": [
-      "_plugin-kit-mLGbuubz.js"
+      "_plugin-kit-RC-tpBzQ.js"
     ],
     "css": [
       "assets/formie-empty-states-Bo8-ty4A.css"
@@ -202,27 +202,27 @@
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js",
-      "_utils-BZsAdsQV.js",
-      "_style-BFiluSfZ.js"
+      "_utils-xwzQnSwj.js",
+      "_style-CT_DB32E.js"
     ]
   },
   "src/form-builder/formie-form-builder.js": {
-    "file": "assets/formie-form-builder-D4u8on9m.js",
+    "file": "assets/formie-form-builder-6lWahv0Z.js",
     "name": "formie-form-builder",
     "src": "src/form-builder/formie-form-builder.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
-      "_bridge-CvgU2JUf.js",
-      "_registerFormieOwnedSchemaFields-C7GevTrL.js",
+      "_plugin-kit-RC-tpBzQ.js",
+      "_bridge-Dnzf3SCv.js",
+      "_registerFormieOwnedSchemaFields-CNG9rx_L.js",
       "_dndkit-awNkxuqq.js",
       "_data-utils-n4oSH26Q.js",
       "_createUid-BtKO1cQV.js",
       "_plugin-kit-core-DVvBvVSC.js",
-      "_utils-BZsAdsQV.js",
+      "_utils-xwzQnSwj.js",
       "_dist-CsxsTVml.js"
     ]
   },
@@ -233,12 +233,12 @@
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
-      "_registerFormieOwnedSchemaFields-C7GevTrL.js",
+      "_plugin-kit-RC-tpBzQ.js",
+      "_registerFormieOwnedSchemaFields-CNG9rx_L.js",
       "_dndkit-awNkxuqq.js",
-      "_utils-BZsAdsQV.js",
-      "_style-Db3VMXwQ.js",
-      "_style-BFiluSfZ.js"
+      "_utils-xwzQnSwj.js",
+      "_style-MMElweDD.js",
+      "_style-CT_DB32E.js"
     ]
   },
   "src/forms/js/formie-forms-index.js": {
@@ -248,25 +248,25 @@
     "isEntry": true
   },
   "src/integration-connect/formie-integration-connect.js": {
-    "file": "assets/formie-integration-connect-DKVB-Z9U.js",
+    "file": "assets/formie-integration-connect-CUi03Fz0.js",
     "name": "formie-integration-connect",
     "src": "src/integration-connect/formie-integration-connect.js",
     "isEntry": true,
     "imports": [
-      "_plugin-kit-mLGbuubz.js"
+      "_plugin-kit-RC-tpBzQ.js"
     ]
   },
   "src/new-form/formie-new-form.js": {
-    "file": "assets/formie-new-form-CbnvAyLd.js",
+    "file": "assets/formie-new-form-CZq5U0hw.js",
     "name": "formie-new-form",
     "src": "src/new-form/formie-new-form.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js",
       "_plugin-kit-core-DVvBvVSC.js",
-      "_utils-BZsAdsQV.js"
+      "_utils-xwzQnSwj.js"
     ]
   },
   "src/plugin-settings/js/formie-plugin-settings.js": {
@@ -285,13 +285,13 @@
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js",
       "_plugin-kit-core-DVvBvVSC.js",
-      "_utils-BZsAdsQV.js",
+      "_utils-xwzQnSwj.js",
       "_reportViewerDates-B3_L8s96.js",
-      "_DragHandle-CRkeVg0P.js",
-      "_reportExport-6AULqpR1.js"
+      "_DragHandle-De2K7geu.js",
+      "_reportExport-DNpUNK6I.js"
     ]
   },
   "src/sent-notifications/js/formie-sent-notifications.js": {
@@ -301,9 +301,9 @@
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js",
-      "_utils-BZsAdsQV.js",
+      "_utils-xwzQnSwj.js",
       "_FormieElementIndex-B7gDDK7v.js"
     ],
     "css": [
@@ -317,10 +317,10 @@
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js",
-      "_formie-browser-pzPYXHvG.js",
-      "_utils-BZsAdsQV.js",
+      "_formie-browser-hFPNAXn4.js",
+      "_utils-xwzQnSwj.js",
       "_dist-CsxsTVml.js",
       "_FormieElementIndex-B7gDDK7v.js",
       "_reportViewerDates-B3_L8s96.js",
@@ -334,17 +334,17 @@
     ]
   },
   "src/submissions/submissionExportModal.js": {
-    "file": "assets/submissionExportModal-BksfNViU.js",
+    "file": "assets/submissionExportModal-BInOA4yV.js",
     "name": "submissionExportModal",
     "src": "src/submissions/submissionExportModal.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_plugin-kit-mLGbuubz.js",
+      "_plugin-kit-RC-tpBzQ.js",
       "_dndkit-awNkxuqq.js",
-      "_utils-BZsAdsQV.js",
+      "_utils-xwzQnSwj.js",
       "_submissionExportState-CpN3Hh5i.js",
-      "_reportExport-6AULqpR1.js"
+      "_reportExport-DNpUNK6I.js"
     ]
   },
   "src/tiptap/formie-tiptap.js": {
@@ -353,7 +353,7 @@
     "src": "src/tiptap/formie-tiptap.js",
     "isEntry": true,
     "imports": [
-      "_bridge-CvgU2JUf.js"
+      "_bridge-Dnzf3SCv.js"
     ]
   },
   "src/widgets/js/formie-widgets.js": {

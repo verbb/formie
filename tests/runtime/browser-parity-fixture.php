@@ -133,6 +133,7 @@ $paymentProviders = [
     'Opayo' => ['vendorName' => 'parity', 'integrationKey' => 'parity-key', 'integrationPassword' => 'parity-password'],
     'Eway' => ['apiKey' => 'parity-key', 'apiPassword' => 'parity-password', 'clientSideEncryptionKey' => 'parity-cse'],
     'Bpoint' => ['username' => 'parity', 'password' => 'parity-password', 'merchantNumber' => '5353109000000000'],
+    'GlobalPayments' => ['appId' => 'parity-app', 'appKey' => 'parity-key', 'country' => 'AU'],
     'GoCardless' => ['accessToken' => 'parity-token'],
     'Mollie' => ['apiKey' => 'test_parity'],
     'Paddle' => ['apiKey' => 'parity-key', 'clientSideToken' => 'test_parity'],

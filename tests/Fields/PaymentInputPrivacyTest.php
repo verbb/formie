@@ -30,7 +30,7 @@ it('keeps gateway card inputs out of native form transport', function (string $p
 it('keeps transient payment credentials available to the provider but out of storage and integration projections', function (): void {
     $form = formie()->form()->paymentField('payment')->create();
     $field = $form->getFieldByHandle('payment');
-    $payload = ['amount' => '25.50', 'currency' => 'AUD', 'cardNumber' => 'synthetic-card', 'cardCvc' => 'synthetic-cvc', 'ewayTokenData' => 'encrypted-card-data', 'opayoSessionKey' => 'session-key', 'squarePaymentId' => 'payment-nonce'];
+    $payload = ['amount' => '25.50', 'currency' => 'AUD', 'cardNumber' => 'synthetic-card', 'cardCvc' => 'synthetic-cvc', 'ewayTokenData' => 'encrypted-card-data', 'opayoSessionKey' => 'session-key', 'squarePaymentId' => 'payment-nonce', 'globalPaymentsTokenId' => 'PMT_token'];
     $submission = formie()->submission($form)->with(['payment' => $payload])->save();
     $safe = ['amount' => '25.50', 'currency' => 'AUD'];
     expect($submission->getFieldValueAsData('payment'))->toBe($safe)

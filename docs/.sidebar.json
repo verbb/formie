@@ -312,6 +312,7 @@
                 "children": [
                     "integrations/payments/bpoint",
                     "integrations/payments/eway",
+                    "integrations/payments/global-payments",
                     "integrations/payments/gocardless",
                     "integrations/payments/mollie",
                     "integrations/payments/moneris",

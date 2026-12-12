@@ -2,6 +2,7 @@ import { test, expect, type Page, type Request } from '@playwright/test';
 import type { PaymentProvider } from './payment-providers/types';
 import { bpoint } from './payment-providers/bpoint';
 import { eway } from './payment-providers/eway';
+import { globalPayments } from './payment-providers/global-payments';
 import { goCardless } from './payment-providers/go-cardless';
 import { mollie } from './payment-providers/mollie';
 import { moneris } from './payment-providers/moneris';
@@ -18,7 +19,7 @@ import { stripe } from './payment-providers/stripe';
 type Surface = 'server' | 'vue' | 'react' | 'web-components';
 
 const SURFACES: Surface[] = ['server', 'vue', 'react', 'web-components'];
-const PROVIDERS: PaymentProvider[] = [stripe, paypal, square, payway, paddle, eway, bpoint, opayo, moneris, mollie, goCardless];
+const PROVIDERS: PaymentProvider[] = [stripe, paypal, square, payway, paddle, eway, bpoint, opayo, moneris, mollie, goCardless, globalPayments];
 
 function surfaceUrl(surface: Surface, form: string): string {
     return surface === 'server'
@@ -63,6 +64,7 @@ async function pay(page: Page, surface: Surface, provider: PaymentProvider) {
         await route.fulfill({ contentType: 'application/json', body: JSON.stringify(fulfilment(surface, provider, requests.length)) });
     });
 
+    await provider.prepare?.(page);
     await page.goto(surfaceUrl(surface, `parityPay${provider.name}`));
     const field = page.locator('#host [data-formie-field-handle="pay"]').first();
     await provider.mounted(field, page);

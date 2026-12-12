@@ -37,6 +37,7 @@ Provider setup is documented on the payment integration pages:
 
 - [BPOINT](/integrations/payments/bpoint)
 - [eWAY](/integrations/payments/eway)
+- [Global Payments](/integrations/payments/global-payments)
 - [GoCardless](/integrations/payments/gocardless)
 - [Mollie](/integrations/payments/mollie)
 - [Moneris](/integrations/payments/moneris)

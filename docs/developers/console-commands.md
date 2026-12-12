@@ -394,7 +394,7 @@ php craft formie/gc/prune-submission-progress
 
 ## Recover Payments
 
-These commands help when a payment is still unresolved after a timeout or an interrupted request. A pending payment may already have charged the customer, so Formie keeps its saved amount, gateway account and references, and retrying the submission can’t quietly create another purchase. Moneris, Eway, BPOINT, Opayo, Mollie and Paddle use this recovery flow.
+These commands help when a payment is still unresolved after a timeout or an interrupted request. A pending payment may already have charged the customer, so Formie keeps its saved amount, gateway account and references, and retrying the submission can’t quietly create another purchase. Moneris, Eway, BPOINT, Opayo, Mollie, Paddle and Global Payments use this recovery flow.
 
 The usual order is to list unresolved payments, inspect one, try `reconcile`, record a verified outcome with `resolve` when the gateway can’t be checked automatically, then `resume` a successful submission. A timeout or an empty search result alone isn’t evidence that a payment failed.
 

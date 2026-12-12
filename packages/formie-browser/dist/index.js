@@ -1,7 +1,7 @@
 import { n as e } from "./chunks/request-profile-DhwkeCpS.js";
 import { g as t, i as n, n as r, t as i } from "./chunks/dist-qbOmGR5G.js";
 import { c as a, d as o, l as s, o as c, r as l, t as u, u as d } from "./chunks/event-names-BCI2FLD8.js";
-import { _ as f, a as p, b as m, c as h, d as g, f as _, g as v, h as y, i as b, l as ee, m as te, o as x, p as S, s as C, t as ne, u as w, v as re, x as T, y as ie } from "./chunks/api-C4VdYjX4.js";
+import { _ as f, a as p, b as m, c as h, d as g, f as _, g as v, h as y, i as b, l as ee, m as te, o as x, p as S, s as C, t as ne, u as w, v as re, x as T, y as ie } from "./chunks/api-Bsm8CNse.js";
 import { a as E, i as D, n as O, r as ae, t as k } from "./chunks/debug-rhzqP1j2.js";
 import { i as A, r as oe, t as j } from "./chunks/theme-classes-DAQuEqdP.js";
 import { n as M } from "./chunks/skip-CEW89ExY.js";
@@ -1191,17 +1191,18 @@ var rn = class {
 	table: () => import("./chunks/table-Byo-2UU-.js").then((e) => e.tableModule),
 	"text-limit": () => import("./chunks/text-limit-DD4GoDd0.js").then((e) => e.textLimitModule)
 }, ln = {
-	bpoint: () => import("./chunks/bpoint-nGpbd0il.js").then((e) => e.bpointModule),
-	eway: () => import("./chunks/eway-CpjmV1dP.js").then((e) => e.ewayModule),
-	"go-cardless": () => import("./chunks/go-cardless-BgE8aXQ2.js").then((e) => e.goCardlessModule),
-	mollie: () => import("./chunks/mollie-C4lmzTvL.js").then((e) => e.mollieModule),
-	moneris: () => import("./chunks/moneris-B5vZS8Jj.js").then((e) => e.monerisModule),
-	opayo: () => import("./chunks/opayo-BtShX3ez.js").then((e) => e.opayoModule),
-	paddle: () => import("./chunks/paddle-CAnjv7Nm.js").then((e) => e.paddleModule),
-	paypal: () => import("./chunks/paypal-OQ1b6wJ3.js").then((e) => e.paypalModule),
-	payway: () => import("./chunks/payway-DAwpKCzY.js").then((e) => e.paywayModule),
-	square: () => import("./chunks/square-88aBHE19.js").then((e) => e.squareModule),
-	stripe: () => import("./chunks/stripe-CrTvej1-.js").then((e) => e.stripeModule)
+	bpoint: () => import("./chunks/bpoint-Cke5MJf3.js").then((e) => e.bpointModule),
+	eway: () => import("./chunks/eway-CSMNmgHG.js").then((e) => e.ewayModule),
+	"global-payments": () => import("./chunks/global-payments-vCG8Brhr.js").then((e) => e.globalPaymentsModule),
+	"go-cardless": () => import("./chunks/go-cardless-BQg40z7l.js").then((e) => e.goCardlessModule),
+	mollie: () => import("./chunks/mollie-BEBJ-gB7.js").then((e) => e.mollieModule),
+	moneris: () => import("./chunks/moneris-DVyIns2G.js").then((e) => e.monerisModule),
+	opayo: () => import("./chunks/opayo-CTe4C8KQ.js").then((e) => e.opayoModule),
+	paddle: () => import("./chunks/paddle-BP3_Kyd7.js").then((e) => e.paddleModule),
+	paypal: () => import("./chunks/paypal-saakkH6e.js").then((e) => e.paypalModule),
+	payway: () => import("./chunks/payway-BN7bcAl8.js").then((e) => e.paywayModule),
+	square: () => import("./chunks/square-BmUNfOr9.js").then((e) => e.squareModule),
+	stripe: () => import("./chunks/stripe-CjlQ0qaz.js").then((e) => e.stripeModule)
 }, un = {
 	...cn,
 	...on,

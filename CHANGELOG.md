@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Added the Global Payments payment integration, which charges cards through Global Payments’ GP API with its hosted card fields. 3D Secure isn’t supported. See [Global Payments](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/global-payments). ([#2722](https://github.com/verbb/formie/issues/2722))
 - Added promotion codes to Stripe Payment fields. Visitors enter a code from your Stripe Dashboard in a field you select, and a once-off payment is charged the discounted amount, while a subscription gets the code’s coupon from Stripe. See [Stripe](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/stripe#promotion-codes). ([#2808](https://github.com/verbb/formie/issues/2808))
 - Added **Payment Methods**, **Hide Link** and **Hide Apple Pay and Google Pay** settings to Stripe Payment fields, so a form can offer only some payment methods, such as cards. See [Stripe](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/stripe#payment-methods). ([#2887](https://github.com/verbb/formie/issues/2887))
 - Added mapping rows for each part of Craft Addresses fields and Google Maps Address fields to element integrations, so an Address field’s subfields can be saved as an address. See [Entry](https://verbb.io/craft-plugins/formie/docs/v4/integrations/elements/entry#address-fields). ([#2765](https://github.com/verbb/formie/issues/2765))
