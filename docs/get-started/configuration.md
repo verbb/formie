@@ -633,6 +633,33 @@ Sets the rate-limit window used by anonymous client bootstrap and token-refresh 
 :::
 
 
+::: reference
+#### `sendSubmissionAlerts`
+
+**Type:** `bool` · **Default:** `false`
+
+Sends an alert email when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. Formie sends at most one alert for each form every 15 minutes, so an outage doesn’t send an email for every failed submission. The alert names the error but not what the visitor entered. Submissions saved in the control panel don’t send alerts.
+:::
+
+
+::: reference
+#### `submissionAlertEmails`
+
+**Type:** `array|null` · **Default:** `null`
+
+Sets additional email addresses that should receive failed submission alerts. Each entry should be an array with an `email` key. Environment variables are supported.
+:::
+
+
+::: reference
+#### `submissionAlertEmailsUserGroup`
+
+**Type:** `string|null` · **Default:** `null`
+
+Optionally sends failed submission alerts to every user in a Craft user group, by its UID. Additional `submissionAlertEmails` are still sent when configured. At least one of `submissionAlertEmails` or `submissionAlertEmailsUserGroup` is required when `sendSubmissionAlerts` is enabled.
+:::
+
+
 ### Sent Notifications
 
 ::: reference

@@ -214,3 +214,53 @@ it('does not dispatch administrative follow-ups without an explicit unmark actio
         Event::off(Integrations::class, Integrations::EVENT_BEFORE_TRIGGER_INTEGRATION, $handler);
     }
 });
+
+it('skips manual-only integrations on submit and sends them when run from the submission', function (): void {
+    $form = formie()->form()->singleLineTextField('name')->create();
+    // The builder stores the policy as this string.
+    $form->settings->integrations['manualTest']['trigger'] = [
+        'policy' => 'manual',
+    ];
+
+    $submission = formie()->submission($form)->save();
+
+    $sent = new ArrayObject();
+    $integration = new class(['name' => 'Manual Test', 'handle' => 'manualTest']) extends Integration {
+        public ?ArrayObject $sent = null;
+
+        public static function displayName(): string
+        {
+            return 'Manual Test';
+        }
+
+        public function fetchConfig(): IntegrationConfig
+        {
+            return new IntegrationConfig();
+        }
+
+        public function sendPayload(Submission $submission): bool
+        {
+            $this->sent?->append($submission->id);
+
+            return true;
+        }
+    };
+    $integration->sent = $sent;
+
+    withIntegrationTriggersSyncQueue(function () use ($form, $integration, $submission, $sent): void {
+        withCoordinatorTestIntegration($form, $integration, function () use ($submission, $integration, $sent): void {
+            Formie::$plugin->getIntegrationTriggers()->dispatchFromWorkflow(
+                $submission,
+                \verbb\formie\enums\SubmissionOperation::SUBMIT,
+                IntegrationTriggerEvents::SUBMIT,
+            );
+
+            expect($sent->getArrayCopy())->toBe([]);
+
+            $result = Formie::$plugin->getIntegrationTriggers()->runManualIntegration($integration, $submission);
+
+            expect($result->isSuccessful())->toBeTrue()
+                ->and($sent->getArrayCopy())->toBe([$submission->id]);
+        });
+    });
+});

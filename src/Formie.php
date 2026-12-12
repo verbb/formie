@@ -891,6 +891,12 @@ class Formie extends Plugin
                 'subject' => Craft::t('formie', 'formie_failed_integration_subject'),
                 'body' => Craft::t('formie', 'formie_failed_integration_body'),
             ];
+            $event->messages[] = [
+                'key' => 'formie_failed_submission',
+                'heading' => Craft::t('formie', 'formie_failed_submission_heading'),
+                'subject' => Craft::t('formie', 'formie_failed_submission_subject'),
+                'body' => Craft::t('formie', 'formie_failed_submission_body'),
+            ];
         });
     }
 

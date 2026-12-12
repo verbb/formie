@@ -68,7 +68,7 @@ Field | Type | Description
 `scrollToTop` | `Boolean` | Whether the form should scroll to the top after submission.
 `defaultLabelPosition` | `String` | The default field label position.
 `defaultInstructionsPosition` | `String` | The default field instructions position.
-`requiredIndicator` | `String` | How required or optional fields are marked.
+`requiredIndicator` | `String` | How required or optional fields are marked: `asterisk`, `optional` or `required`.
 `submitMethod` | `String` | The submit method, such as `page-reload` or `ajax`.
 `completionBehavior` | `String` | The completion behavior: `message`, `redirect`, `reload` or `reset`.
 `completionRedirectSource` | `String` | The redirect source: `url` or `entry`.

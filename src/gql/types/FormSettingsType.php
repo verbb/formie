@@ -80,7 +80,7 @@ class FormSettingsType extends ObjectType
                 'requiredIndicator' => [
                     'name' => 'requiredIndicator',
                     'type' => Type::string(),
-                    'description' => 'The form’s required fields indicator. Either `asterisk` or `optional`.',
+                    'description' => 'The form’s required fields indicator. Either `asterisk`, `optional` or `required`.',
                 ],
 
                 // Behaviour

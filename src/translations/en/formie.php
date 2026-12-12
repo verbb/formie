@@ -95,6 +95,7 @@ return [
   '"{label}" should contain at most {max, number} {max, plural, one{character} other{characters}}.' => '"{label}" should contain at most {max, number} {max, plural, one{character} other{characters}}.',
   '(GDPR) {text}' => '(GDPR) {text}',
   '(optional)' => '(optional)',
+  '(required)' => '(required)',
   ' (Trashed)' => ' (Trashed)',
   '*' => '*',
   '+{count} more' => '+{count} more',
@@ -271,6 +272,7 @@ return [
   'All Forms' => 'All Forms',
   'All integrations run once on submit' => 'All integrations run once on submit',
   'All matching submissions' => 'All matching submissions',
+  'All sites' => 'All sites',
   'All non-cosmetic fields from the filtered forms are included automatically. Configure submission attributes below, or switch to manual selection to pick individual fields.' => 'All non-cosmetic fields from the filtered forms are included automatically. Configure submission attributes below, or switch to manual selection to pick individual fields.',
   'All Non Empty Fields' => 'All Non Empty Fields',
   'All notifications' => 'All notifications',
@@ -1328,6 +1330,17 @@ To review it please log into your control panel.
 {{ submission.cpEditUrl }}',
   'formie_failed_notification_heading' => 'When an email notification fails to send:',
   'formie_failed_notification_subject' => 'Email notification failed to send for form "{{ form.title }}" on {{ siteName }}.',
+  'formie_failed_submission_body' => 'A submission to the form “{{ form.title }}” failed because of an error on the server, not because of what the visitor entered. They were shown an error, and their submission may not have been saved.
+
+The error was: {{ errorType }}: {{ errorMessage }}
+
+It happened in {{ errorLocation }}{% if requestUrl %}, when submitting to {{ requestUrl }}{% endif %}. Craft’s logs have the full error.
+
+{% if submissionUrl %}{{ submissionUrl }}
+
+{% endif %}Formie sends this alert at most once every 15 minutes for each form, so any more failures in that time are only in the logs.',
+  'formie_failed_submission_heading' => 'When a submission fails because of an error on the server:',
+  'formie_failed_submission_subject' => 'A submission failed for form "{{ form.title }}" on {{ siteName }}.',
   'Form imported.' => 'Form imported.',
   'Form moved.' => 'Form moved.',
   'Form Name' => 'Form Name',
@@ -2064,6 +2077,7 @@ To review it please log into your control panel.
   'Only include submissions created on or after this date. Leave as “None” for no lower limit.' => 'Only include submissions created on or after this date. Leave as “None” for no lower limit.',
   'Only include submissions created on or before this date. Leave as “None” for no upper limit.' => 'Only include submissions created on or before this date. Leave as “None” for no upper limit.',
   'Only use this if your Salesforce account requires it.' => 'Only use this if your Salesforce account requires it.',
+  'Only when run manually' => 'Only when run manually',
   'Open' => 'Open',
   'Opportunity' => 'Opportunity',
   'Opportunity Name' => 'Opportunity Name',
@@ -3058,6 +3072,7 @@ To review it please log into your control panel.
   'Test email sent.' => 'Test email sent.',
   'Test send (current report filters)' => 'Test send (current report filters)',
   'Text' => 'Text',
+  'Text indicator for required fields' => 'Text indicator for required fields',
   'Text Inputs' => 'Text Inputs',
   'Text Limits' => 'Text Limits',
   'Text Rules' => 'Text Rules',
@@ -3846,6 +3861,16 @@ To review it please log into your control panel.
   'Removes these fields: {fields}.' => 'Removes these fields: {fields}.',
   'Removes these notifications: {notifications}.' => 'Removes these notifications: {notifications}.',
   'Links these fields to synced fields and keeps their saved answers: {fields}.' => 'Links these fields to synced fields and keeps their saved answers: {fields}.',
+  'Send Email Alert for Failed Submission' => 'Send Email Alert for Failed Submission',
+  'Enable this option to send nominated email addresses an alert email when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. At most one alert is sent for each form every 15 minutes.' => 'Enable this option to send nominated email addresses an alert email when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. At most one alert is sent for each form every 15 minutes.',
+  'Submission Alert User Group' => 'Submission Alert User Group',
+  'Select the user group to receive failed submission alerts. Each user in this group will receive an email.' => 'Select the user group to receive failed submission alerts. Each user in this group will receive an email.',
+  'Submission Alert Email Addresses' => 'Submission Alert Email Addresses',
+  'Enter any additional email addresses to receive failed submission alerts. These recipients do not need to be Craft users.' => 'Enter any additional email addresses to receive failed submission alerts. These recipients do not need to be Craft users.',
+  'Submission fail alert not configured to send.' => 'Submission fail alert not configured to send.',
+  'No submission fail alert recipients are configured.' => 'No submission fail alert recipients are configured.',
+  'Submission failure alert email could not be sent for form “{form}”. Error: {error} {file}:{line}' => 'Submission failure alert email could not be sent for form “{form}”. Error: {error} {file}:{line}',
+  'Submission fail alert for “{form}” not sent, as one was sent for it in the last 15 minutes.' => 'Submission fail alert for “{form}” not sent, as one was sent for it in the last 15 minutes.',
   'Move {name} down' => 'Move {name} down',
   'Move {name} up' => 'Move {name} up',
 ];

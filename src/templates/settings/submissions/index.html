@@ -82,6 +82,54 @@
             warning: macros.configWarning('defaultCpSubmissionFieldConditions', 'formie'),
         }) }}
 
+        {{ forms.lightswitchField({
+            label: 'Send Email Alert for Failed Submission' | t('formie'),
+            instructions: 'Enable this option to send nominated email addresses an alert email when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. At most one alert is sent for each form every 15 minutes.' | t('formie'),
+            name: 'sendSubmissionAlerts',
+            on: settings.sendSubmissionAlerts,
+            warning: macros.configWarning('sendSubmissionAlerts', 'formie'),
+            toggle: 'send-submission-alerts',
+        }) }}
+
+        <div id="send-submission-alerts" class="{{ not settings.sendSubmissionAlerts ? 'hidden' }}">
+            {% set groups = [{ label: 'None' | t('formie'), value: '' }] %}
+
+            {% for group in craft.app.userGroups.getAllGroups() %}
+                {% set groups = groups | merge([{ label: group.name, value: group.uid }]) %}
+            {% endfor %}
+
+            {{ forms.selectField({
+                label: 'Submission Alert User Group' | t('formie'),
+                instructions: 'Select the user group to receive failed submission alerts. Each user in this group will receive an email.' | t('formie'),
+                id: 'submissionAlertEmailsUserGroup',
+                name: 'submissionAlertEmailsUserGroup',
+                value: settings.submissionAlertEmailsUserGroup,
+                options: groups,
+                errors: settings.getErrors('submissionAlertEmailsUserGroup'),
+                warning: macros.configWarning('submissionAlertEmailsUserGroup', 'formie'),
+            }) }}
+
+            {{ forms.editableTableField({
+                label: 'Submission Alert Email Addresses' | t('formie'),
+                instructions: 'Enter any additional email addresses to receive failed submission alerts. These recipients do not need to be Craft users.' | t('formie'),
+                id: 'submissionAlertEmails',
+                name: 'submissionAlertEmails',
+                cols: {
+                    email: {
+                        type: 'autosuggest',
+                        heading: 'Email Address' | t('formie'),
+                        suggestEnvVars: true,
+                    },
+                },
+                rows: settings.getSubmissionAlertEmailRows(),
+                errors: settings.getErrors('submissionAlertEmails'),
+                warning: macros.configWarning('submissionAlertEmails', 'formie'),
+                allowAdd: true,
+                allowDelete: true,
+                allowReorder: true,
+            }) }}
+        </div>
+
         <hr>
 
         <h3>{{ 'Reports' | t('formie') }}</h3>

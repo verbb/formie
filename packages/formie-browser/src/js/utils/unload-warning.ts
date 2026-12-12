@@ -14,6 +14,8 @@ const DIRTY_TRACKING_IGNORED_FIELD_NAMES = new Set([
     'draftContextToken',
     'draftContext',
     'progressId',
+    // ALTCHA comes from a separate plugin, which fills its hidden input once its challenge is solved.
+    'altcha',
 ]);
 
 type FormSnapshot = Array<[string, FormDataEntryValue]>;

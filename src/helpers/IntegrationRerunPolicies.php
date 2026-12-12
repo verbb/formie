@@ -57,6 +57,8 @@ class IntegrationRerunPolicies
                 IntegrationTriggerEvents::CP_SAVE,
             ],
             self::POLICY_CUSTOM => self::_normalizeEvents($customEvents),
+            // Operators can still run it from the submission, which is always allowed.
+            self::POLICY_MANUAL => [IntegrationTriggerEvents::MANUAL],
             default => [IntegrationTriggerEvents::SUBMIT],
         };
     }
@@ -126,6 +128,7 @@ class IntegrationRerunPolicies
         return [
             self::POLICY_SUBMIT_ONLY => Craft::t('formie', 'Once on submit'),
             self::POLICY_ON_EDIT => Craft::t('formie', 'Also when submission is edited'),
+            self::POLICY_MANUAL => Craft::t('formie', 'Only when run manually'),
             self::POLICY_CUSTOM => Craft::t('formie', 'Custom…'),
         ];
     }
@@ -158,4 +161,12 @@ class IntegrationRerunPolicies
     public const POLICY_SUBMIT_ONLY = 'submitOnly';
     public const POLICY_ON_EDIT = 'onEdit';
     public const POLICY_CUSTOM = 'custom';
+    public const POLICY_MANUAL = 'manual';
+
+    public const POLICIES = [
+        self::POLICY_SUBMIT_ONLY,
+        self::POLICY_ON_EDIT,
+        self::POLICY_CUSTOM,
+        self::POLICY_MANUAL,
+    ];
 }

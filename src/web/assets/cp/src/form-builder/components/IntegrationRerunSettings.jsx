@@ -10,6 +10,7 @@ export const INTEGRATION_BINDINGS_PATH = 'settings.integrations';
 export const RERUN_POLICY_SUBMIT_ONLY = 'submitOnly';
 export const RERUN_POLICY_ON_EDIT = 'onEdit';
 export const RERUN_POLICY_CUSTOM = 'custom';
+export const RERUN_POLICY_MANUAL = 'manual';
 
 export const RERUN_EVENT_SUBMIT = 'submit';
 export const RERUN_EVENT_FRONTEND_EDIT = 'frontendEdit';
@@ -19,6 +20,7 @@ export const RERUN_EVENT_UNMARK_SPAM = 'unmarkSpam';
 const POLICY_OPTIONS = [
     { value: RERUN_POLICY_SUBMIT_ONLY, label: Craft.t('formie', 'Once on submit') },
     { value: RERUN_POLICY_ON_EDIT, label: Craft.t('formie', 'Also when submission is edited') },
+    { value: RERUN_POLICY_MANUAL, label: Craft.t('formie', 'Only when run manually') },
     { value: RERUN_POLICY_CUSTOM, label: Craft.t('formie', 'Custom…') },
 ];
 

@@ -108,6 +108,25 @@ The `csrf` object gives you the hidden input name and value for Craft’s CSRF p
 
 `tokens` and `continuation` use Formie’s `Array` scalar, which holds any JSON value. Despite the name, it returns these values as JSON objects, and there are no subfields to select, so query the field on its own and read the keys you need from the response.
 
+To select only the tokens you need, with GraphQL types, query `typedTokens` instead. It holds the same values as `tokens`, with `csrf` as an object of `name` and `value`, `request`, `render` and `uploadCreate` as strings, and `captchas` as the same JSON object keyed by captcha handle.
+
+```graphql
+query FormieCsrfToken($handle: String!) {
+    formieClientForm(handle: $handle) {
+        session {
+            typedTokens {
+                csrf {
+                    name
+                    value
+                }
+            }
+        }
+    }
+}
+```
+
+When a mutation asks for the session back, send it the `tokens` object as before. `typedTokens` is only for reading.
+
 If you are using `formieHtmlForm` instead, Formie renders the normal hidden inputs into the returned HTML for you, so you usually do not need to fetch the CSRF token separately.
 
 The matching mutations are:

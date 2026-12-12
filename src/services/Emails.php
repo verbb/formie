@@ -2,6 +2,7 @@
 namespace verbb\formie\services;
 
 use verbb\formie\Formie;
+use verbb\formie\elements\Form;
 use verbb\formie\elements\Submission;
 use verbb\formie\events\MailEvent;
 use verbb\formie\events\MailRenderEvent;
@@ -9,9 +10,11 @@ use verbb\formie\fields\FileUpload;
 use verbb\formie\helpers\Assets;
 use verbb\formie\helpers\DeliveryAttempt;
 use verbb\formie\helpers\DeliveryDiagnostics;
+use verbb\formie\helpers\LogPrivacy;
 use verbb\formie\helpers\References;
 use verbb\formie\helpers\StringHelper;
 use verbb\formie\helpers\SystemMessageHelper;
+use verbb\formie\helpers\Table;
 use verbb\formie\jobs\DeliveryJobInterface;
 use verbb\formie\models\EmailPreviewAsset;
 use verbb\formie\models\Notification;
@@ -20,6 +23,7 @@ use verbb\formie\references\ReferenceOutputContext;
 
 use Craft;
 use craft\base\LocalFsInterface;
+use craft\db\Query;
 use craft\elements\Asset;
 use craft\elements\db\AssetQuery;
 use craft\helpers\App;
@@ -47,6 +51,9 @@ class Emails extends Component
     public const EVENT_AFTER_RENDER_EMAIL = 'afterRenderEmail';
     public const EVENT_BEFORE_SEND_MAIL = 'beforeSendEmail';
     public const EVENT_AFTER_SEND_MAIL = 'afterSendEmail';
+
+    // At most one submission failure alert is sent for each form in this many seconds, so an outage doesn't flood inboxes.
+    public const SUBMISSION_FAIL_ALERT_INTERVAL = 900;
 
 
     // Properties
@@ -619,8 +626,86 @@ class Emails extends Component
     }
 
 
+    /**
+     * Emails the submission alert recipients when a submission fails because of the server rather than the visitor's
+     * input, such as a database error. Never throws, as the visitor's error matters more than the alert.
+     */
+    public function sendSubmissionFailAlertEmail(Form $form, ?Submission $submission, Throwable $exception): ?array
+    {
+        try {
+            $settings = Formie::$plugin->getSettings();
+
+            if (!$settings->sendSubmissionAlerts) {
+                return ['error' => Craft::t('formie', 'Submission fail alert not configured to send.')];
+            }
+
+            $recipients = $settings->getSubmissionFailAlertRecipients();
+
+            if (!$recipients) {
+                $error = Craft::t('formie', 'No submission fail alert recipients are configured.');
+                Formie::error($error);
+
+                return ['error' => $error];
+            }
+
+            if (!Craft::$app->getCache()->add('formie:submissionFailAlert:' . $form->uid, time(), self::SUBMISSION_FAIL_ALERT_INTERVAL)) {
+                Formie::info('Submission fail alert for “{form}” not sent, as one was sent for it in the last 15 minutes.', ['form' => $form->handle]);
+
+                return ['error' => 'throttled'];
+            }
+
+            // A new submission keeps its ID when its save is rolled back, so only link to one that was saved.
+            $submissionSaved = $submission?->id && (new Query())->from(Table::FORMIE_SUBMISSIONS)->where(['id' => $submission->id])->exists();
+            $request = Craft::$app->getRequest();
+            $requestUrl = $request->getIsConsoleRequest() ? null : strtok($request->getAbsoluteUrl(), '?');
+
+            // Messages are rendered in Craft's Twig sandbox, so values arrive ready to print, escaped for the HTML body.
+            $renderVariables = [
+                'form' => $form,
+                'submission' => $submission,
+                'submissionUrl' => $submissionSaved ? $submission->getCpEditUrl() : null,
+                'errorType' => SystemMessageHelper::text($exception::class),
+                'errorMessage' => SystemMessageHelper::text($this->_submissionFailMessage($form, $exception)),
+                'errorLocation' => SystemMessageHelper::text($exception->getFile() . ':' . $exception->getLine()),
+                'requestUrl' => $requestUrl ? SystemMessageHelper::text($requestUrl) : null,
+            ];
+
+            foreach ($recipients as $recipient) {
+                Craft::$app->getMailer()
+                    ->composeFromKey('formie_failed_submission', $renderVariables)
+                    ->setTo($recipient['email'])
+                    ->send();
+            }
+        } catch (Throwable $e) {
+            Craft::$app->getErrorHandler()->logException($e);
+
+            $error = Craft::t('formie', 'Submission failure alert email could not be sent for form “{form}”. Error: {error} {file}:{line}', [
+                'form' => $form->handle,
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            Formie::error($error);
+
+            return ['error' => $error];
+        }
+
+        return null;
+    }
+
+
     // Private Methods
     // =========================================================================
+
+    private function _submissionFailMessage(Form $form, Throwable $exception): string
+    {
+        // Database errors end with the SQL that failed, which holds the submitted values.
+        $message = (string)preg_replace('/\s*The SQL being executed was:.*$/s', '', $exception->getMessage());
+        $message = LogPrivacy::maskIntegrationMessage($message, (int)$form->id);
+
+        return mb_substr(trim($message), 0, 1000);
+    }
 
     private function _htmlToPlainText(string $html): string
     {

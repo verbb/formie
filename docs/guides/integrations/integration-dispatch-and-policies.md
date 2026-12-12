@@ -73,6 +73,8 @@ Connections without saved choices use the [`integrationApiErrorHandling`](/get-s
 
 Manual runs still check integration conditions and opt-in. Automatic re-run settings separately control whether integrations run on initial submission, front-end editing, control panel saving or unmarking spam.
 
+To only send submissions you've checked, such as leads for a CRM, set the integration to **Only when run manually** in **Integrations → Settings → Per-integration behaviour**. It stays enabled on the form but never runs on its own, and you send a submission by choosing the integration from the **Integrations** menu on its edit page.
+
 ## Queue Diagnostics
 
 Craft's queue detail screen includes a **Diagnostics** button for failed Formie jobs with retained attempt data. It shows a plain-language explanation of what failed, a delivery timeline, and tabbed evidence for errors, provider requests and responses, submission data, and other recorded activity.

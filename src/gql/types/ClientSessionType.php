@@ -34,6 +34,12 @@ class ClientSessionType extends ObjectType
                     'name' => 'tokens',
                     'type' => ArrayType::getType(),
                 ],
+                'typedTokens' => [
+                    'name' => 'typedTokens',
+                    'type' => ClientSessionTokensType::getType(),
+                    'description' => 'The same values as `tokens`, as fields that can be selected one at a time.',
+                    'resolve' => fn(mixed $source) => is_array($source) ? ($source['tokens'] ?? null) : ($source->tokens ?? null),
+                ],
                 'continuation' => [
                     'name' => 'continuation',
                     'type' => ArrayType::getType(),

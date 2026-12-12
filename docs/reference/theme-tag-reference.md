@@ -112,6 +112,7 @@ The available tags are grouped below.
 - `fieldLayout`
 - `fieldLabel`
 - `fieldRequired`
+- `fieldRequiredText`
 - `fieldOptional`
 - `fieldInstructions`
 - `fieldContent`

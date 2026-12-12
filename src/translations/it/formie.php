@@ -3854,4 +3854,29 @@ Per rivederla, accedi al tuo pannello di controllo.
   'The “{field}” synced field has a different field type on this site. Change or detach it in the form builder, then export the form again.' => 'Il campo sincronizzato “{field}” ha un tipo di campo diverso su questo sito. Modificalo o scollegalo nel generatore di moduli, poi esporta di nuovo il modulo.',
   'The “{field}” synced field has different settings on this site.' => 'Il campo sincronizzato “{field}” ha impostazioni diverse su questo sito.',
   'Updating it changes every form using it: {forms}.' => 'Aggiornarlo modifica tutti i moduli che lo usano: {forms}.',
+  '(required)' => '(obbligatorio)',
+  'All sites' => 'Tutti i siti',
+  'formie_failed_submission_heading' => 'Quando un invio non riesce a causa di un errore sul server:',
+  'formie_failed_submission_subject' => 'Invio non riuscito per il modulo "{{ form.title }}" su {{ siteName }}.',
+  'formie_failed_submission_body' => 'Un invio del modulo "{{ form.title }}" non è riuscito a causa di un errore sul server, non per i dati inseriti dal visitatore. Al visitatore è stato mostrato un errore e il suo invio potrebbe non essere stato salvato.
+
+L\'errore era: {{ errorType }}: {{ errorMessage }}
+
+Si è verificato in {{ errorLocation }}{% if requestUrl %}, durante l\'invio a {{ requestUrl }}{% endif %}. I log di Craft contengono l\'errore completo.
+
+{% if submissionUrl %}{{ submissionUrl }}
+
+{% endif %}Formie invia questo avviso al massimo una volta ogni 15 minuti per ciascun modulo, quindi eventuali altri errori in quel periodo si trovano solo nei log.',
+  'Only when run manually' => 'Solo quando eseguita manualmente',
+  'Text indicator for required fields' => 'Indicatore di testo per i campi obbligatori',
+  'Send Email Alert for Failed Submission' => 'Invia un avviso via e-mail in caso di invio non riuscito',
+  'Enable this option to send nominated email addresses an alert email when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. At most one alert is sent for each form every 15 minutes.' => 'Attiva questa opzione per inviare un\'e-mail di avviso agli indirizzi e-mail specificati quando un invio non riesce a causa di un errore sul server, ad esempio un errore del database, e non per i dati inseriti dal visitatore. Viene inviato al massimo un avviso per ciascun modulo ogni 15 minuti.',
+  'Submission Alert User Group' => 'Gruppo utenti per gli avvisi di invio',
+  'Select the user group to receive failed submission alerts. Each user in this group will receive an email.' => 'Seleziona il gruppo di utenti a cui inviare gli avvisi relativi agli invii non riusciti. Ogni utente di questo gruppo riceverà un\'e-mail.',
+  'Submission Alert Email Addresses' => 'Indirizzi e-mail per gli avvisi di invio',
+  'Enter any additional email addresses to receive failed submission alerts. These recipients do not need to be Craft users.' => 'Inserisci eventuali indirizzi e-mail aggiuntivi per ricevere gli avvisi relativi agli invii non riusciti. Non è necessario che questi destinatari siano utenti di Craft.',
+  'Submission fail alert not configured to send.' => 'L\'avviso di invio non riuscito non è configurato per essere inviato.',
+  'No submission fail alert recipients are configured.' => 'Non sono stati configurati destinatari per gli avvisi di invio non riuscito.',
+  'Submission failure alert email could not be sent for form “{form}”. Error: {error} {file}:{line}' => 'Non è stato possibile inviare l\'e-mail di avviso di invio non riuscito per il modulo “{form}”. Errore: {error} {file}:{line}',
+  'Submission fail alert for “{form}” not sent, as one was sent for it in the last 15 minutes.' => 'L\'avviso di invio non riuscito per “{form}” non è stato inviato, perché ne è già stato inviato uno negli ultimi 15 minuti.',
 ];

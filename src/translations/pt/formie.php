@@ -3854,4 +3854,29 @@ To review it please log into your control panel.
   'The “{field}” synced field has a different field type on this site. Change or detach it in the form builder, then export the form again.' => 'O campo sincronizado «{field}» tem um tipo de campo diferente neste site. Altere-o ou desvincule-o no criador de formulários e, em seguida, exporte novamente o formulário.',
   'The “{field}” synced field has different settings on this site.' => 'O campo sincronizado «{field}» tem definições diferentes neste site.',
   'Updating it changes every form using it: {forms}.' => 'Atualizá-lo altera todos os formulários que o utilizam: {forms}.',
+  '(required)' => '(obrigatório)',
+  'All sites' => 'Todos os sites',
+  'formie_failed_submission_heading' => 'Quando um envio falha devido a um erro no servidor:',
+  'formie_failed_submission_subject' => 'Um envio falhou no formulário «{{ form.title }}» em {{ siteName }}.',
+  'formie_failed_submission_body' => 'Um envio do formulário «{{ form.title }}» falhou devido a um erro no servidor, e não devido aos dados introduzidos pelo visitante. Foi-lhe apresentado um erro e o seu envio pode não ter sido guardado.
+
+O erro foi: {{ errorType }}: {{ errorMessage }}
+
+Ocorreu em {{ errorLocation }}{% if requestUrl %}, ao enviar para {{ requestUrl }}{% endif %}. Os registos do Craft contêm o erro completo.
+
+{% if submissionUrl %}{{ submissionUrl }}
+
+{% endif %}O Formie envia este alerta no máximo uma vez a cada 15 minutos por formulário, pelo que quaisquer outras falhas nesse período constam apenas dos registos.',
+  'Only when run manually' => 'Apenas quando executada manualmente',
+  'Text indicator for required fields' => 'Indicador de texto para campos obrigatórios',
+  'Send Email Alert for Failed Submission' => 'Enviar alerta por e-mail em caso de falha no envio',
+  'Enable this option to send nominated email addresses an alert email when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. At most one alert is sent for each form every 15 minutes.' => 'Ative esta opção para enviar um e-mail de alerta aos endereços de e-mail indicados quando um envio falhar devido a um erro no servidor, como um erro da base de dados, e não devido aos dados introduzidos pelo visitante. É enviado no máximo um alerta por formulário a cada 15 minutos.',
+  'Submission Alert User Group' => 'Grupo de utilizadores para alertas de envio',
+  'Select the user group to receive failed submission alerts. Each user in this group will receive an email.' => 'Selecione o grupo de utilizadores que irá receber alertas de envios falhados. Cada utilizador deste grupo receberá um e-mail.',
+  'Submission Alert Email Addresses' => 'Endereços de e-mail para alertas de envio',
+  'Enter any additional email addresses to receive failed submission alerts. These recipients do not need to be Craft users.' => 'Introduza quaisquer endereços de e-mail adicionais para receberem alertas de envios falhados. Estes destinatários não têm de ser utilizadores do Craft.',
+  'Submission fail alert not configured to send.' => 'O alerta de envios falhados não está configurado para ser enviado.',
+  'No submission fail alert recipients are configured.' => 'Não estão configurados destinatários para alertas de envios falhados.',
+  'Submission failure alert email could not be sent for form “{form}”. Error: {error} {file}:{line}' => 'Não foi possível enviar o e-mail de alerta de envio falhado do formulário «{form}». Erro: {error} {file}:{line}',
+  'Submission fail alert for “{form}” not sent, as one was sent for it in the last 15 minutes.' => 'O alerta de envio falhado de «{form}» não foi enviado, porque já foi enviado um nos últimos 15 minutos.',
 ];

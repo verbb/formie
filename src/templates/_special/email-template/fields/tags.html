@@ -3,7 +3,7 @@
 {% if elements | length %}
     <ul>
         {% for element in elements %}
-            <li>{{ element.title }}</li>
+            <li>{{ field.getElementDisplayLabel(element) }}</li>
         {% endfor %}
     </ul>
 {% endif %}
