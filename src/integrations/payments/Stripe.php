@@ -345,17 +345,22 @@ class Stripe extends Payment
             return $amount;
         }
 
-        // A payment already taken for the code keeps its amount if the code changes in Stripe afterwards.
+        $currency = (string)$this->getCurrency($submission);
+        $amountBeforeDiscount = (int)self::toStripeAmount($amount, $currency);
+
+        // A payment already taken for the code keeps its amount if the code changes in Stripe afterwards, but not if the
+        // price does.
         foreach (Formie::$plugin->getPayments()->getSubmissionPayments($submission) as $payment) {
             if ((int)$payment->fieldId === (int)$this->getField()?->id && (int)$payment->integrationId === (int)$this->id
                 && strcasecmp((string)($payment->response['metadata']['promotionCode'] ?? ''), $code) === 0
+                && strcasecmp((string)$payment->currency, $currency) === 0
+                && (string)($payment->response['metadata']['amountBeforeDiscount'] ?? '') === self::fromStripeAmount($amountBeforeDiscount, $currency)
                 && !in_array($payment->status, [PaymentModel::STATUS_FAILED, PaymentModel::STATUS_CANCELLED], true)) {
                 return $payment->amount;
             }
         }
 
-        $currency = (string)$this->getCurrency($submission);
-        $discounted = $this->_lookupPromotionCode($submission, self::PAYMENT_TYPE_SINGLE, (int)self::toStripeAmount($amount, $currency), $currency)['amount'] ?? null;
+        $discounted = $this->_lookupPromotionCode($submission, self::PAYMENT_TYPE_SINGLE, $amountBeforeDiscount, $currency)['amount'] ?? null;
 
         return $discounted === null ? $amount : self::fromStripeAmount($discounted, $currency);
     }

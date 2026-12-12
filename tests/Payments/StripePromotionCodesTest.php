@@ -106,6 +106,34 @@ it('keeps the discounted amount when the confirmed payment returns', function():
         ->and($submission->getErrors())->toBe([]);
 });
 
+it('doesn’t charge an earlier discounted amount after the price changes', function(string $status, bool $returns): void {
+    $result = stripePromotionFlow('SUMMER', [stripePromotionCode('SUMMER', ['percent_off' => 20])]);
+    $intent = $result['client']->created('paymentIntents')[0];
+    $intentId = $result['payments'][0]->reference;
+    $result['client']->paymentIntentStatuses[$intentId] = ['id' => $intentId, 'amount' => $intent['amount'], 'currency' => 'aud', 'status' => $status, 'metadata' => $intent['metadata']];
+
+    // The same code is sent again, but the order now costs more.
+    $field = $result['integration']->getField();
+    $settings = $field->providerSettings;
+    $settings[$result['integration']->handle]['amountFixed'] = '400';
+    $field->providerSettings = $settings;
+    $result['integration']->setField($field);
+    $submission = $result['submission'];
+
+    if ($returns) {
+        $submission->setFieldValue('payment', ['stripePaymentIntentId' => $intentId]);
+    }
+
+    $decision = $result['integration']->processPayment($submission);
+
+    expect($result['integration']->getPaymentAmount($submission))->toBe('320.00')
+        ->and($decision->status)->toBe(PaymentDecision::STATUS_FAILED);
+})->with([
+    'not paid yet' => ['requires_payment_method', false],
+    'already paid' => ['succeeded', true],
+    'held for capture' => ['requires_capture', true],
+]);
+
 it('looks up a coupon Stripe gives by its ID', function(): void {
     $promotion = stripePromotionCode('WINTER');
     unset($promotion['coupon']);
