@@ -98,6 +98,11 @@ class SubmissionStatuses extends Component
         return $this->_statuses()->firstWhere('isDefault', true);
     }
 
+    public function getDefaultStatusOrFirst(): ?SubmissionStatus
+    {
+        return $this->getDefaultStatus() ?? $this->getAllStatuses()[0] ?? null;
+    }
+
     public function resolveStatusId(string $value): ?int
     {
         $value = trim($value);
@@ -246,11 +251,24 @@ class SubmissionStatuses extends Component
 
         if ($existingStatus && (!$status->id || $status->id != $existingStatus->id)) {
             $status->addError('handle', Craft::t('formie', 'That handle is already in use'));
+
             return false;
         }
 
+        $projectConfig = Craft::$app->getProjectConfig();
         $configPath = self::CONFIG_SUBMISSION_STATUSES_KEY . '.' . $status->uid;
-        Craft::$app->getProjectConfig()->set($configPath, $status->getConfig(), "Save the “{$status->handle}” status");
+        $projectConfig->set($configPath, $status->getConfig(), "Save the “{$status->handle}” status");
+
+        if ($status->isDefault) {
+            foreach ($this->getAllStatuses() as $otherStatus) {
+                if ($otherStatus->isDefault && $otherStatus->uid !== $status->uid) {
+                    $otherPath = self::CONFIG_SUBMISSION_STATUSES_KEY . '.' . $otherStatus->uid;
+                    $otherConfig = $projectConfig->get($otherPath) ?? $otherStatus->getConfig();
+                    $otherConfig['isDefault'] = false;
+                    $projectConfig->set($otherPath, $otherConfig);
+                }
+            }
+        }
 
         if ($isNewStatus) {
             $status->id = Db::idByUid(Table::FORMIE_SUBMISSION_STATUSES, $status->uid);
@@ -287,6 +305,7 @@ class SubmissionStatuses extends Component
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 
@@ -360,6 +379,7 @@ class SubmissionStatuses extends Component
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 

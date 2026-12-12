@@ -40,3 +40,38 @@ it('resolves missing or invalid form status ids to a configured status', functio
         ->and($service->resolveStatus(null)?->id)->toBe((int)$default->id)
         ->and($service->resolveStatus(999999)?->id)->toBe((int)$default->id);
 })->skip(fn (): bool => !class_exists(\Craft::class) || !\Craft::$app, 'Requires Craft bootstrap');
+
+it('replaces each previous default and honours a form-specific submission status', function (): void {
+    $plugin = Formie::$plugin;
+    $forms = $plugin->getFormStatuses();
+    $submissions = $plugin->getSubmissionStatuses();
+    $previousForm = $forms->getDefaultStatus();
+    $previousSubmission = $submissions->getDefaultStatus();
+    $handle = 'selected' . bin2hex(random_bytes(4));
+    $attrs = ['name' => 'Selected', 'handle' => $handle, 'color' => 'blue', 'isDefault' => true];
+    $formStatus = new FormStatus($attrs);
+    $submissionStatus = new \verbb\formie\models\SubmissionStatus($attrs);
+
+    try {
+        expect($forms->saveStatus($formStatus))->toBeTrue()
+            ->and($submissions->saveStatus($submissionStatus))->toBeTrue()
+            ->and($forms->getDefaultStatus()?->id)->toBe($formStatus->id)
+            ->and($submissions->getDefaultStatus()?->id)->toBe($submissionStatus->id)
+            ->and($forms->getStatusById($previousForm->id)->isDefault)->toBeFalse()
+            ->and($submissions->getStatusById($previousSubmission->id)->isDefault)->toBeFalse()
+            ->and((new \verbb\formie\models\Stencil())->getDefaultStatus()?->id)->toBe($submissionStatus->id)
+            ->and((new \verbb\formie\elements\Form())->getDefaultStatus()?->id)->toBe($submissionStatus->id)
+            ->and((new \verbb\formie\elements\Form(['defaultStatusId' => $previousSubmission->id]))->getDefaultStatus()?->id)->toBe($previousSubmission->id);
+    } finally {
+        $previousForm->isDefault = true;
+        $forms->saveStatus($previousForm);
+        $previousSubmission->isDefault = true;
+        $submissions->saveStatus($previousSubmission);
+        if ($formStatus->id) {
+            $forms->deleteStatusById($formStatus->id);
+        }
+        if ($submissionStatus->id) {
+            $submissions->deleteStatusById($submissionStatus->id);
+        }
+    }
+});

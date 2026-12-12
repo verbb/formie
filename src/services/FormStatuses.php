@@ -275,11 +275,24 @@ class FormStatuses extends Component
 
         if ($existingStatus && (!$status->id || $status->id != $existingStatus->id)) {
             $status->addError('handle', Craft::t('formie', 'That handle is already in use'));
+
             return false;
         }
 
+        $projectConfig = Craft::$app->getProjectConfig();
         $configPath = self::CONFIG_FORM_STATUSES_KEY . '.' . $status->uid;
-        Craft::$app->getProjectConfig()->set($configPath, $status->getConfig(), "Save the “{$status->handle}” form status");
+        $projectConfig->set($configPath, $status->getConfig(), "Save the “{$status->handle}” form status");
+
+        if ($status->isDefault) {
+            foreach ($this->getAllStatuses() as $otherStatus) {
+                if ($otherStatus->isDefault && $otherStatus->uid !== $status->uid) {
+                    $otherPath = self::CONFIG_FORM_STATUSES_KEY . '.' . $otherStatus->uid;
+                    $otherConfig = $projectConfig->get($otherPath) ?? $otherStatus->getConfig();
+                    $otherConfig['isDefault'] = false;
+                    $projectConfig->set($otherPath, $otherConfig);
+                }
+            }
+        }
 
         if ($isNewStatus) {
             $status->id = Db::idByUid(Table::FORMIE_FORM_STATUSES, $status->uid);
@@ -316,6 +329,7 @@ class FormStatuses extends Component
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 
@@ -384,6 +398,7 @@ class FormStatuses extends Component
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 
