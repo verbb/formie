@@ -619,12 +619,11 @@ class Rendering extends Component
     {
         // Stamp a stable marker so front-end JS can find the CSRF input when
         // sites customise Craft's csrfTokenName away from CRAFT_CSRF_TOKEN.
-        // Force sync CSRF by default: Craft's async <craft-csrf-input> omits
-        // attribute options, so data-formie-csrf would never land on the field.
+        // Leave `async` unset so Craft's asyncCsrfInputs setting applies. Async inputs
+        // lose the marker, and JS finds those by the form's data-formie-csrf-param.
         $defaults = [
             'autocomplete' => 'off',
             'data-formie-csrf' => true,
-            'async' => false,
         ];
 
         if (!array_key_exists('csrfInput', $renderOptions)) {
