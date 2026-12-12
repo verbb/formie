@@ -23,6 +23,7 @@ use verbb\formie\enums\CompletionBehavior;
 use verbb\formie\events\ModifyFormSlotTagEvent;
 use verbb\formie\fields\Group;
 use verbb\formie\fields\Quiz;
+use verbb\formie\fields\Survey;
 use verbb\formie\helpers\ArrayHelper;
 use verbb\formie\helpers\ConditionsHelper;
 use verbb\formie\helpers\CpSubmissionFieldConditions;
@@ -2414,15 +2415,30 @@ class Form extends Element implements FormInterface
         ]);
     }
 
-    public function hasQuestionnaireFields(): bool
+    public function getQuestionnaireFields(): array
     {
+        $questions = [];
+
         foreach ($this->getFormLayout()->getFields() as $field) {
             if ($field instanceof QuestionnaireFieldInterface && $field->supportsQuestionnaireResults()) {
-                return true;
+                $questions[] = $field;
+            }
+
+            if ($field instanceof Group) {
+                foreach ($field->getFields() as $child) {
+                    if ($child instanceof Survey && $child->supportsQuestionnaireResults()) {
+                        $questions[] = $child;
+                    }
+                }
             }
         }
 
-        return false;
+        return $questions;
+    }
+
+    public function hasQuestionnaireFields(): bool
+    {
+        return $this->getQuestionnaireFields() !== [];
     }
 
     public function hasQuizFields(): bool
