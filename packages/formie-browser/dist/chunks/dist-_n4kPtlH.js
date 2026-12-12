@@ -2946,11 +2946,11 @@ function b(e) {
 function x(e, t) {
 	return t.reduce((e, t) => e && typeof e == "object" && !Array.isArray(e) ? e[t] : void 0, e);
 }
-function S(e, t) {
-	let n = [e];
-	for (let e of t) n = n.flatMap((t) => Array.isArray(t) ? t.map((t) => x(t, [e])) : [x(t, [e])]);
-	let r = n.flatMap((e) => Array.isArray(e) ? e : [e]).filter((e) => e != null && typeof e != "object").map(b);
-	return t.length > 0 || Array.isArray(n[0]) ? r : r[0] ?? "";
+function S(e, t, n = !1) {
+	let r = [e];
+	for (let e of t) r = r.flatMap((t) => Array.isArray(t) ? t.map((t) => x(t, [e])) : [x(t, [e])]);
+	let i = r.flatMap((e) => Array.isArray(e) ? e : [e]).map((e) => n && e == null ? "" : e).filter((e) => e != null && typeof e != "object").map(b);
+	return t.length > 0 || Array.isArray(r[0]) ? i : i[0] ?? "";
 }
 function C(e, t) {
 	let [n, ...r] = String(t || "").split(".").filter(Boolean), i = n ? v(e.definition).find((e) => e.handle === n) : void 0;

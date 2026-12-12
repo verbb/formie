@@ -3485,13 +3485,13 @@ function Je(e, t, n) {
 		let i = qe(String(t.rows || ""), r.length);
 		return i.length === 1 ? r[i[0]] ?? "" : i.length === 0 ? "" : Ke(i.map((e) => r[e]));
 	}
-	return Ye(c, s);
+	return Ye(c, s, t.type?.endsWith("\\Number"));
 }
-function Ye(e, t) {
-	let n = [e];
-	for (let e of t) n = n.flatMap((t) => Array.isArray(t) ? t.map((t) => Ge(t, [e])) : [Ge(t, [e])]);
-	let r = n.flatMap((e) => Array.isArray(e) ? e : [e]).filter((e) => e != null && typeof e != "object").map(X);
-	return t.length > 0 || Array.isArray(n[0]) ? r : r[0] ?? "";
+function Ye(e, t, n = !1) {
+	let r = [e];
+	for (let e of t) r = r.flatMap((t) => Array.isArray(t) ? t.map((t) => Ge(t, [e])) : [Ge(t, [e])]);
+	let i = r.flatMap((e) => Array.isArray(e) ? e : [e]).map((e) => n && e == null ? "" : e).filter((e) => e != null && typeof e != "object").map(X);
+	return t.length > 0 || Array.isArray(r[0]) ? i : i[0] ?? "";
 }
 function Xe(e, t) {
 	let [n, ...r] = String(t || "").split(".").filter(Boolean), i = n ? y(e.definition).find((e) => e.handle === n) : void 0;
