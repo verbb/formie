@@ -24,3 +24,29 @@ describe('formatted calculation dependencies', () => {
         expect(readCalculationVariableValue({ sourceKey: 'description' }, '$10.50')).toBe('$10.50');
     });
 });
+
+// `CalculationsServerParityTest` has the same cases, so the browser and the server agree.
+describe('formula functions', () => {
+    it.each([
+        ['notEmpty(a) ? 10 : 0', null, 0],
+        ['notEmpty(a) ? 10 : 0', ' ', 0],
+        ['notEmpty(a) ? 10 : 0', [], 0],
+        ['notEmpty(a) ? 10 : 0', 'linen', 10],
+        ['notEmpty(a) ? 10 : 0', 0, 10],
+        ['empty(a) ? 10 : 0', '', 10],
+        ['empty(a) ? 10 : 0', ['red'], 0],
+        ['sum(a) + 1', ['2', 3, 'red'], 6],
+        ['sum(a) + 1', '2.5', 3.5],
+        ['sum(a) + 1', 'red', 1],
+        ['startsWith(a, "VIP") ? 10 : 0', 'VIP guest', 10],
+        ['startsWith(a, "VIP") ? 10 : 0', 'A VIP', 0],
+        ['endsWith(a, ".com") ? 10 : 0', 'example.com', 10],
+        ['endsWith(a, ".com") ? 10 : 0', null, 0],
+        ['notContains(a, "test") ? 10 : 0', 'a test', 0],
+        ['notContains(a, "test") ? 10 : 0', 'live', 10],
+        ['notContains(a, "red") ? 10 : 0', ['red', 'blue'], 0],
+        ['notContains(a, "re") ? 10 : 0', ['red', 'blue'], 10],
+    ])('evaluates %s with %j', (formula, value, expected) => {
+        expect(evaluateCalculationExpression(formula, { a: value }, {})).toBe(expected);
+    });
+});

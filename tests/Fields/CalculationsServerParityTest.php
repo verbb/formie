@@ -64,3 +64,26 @@ it('compares a posted answer with the server answer', function (mixed $posted, m
     'no answer either way' => ['NaN', '', true],
     'no answer and zero' => ['', '0', false],
 ]);
+
+it('evaluates formula functions as the browser does', function (string $formula, mixed $value, float $expected): void {
+    expect(CalculationExpression::evaluate($formula, ['a' => $value]))->toBe($expected);
+})->with([
+    ['notEmpty(a) ? 10 : 0', null, 0.0],
+    ['notEmpty(a) ? 10 : 0', ' ', 0.0],
+    ['notEmpty(a) ? 10 : 0', [], 0.0],
+    ['notEmpty(a) ? 10 : 0', 'linen', 10.0],
+    ['notEmpty(a) ? 10 : 0', 0, 10.0],
+    ['empty(a) ? 10 : 0', '', 10.0],
+    ['empty(a) ? 10 : 0', ['red'], 0.0],
+    ['sum(a) + 1', ['2', 3, 'red'], 6.0],
+    ['sum(a) + 1', '2.5', 3.5],
+    ['sum(a) + 1', 'red', 1.0],
+    ['startsWith(a, "VIP") ? 10 : 0', 'VIP guest', 10.0],
+    ['startsWith(a, "VIP") ? 10 : 0', 'A VIP', 0.0],
+    ['endsWith(a, ".com") ? 10 : 0', 'example.com', 10.0],
+    ['endsWith(a, ".com") ? 10 : 0', null, 0.0],
+    ['notContains(a, "test") ? 10 : 0', 'a test', 0.0],
+    ['notContains(a, "test") ? 10 : 0', 'live', 10.0],
+    ['notContains(a, "red") ? 10 : 0', ['red', 'blue'], 0.0],
+    ['notContains(a, "re") ? 10 : 0', ['red', 'blue'], 10.0],
+]);

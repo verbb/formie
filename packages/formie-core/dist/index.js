@@ -467,7 +467,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}), this.isIdentifier = n, this.isNullSafe = r, this.name = "ConstantNode";
 			}
 		}
-		class ee extends _ {
+		class x extends _ {
 			constructor(e, n, r) {
 				super({
 					expr1: e,
@@ -486,7 +486,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				]), this.name = "ConditionalNode";
 			}
 		}
-		class te extends _ {
+		class ee extends _ {
 			constructor(e, n) {
 				super({ fnArguments: n }, { name: e }), t(this, "compile", (e) => {
 					let t = [];
@@ -505,14 +505,14 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}), this.name = "FunctionNode";
 			}
 		}
-		class x extends _ {
+		class S extends _ {
 			constructor(e) {
 				super({}, { name: e }), t(this, "compile", (e) => {
 					e.raw(this.attributes.name);
 				}), t(this, "evaluate", (e, t) => t[this.attributes.name]), t(this, "toArray", () => [this.attributes.name]), this.name = "NameNode";
 			}
 		}
-		class S extends _ {
+		class C extends _ {
 			constructor() {
 				super(), t(this, "addElement", (e, t = null) => {
 					t === null ? t = new b(++this.index) : this.type === "Array" && (this.type = "Object"), this.nodes[(++this.keyIndex).toString()] = t, this.nodes[(++this.keyIndex).toString()] = e;
@@ -553,7 +553,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}), this.name = "ArrayNode", this.type = "Array", this.index = -1, this.keyIndex = -1;
 			}
 		}
-		class C extends S {
+		class w extends C {
 			constructor() {
 				super(), t(this, "compile", (e) => {
 					this.compileArguments(e, !1);
@@ -564,7 +564,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}), this.name = "ArgumentsNode";
 			}
 		}
-		class w extends _ {
+		class T extends _ {
 			constructor(e, n, r, i) {
 				super({
 					node: e,
@@ -577,24 +577,24 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}), t(this, "compile", (e) => {
 					let t = this.nodes.attribute instanceof b && this.nodes.attribute.isNullSafe;
 					switch (this.attributes.type) {
-						case w.PROPERTY_CALL:
+						case T.PROPERTY_CALL:
 							e.compile(this.nodes.node).raw(t ? "?." : ".").raw(this.nodes.attribute.attributes.value);
 							break;
-						case w.METHOD_CALL:
+						case T.METHOD_CALL:
 							e.compile(this.nodes.node).raw(t ? "?." : ".").raw(this.nodes.attribute.attributes.value).raw("(").compile(this.nodes.fnArguments).raw(")");
 							break;
-						case w.ARRAY_CALL: e.compile(this.nodes.node).raw("[").compile(this.nodes.attribute).raw("]");
+						case T.ARRAY_CALL: e.compile(this.nodes.node).raw("[").compile(this.nodes.attribute).raw("]");
 					}
 				}), t(this, "evaluate", (e, t) => {
 					switch (this.attributes.type) {
-						case w.PROPERTY_CALL:
+						case T.PROPERTY_CALL:
 							let n = this.nodes.node.evaluate(e, t);
 							if (n === null && (this.nodes.attribute.isNullSafe || this.attributes.is_null_coalesce)) return this.attributes.is_short_circuited = !0, null;
 							if (n === null && this.isShortCircuited()) return null;
 							let r = this.nodes.attribute.attributes.value;
 							if (typeof n != "object") throw Error(`Unable to get property "${r}" on a non-object: ` + typeof n);
 							return this.attributes.is_null_coalesce ? n[r] ?? null : n[r];
-						case w.METHOD_CALL:
+						case T.METHOD_CALL:
 							let i = this.nodes.node.evaluate(e, t);
 							if (i === null && this.nodes.attribute.isNullSafe) return this.attributes.is_short_circuited = !0, null;
 							if (i === null && this.isShortCircuited()) return null;
@@ -604,7 +604,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 							if (typeof i[a] != "function") throw Error(`Method "${a}" is not a function on object.`);
 							let o = this.nodes.fnArguments.evaluate(e, t);
 							return i[a].apply(null, o);
-						case w.ARRAY_CALL:
+						case T.ARRAY_CALL:
 							let s = this.nodes.node.evaluate(e, t);
 							if (s === null && this.isShortCircuited()) return null;
 							if (!(Array.isArray(s) || typeof s == "object" || s === null && this.attributes.is_null_coalesce)) throw Error("Unable to get an item on a non-array: " + typeof s);
@@ -613,12 +613,12 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}), t(this, "toArray", () => {
 					let e = this.nodes.attribute instanceof b && this.nodes.attribute.isNullSafe;
 					switch (this.attributes.type) {
-						case w.PROPERTY_CALL: return [
+						case T.PROPERTY_CALL: return [
 							this.nodes.node,
 							e ? "?." : ".",
 							this.nodes.attribute
 						];
-						case w.METHOD_CALL: return [
+						case T.METHOD_CALL: return [
 							this.nodes.node,
 							e ? "?." : ".",
 							this.nodes.attribute,
@@ -626,7 +626,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 							this.nodes.fnArguments,
 							")"
 						];
-						case w.ARRAY_CALL: return [
+						case T.ARRAY_CALL: return [
 							this.nodes.node,
 							"[",
 							this.nodes.attribute,
@@ -636,39 +636,39 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}), this.name = "GetAttrNode";
 			}
 			isShortCircuited() {
-				return this.attributes.is_short_circuited || this.nodes.node instanceof w && this.nodes.node.isShortCircuited();
+				return this.attributes.is_short_circuited || this.nodes.node instanceof T && this.nodes.node.isShortCircuited();
 			}
 		}
-		t(w, "PROPERTY_CALL", 1), t(w, "METHOD_CALL", 2), t(w, "ARRAY_CALL", 3);
-		class ne extends _ {
+		t(T, "PROPERTY_CALL", 1), t(T, "METHOD_CALL", 2), t(T, "ARRAY_CALL", 3);
+		class te extends _ {
 			constructor(e, n) {
 				super({
 					expr1: e,
 					expr2: n
 				}), t(this, "compile", (e) => {
 					e.raw("((").compile(this.nodes.expr1).raw(") ?? (").compile(this.nodes.expr2).raw("))");
-				}), t(this, "evaluate", (e, t) => (this.nodes.expr1 instanceof w && this._addNullCoalesceAttributeToGetAttrNodes(this.nodes.expr1), this.nodes.expr1.evaluate(e, t) ?? this.nodes.expr2.evaluate(e, t))), t(this, "toArray", () => [
+				}), t(this, "evaluate", (e, t) => (this.nodes.expr1 instanceof T && this._addNullCoalesceAttributeToGetAttrNodes(this.nodes.expr1), this.nodes.expr1.evaluate(e, t) ?? this.nodes.expr2.evaluate(e, t))), t(this, "toArray", () => [
 					"(",
 					this.nodes.expr1,
 					") ?? (",
 					this.nodes.expr2,
 					")"
 				]), t(this, "_addNullCoalesceAttributeToGetAttrNodes", (e) => {
-					if (e instanceof w) {
+					if (e instanceof T) {
 						e.attributes.is_null_coalesce = !0;
 						for (let t of Object.values(e.nodes)) this._addNullCoalesceAttributeToGetAttrNodes(t);
 					}
 				}), this.name = "NullCoalesceNode";
 			}
 		}
-		class re extends _ {
+		class ne extends _ {
 			constructor(e) {
 				super({}, { name: e }), t(this, "compile", (e) => {
 					e.raw(this.attributes.name + " ?? null");
 				}), t(this, "evaluate", (e, t) => null), t(this, "toArray", () => [this.attributes.name + " ?? null"]), this.name = "NullCoalescedNameNode";
 			}
 		}
-		class ie {
+		class re {
 			constructor(e = {}) {
 				t(this, "functions", {}), t(this, "unaryOperators", {
 					not: { precedence: 50 },
@@ -847,12 +847,12 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					return [];
 				}), t(this, "parseArrayExpression", () => {
 					this.tokenStream.expect(a.PUNCTUATION_TYPE, "[", "An array element was expected");
-					let e = new S(), t = !0;
+					let e = new C(), t = !0;
 					for (; !this.tokenStream.current.test(a.PUNCTUATION_TYPE, "]") && (t || (this.tokenStream.expect(a.PUNCTUATION_TYPE, ",", "An array element must be followed by a comma"), !this.tokenStream.current.test(a.PUNCTUATION_TYPE, "]")));) t = !1, e.addElement(this.parseExpression());
 					return this.tokenStream.expect(a.PUNCTUATION_TYPE, "]", "An opened array is not properly closed"), e;
 				}), t(this, "parseHashExpression", () => {
 					this.tokenStream.expect(a.PUNCTUATION_TYPE, "{", "A hash element was expected");
-					let e = new S(), t = !0;
+					let e = new C(), t = !0;
 					for (; !this.tokenStream.current.test(a.PUNCTUATION_TYPE, "}") && (t || (this.tokenStream.expect(a.PUNCTUATION_TYPE, ",", "A hash value must be followed by a comma"), !this.tokenStream.current.test(a.PUNCTUATION_TYPE, "}")));) {
 						t = !1;
 						let n = null;
@@ -875,18 +875,18 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 						if (t.value === "." || t.value === "?.") {
 							let n = t.value === "?.";
 							if (this.tokenStream.next(), t = this.tokenStream.current, this.tokenStream.next(), a.NAME_TYPE !== t.type && (a.OPERATOR_TYPE !== t.type || !/[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*/.test(t.value))) throw new r("Expected name", t.cursor, this.tokenStream.expression);
-							let i = new b(t.value, !0, n), o = new C(), s = null;
+							let i = new b(t.value, !0, n), o = new w(), s = null;
 							if (this.tokenStream.current.test(a.PUNCTUATION_TYPE, "(")) {
-								s = w.METHOD_CALL;
+								s = T.METHOD_CALL;
 								for (let e of Object.values(this.parseArguments().nodes)) o.addElement(e);
-							} else s = w.PROPERTY_CALL;
-							e = new w(e, i, o, s);
+							} else s = T.PROPERTY_CALL;
+							e = new T(e, i, o, s);
 						} else {
 							if (t.value !== "[") break;
 							{
 								this.tokenStream.next();
 								let t = this.parseExpression();
-								this.tokenStream.expect(a.PUNCTUATION_TYPE, "]"), e = new w(e, t, new C(), w.ARRAY_CALL);
+								this.tokenStream.expect(a.PUNCTUATION_TYPE, "]"), e = new T(e, t, new w(), T.ARRAY_CALL);
 							}
 						}
 						t = this.tokenStream.current;
@@ -902,11 +902,11 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				for (; this.tokenStream.current.test(a.PUNCTUATION_TYPE, "??");) {
 					this.tokenStream.next();
 					let t = this.parseExpression();
-					e = new ne(e, t);
+					e = new te(e, t);
 				}
 				for (; this.tokenStream.current.test(a.PUNCTUATION_TYPE, "?");) {
 					let t, n;
-					this.tokenStream.next(), this.tokenStream.current.test(a.PUNCTUATION_TYPE, ":") ? (this.tokenStream.next(), t = e, n = this.parseExpression()) : (t = this.parseExpression(), this.tokenStream.current.test(a.PUNCTUATION_TYPE, ":") ? (this.tokenStream.next(), n = this.parseExpression()) : t instanceof b && typeof t.attributes?.value == "string" ? n = new b("") : t instanceof ee ? (n = t.nodes.expr3, t = t.nodes.expr2) : (n = t, t = e)), e = new ee(e, t, n);
+					this.tokenStream.next(), this.tokenStream.current.test(a.PUNCTUATION_TYPE, ":") ? (this.tokenStream.next(), t = e, n = this.parseExpression()) : (t = this.parseExpression(), this.tokenStream.current.test(a.PUNCTUATION_TYPE, ":") ? (this.tokenStream.next(), n = this.parseExpression()) : t instanceof b && typeof t.attributes?.value == "string" ? n = new b("") : t instanceof x ? (n = t.nodes.expr3, t = t.nodes.expr2) : (n = t, t = e)), e = new x(e, t, n);
 				}
 				return e;
 			}
@@ -923,18 +923,18 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 							case "NULL": return new b(null);
 							default: if (this.tokenStream.current.value === "(") {
 								if (this.functions[e.value] === void 0 && !(2 & this.flags)) throw new r(`The function "${e.value}" does not exist`, e.cursor, this.tokenStream.expression, e.values, Object.keys(this.functions));
-								t = new te(e.value, this.parseArguments());
+								t = new ee(e.value, this.parseArguments());
 							} else {
 								let n = null;
 								if (1 & this.flags) n = e.value;
 								else {
 									if (!this.hasVariable(e.value)) {
-										if (this.tokenStream.current.test(a.PUNCTUATION_TYPE, "??")) return new re(e.value);
+										if (this.tokenStream.current.test(a.PUNCTUATION_TYPE, "??")) return new ne(e.value);
 										throw new r(`Variable "${e.value}" is not valid`, e.cursor, this.tokenStream.expression, e.value, this.getNames());
 									}
 									n = e.value, this.objectMatches[n] !== void 0 && (n = this.getNames()[this.objectMatches[n]]);
 								}
-								t = new x(n);
+								t = new S(n);
 							}
 						}
 						break;
@@ -949,7 +949,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				return this.parsePostfixExpression(t);
 			}
 		}
-		class ae {
+		class E {
 			constructor(e) {
 				t(this, "getFunction", (e) => this.functions[e]), t(this, "getSource", () => this.source), t(this, "reset", () => (this.source = "", this)), t(this, "compile", (e) => (e.compile(this), this)), t(this, "subcompile", (e) => {
 					let t = this.source;
@@ -976,7 +976,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}), this.source = "", this.functions = e;
 			}
 		}
-		class oe {
+		class ie {
 			constructor(e) {
 				this.expression = e;
 			}
@@ -984,7 +984,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				return this.expression;
 			}
 		}
-		class se extends oe {
+		class ae extends ie {
 			constructor(e, n) {
 				super(e), t(this, "getNodes", () => this.nodes), this.nodes = n;
 			}
@@ -993,30 +993,30 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					if (e == null || e instanceof _ || typeof e != "object" || !e.name) return e;
 					switch (e.name) {
 						case "ConstantNode": return new b(e.attributes?.value, !!e.isIdentifier, !!e.isNullSafe);
-						case "NameNode": return new x(e.attributes?.name);
-						case "NullCoalescedNameNode": return new re(e.attributes?.name);
+						case "NameNode": return new S(e.attributes?.name);
+						case "NullCoalescedNameNode": return new ne(e.attributes?.name);
 						case "UnaryNode": return new y(e.attributes?.operator, n(e.nodes?.node));
 						case "BinaryNode": return new v(e.attributes?.operator, n(e.nodes?.left), n(e.nodes?.right));
-						case "ConditionalNode": return new ee(n(e.nodes?.expr1), n(e.nodes?.expr2), n(e.nodes?.expr3));
-						case "NullCoalesceNode": return new ne(n(e.nodes?.expr1), n(e.nodes?.expr2));
+						case "ConditionalNode": return new x(n(e.nodes?.expr1), n(e.nodes?.expr2), n(e.nodes?.expr3));
+						case "NullCoalesceNode": return new te(n(e.nodes?.expr1), n(e.nodes?.expr2));
 						case "ArgumentsNode": {
-							let t = new C();
+							let t = new w();
 							typeof e.type == "string" && (t.type = e.type), typeof e.index == "number" && (t.index = e.index), typeof e.keyIndex == "number" && (t.keyIndex = e.keyIndex), t.nodes = {};
 							for (let r of Object.keys(e.nodes || {})) t.nodes[r] = n(e.nodes[r]);
 							return t;
 						}
 						case "ArrayNode": {
-							let t = new S();
+							let t = new C();
 							typeof e.type == "string" && (t.type = e.type), typeof e.index == "number" && (t.index = e.index), typeof e.keyIndex == "number" && (t.keyIndex = e.keyIndex), t.nodes = {};
 							for (let r of Object.keys(e.nodes || {})) t.nodes[r] = n(e.nodes[r]);
 							return t;
 						}
 						case "FunctionNode": {
 							let t = n(e.nodes?.fnArguments);
-							return new te(e.attributes?.name, t);
+							return new ee(e.attributes?.name, t);
 						}
 						case "GetAttrNode": {
-							let t = new w(n(e.nodes?.node), n(e.nodes?.attribute), n(e.nodes?.fnArguments), e.attributes?.type);
+							let t = new T(n(e.nodes?.node), n(e.nodes?.attribute), n(e.nodes?.fnArguments), e.attributes?.type);
 							return e.attributes && typeof e.attributes.is_null_coalesce == "boolean" && (t.attributes.is_null_coalesce = e.attributes.is_null_coalesce), e.attributes && typeof e.attributes.is_short_circuited == "boolean" && (t.attributes.is_short_circuited = e.attributes.is_short_circuited), t;
 						}
 						case "Node": {
@@ -1049,14 +1049,14 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					}
 					return e;
 				})(t.nodes);
-				return new se(r, i);
+				return new ae(r, i);
 			}
 		}
-		var ce;
-		class le {
+		var oe;
+		class se {
 			constructor(e = 0) {
 				t(this, "createCacheItem", (e, t, n) => {
-					let r = new T();
+					let r = new D();
 					return r.key = e, r.value = t, r.isHit = n, r.defaultLifetime = this.defaultLifetime, r;
 				}), t(this, "get", (e, t, n = null, r = null) => {
 					let i = this.getItem(e);
@@ -1065,12 +1065,12 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					let t = this.hasItem(e), n = null;
 					return t ? n = this.values[e] : this.values[e] = null, (0, this.createCacheItem)(e, n, t);
 				}), t(this, "getItems", (e) => {
-					for (let t of e) typeof t == "string" || this.expiries[t] || T.validateKey(t);
+					for (let t of e) typeof t == "string" || this.expiries[t] || D.validateKey(t);
 					return this.generateItems(e, (/* @__PURE__ */ new Date()).getTime() / 1e3, this.createCacheItem);
 				}), t(this, "deleteItems", (e) => {
 					for (let t of e) this.deleteItem(t);
 					return !0;
-				}), t(this, "save", (e) => e instanceof T && (e.expiry !== null && e.expiry <= (/* @__PURE__ */ new Date()).getTime() / 1e3 ? (this.deleteItem(e.key), !0) : (e.expiry === null && 0 < e.defaultLifetime && (e.expiry = (/* @__PURE__ */ new Date()).getTime() / 1e3 + e.defaultLifetime), this.values[e.key] = e.value, this.expiries[e.key] = e.expiry || 2 ** 53 - 1, !0))), t(this, "saveDeferred", (e) => this.save(e)), t(this, "commit", () => !0), t(this, "delete", (e) => this.deleteItem(e)), t(this, "getValues", () => this.values), t(this, "hasItem", (e) => !!(typeof e == "string" && this.expiries[e] && this.expiries[e] > (/* @__PURE__ */ new Date()).getTime() / 1e3) || (T.validateKey(e), !!this.expiries[e] && !this.deleteItem(e))), t(this, "clear", () => (this.values = {}, this.expiries = {}, !0)), t(this, "deleteItem", (e) => (typeof e == "string" && this.expiries[e] || T.validateKey(e), delete this.values[e], delete this.expiries[e], !0)), t(this, "reset", () => {
+				}), t(this, "save", (e) => e instanceof D && (e.expiry !== null && e.expiry <= (/* @__PURE__ */ new Date()).getTime() / 1e3 ? (this.deleteItem(e.key), !0) : (e.expiry === null && 0 < e.defaultLifetime && (e.expiry = (/* @__PURE__ */ new Date()).getTime() / 1e3 + e.defaultLifetime), this.values[e.key] = e.value, this.expiries[e.key] = e.expiry || 2 ** 53 - 1, !0))), t(this, "saveDeferred", (e) => this.save(e)), t(this, "commit", () => !0), t(this, "delete", (e) => this.deleteItem(e)), t(this, "getValues", () => this.values), t(this, "hasItem", (e) => !!(typeof e == "string" && this.expiries[e] && this.expiries[e] > (/* @__PURE__ */ new Date()).getTime() / 1e3) || (D.validateKey(e), !!this.expiries[e] && !this.deleteItem(e))), t(this, "clear", () => (this.values = {}, this.expiries = {}, !0)), t(this, "deleteItem", (e) => (typeof e == "string" && this.expiries[e] || D.validateKey(e), delete this.values[e], delete this.expiries[e], !0)), t(this, "reset", () => {
 					this.clear();
 				}), t(this, "generateItems", (e, t, n) => {
 					let r = [];
@@ -1082,7 +1082,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}), this.defaultLifetime = e, this.values = {}, this.expiries = {};
 			}
 		}
-		class T {
+		class D {
 			constructor() {
 				t(this, "getKey", () => this.key), t(this, "get", () => this.value), t(this, "set", (e) => (this.value = e, this)), t(this, "expiresAt", (e) => {
 					if (e === null) this.expiry = this.defaultLifetime > 0 ? Date.now() / 1e3 + this.defaultLifetime : null;
@@ -1110,7 +1110,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}), t(this, "getMetadata", () => this.metadata), this.key = null, this.value = null, this.isHit = !1, this.expiry = null, this.defaultLifetime = null, this.metadata = {}, this.newMetadata = {}, this.innerItem = null, this.poolHash = null, this.isTaggable = !1;
 			}
 		}
-		ce = T, t(T, "METADATA_EXPIRY_OFFSET", 1527506807), t(T, "RESERVED_CHARACTERS", [
+		oe = D, t(D, "METADATA_EXPIRY_OFFSET", 1527506807), t(D, "RESERVED_CHARACTERS", [
 			"{",
 			"}",
 			"(",
@@ -1119,13 +1119,13 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			"\\",
 			"@",
 			":"
-		]), t(T, "validateKey", (e) => {
+		]), t(D, "validateKey", (e) => {
 			if (typeof e != "string") throw Error(`Cache key must be string, "${typeof e}" given.`);
 			if (e === "") throw Error("Cache key length must be greater than zero");
-			for (let t of ce.RESERVED_CHARACTERS) if (e.indexOf(t) >= 0) throw Error(`Cache key "${e}" contains reserved character "${t}".`);
+			for (let t of oe.RESERVED_CHARACTERS) if (e.indexOf(t) >= 0) throw Error(`Cache key "${e}" contains reserved character "${t}".`);
 			return e;
 		});
-		class ue extends Error {
+		class ce extends Error {
 			constructor(e) {
 				super(e), this.name = "LogicException";
 			}
@@ -1133,7 +1133,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				return `${this.name}: ${this.message}`;
 			}
 		}
-		class E {
+		class O {
 			constructor(e, n, r) {
 				t(this, "getName", () => this.name), t(this, "getCompiler", () => this.compiler), t(this, "getEvaluator", () => this.evaluator), this.name = e, this.compiler = n, this.evaluator = r;
 			}
@@ -1149,10 +1149,10 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				return new this(t || r[r.length - 1], (...e) => `${n}(${e.join(", ")})`, (e, ...t) => i(...t));
 			}
 		}
-		class de {
+		class le {
 			constructor(e = null, n = []) {
 				t(this, "compile", (e, t = []) => this.getCompiler().compile(this.parse(e, t).getNodes()).getSource()), t(this, "evaluate", (e, t = {}) => this.parse(e, Object.keys(t)).getNodes().evaluate(this.functions, t)), t(this, "parse", (e, t = [], n = 0) => {
-					if (e instanceof se) return e;
+					if (e instanceof ae) return e;
 					t.sort((e, t) => {
 						let n = e, r = t;
 						return typeof e == "object" && (n = Object.values(e)[0]), typeof t == "object" && (r = Object.values(t)[0]), n.localeCompare(r);
@@ -1165,15 +1165,15 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					let i = this.cache.getItem(this.fixedEncodeURIComponent(e + "//" + r.join("|"))), a = i.get();
 					if (a === null) {
 						let r = this.getParser().parse(this.getLexer().tokenize(e), t, n);
-						a = new se(e, r), i.set(a), this.cache.save(i);
+						a = new ae(e, r), i.set(a), this.cache.save(i);
 					}
 					return a;
 				}), t(this, "lint", (e, t = null, n = 0) => {
-					t === null && (console.log("Deprecated: passing \"null\" as the second argument of lint is deprecated, pass IGNORE_UNKNOWN_VARIABLES instead as the third argument"), n |= 1, t = []), e instanceof se || this.getParser().lint(this.getLexer().tokenize(e), t, n);
+					t === null && (console.log("Deprecated: passing \"null\" as the second argument of lint is deprecated, pass IGNORE_UNKNOWN_VARIABLES instead as the third argument"), n |= 1, t = []), e instanceof ae || this.getParser().lint(this.getLexer().tokenize(e), t, n);
 				}), t(this, "fixedEncodeURIComponent", (e) => encodeURIComponent(e).replace(/[!'()*]/g, function(e) {
 					return "%" + e.charCodeAt(0).toString(16);
 				})), t(this, "register", (e, t, n) => {
-					if (this.parser !== null) throw new ue("Registering functions after calling evaluate(), compile(), or parse() is not supported.");
+					if (this.parser !== null) throw new ce("Registering functions after calling evaluate(), compile(), or parse() is not supported.");
 					this.functions[e] = {
 						compiler: t,
 						evaluator: n
@@ -1182,19 +1182,19 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					this.register(e.getName(), e.getCompiler(), e.getEvaluator());
 				}), t(this, "registerProvider", (e) => {
 					for (let t of e.getFunctions()) this.addFunction(t);
-				}), t(this, "getLexer", () => (this.lexer === null && (this.lexer = { tokenize: o }), this.lexer)), t(this, "getParser", () => (this.parser === null && (this.parser = new ie(this.functions)), this.parser)), t(this, "getCompiler", () => (this.compiler === null && (this.compiler = new ae(this.functions)), this.compiler.reset())), this.functions = [], this.lexer = null, this.parser = null, this.compiler = null, this.cache = e || new le(), this._registerBuiltinFunctions();
+				}), t(this, "getLexer", () => (this.lexer === null && (this.lexer = { tokenize: o }), this.lexer)), t(this, "getParser", () => (this.parser === null && (this.parser = new re(this.functions)), this.parser)), t(this, "getCompiler", () => (this.compiler === null && (this.compiler = new E(this.functions)), this.compiler.reset())), this.functions = [], this.lexer = null, this.parser = null, this.compiler = null, this.cache = e || new se(), this._registerBuiltinFunctions();
 				for (let e of n) this.registerProvider(e);
 			}
 			_registerBuiltinFunctions() {
-				let e = E.fromJavascript("Math.min", "min"), t = E.fromJavascript("Math.max", "max");
-				this.addFunction(e), this.addFunction(t), this.addFunction(new E("constant", function(e) {
+				let e = O.fromJavascript("Math.min", "min"), t = O.fromJavascript("Math.max", "max");
+				this.addFunction(e), this.addFunction(t), this.addFunction(new O("constant", function(e) {
 					return `(function(__n){var __g=(typeof globalThis!=='undefined'?globalThis:(typeof window!=='undefined'?window:(typeof global!=='undefined'?global:{})));return __n.split('.').reduce(function(o,k){return o==null?undefined:o[k];}, __g)})(${e})`;
 				}, function(e, t) {
 					if (typeof t != "string" || !t) return;
 					let n = (r = typeof globalThis < "u" ? globalThis : typeof window < "u" ? window : typeof global < "u" ? global : {}, t.split(".").reduce((e, t) => e?.[t], r));
 					var r;
 					return n === void 0 && e && Object.prototype.hasOwnProperty.call(e, t) && (n = e[t]), n;
-				})), this.addFunction(new E("enum", function(e) {
+				})), this.addFunction(new O("enum", function(e) {
 					return `(function(__n){var __g=(typeof globalThis!=='undefined'?globalThis:(typeof window!=='undefined'?window:(typeof global!=='undefined'?global:{})));if(typeof __n!=='string'||!__n)return undefined;var s=String(__n);var keys=[],buf='';for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c===46||c===92){if(buf){keys.push(buf);buf='';}continue;}if(c===58){if(i+1<s.length&&s.charCodeAt(i+1)===58){if(buf){keys.push(buf);buf='';}i++;continue;}}buf+=s[i];}if(buf)keys.push(buf);return keys.reduce(function(o,k){return o==null?undefined:o[k];}, __g)})(${e})`;
 				}, function(e, t) {
 					if (typeof t != "string" || !t) return;
@@ -1204,12 +1204,12 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}));
 			}
 		}
-		class fe {
+		class ue {
 			getFunctions() {
 				throw Error("getFunctions must be implemented by " + this.constructor.name);
 			}
 		}
-		let pe = new E("isset", function(e) {
+		let de = new O("isset", function(e) {
 			if (/^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')$/.test(e)) throw Error("isset() does not support compile() when called with a string-literal path (e.g. isset(\"foo.bar\")). Use an expression path instead (e.g. isset(foo.bar) or isset(foo?.bar)), or call evaluate() directly.");
 			return `(function(){try{var __v=(${e});return __v!==null&&__v!==undefined;}catch(e){return false;}})()`;
 		}, function(e, t) {
@@ -1253,7 +1253,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			}
 			return e[n] !== void 0;
 		});
-		function me(...e) {
+		function fe(...e) {
 			let [t, n, r] = e, i = t, a = n;
 			if (e.length < 2 || i === void 0 || a === void 0) return null;
 			if (i === "" || !1 === i || i === null) return !1;
@@ -1262,28 +1262,28 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			let o = i + "", s = (a + "").split(o);
 			return r === void 0 ? s : (r === 0 && (r = 1), r > 0 ? r >= s.length ? s : s.slice(0, r - 1).concat([s.slice(r - 1).join(o)]) : -r >= s.length ? [] : (s.splice(s.length + r), s));
 		}
-		let he = (e) => Object.entries(e);
-		function ge(e) {
+		let pe = (e) => Object.entries(e);
+		function me(e) {
 			return typeof e == "object" && !!e;
 		}
-		function _e(e) {
-			return ge(e) && !function(e) {
+		function he(e) {
+			return me(e) && !function(e) {
 				return Array.isArray(e);
 			}(e);
 		}
-		function ve(e) {
+		function ge(e) {
 			return function(e) {
-				return ge(e);
+				return me(e);
 			}(e) ? e : {};
 		}
-		let ye = typeof window == "object" && window !== null ? window : typeof global == "object" && global !== null ? global : {};
-		function be() {
+		let _e = typeof window == "object" && window !== null ? window : typeof global == "object" && global !== null ? global : {};
+		function ve() {
 			let e = (() => {
-				let e = ye.$locutus;
-				typeof e == "object" && e || (e = {}, ye.$locutus = e);
+				let e = _e.$locutus;
+				typeof e == "object" && e || (e = {}, _e.$locutus = e);
 				let t = e.php;
 				return typeof t == "object" && t || (t = {}, e.php = t), t;
-			})(), t = e.ini, n = e.locales, r = e.localeCategories, i = e.pointers, a = _e(t) ? t : {}, o = ((e) => _e(e))(n) ? n : {}, s = ((e) => _e(e))(r) ? r : {}, c = Array.isArray(i) ? i : [];
+			})(), t = e.ini, n = e.locales, r = e.localeCategories, i = e.pointers, a = he(t) ? t : {}, o = ((e) => he(e))(n) ? n : {}, s = ((e) => he(e))(r) ? r : {}, c = Array.isArray(i) ? i : [];
 			t !== a && (e.ini = a), n !== o && (e.locales = o), r !== s && (e.localeCategories = s), i !== c && (e.pointers = c);
 			let l = e.locale_default;
 			return {
@@ -1294,14 +1294,14 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				locale_default: typeof l == "string" ? l : void 0
 			};
 		}
-		function xe(e) {
-			let t = be().ini[e];
+		function ye(e) {
+			let t = ve().ini[e];
 			return t && t.local_value !== void 0 ? t.local_value === null ? "" : String(t.local_value) : "";
 		}
-		function Se(e) {
+		function be(e) {
 			if (e === void 0) throw Error("strlen() expects exactly 1 argument, 0 given");
 			let t = e + "";
-			if ((xe("unicode.semantics") || "off") === "off") return t.length;
+			if ((ye("unicode.semantics") || "off") === "off") return t.length;
 			let n = 0, r = 0, i = function(e, t) {
 				let n = e.charCodeAt(t);
 				if (n >= 55296 && n <= 56319) {
@@ -1321,15 +1321,15 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			for (n = 0, r = 0; n < t.length; n++) !1 !== i(t, n) && r++;
 			return r;
 		}
-		function Ce(e) {
+		function xe(e) {
 			if (e === void 0) throw Error("strtolower() expects exactly 1 argument, 0 given");
 			return (e + "").toLowerCase();
 		}
-		function we(e) {
+		function Se(e) {
 			if (e === void 0) throw Error("strtoupper() expects exactly 1 argument, 0 given");
 			return (e + "").toUpperCase();
 		}
-		function Te(e, t, n) {
+		function k(e, t, n) {
 			let r = function(e) {
 				if (typeof e == "boolean") return e ? "1" : "";
 				if (typeof e == "string") return e;
@@ -1337,25 +1337,25 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				if (e === void 0) return "";
 				if (typeof e == "object") return Array.isArray(e) ? "Array" : e === null ? "" : "Object";
 				throw Error("Unsupported value type");
-			}(e), i = xe("unicode.semantics") === "on" ? r.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S]/g) || [] : null, a = i ? i.length : r.length, o = a;
+			}(e), i = ye("unicode.semantics") === "on" ? r.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S]/g) || [] : null, a = i ? i.length : r.length, o = a;
 			return t < 0 && (t += o), n !== void 0 && (o = n < 0 ? n + o : n + t), !(t > a || t < 0 || t > o) && (i ? i.slice(t, o).join("") : r.slice(t, o));
 		}
-		function Ee(e, t, n) {
+		function Ce(e, t, n) {
 			let r = 0;
 			return r = (e += "").indexOf(t), r !== -1 && (n ? e.substr(0, r) : e.slice(r));
 		}
-		function De(e, t, n) {
+		function we(e, t, n) {
 			let r = 0;
 			return r = (e += "").toLowerCase().indexOf((t + "").toLowerCase()), r !== -1 && (n ? e.substr(0, r) : e.slice(r));
 		}
-		function Oe(e, ...t) {
+		function Te(e, ...t) {
 			let n = {};
 			if (t.length < 1) return n;
-			let r = ve(e);
-			e: for (let [e, i] of he(r)) {
+			let r = ge(e);
+			e: for (let [e, i] of pe(r)) {
 				for (let e of t) {
-					let t = ve(e), n = !1;
-					for (let [, e] of he(t)) if (e === i) {
+					let t = ge(e), n = !1;
+					for (let [, e] of pe(t)) if (e === i) {
 						n = !0;
 						break;
 					}
@@ -1365,12 +1365,12 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			}
 			return n;
 		}
-		let ke = (e) => {
+		let Ee = (e) => {
 			if (!e || typeof e != "object") return !1;
 			let t = Object.getPrototypeOf(e);
 			return t === Array.prototype || t === Object.prototype;
 		};
-		function Ae(e, t = 0) {
+		function De(e, t = 0) {
 			let n = 0;
 			if (e == null) return 0;
 			if (typeof e != "object") return 1;
@@ -1381,14 +1381,14 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				for (let t of Object.keys(e)) {
 					n++;
 					let r = e[Number(t)];
-					i && ke(r) && (n += Ae(r, 1));
+					i && Ee(r) && (n += De(r, 1));
 				}
 				return n;
 			}
-			for (let t of Object.values(e)) n++, i && ke(t) && (n += Ae(t, 1));
+			for (let t of Object.values(e)) n++, i && Ee(t) && (n += De(t, 1));
 			return n;
 		}
-		function je(...e) {
+		function Oe(...e) {
 			let t, n = "", r = "", i = "";
 			if (e.length === 1) {
 				let [n] = e;
@@ -1404,25 +1404,25 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			}
 			return String(t);
 		}
-		let Me = new E("implode", function(e, t) {
+		let ke = new O("implode", function(e, t) {
 			return `__runtime.implode(${e}, ${t})`;
 		}, function(e, t, n) {
-			return je(t, n);
-		}), Ne = new E("count", function(e, t) {
+			return Oe(t, n);
+		}), Ae = new O("count", function(e, t) {
 			let n = "";
 			return t && (n = `, ${t}`), `__runtime.count(${e}${n})`;
 		}, function(e, t, n) {
-			return Ae(t, n);
-		}), Pe = new E("array_intersect", function(e, ...t) {
+			return De(t, n);
+		}), je = new O("array_intersect", function(e, ...t) {
 			let n = "";
 			return t.length > 0 && (n = ", " + t.join(", ")), `__runtime.array_intersect(${e}${n})`;
 		}, function(e) {
 			let t = [], n = !0;
 			for (let e = 1; e < arguments.length; e++) t.push(arguments[e]), Array.isArray(arguments[e]) || (n = !1);
-			let r = Oe.apply(null, t);
+			let r = Te.apply(null, t);
 			return n ? Object.values(r) : r;
 		});
-		function D(e, t) {
+		function Me(e, t) {
 			let n, r = /* @__PURE__ */ new Date(), i = [
 				"Sun",
 				"Mon",
@@ -1579,8 +1579,8 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			}, c = e, r = (l = t) === void 0 ? /* @__PURE__ */ new Date() : l instanceof Date ? new Date(l) : /* @__PURE__ */ new Date(1e3 * Number(l)), c.replace(a, o);
 			var c, l;
 		}
-		let O = "[ \\t]+", k = "[ \\t]*", A = "(?:([ap])\\.?m\\.?([\\t ]|$))", j = "(2[0-4]|[01]?[0-9])", Fe = "([01][0-9]|2[0-4])", M = "(0?[1-9]|1[0-2])", N = "([0-5]?[0-9])", P = "([0-5][0-9])", F = "(60|[0-5]?[0-9])", I = "(60|[0-5][0-9])", Ie = "(?:\\.([0-9]+))", Le = "sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|wed|thu|fri|sat|weekdays?", Re = "next|last|previous|this", L = "(?:second|sec|minute|min|hour|day|fortnight|forthnight|month|year)s?|weeks|" + Le, R = "([0-9]{1,4})", z = "([0-9]{4})", B = "(1[0-2]|0?[0-9])", V = "(0[0-9]|1[0-2])", H = "(?:(3[01]|[0-2]?[0-9])(?:st|nd|rd|th)?)", U = "(0[0-9]|[1-2][0-9]|3[01])", ze = "january|february|march|april|may|june|july|august|september|october|november|december", W = "jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec", G = "(" + ze + "|" + W + "|i[vx]|vi{0,3}|xi{0,2}|i{1,3})", Be = "((?:GMT)?([+-])" + j + ":?" + N + "?)", Ve = G + "[ .\\t-]*" + H + "[,.stndrh\\t ]*";
-		function K(e, t) {
+		let Ne = "[ \\t]+", A = "[ \\t]*", j = "(?:([ap])\\.?m\\.?([\\t ]|$))", M = "(2[0-4]|[01]?[0-9])", N = "([01][0-9]|2[0-4])", P = "(0?[1-9]|1[0-2])", F = "([0-5]?[0-9])", I = "([0-5][0-9])", Pe = "(60|[0-5]?[0-9])", L = "(60|[0-5][0-9])", Fe = "(?:\\.([0-9]+))", R = "sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|wed|thu|fri|sat|weekdays?", z = "next|last|previous|this", Ie = "(?:second|sec|minute|min|hour|day|fortnight|forthnight|month|year)s?|weeks|" + R, B = "([0-9]{1,4})", V = "([0-9]{4})", H = "(1[0-2]|0?[0-9])", U = "(0[0-9]|1[0-2])", W = "(?:(3[01]|[0-2]?[0-9])(?:st|nd|rd|th)?)", G = "(0[0-9]|[1-2][0-9]|3[01])", Le = "january|february|march|april|may|june|july|august|september|october|november|december", K = "jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec", Re = "(" + Le + "|" + K + "|i[vx]|vi{0,3}|xi{0,2}|i{1,3})", ze = "((?:GMT)?([+-])" + M + ":?" + F + "?)", Be = Re + "[ .\\t-]*" + W + "[,.stndrh\\t ]*";
+		function q(e, t) {
 			switch (t?.toLowerCase()) {
 				case "a":
 					e += e === 12 ? -12 : 0;
@@ -1589,11 +1589,11 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			}
 			return e;
 		}
-		function q(e) {
+		function J(e) {
 			let t = +e;
 			return e.length < 4 && t < 100 && (t += t < 70 ? 2e3 : 1900), t;
 		}
-		function J(e) {
+		function Y(e) {
 			return {
 				jan: 0,
 				january: 0,
@@ -1633,7 +1633,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				xii: 11
 			}[e.toLowerCase()] ?? NaN;
 		}
-		function Y(e, t = 0) {
+		function Ve(e, t = 0) {
 			return {
 				mon: 1,
 				monday: 1,
@@ -1850,18 +1850,18 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}
 			},
 			backOrFrontOf: {
-				regex: RegExp("^(back|front) of " + j + k + A + "?", "i"),
+				regex: RegExp("^(back|front) of " + M + A + j + "?", "i"),
 				name: "backof | frontof",
 				callback(e, t, n, r) {
 					let i = +n, a = 15;
-					return t.toLowerCase() === "back" || (--i, a = 45), i = K(i, r), this.resetTime() && this.time(i, a, 0, 0);
+					return t.toLowerCase() === "back" || (--i, a = 45), i = q(i, r), this.resetTime() && this.time(i, a, 0, 0);
 				}
 			},
 			mssqltime: {
-				regex: RegExp("^" + M + ":" + P + ":" + I + "[:.]([0-9]+)" + A, "i"),
+				regex: RegExp("^" + P + ":" + I + ":" + L + "[:.]([0-9]+)" + j, "i"),
 				name: "mssqltime",
 				callback(e, t, n, r, i, a) {
-					return this.time(K(+t, a), +n, +r, +i.substr(0, 3));
+					return this.time(q(+t, a), +n, +r, +i.substr(0, 3));
 				}
 			},
 			oracledate: {
@@ -1886,175 +1886,175 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}
 			},
 			timeLong12: {
-				regex: RegExp("^" + M + "[:.]" + N + "[:.]" + I + k + A, "i"),
+				regex: RegExp("^" + P + "[:.]" + F + "[:.]" + L + A + j, "i"),
 				name: "timelong12",
 				callback(e, t, n, r, i) {
-					return this.time(K(+t, i), +n, +r, 0);
+					return this.time(q(+t, i), +n, +r, 0);
 				}
 			},
 			timeShort12: {
-				regex: RegExp("^" + M + "[:.]" + P + k + A, "i"),
+				regex: RegExp("^" + P + "[:.]" + I + A + j, "i"),
 				name: "timeshort12",
 				callback(e, t, n, r) {
-					return this.time(K(+t, r), +n, 0, 0);
+					return this.time(q(+t, r), +n, 0, 0);
 				}
 			},
 			timeTiny12: {
-				regex: RegExp("^" + M + k + A, "i"),
+				regex: RegExp("^" + P + A + j, "i"),
 				name: "timetiny12",
 				callback(e, t, n) {
-					return this.time(K(+t, n), 0, 0, 0);
+					return this.time(q(+t, n), 0, 0, 0);
 				}
 			},
 			soap: {
-				regex: RegExp("^" + z + "-" + V + "-" + U + "T" + Fe + ":" + P + ":" + I + Ie + Be + "?", "i"),
+				regex: RegExp("^" + V + "-" + U + "-" + G + "T" + N + ":" + I + ":" + L + Fe + ze + "?", "i"),
 				name: "soap",
 				callback(e, t, n, r, i, a, o, s, c) {
 					return this.ymd(+t, n - 1, +r) && this.time(+i, +a, +o, +s.substr(0, 3)) && this.zone(He(c));
 				}
 			},
 			wddx: {
-				regex: RegExp("^" + z + "-" + B + "-" + H + "T" + j + ":" + N + ":" + F),
+				regex: RegExp("^" + V + "-" + H + "-" + W + "T" + M + ":" + F + ":" + Pe),
 				name: "wddx",
 				callback(e, t, n, r, i, a, o) {
 					return this.ymd(+t, n - 1, +r) && this.time(+i, +a, +o, 0);
 				}
 			},
 			exif: {
-				regex: RegExp("^" + z + ":" + V + ":" + U + " " + Fe + ":" + P + ":" + I, "i"),
+				regex: RegExp("^" + V + ":" + U + ":" + G + " " + N + ":" + I + ":" + L, "i"),
 				name: "exif",
 				callback(e, t, n, r, i, a, o) {
 					return this.ymd(+t, n - 1, +r) && this.time(+i, +a, +o, 0);
 				}
 			},
 			xmlRpc: {
-				regex: RegExp("^" + z + V + U + "T" + j + ":" + P + ":" + I),
+				regex: RegExp("^" + V + U + G + "T" + M + ":" + I + ":" + L),
 				name: "xmlrpc",
 				callback(e, t, n, r, i, a, o) {
 					return this.ymd(+t, n - 1, +r) && this.time(+i, +a, +o, 0);
 				}
 			},
 			xmlRpcNoColon: {
-				regex: RegExp("^" + z + V + U + "[Tt]" + j + P + I),
+				regex: RegExp("^" + V + U + G + "[Tt]" + M + I + L),
 				name: "xmlrpcnocolon",
 				callback(e, t, n, r, i, a, o) {
 					return this.ymd(+t, n - 1, +r) && this.time(+i, +a, +o, 0);
 				}
 			},
 			clf: {
-				regex: RegExp("^" + H + "/(" + W + ")/" + z + ":" + Fe + ":" + P + ":" + I + O + Be, "i"),
+				regex: RegExp("^" + W + "/(" + K + ")/" + V + ":" + N + ":" + I + ":" + L + Ne + ze, "i"),
 				name: "clf",
 				callback(e, t, n, r, i, a, o, s) {
-					return this.ymd(+r, J(n), +t) && this.time(+i, +a, +o, 0) && this.zone(He(s));
+					return this.ymd(+r, Y(n), +t) && this.time(+i, +a, +o, 0) && this.zone(He(s));
 				}
 			},
 			iso8601long: {
-				regex: RegExp("^t?" + j + "[:.]" + N + "[:.]" + F + Ie, "i"),
+				regex: RegExp("^t?" + M + "[:.]" + F + "[:.]" + Pe + Fe, "i"),
 				name: "iso8601long",
 				callback(e, t, n, r, i) {
 					return this.time(+t, +n, +r, +i.substr(0, 3));
 				}
 			},
 			dateTextual: {
-				regex: RegExp("^" + G + "[ .\\t-]*" + H + "[,.stndrh\\t ]+" + R, "i"),
+				regex: RegExp("^" + Re + "[ .\\t-]*" + W + "[,.stndrh\\t ]+" + B, "i"),
 				name: "datetextual",
 				callback(e, t, n, r) {
-					return this.ymd(q(r), J(t), +n);
+					return this.ymd(J(r), Y(t), +n);
 				}
 			},
 			pointedDate4: {
-				regex: RegExp("^" + H + "[.\\t-]" + B + "[.-]" + z),
+				regex: RegExp("^" + W + "[.\\t-]" + H + "[.-]" + V),
 				name: "pointeddate4",
 				callback(e, t, n, r) {
 					return this.ymd(+r, n - 1, +t);
 				}
 			},
 			pointedDate2: {
-				regex: RegExp("^" + H + "[.\\t]" + B + "\\.([0-9]{2})"),
+				regex: RegExp("^" + W + "[.\\t]" + H + "\\.([0-9]{2})"),
 				name: "pointeddate2",
 				callback(e, t, n, r) {
-					return this.ymd(q(r), n - 1, +t);
+					return this.ymd(J(r), n - 1, +t);
 				}
 			},
 			timeLong24: {
-				regex: RegExp("^t?" + j + "[:.]" + N + "[:.]" + F),
+				regex: RegExp("^t?" + M + "[:.]" + F + "[:.]" + Pe),
 				name: "timelong24",
 				callback(e, t, n, r) {
 					return this.time(+t, +n, +r, 0);
 				}
 			},
 			dateNoColon: {
-				regex: RegExp("^" + z + V + U),
+				regex: RegExp("^" + V + U + G),
 				name: "datenocolon",
 				callback(e, t, n, r) {
 					return this.ymd(+t, n - 1, +r);
 				}
 			},
 			pgydotd: {
-				regex: RegExp("^" + z + "\\.?(00[1-9]|0[1-9][0-9]|[12][0-9][0-9]|3[0-5][0-9]|36[0-6])"),
+				regex: RegExp("^" + V + "\\.?(00[1-9]|0[1-9][0-9]|[12][0-9][0-9]|3[0-5][0-9]|36[0-6])"),
 				name: "pgydotd",
 				callback(e, t, n) {
 					return this.ymd(+t, 0, +n);
 				}
 			},
 			timeShort24: {
-				regex: RegExp("^t?" + j + "[:.]" + N, "i"),
+				regex: RegExp("^t?" + M + "[:.]" + F, "i"),
 				name: "timeshort24",
 				callback(e, t, n) {
 					return this.time(+t, +n, 0, 0);
 				}
 			},
 			iso8601noColon: {
-				regex: RegExp("^t?" + Fe + P + I, "i"),
+				regex: RegExp("^t?" + N + I + L, "i"),
 				name: "iso8601nocolon",
 				callback(e, t, n, r) {
 					return this.time(+t, +n, +r, 0);
 				}
 			},
 			iso8601dateSlash: {
-				regex: RegExp("^" + z + "/" + V + "/" + U + "/"),
+				regex: RegExp("^" + V + "/" + U + "/" + G + "/"),
 				name: "iso8601dateslash",
 				callback(e, t, n, r) {
 					return this.ymd(+t, n - 1, +r);
 				}
 			},
 			dateSlash: {
-				regex: RegExp("^" + z + "/" + B + "/" + H),
+				regex: RegExp("^" + V + "/" + H + "/" + W),
 				name: "dateslash",
 				callback(e, t, n, r) {
 					return this.ymd(+t, n - 1, +r);
 				}
 			},
 			american: {
-				regex: RegExp("^" + B + "/" + H + "/" + R),
+				regex: RegExp("^" + H + "/" + W + "/" + B),
 				name: "american",
 				callback(e, t, n, r) {
-					return this.ymd(q(r), t - 1, +n);
+					return this.ymd(J(r), t - 1, +n);
 				}
 			},
 			americanShort: {
-				regex: RegExp("^" + B + "/" + H),
+				regex: RegExp("^" + H + "/" + W),
 				name: "americanshort",
 				callback(e, t, n) {
 					return this.ymd(this.y, t - 1, +n);
 				}
 			},
 			gnuDateShortOrIso8601date2: {
-				regex: RegExp("^" + R + "-" + B + "-" + H),
+				regex: RegExp("^" + B + "-" + H + "-" + W),
 				name: "gnudateshort | iso8601date2",
 				callback(e, t, n, r) {
-					return this.ymd(q(t), n - 1, +r);
+					return this.ymd(J(t), n - 1, +r);
 				}
 			},
 			iso8601date4: {
-				regex: RegExp("^([+-]?[0-9]{4})-" + V + "-" + U),
+				regex: RegExp("^([+-]?[0-9]{4})-" + U + "-" + G),
 				name: "iso8601date4",
 				callback(e, t, n, r) {
 					return this.ymd(+t, n - 1, +r);
 				}
 			},
 			gnuNoColon: {
-				regex: RegExp("^t?" + Fe + P, "i"),
+				regex: RegExp("^t?" + N + I, "i"),
 				name: "gnunocolon",
 				callback(e, t, n) {
 					switch (this.times) {
@@ -2065,63 +2065,63 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}
 			},
 			gnuDateShorter: {
-				regex: RegExp("^" + z + "-" + B),
+				regex: RegExp("^" + V + "-" + H),
 				name: "gnudateshorter",
 				callback(e, t, n) {
 					return this.ymd(+t, n - 1, 1);
 				}
 			},
 			pgTextReverse: {
-				regex: RegExp("^(\\d{3,4}|[4-9]\\d|3[2-9])-(" + W + ")-" + U, "i"),
+				regex: RegExp("^(\\d{3,4}|[4-9]\\d|3[2-9])-(" + K + ")-" + G, "i"),
 				name: "pgtextreverse",
 				callback(e, t, n, r) {
-					return this.ymd(q(t), J(n), +r);
+					return this.ymd(J(t), Y(n), +r);
 				}
 			},
 			dateFull: {
-				regex: RegExp("^" + H + "[ \\t.-]*" + G + "[ \\t.-]*" + R, "i"),
+				regex: RegExp("^" + W + "[ \\t.-]*" + Re + "[ \\t.-]*" + B, "i"),
 				name: "datefull",
 				callback(e, t, n, r) {
-					return this.ymd(q(r), J(n), +t);
+					return this.ymd(J(r), Y(n), +t);
 				}
 			},
 			dateNoDay: {
-				regex: RegExp("^" + G + "[ .\\t-]*" + z, "i"),
+				regex: RegExp("^" + Re + "[ .\\t-]*" + V, "i"),
 				name: "datenoday",
 				callback(e, t, n) {
-					return this.ymd(+n, J(t), 1);
+					return this.ymd(+n, Y(t), 1);
 				}
 			},
 			dateNoDayRev: {
-				regex: RegExp("^" + z + "[ .\\t-]*" + G, "i"),
+				regex: RegExp("^" + V + "[ .\\t-]*" + Re, "i"),
 				name: "datenodayrev",
 				callback(e, t, n) {
-					return this.ymd(+t, J(n), 1);
+					return this.ymd(+t, Y(n), 1);
 				}
 			},
 			pgTextShort: {
-				regex: RegExp("^(" + W + ")-" + U + "-" + R, "i"),
+				regex: RegExp("^(" + K + ")-" + G + "-" + B, "i"),
 				name: "pgtextshort",
 				callback(e, t, n, r) {
-					return this.ymd(q(r), J(t), +n);
+					return this.ymd(J(r), Y(t), +n);
 				}
 			},
 			dateNoYear: {
-				regex: RegExp("^" + Ve, "i"),
+				regex: RegExp("^" + Be, "i"),
 				name: "datenoyear",
 				callback(e, t, n) {
-					return this.ymd(this.y, J(t), +n);
+					return this.ymd(this.y, Y(t), +n);
 				}
 			},
 			dateNoYearRev: {
-				regex: RegExp("^" + H + "[ .\\t-]*" + G, "i"),
+				regex: RegExp("^" + W + "[ .\\t-]*" + Re, "i"),
 				name: "datenoyearrev",
 				callback(e, t, n) {
-					return this.ymd(this.y, J(n), +t);
+					return this.ymd(this.y, Y(n), +t);
 				}
 			},
 			isoWeekDay: {
-				regex: RegExp("^" + z + "-?W(0[1-9]|[1-4][0-9]|5[0-3])(?:-?([0-7]))?"),
+				regex: RegExp("^" + V + "-?W(0[1-9]|[1-4][0-9]|5[0-3])(?:-?([0-7]))?"),
 				name: "isoweekday | isoweek",
 				callback(e, t, n, r) {
 					let i = r ? +r : 1;
@@ -2131,7 +2131,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}
 			},
 			relativeText: {
-				regex: RegExp("^(first|second|third|fourth|fifth|sixth|seventh|eighth?|ninth|tenth|eleventh|twelfth|" + Re + ")" + O + "(" + L + ")", "i"),
+				regex: RegExp("^(first|second|third|fourth|fifth|sixth|seventh|eighth?|ninth|tenth|eleventh|twelfth|" + z + ")" + Ne + "(" + Ie + ")", "i"),
 				name: "relativetext",
 				callback(e, t, n) {
 					let { amount: r } = function(e) {
@@ -2211,12 +2211,12 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 						case "sat":
 						case "saturday":
 						case "sun":
-						case "sunday": this.resetTime(), this.weekday = Y(n, 7), this.weekdayBehavior = 1, this.rd += 7 * (r > 0 ? r - 1 : r);
+						case "sunday": this.resetTime(), this.weekday = Ve(n, 7), this.weekdayBehavior = 1, this.rd += 7 * (r > 0 ? r - 1 : r);
 					}
 				}
 			},
 			relative: {
-				regex: RegExp("^([+-]*)[ \\t]*(\\d+)[ \\t]*(" + L + "|week)", "i"),
+				regex: RegExp("^([+-]*)[ \\t]*(\\d+)[ \\t]*(" + Ie + "|week)", "i"),
 				name: "relative",
 				callback(e, t, n, r) {
 					let i = t.replace(/[^-]/g, "").length, a = +n * (-1) ** i;
@@ -2272,19 +2272,19 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 						case "sat":
 						case "saturday":
 						case "sun":
-						case "sunday": this.resetTime(), this.weekday = Y(r, 7), this.weekdayBehavior = 1, this.rd += 7 * (a > 0 ? a - 1 : a);
+						case "sunday": this.resetTime(), this.weekday = Ve(r, 7), this.weekdayBehavior = 1, this.rd += 7 * (a > 0 ? a - 1 : a);
 					}
 				}
 			},
 			dayText: {
-				regex: RegExp("^(" + Le + ")", "i"),
+				regex: RegExp("^(" + R + ")", "i"),
 				name: "daytext",
 				callback(e, t) {
-					this.resetTime(), this.weekday = Y(t, 0), this.weekdayBehavior !== 2 && (this.weekdayBehavior = 1);
+					this.resetTime(), this.weekday = Ve(t, 0), this.weekdayBehavior !== 2 && (this.weekdayBehavior = 1);
 				}
 			},
 			relativeTextWeek: {
-				regex: RegExp("^(" + Re + ")" + O + "week", "i"),
+				regex: RegExp("^(" + z + ")" + Ne + "week", "i"),
 				name: "relativetextweek",
 				callback(e, t) {
 					switch (this.weekdayBehavior = 2, t.toLowerCase()) {
@@ -2301,14 +2301,14 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}
 			},
 			monthFullOrMonthAbbr: {
-				regex: RegExp("^(" + ze + "|" + W + ")", "i"),
+				regex: RegExp("^(" + Le + "|" + K + ")", "i"),
 				name: "monthfull | monthabbr",
 				callback(e, t) {
-					return this.ymd(this.y, J(t), this.d);
+					return this.ymd(this.y, Y(t), this.d);
 				}
 			},
 			tzCorrection: {
-				regex: RegExp("^" + Be, "i"),
+				regex: RegExp("^" + ze, "i"),
 				name: "tzcorrection",
 				callback(e) {
 					return this.zone(He(e));
@@ -2330,7 +2330,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				}
 			},
 			year4: {
-				regex: RegExp("^" + z),
+				regex: RegExp("^" + V),
 				name: "year4",
 				callback(e, t) {
 					return this.y = +t, !0;
@@ -2341,31 +2341,31 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 				name: "whitespace"
 			},
 			dateShortWithTimeLong: {
-				regex: RegExp("^" + Ve + "t?" + j + "[:.]" + N + "[:.]" + F, "i"),
+				regex: RegExp("^" + Be + "t?" + M + "[:.]" + F + "[:.]" + Pe, "i"),
 				name: "dateshortwithtimelong",
 				callback(e, t, n, r, i, a) {
-					return this.ymd(this.y, J(t), +n) && this.time(+r, +i, +a, 0);
+					return this.ymd(this.y, Y(t), +n) && this.time(+r, +i, +a, 0);
 				}
 			},
 			dateShortWithTimeLong12: {
-				regex: RegExp("^" + Ve + M + "[:.]" + N + "[:.]" + I + k + A, "i"),
+				regex: RegExp("^" + Be + P + "[:.]" + F + "[:.]" + L + A + j, "i"),
 				name: "dateshortwithtimelong12",
 				callback(e, t, n, r, i, a, o) {
-					return this.ymd(this.y, J(t), +n) && this.time(K(+r, o), +i, +a, 0);
+					return this.ymd(this.y, Y(t), +n) && this.time(q(+r, o), +i, +a, 0);
 				}
 			},
 			dateShortWithTimeShort: {
-				regex: RegExp("^" + Ve + "t?" + j + "[:.]" + N, "i"),
+				regex: RegExp("^" + Be + "t?" + M + "[:.]" + F, "i"),
 				name: "dateshortwithtimeshort",
 				callback(e, t, n, r, i) {
-					return this.ymd(this.y, J(t), +n) && this.time(+r, +i, 0, 0);
+					return this.ymd(this.y, Y(t), +n) && this.time(+r, +i, 0, 0);
 				}
 			},
 			dateShortWithTimeShort12: {
-				regex: RegExp("^" + Ve + M + "[:.]" + P + k + A, "i"),
+				regex: RegExp("^" + Be + P + "[:.]" + I + A + j, "i"),
 				name: "dateshortwithtimeshort12",
 				callback(e, t, n, r, i, a) {
-					return this.ymd(this.y, J(t), +n) && this.time(K(+r, a), +i, 0, 0);
+					return this.ymd(this.y, Y(t), +n) && this.time(q(+r, a), +i, 0, 0);
 				}
 			}
 		}, We = {
@@ -2556,9 +2556,9 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					}
 				}, y = "en", b = {};
 				b[y] = g;
-				var ee = "$isDayjsObject", te = function(e) {
-					return e instanceof w || !(!e || !e[ee]);
-				}, x = function e(t, n, r) {
+				var x = "$isDayjsObject", ee = function(e) {
+					return e instanceof T || !(!e || !e[x]);
+				}, S = function e(t, n, r) {
 					var i;
 					if (!t) return y;
 					if (typeof t == "string") {
@@ -2571,29 +2571,29 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 						b[s] = t, i = s;
 					}
 					return !r && i && (y = i), i || !r && y;
-				}, S = function(e, t) {
-					if (te(e)) return e.clone();
+				}, C = function(e, t) {
+					if (ee(e)) return e.clone();
 					var n = typeof t == "object" ? t : {};
-					return n.date = e, n.args = arguments, new w(n);
-				}, C = v;
-				C.l = x, C.i = te, C.w = function(e, t) {
-					return S(e, {
+					return n.date = e, n.args = arguments, new T(n);
+				}, w = v;
+				w.l = S, w.i = ee, w.w = function(e, t) {
+					return C(e, {
 						locale: t.$L,
 						utc: t.$u,
 						x: t.$x,
 						$offset: t.$offset
 					});
 				};
-				var w = function() {
+				var T = function() {
 					function g(e) {
-						this.$L = x(e.locale, null, !0), this.parse(e), this.$x = this.$x || e.x || {}, this[ee] = !0;
+						this.$L = S(e.locale, null, !0), this.parse(e), this.$x = this.$x || e.x || {}, this[x] = !0;
 					}
 					var _ = g.prototype;
 					return _.parse = function(e) {
 						this.$d = function(e) {
 							var t = e.date, n = e.utc;
 							if (t === null) return /* @__PURE__ */ new Date(NaN);
-							if (C.u(t)) return /* @__PURE__ */ new Date();
+							if (w.u(t)) return /* @__PURE__ */ new Date();
 							if (t instanceof Date) return new Date(t);
 							if (typeof t == "string" && !/Z$/i.test(t)) {
 								var r = t.match(m);
@@ -2608,28 +2608,28 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 						var e = this.$d;
 						this.$y = e.getFullYear(), this.$M = e.getMonth(), this.$D = e.getDate(), this.$W = e.getDay(), this.$H = e.getHours(), this.$m = e.getMinutes(), this.$s = e.getSeconds(), this.$ms = e.getMilliseconds();
 					}, _.$utils = function() {
-						return C;
+						return w;
 					}, _.isValid = function() {
 						return this.$d.toString() !== p;
 					}, _.isSame = function(e, t) {
-						var n = S(e);
+						var n = C(e);
 						return this.startOf(t) <= n && n <= this.endOf(t);
 					}, _.isAfter = function(e, t) {
-						return S(e) < this.startOf(t);
+						return C(e) < this.startOf(t);
 					}, _.isBefore = function(e, t) {
-						return this.endOf(t) < S(e);
+						return this.endOf(t) < C(e);
 					}, _.$g = function(e, t, n) {
-						return C.u(e) ? this[t] : this.set(n, e);
+						return w.u(e) ? this[t] : this.set(n, e);
 					}, _.unix = function() {
 						return Math.floor(this.valueOf() / 1e3);
 					}, _.valueOf = function() {
 						return this.$d.getTime();
 					}, _.startOf = function(e, t) {
-						var n = this, r = !!C.u(t) || t, u = C.p(e), p = function(e, t) {
-							var i = C.w(n.$u ? Date.UTC(n.$y, t, e) : new Date(n.$y, t, e), n);
+						var n = this, r = !!w.u(t) || t, u = w.p(e), p = function(e, t) {
+							var i = w.w(n.$u ? Date.UTC(n.$y, t, e) : new Date(n.$y, t, e), n);
 							return r ? i : i.endOf(s);
 						}, m = function(e, t) {
-							return C.w(n.toDate()[e].apply(n.toDate("s"), (r ? [
+							return w.w(n.toDate()[e].apply(n.toDate("s"), (r ? [
 								0,
 								0,
 								0,
@@ -2657,7 +2657,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					}, _.endOf = function(e) {
 						return this.startOf(e, !1);
 					}, _.$set = function(e, t) {
-						var n, c = C.p(e), u = "set" + (this.$u ? "UTC" : ""), p = (n = {}, n[s] = u + "Date", n[f] = u + "Date", n[l] = u + "Month", n[d] = u + "FullYear", n[o] = u + "Hours", n[a] = u + "Minutes", n[i] = u + "Seconds", n[r] = u + "Milliseconds", n)[c], m = c === s ? this.$D + (t - this.$W) : t;
+						var n, c = w.p(e), u = "set" + (this.$u ? "UTC" : ""), p = (n = {}, n[s] = u + "Date", n[f] = u + "Date", n[l] = u + "Month", n[d] = u + "FullYear", n[o] = u + "Hours", n[a] = u + "Minutes", n[i] = u + "Seconds", n[r] = u + "Milliseconds", n)[c], m = c === s ? this.$D + (t - this.$W) : t;
 						if (c === l || c === d) {
 							var h = this.clone().set(f, 1);
 							h.$d[p](m), h.init(), this.$d = h.set(f, Math.min(this.$D, h.daysInMonth())).$d;
@@ -2666,29 +2666,29 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					}, _.set = function(e, t) {
 						return this.clone().$set(e, t);
 					}, _.get = function(e) {
-						return this[C.p(e)]();
+						return this[w.p(e)]();
 					}, _.add = function(r, u) {
 						var f, p = this;
 						r = Number(r);
-						var m = C.p(u), h = function(e) {
-							var t = S(p);
-							return C.w(t.date(t.date() + Math.round(e * r)), p);
+						var m = w.p(u), h = function(e) {
+							var t = C(p);
+							return w.w(t.date(t.date() + Math.round(e * r)), p);
 						};
 						if (m === l) return this.set(l, this.$M + r);
 						if (m === d) return this.set(d, this.$y + r);
 						if (m === s) return h(1);
 						if (m === c) return h(7);
 						var g = (f = {}, f[a] = t, f[o] = n, f[i] = e, f)[m] || 1, _ = this.$d.getTime() + r * g;
-						return C.w(_, this);
+						return w.w(_, this);
 					}, _.subtract = function(e, t) {
 						return this.add(-1 * e, t);
 					}, _.format = function(e) {
 						var t = this, n = this.$locale();
 						if (!this.isValid()) return n.invalidDate || p;
-						var r = e || "YYYY-MM-DDTHH:mm:ssZ", i = C.z(this), a = this.$H, o = this.$m, s = this.$M, c = n.weekdays, l = n.months, u = n.meridiem, d = function(e, n, i, a) {
+						var r = e || "YYYY-MM-DDTHH:mm:ssZ", i = w.z(this), a = this.$H, o = this.$m, s = this.$M, c = n.weekdays, l = n.months, u = n.meridiem, d = function(e, n, i, a) {
 							return e && (e[n] || e(t, r)) || i[n].slice(0, a);
 						}, f = function(e) {
-							return C.s(a % 12 || 12, e, "0");
+							return w.s(a % 12 || 12, e, "0");
 						}, m = u || function(e, t, n) {
 							var r = e < 12 ? "AM" : "PM";
 							return n ? r.toLowerCase() : r;
@@ -2697,28 +2697,28 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 							return r || function(e) {
 								switch (e) {
 									case "YY": return String(t.$y).slice(-2);
-									case "YYYY": return C.s(t.$y, 4, "0");
+									case "YYYY": return w.s(t.$y, 4, "0");
 									case "M": return s + 1;
-									case "MM": return C.s(s + 1, 2, "0");
+									case "MM": return w.s(s + 1, 2, "0");
 									case "MMM": return d(n.monthsShort, s, l, 3);
 									case "MMMM": return d(l, s);
 									case "D": return t.$D;
-									case "DD": return C.s(t.$D, 2, "0");
+									case "DD": return w.s(t.$D, 2, "0");
 									case "d": return String(t.$W);
 									case "dd": return d(n.weekdaysMin, t.$W, c, 2);
 									case "ddd": return d(n.weekdaysShort, t.$W, c, 3);
 									case "dddd": return c[t.$W];
 									case "H": return String(a);
-									case "HH": return C.s(a, 2, "0");
+									case "HH": return w.s(a, 2, "0");
 									case "h": return f(1);
 									case "hh": return f(2);
 									case "a": return m(a, o, !0);
 									case "A": return m(a, o, !1);
 									case "m": return String(o);
-									case "mm": return C.s(o, 2, "0");
+									case "mm": return w.s(o, 2, "0");
 									case "s": return String(t.$s);
-									case "ss": return C.s(t.$s, 2, "0");
-									case "SSS": return C.s(t.$ms, 3, "0");
+									case "ss": return w.s(t.$s, 2, "0");
+									case "SSS": return w.s(t.$ms, 3, "0");
 									case "Z": return i;
 								}
 								return null;
@@ -2727,8 +2727,8 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					}, _.utcOffset = function() {
 						return 15 * -Math.round(this.$d.getTimezoneOffset() / 15);
 					}, _.diff = function(r, f, p) {
-						var m, h = this, g = C.p(f), _ = S(r), v = (_.utcOffset() - this.utcOffset()) * t, y = this - _, b = function() {
-							return C.m(h, _);
+						var m, h = this, g = w.p(f), _ = C(r), v = (_.utcOffset() - this.utcOffset()) * t, y = this - _, b = function() {
+							return w.m(h, _);
 						};
 						switch (g) {
 							case d:
@@ -2757,17 +2757,17 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 								break;
 							default: m = y;
 						}
-						return p ? m : C.a(m);
+						return p ? m : w.a(m);
 					}, _.daysInMonth = function() {
 						return this.endOf(l).$D;
 					}, _.$locale = function() {
 						return b[this.$L];
 					}, _.locale = function(e, t) {
 						if (!e) return this.$L;
-						var n = this.clone(), r = x(e, t, !0);
+						var n = this.clone(), r = S(e, t, !0);
 						return r && (n.$L = r), n;
 					}, _.clone = function() {
-						return C.w(this.$d, this);
+						return w.w(this.$d, this);
 					}, _.toDate = function() {
 						return new Date(this.valueOf());
 					}, _.toJSON = function() {
@@ -2777,8 +2777,8 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					}, _.toString = function() {
 						return this.$d.toUTCString();
 					}, g;
-				}(), ne = w.prototype;
-				return S.prototype = ne, [
+				}(), te = T.prototype;
+				return C.prototype = te, [
 					["$ms", r],
 					["$s", i],
 					["$m", a],
@@ -2788,14 +2788,14 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					["$y", d],
 					["$D", f]
 				].forEach(function(e) {
-					ne[e[1]] = function(t) {
+					te[e[1]] = function(t) {
 						return this.$g(t, e[0], e[1]);
 					};
-				}), S.extend = function(e, t) {
-					return e.$i ||= (e(t, w, S), !0), S;
-				}, S.locale = x, S.isDayjs = te, S.unix = function(e) {
-					return S(1e3 * e);
-				}, S.en = b[y], S.Ls = b, S.p = {}, S;
+				}), C.extend = function(e, t) {
+					return e.$i ||= (e(t, T, C), !0), C;
+				}, C.locale = S, C.isDayjs = ee, C.unix = function(e) {
+					return C(1e3 * e);
+				}, C.en = b[y], C.Ls = b, C.p = {}, C;
 			}();
 		}(Je)), Je.exports));
 		let Xe = (e) => typeof e == "string", Ze = (e, t) => e.format(t), Qe = {
@@ -2812,77 +2812,77 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			string: (e) => e == null || e.toString === void 0 ? "" : e.toString(),
 			int: (e) => parseInt(e)
 		}, $e = {
-			strtolower: Ce,
-			strtoupper: we,
-			explode: me,
-			strlen: Se,
-			strstr: Ee,
-			stristr: De,
-			substr: Te,
-			implode: je,
-			count: Ae,
-			array_intersect: (...e) => Pe.getEvaluator()(null, ...e),
-			date: D,
+			strtolower: xe,
+			strtoupper: Se,
+			explode: fe,
+			strlen: be,
+			strstr: Ce,
+			stristr: we,
+			substr: k,
+			implode: Oe,
+			count: De,
+			array_intersect: (...e) => je.getEvaluator()(null, ...e),
+			date: Me,
 			strtotime: Ge
 		};
-		e.AbstractProvider = fe, e.ArrayAdapter = le, e.ArrayProvider = class extends fe {
+		e.AbstractProvider = ue, e.ArrayAdapter = se, e.ArrayProvider = class extends ue {
 			getFunctions() {
 				return [
-					Me,
-					Ne,
-					Pe
+					ke,
+					Ae,
+					je
 				];
 			}
-		}, e.BasicProvider = class extends fe {
+		}, e.BasicProvider = class extends ue {
 			getFunctions() {
-				return [pe];
+				return [de];
 			}
-		}, e.CacheItem = T, e.CompileRuntime = $e, e.Compiler = ae, e.DateProvider = class extends fe {
+		}, e.CacheItem = D, e.CompileRuntime = $e, e.Compiler = E, e.DateProvider = class extends ue {
 			getFunctions() {
-				return [new E("date", function(e, t) {
+				return [new O("date", function(e, t) {
 					let n = "";
 					return t && (n = `, ${t}`), `__runtime.date(${e}${n})`;
 				}, function(e, t, n) {
-					return D(t, n);
-				}), new E("strtotime", function(e, t) {
+					return Me(t, n);
+				}), new O("strtotime", function(e, t) {
 					let n = "";
 					return t && (n = `, ${t}`), `__runtime.strtotime(${e}${n})`;
 				}, function(e, t, n) {
 					return Ge(t, n);
 				})];
 			}
-		}, e.Expression = oe, e.ExpressionFunction = E, e.ExpressionLanguage = de, e.IGNORE_UNKNOWN_FUNCTIONS = 2, e.IGNORE_UNKNOWN_VARIABLES = 1, e.Node = _, e.OPERATOR_LEFT = 1, e.OPERATOR_RIGHT = 2, e.ParsedExpression = se, e.Parser = ie, e.StringProvider = class extends fe {
+		}, e.Expression = ie, e.ExpressionFunction = O, e.ExpressionLanguage = le, e.IGNORE_UNKNOWN_FUNCTIONS = 2, e.IGNORE_UNKNOWN_VARIABLES = 1, e.Node = _, e.OPERATOR_LEFT = 1, e.OPERATOR_RIGHT = 2, e.ParsedExpression = ae, e.Parser = re, e.StringProvider = class extends ue {
 			getFunctions() {
 				return [
-					new E("strtolower", (e) => "__runtime.strtolower(" + e + ")", (e, t) => Ce(t)),
-					new E("strtoupper", (e) => "__runtime.strtoupper(" + e + ")", (e, t) => we(t)),
-					new E("explode", (e, t, n = "null") => `__runtime.explode(${e}, ${t}, ${n})`, (e, t, n, r = null) => me(t, n, r)),
-					new E("strlen", function(e) {
+					new O("strtolower", (e) => "__runtime.strtolower(" + e + ")", (e, t) => xe(t)),
+					new O("strtoupper", (e) => "__runtime.strtoupper(" + e + ")", (e, t) => Se(t)),
+					new O("explode", (e, t, n = "null") => `__runtime.explode(${e}, ${t}, ${n})`, (e, t, n, r = null) => fe(t, n, r)),
+					new O("strlen", function(e) {
 						return `__runtime.strlen(${e})`;
 					}, function(e, t) {
-						return Se(t);
+						return be(t);
 					}),
-					new E("strstr", function(e, t, n) {
+					new O("strstr", function(e, t, n) {
 						let r = "";
 						return n && (r = `, ${n}`), `__runtime.strstr(${e}, ${t}${r})`;
 					}, function(e, t, n, r) {
-						return Ee(t, n, r);
+						return Ce(t, n, r);
 					}),
-					new E("stristr", function(e, t, n) {
+					new O("stristr", function(e, t, n) {
 						let r = "";
 						return n && (r = `, ${n}`), `__runtime.stristr(${e}, ${t}${r})`;
 					}, function(e, t, n, r) {
-						return De(t, n, r);
+						return we(t, n, r);
 					}),
-					new E("substr", function(e, t, n) {
+					new O("substr", function(e, t, n) {
 						let r = "";
 						return n && (r = `, ${n}`), `__runtime.substr(${e}, ${t}${r})`;
 					}, function(e, t, n, r) {
-						return Te(t, n, r);
+						return k(t, n, r);
 					})
 				];
 			}
-		}, e.SyntaxError = r, e.Token = a, e.TokenStream = i, e.default = de, e.defaultCustomFunctions = Qe, e.tokenize = o, Object.defineProperty(e, "__esModule", { value: !0 });
+		}, e.SyntaxError = r, e.Token = a, e.TokenStream = i, e.default = le, e.defaultCustomFunctions = Qe, e.tokenize = o, Object.defineProperty(e, "__esModule", { value: !0 });
 	}), function(e) {
 		var t = e.ExpressionLanguage;
 		if (t && typeof t.ExpressionLanguage == "function") {
@@ -2898,16 +2898,39 @@ function u() {
 	if (typeof t != "function") throw TypeError("Unable to resolve expression-language constructor.");
 	return t;
 }
-function d() {
-	return l ??= new (u())(), l;
+function d(e) {
+	return typeof e == "number" ? !Number.isNaN(e) : typeof e == "string" && e.trim() !== "" && !Number.isNaN(Number(e));
 }
 function f(e) {
-	return (e.formula?.expression || e.formula?.formula || "").trim();
+	return e == null ? "" : String(e);
 }
 function p(e) {
+	return typeof e == "string" ? e.trim() === "" : e == null || typeof e == "object" && Object.keys(e).length === 0;
+}
+var m = {
+	notContains: (e, t) => Array.isArray(e) ? !e.some((e) => f(e) === f(t)) : !f(e).includes(f(t)),
+	startsWith: (e, t) => f(e).startsWith(f(t)),
+	endsWith: (e, t) => f(e).endsWith(f(t)),
+	empty: (e) => p(e),
+	notEmpty: (e) => !p(e),
+	sum: (e) => (Array.isArray(e) ? e : [e]).reduce((e, t) => e + (d(t) ? Number(t) : 0), 0)
+};
+function h() {
+	if (!l) {
+		let e = new (u())();
+		Object.entries(m).forEach(([t, n]) => {
+			e.register(t, () => "", (e, ...t) => n(...t));
+		}), l = e;
+	}
+	return l;
+}
+function g(e) {
+	return (e.formula?.expression || e.formula?.formula || "").trim();
+}
+function _(e) {
 	return Object.entries(e.formula?.variables || {}).filter((e) => !!e[1]?.sourceKey);
 }
-function m(e, t) {
+function v(e, t) {
 	return Object.entries(e).forEach(([t, n]) => {
 		if (Array.isArray(n)) {
 			let r = n.map((e) => typeof e == "string" && e.trim() !== "" && !Number.isNaN(Number(e)) ? Number(e) : e), i = r.filter((e) => typeof e == "number");
@@ -2915,14 +2938,14 @@ function m(e, t) {
 		} else typeof n == "string" && n.trim() !== "" && !Number.isNaN(Number(n)) && (e[t] = Number(n));
 	}), e;
 }
-function h(e, t) {
+function y(e, t) {
 	if (t.formatting !== "number") return typeof e == "number" || typeof e == "string" ? e : "";
 	let n = e;
 	Array.isArray(n) && (n = n.reduce((e, t) => e + Number(t || 0), 0));
 	let r = typeof t.decimals == "number" ? t.decimals : 0, i = Number(n || 0).toFixed(r);
 	return `${t.prefix || ""}${i}${t.suffix || ""}`;
 }
-function g(e, t) {
+function b(e, t) {
 	if (e.numberFormat) {
 		let { prefix: n = "", suffix: r = "" } = e.numberFormat, i = (e) => {
 			let t = e;
@@ -2933,12 +2956,12 @@ function g(e, t) {
 	let n = e.type?.endsWith("\\Number");
 	return e.type?.endsWith("\\Checkboxes") ? Array.isArray(t) ? t.length ? t : "" : t ? [t] : "" : Array.isArray(t) ? t.length ? n ? t.map((e) => Number(e || 0)) : t : "" : n ? Number(t || 0) : t;
 }
-function _(e, t, n) {
-	return h(d().evaluate(e, t), n);
+function x(e, t, n) {
+	return y(h().evaluate(e, t), n);
 }
 //#endregion
 //#region src/schema.ts
-var v = /* @__PURE__ */ new Set([
+var ee = /* @__PURE__ */ new Set([
 	"single-line-text",
 	"multi-line-text",
 	"number",
@@ -2955,36 +2978,36 @@ var v = /* @__PURE__ */ new Set([
 	"signature",
 	"file"
 ]);
-function y(e) {
+function S(e) {
 	return e.pages.flatMap((e) => e.rows.flatMap((e) => e.fields));
 }
-function b(e, t) {
-	return y(e).find((e) => e.id === t);
+function C(e, t) {
+	return S(e).find((e) => e.id === t);
 }
-function ee(e, t) {
-	return y(e).find((e) => e.handle === t);
+function w(e, t) {
+	return S(e).find((e) => e.handle === t);
 }
-function te(e, t) {
-	return Object.fromEntries(Object.entries(t).map(([t, n]) => [b(e, t)?.handle ?? t, n]));
+function T(e, t) {
+	return Object.fromEntries(Object.entries(t).map(([t, n]) => [C(e, t)?.handle ?? t, n]));
 }
-function x(e) {
-	return v.has(e);
+function te(e) {
+	return ee.has(e);
 }
-function S(e) {
+function ne(e) {
 	if (!e.client?.children) throw Error(`Field "${e.handle}" is missing client-rendered value metadata. Update Formie and its packages together.`);
 	return {
 		structure: e.client.children.model,
 		valueType: e.client.valueType
 	};
 }
-function C(e) {
-	return S(e).structure;
+function re(e) {
+	return ne(e).structure;
 }
-function w(e) {
-	let t = C(e);
-	return (t === "fixed-parent" || t === "container-parent") && L(e).length > 0;
+function E(e) {
+	let t = re(e);
+	return (t === "fixed-parent" || t === "container-parent") && U(e).length > 0;
 }
-var ne = {
+var ie = {
 	text: "single-line-text",
 	textarea: "multi-line-text",
 	boolean: "agree",
@@ -2994,7 +3017,7 @@ var ne = {
 	"checkbox-group": "checkboxes",
 	signature: "signature",
 	table: "table"
-}, re = {
+}, ae = {
 	likert: "survey-likert",
 	rank: "survey-rank",
 	rating: "survey-rating",
@@ -3004,24 +3027,24 @@ var ne = {
 	singleLineText: "single-line-text",
 	multiLineText: "multi-line-text"
 };
-function ie(e) {
-	if (x(e.type) || e.type === "table" || e.type === "section") return e.type;
+function oe(e) {
+	if (te(e.type) || e.type === "table" || e.type === "section") return e.type;
 	let t = typeof e.input.fieldKind == "string" ? e.input.fieldKind : null;
-	return e.type === "survey" ? re[typeof e.input.displayType == "string" ? e.input.displayType : ""] ?? (t === "radio-group" ? "radio" : t === "checkbox-group" ? "checkboxes" : e.type) : t && ne[t] || e.type;
+	return e.type === "survey" ? ae[typeof e.input.displayType == "string" ? e.input.displayType : ""] ?? (t === "radio-group" ? "radio" : t === "checkbox-group" ? "checkboxes" : e.type) : t && ie[t] || e.type;
 }
-function ae(e) {
+function se(e) {
 	return e.type === "calculations";
 }
-function oe(e, t) {
+function D(e, t) {
 	if (e.type !== "summary") return null;
 	let n = t?.summaryTokens?.[e.uid];
 	return `<div data-formie-summary-container${typeof n == "string" && n ? ` data-formie-summary-token="${n.replace(/[&"<>]/g, (e) => `&#${e.charCodeAt(0)};`)}"` : ""}><div data-formie-summary-blocks></div></div>`;
 }
-function se(e, t) {
+function ce(e, t) {
 	let [n, ...r] = t.split(".");
-	return [b(e, n)?.handle ?? n, ...r].join(".");
+	return [C(e, n)?.handle ?? n, ...r].join(".");
 }
-var ce = {
+var O = {
 	"address-auto-complete": "data-formie-address-autocomplete-input",
 	address1: "data-formie-address-line1-input",
 	address2: "data-formie-address-line2-input",
@@ -3032,12 +3055,12 @@ var ce = {
 	"address-country": "data-formie-address-country-input"
 };
 function le(e) {
-	return ce[e.type] ?? null;
+	return O[e.type] ?? null;
 }
-function T(e) {
+function ue(e) {
 	return e.type === "address-auto-complete";
 }
-function ue(e, t) {
+function de(e, t) {
 	let n = (e) => e.replace(/[&"<>]/g, (e) => `&#${e.charCodeAt(0)};`), r = typeof e.input.defaultValue == "string" ? e.input.defaultValue : "";
 	return `<input ${Object.entries({
 		type: "search",
@@ -3049,19 +3072,19 @@ function ue(e, t) {
 		"data-formie-address-autocomplete-input": !0
 	}).filter(([, e]) => e != null && e !== !1).map(([e, t]) => t === !0 ? e : `${e}="${n(String(t))}"`).join(" ")}>${typeof e.input.currentLocationLabel == "string" && e.input.currentLocationLabel ? `<button type="button" data-formie-address-location>${n(e.input.currentLocationLabel)}</button>` : ""}`;
 }
-function E(e, t) {
-	return Object.fromEntries(L(t).flatMap((t) => {
+function fe(e, t) {
+	return Object.fromEntries(U(t).flatMap((t) => {
 		let n = le(t), r = n ? e.querySelector(`[${n}]`) : null;
 		return r instanceof HTMLInputElement || r instanceof HTMLSelectElement ? [[t.handle, r.value]] : [];
 	}));
 }
-function de(e) {
+function pe(e) {
 	return e.type === "address";
 }
-function fe(e) {
-	return F(e) && e.input.displayType === "uploadManager" && typeof e.input.html == "string" ? e.input.html : null;
+function me(e) {
+	return z(e) && e.input.displayType === "uploadManager" && typeof e.input.html == "string" ? e.input.html : null;
 }
-function pe(e) {
+function he(e) {
 	let t = /* @__PURE__ */ new Map();
 	return e.querySelectorAll("input[type=\"hidden\"][name]").forEach((e) => {
 		let n = e.name.match(/\[(\d+)\]\[(uploadUid|attachToken|assetId)\]$/);
@@ -3074,16 +3097,16 @@ function pe(e) {
 		attachToken: e.attachToken
 	}] : e.assetId && /^\d+$/.test(e.assetId) ? [{ assetId: Number(e.assetId) }] : []);
 }
-function me(e) {
+function ge(e) {
 	return e.type === "payment" && typeof e.input.html == "string" ? e.input.html : null;
 }
-function he(e, t) {
+function _e(e, t) {
 	let n = e.input.inputType;
 	if (n !== "link" && n !== "map" || typeof e.input.html != "string") return null;
 	let r = (t ?? "").replace(/[&"<>]/g, (e) => `&#${e.charCodeAt(0)};`);
 	return r ? e.input.html.replace(/ data-formie-custom-field-input(?=[\s>])/g, ` data-formie-custom-field-input aria-labelledby="${r}"`) : e.input.html;
 }
-function ge(e, t) {
+function ve(e, t) {
 	let n = typeof t.input.htmlName == "string" ? t.input.htmlName : "", r = {};
 	return e.querySelectorAll("input[name], select[name], textarea[name]").forEach((e) => {
 		if (!n || !e.name.startsWith(`${n}[`) || e.disabled || (e.type === "checkbox" || e.type === "radio") && !e.checked) return;
@@ -3093,37 +3116,37 @@ function ge(e, t) {
 		});
 	}), r;
 }
-function _e(e) {
+function ye(e) {
 	let t = e.input.toggleCheckbox, n = typeof e.input.toggleCheckboxLabel == "string" ? e.input.toggleCheckboxLabel : "";
 	return (t === "top" || t === "bottom") && n ? {
 		position: t,
 		label: n
 	} : null;
 }
-function ve(e, t) {
-	let n = D(e).filter((e) => !e.disabled);
+function be(e, t) {
+	let n = M(e).filter((e) => !e.disabled);
 	return n.length > 0 && n.every((e) => t.includes(e.value));
 }
-function ye(e, t, n) {
-	return D(e).filter((e) => e.disabled ? t.includes(e.value) : n).map((e) => e.value);
-}
-function be(e) {
-	return e.input.useRichText === !0;
-}
-function xe(e) {
-	return e.type === "date" && e.input.displayType === "datePicker" && e.input.collectMode !== "range";
+function xe(e, t, n) {
+	return M(e).filter((e) => e.disabled ? t.includes(e.value) : n).map((e) => e.value);
 }
 function Se(e) {
+	return e.input.useRichText === !0;
+}
+function k(e) {
+	return e.type === "date" && e.input.displayType === "datePicker" && e.input.collectMode !== "range";
+}
+function Ce(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return typeof t.datetime == "string" ? t.datetime : [typeof t.date == "string" ? t.date : "", typeof t.time == "string" ? t.time : ""].filter(Boolean).join(" ");
 }
-function Ce(e) {
+function we(e) {
 	return { datetime: e.trim() };
 }
-function we(e) {
+function Te(e) {
 	return e.type === "date" && e.input.displayType === "datePicker" && e.input.collectMode === "range";
 }
-function Te(e, t) {
+function Ee(e, t) {
 	let n = (e) => e.replace(/[&"<>]/g, (e) => `&#${e.charCodeAt(0)};`), r = e.input.defaultValue && typeof e.input.defaultValue == "object" ? e.input.defaultValue : {}, i = (e) => {
 		let t = r[`${e}Datetime`];
 		return typeof t == "string" ? t : [r[`${e}Date`], r[`${e}Time`]].filter((e) => typeof e == "string" && e !== "").join(" ");
@@ -3135,7 +3158,7 @@ function Te(e, t) {
 	}).filter(([, e]) => e != null && e !== !1).map(([e, t]) => t === !0 ? e : `${e}="${n(String(t))}"`).join(" ");
 	return `<input type="hidden" value="${n(i("start"))}" data-formie-date-range-start-input><input type="hidden" value="${n(i("end"))}" data-formie-date-range-end-input><input ${a}>`;
 }
-function Ee(e) {
+function De(e) {
 	let t = (t) => {
 		let n = e.querySelector(t);
 		return n instanceof HTMLInputElement ? n.value.trim() : "";
@@ -3145,8 +3168,8 @@ function Ee(e) {
 		endDatetime: t("[data-formie-date-range-end-input]")
 	};
 }
-function De(e) {
-	let t = Se(e).match(/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+function Oe(e) {
+	let t = Ce(e).match(/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2})(?::(\d{2}))?)?$/);
 	if (!t) return {};
 	let [, n, r, i, a, o, s] = t;
 	return Object.fromEntries(Object.entries({
@@ -3158,23 +3181,23 @@ function De(e) {
 		second: s
 	}).filter(([, e]) => e !== void 0));
 }
-function Oe(e) {
+function ke(e) {
 	return (Array.isArray(e.input.likertRows) ? e.input.likertRows : []).filter((e) => !!e && typeof e == "object").map((e) => ({
 		label: String(e.label ?? ""),
 		value: String(e.value ?? "")
 	}));
 }
-function ke(e, t) {
-	let n = D(e).map((e) => e.value), r = (Array.isArray(t) ? t.map((e) => String(e)) : []).filter((e) => n.includes(e));
+function Ae(e, t) {
+	let n = M(e).map((e) => e.value), r = (Array.isArray(t) ? t.map((e) => String(e)) : []).filter((e) => n.includes(e));
 	return [...new Set(r), ...n.filter((e) => !r.includes(e))];
 }
-function Ae(e, t, n) {
+function je(e, t, n) {
 	if (t === n || t < 0 || n < 0 || t >= e.length || n >= e.length) return e;
 	let r = e.slice(), [i] = r.splice(t, 1);
 	return r.splice(n, 0, i), r;
 }
-var je = "formie:field:phone-country:change";
-function Me(e) {
+var Me = "formie:field:phone-country:change";
+function Ne(e) {
 	if (typeof e == "string" || typeof e == "number") return {
 		number: String(e),
 		country: null
@@ -3185,17 +3208,17 @@ function Me(e) {
 		country: n
 	};
 }
-function Ne(e) {
+function A(e) {
 	return e.type === "phone" && e.input.countryEnabled === !0;
 }
-function Pe(e, t) {
+function j(e, t) {
 	let n = e?.querySelector("input[data-formie-phone-input]"), r = e?.querySelector("input[data-formie-phone-country-input]");
 	return {
 		number: n instanceof HTMLInputElement ? n.value : t.number,
 		country: r instanceof HTMLInputElement ? r.value || null : t.country
 	};
 }
-function D(e) {
+function M(e) {
 	return (Array.isArray(e.input.options) ? e.input.options : []).filter((e) => !!e && typeof e == "object" && !e.optgroup).map((e) => {
 		let t = String(e.value ?? "");
 		return {
@@ -3205,33 +3228,33 @@ function D(e) {
 		};
 	});
 }
-function O(e) {
+function N(e) {
 	return e.input.multiple === !0 || e.client?.valueType?.kind === "relationQuery";
 }
-function k(e) {
-	let t = D(e), n = typeof e.input.placeholder == "string" ? e.input.placeholder : "";
+function P(e) {
+	let t = M(e), n = typeof e.input.placeholder == "string" ? e.input.placeholder : "";
 	return e.input.multiple === !0 || !n || t.some((e) => e.value === "") ? t : [{
 		label: n,
 		value: "",
 		disabled: !1
 	}, ...t];
 }
-function A(e) {
+function F(e) {
 	return e.input.useSearchable === !0;
 }
-function j(e, t) {
-	let n = (e) => e.replace(/[&"<>]/g, (e) => `&#${e.charCodeAt(0)};`), r = e.input.multiple === !0, i = e.input.defaultValue, a = (Array.isArray(i) ? i : i == null || i === "" ? [] : [i]).map((e) => String(e)), o = r ? D(e) : k(e);
+function I(e, t) {
+	let n = (e) => e.replace(/[&"<>]/g, (e) => `&#${e.charCodeAt(0)};`), r = e.input.multiple === !0, i = e.input.defaultValue, a = (Array.isArray(i) ? i : i == null || i === "" ? [] : [i]).map((e) => String(e)), o = r ? M(e) : P(e);
 	return `<select ${Object.entries({
 		...t,
 		"data-formie-combobox-input": !0,
 		multiple: r
 	}).filter(([, e]) => e != null && e !== !1).map(([e, t]) => t === !0 ? e : `${e}="${n(String(t))}"`).join(" ")}>${o.map((e) => `<option value="${n(e.value)}"${a.includes(e.value) ? " selected" : ""}${e.disabled ? " disabled" : ""}>${n(e.label)}</option>`).join("")}</select>`;
 }
-function Fe(e, t) {
+function Pe(e, t) {
 	let n = Array.from(t.selectedOptions).map((e) => e.value).filter((e) => e !== "");
-	return e.input.multiple === !0 || O(e) ? n : n[0] ?? "";
+	return e.input.multiple === !0 || N(e) ? n : n[0] ?? "";
 }
-function M(e) {
+function L(e) {
 	return (Array.isArray(e.input.columns) ? e.input.columns : []).filter((e) => !!e && typeof e == "object").map((e) => {
 		let t = String(e.id ?? ""), n = Array.isArray(e.options) ? e.options : [];
 		return {
@@ -3250,40 +3273,40 @@ function M(e) {
 		};
 	});
 }
-function N(e) {
-	return Object.fromEntries(M(e).filter((e) => e.type !== "heading").map((e) => e.type === "checkbox" ? [e.handle, !1] : (e.type === "select" || e.type === "dropdown") && e.options.length > 0 ? [e.handle, e.options[0].value] : [e.handle, ""]));
+function Fe(e) {
+	return Object.fromEntries(L(e).filter((e) => e.type !== "heading").map((e) => e.type === "checkbox" ? [e.handle, !1] : (e.type === "select" || e.type === "dropdown") && e.options.length > 0 ? [e.handle, e.options[0].value] : [e.handle, ""]));
 }
-function P(e) {
-	return C(e) === "repeatable-parent";
+function R(e) {
+	return re(e) === "repeatable-parent";
 }
-function F(e) {
+function z(e) {
 	return e.type === "file" || e.input.fieldKind === "file";
 }
-function I(e) {
-	let t = ie(e);
-	return F(e) || t === "checkboxes" || t === "dropdown" && O(e) || t === "radio" && O(e);
-}
 function Ie(e) {
+	let t = oe(e);
+	return z(e) || t === "checkboxes" || t === "dropdown" && N(e) || t === "radio" && N(e);
+}
+function B(e) {
 	return e.type === "agree" || e.input.fieldKind === "boolean";
 }
-function Le(e) {
+function V(e) {
 	return e.type === "number";
 }
-function Re(e) {
+function H(e) {
 	return e.type === "email";
 }
-function L(e) {
+function U(e) {
 	let t = e.input;
 	return Array.isArray(t.parts) ? t.parts.filter((e) => !!e && typeof e == "object" && "handle" in e && "type" in e) : [];
 }
-function R(e) {
+function W(e) {
 	let t = e.input.rowSchema;
 	return !t || typeof t != "object" || !Array.isArray(t.rows) ? [] : t.rows;
 }
-function z(e) {
-	return R(e).flatMap((e) => e.fields);
+function G(e) {
+	return W(e).flatMap((e) => e.fields);
 }
-function B(e) {
+function Le(e) {
 	let { valueSource: t, cookieName: n, queryParameter: r } = e.input;
 	if (t === "cookie" && typeof n == "string" && n && typeof document < "u") {
 		let e = document.cookie.split("; ").find((e) => e.startsWith(`${n}=`));
@@ -3291,63 +3314,63 @@ function B(e) {
 	}
 	return typeof window > "u" ? null : t === "query" && typeof r == "string" && r ? new URLSearchParams(window.location.search).get(r) : t === "currentUrl" ? window.location.href : t === "currentUrlNoQueryString" ? `${window.location.origin}${window.location.pathname}` : t === "referUrl" && document.referrer || null;
 }
-function V(e) {
-	let t = e.input, n = B(e);
+function K(e) {
+	let t = e.input, n = Le(e);
 	if (n !== null) return n;
 	if (e.type === "checkboxes") return (Array.isArray(t.options) ? t.options : []).filter((e) => e.selected === !0).map((e) => e.value ?? "");
-	let r = ie(e);
+	let r = oe(e);
 	if (r === "radio" || r === "dropdown") {
 		let n = Array.isArray(t.options) ? t.options : [];
 		if (r === "dropdown" && t.multiple === !0) return n.filter((e) => e.selected === !0).map((e) => e.value ?? "");
-		if (O(e)) {
+		if (N(e)) {
 			let e = n.filter((e) => e.selected === !0).slice(0, 1).map((e) => String(e.value ?? ""));
 			return e.length > 0 ? e : Array.isArray(t.defaultValue) ? t.defaultValue : [];
 		}
 		let i = n.find((e) => e.selected === !0);
 		if (i) return i.value ?? "";
-		if (r === "dropdown" && !O(e) && (t.defaultValue == null || t.defaultValue === "")) {
-			let t = k(e).find((e) => !e.disabled);
-			if (t && t.value !== "" && !k(e).some((e) => e.value === "")) return t.value;
+		if (r === "dropdown" && !N(e) && (t.defaultValue == null || t.defaultValue === "")) {
+			let t = P(e).find((e) => !e.disabled);
+			if (t && t.value !== "" && !P(e).some((e) => e.value === "")) return t.value;
 		}
 	}
 	if (e.type === "agree") return t.defaultValue ?? !1;
-	if (w(e)) {
+	if (E(e)) {
 		let n = t.defaultValue && typeof t.defaultValue == "object" ? t.defaultValue : {};
 		return {
-			...Object.fromEntries(L(e).map((e) => [e.handle, V(e)])),
+			...Object.fromEntries(U(e).map((e) => [e.handle, K(e)])),
 			...Object.fromEntries(Object.entries(n).filter(([, e]) => e != null))
 		};
 	}
 	if (r === "table") {
-		let n = Array.isArray(t.defaultValue) ? t.defaultValue : [], r = Number(t.minRows ?? 0) || 0, i = M(e).filter((e) => (e.type === "select" || e.type === "dropdown") && e.options.length > 0);
+		let n = Array.isArray(t.defaultValue) ? t.defaultValue : [], r = Number(t.minRows ?? 0) || 0, i = L(e).filter((e) => (e.type === "select" || e.type === "dropdown") && e.options.length > 0);
 		return n.length > 0 ? n.map((t) => {
 			let n = {
-				...N(e),
+				...Fe(e),
 				...t && typeof t == "object" ? t : {}
 			};
 			return i.forEach((e) => {
 				e.options.some((t) => t.value === String(n[e.handle] ?? "")) || (n[e.handle] = e.options[0].value);
 			}), n;
-		}) : Array.from({ length: r }, () => N(e));
+		}) : Array.from({ length: r }, () => Fe(e));
 	}
-	if (P(e)) {
+	if (R(e)) {
 		let n = Number(t.minRows ?? 0) || 0, r = (Array.isArray(t.defaultValue) ? t.defaultValue : []).filter((e) => !!e && typeof e == "object" && !Array.isArray(e)).map((t) => ({
-			...W(e),
+			...q(e),
 			...t
 		}));
-		for (; r.length < n;) r.push(W(e));
+		for (; r.length < n;) r.push(q(e));
 		return r;
 	}
-	return F(e) || I(e) ? [] : (e.type, t.defaultValue ?? "");
+	return z(e) || Ie(e) ? [] : (e.type, t.defaultValue ?? "");
 }
-var H = [
+var Re = [
 	"h2",
 	"h3",
 	"h4",
 	"h5",
 	"h6"
 ];
-function U(e) {
+function ze(e) {
 	let t = e.input;
 	if (e.type === "content" || e.type === "html") {
 		let n = e.type === "content" ? t.contentHtml : t.htmlContent;
@@ -3358,29 +3381,29 @@ function U(e) {
 	}
 	return e.type === "heading" ? {
 		kind: "heading",
-		level: H.find((e) => e === t.headingSize) ?? "h2",
+		level: Re.find((e) => e === t.headingSize) ?? "h2",
 		text: e.label ?? ""
 	} : null;
 }
-function ze(e) {
+function Be(e) {
 	return e.type === "heading" || e.type === "section" || e.input.labelHidden === !0;
 }
-function W(e) {
-	return Object.fromEntries(z(e).map((e) => [e.handle, V(e)]));
+function q(e) {
+	return Object.fromEntries(G(e).map((e) => [e.handle, K(e)]));
 }
-function G(e, t) {
-	if (e.type === "checkboxes" || F(e) || I(e)) return Array.isArray(t) ? t.flatMap((t) => G(e, t)) : [];
-	if (P(e)) {
-		let n = Array.isArray(t) ? t : [], r = z(e);
+function J(e, t) {
+	if (e.type === "checkboxes" || z(e) || Ie(e)) return Array.isArray(t) ? t.flatMap((t) => J(e, t)) : [];
+	if (R(e)) {
+		let n = Array.isArray(t) ? t : [], r = G(e);
 		return n.flatMap((e) => {
 			if (!e || typeof e != "object") return [];
 			let t = e;
-			return r.flatMap((e) => G(e, t[e.handle]));
+			return r.flatMap((e) => J(e, t[e.handle]));
 		});
 	}
-	return w(e) && t && typeof t == "object" ? Object.values(t).flatMap((t) => G(e, t)) : t == null ? [] : typeof t == "boolean" ? t ? ["true"] : ["false"] : Array.isArray(t) ? t.flatMap((t) => G(e, t)) : [String(t)];
+	return E(e) && t && typeof t == "object" ? Object.values(t).flatMap((t) => J(e, t)) : t == null ? [] : typeof t == "boolean" ? t ? ["true"] : ["false"] : Array.isArray(t) ? t.flatMap((t) => J(e, t)) : [String(t)];
 }
-function Be(e) {
+function Y(e) {
 	return typeof Blob < "u" && e instanceof Blob;
 }
 async function Ve(e) {
@@ -3399,37 +3422,37 @@ async function Ve(e) {
 			fileData: e.fileData,
 			filename: typeof e.filename == "string" ? e.filename : void 0
 		};
-		if (Be(e)) throw Error("Files must be staged before serialization. Use a Formie REST or GraphQL transport.");
+		if (Y(e)) throw Error("Files must be staged before serialization. Use a Formie REST or GraphQL transport.");
 		return null;
 	}))).filter((e) => e !== null);
 }
-async function K(e, t) {
+async function He(e, t) {
 	let n = t && typeof t == "object" ? t : {}, r = { ...n };
 	return await Promise.all(e.map(async (e) => {
-		r[e.handle] = await J(e, n[e.handle]);
+		r[e.handle] = await X(e, n[e.handle]);
 	})), r;
 }
-async function q(e, t) {
-	let n = z(e);
-	return n.length === 0 || !Array.isArray(t) ? [] : Promise.all(t.map(async (e) => K(n, e)));
+async function Ue(e, t) {
+	let n = G(e);
+	return n.length === 0 || !Array.isArray(t) ? [] : Promise.all(t.map(async (e) => He(n, e)));
 }
-async function J(e, t) {
-	return F(e) ? Ve(t) : P(e) ? q(e, t) : w(e) ? K(L(e), t) : t;
+async function X(e, t) {
+	return z(e) ? Ve(t) : R(e) ? Ue(e, t) : E(e) ? He(U(e), t) : t;
 }
-async function Y(e, t) {
+async function We(e, t) {
 	let n = await Promise.all(Object.entries(t).map(async ([t, n]) => {
-		let r = b(e, t);
-		return r ? [r.handle, await J(r, n)] : [t, n];
+		let r = C(e, t);
+		return r ? [r.handle, await X(r, n)] : [t, n];
 	}));
 	return Object.fromEntries(n);
 }
 //#endregion
 //#region src/client-calculations.ts
-function He(e, t) {
+function Ge(e, t) {
 	let n = new Set(t.moduleRefs || []), r = e.definition.modules.entries.find((e) => n.has(e.key) && e.moduleId === "formie:calculations");
 	return r ? r.config : null;
 }
-var Ue = /* @__PURE__ */ new Set([
+var Ke = /* @__PURE__ */ new Set([
 	"first",
 	"last",
 	"index",
@@ -3437,19 +3460,19 @@ var Ue = /* @__PURE__ */ new Set([
 	"count",
 	"rows"
 ]);
-function X(e) {
+function qe(e) {
 	return typeof e == "boolean" ? e ? "1" : "" : String(e);
 }
-function We(e) {
-	return Array.isArray(e) ? e.filter((e) => e != null && typeof e != "object").map(X) : e == null || typeof e == "object" ? "" : X(e);
+function Je(e) {
+	return Array.isArray(e) ? e.filter((e) => e != null && typeof e != "object").map(qe) : e == null || typeof e == "object" ? "" : qe(e);
 }
-function Ge(e, t) {
+function Ye(e, t) {
 	return t.reduce((e, t) => e && typeof e == "object" && !Array.isArray(e) ? e[t] : void 0, e);
 }
-function Ke(e) {
+function Xe(e) {
 	return e.flatMap((e) => Array.isArray(e) ? e : e === "" ? [] : [e]);
 }
-function qe(e, t) {
+function Ze(e, t) {
 	let n = String(e || "").trim().toLowerCase(), r = [];
 	if (!n || t <= 0) return [];
 	if (n === "even" || n === "odd") {
@@ -3472,51 +3495,51 @@ function qe(e, t) {
 		Number.isFinite(i) && i >= 1 && i <= t && r.push(i - 1);
 	}), [...new Set(r)].sort((e, t) => e - t);
 }
-function Je(e, t, n) {
-	let [r, ...i] = (t.sourceKey || "").split(".").filter(Boolean), a = y(e.definition).find((e) => e.handle === r), o = a?.type === "table" ? M(a) : [], s = i.map((e) => o.find((t) => t.id === e)?.handle ?? e), c = a ? e.values[a.id] : void 0, l = String(t.scope || "").trim().toLowerCase();
-	if (n && !l && r === n.handle && s.length > 0) return We(Ge((Array.isArray(c) ? c : [])[n.index], /^\d+$/.test(s[0]) ? s.slice(1) : s));
-	if (Ue.has(l) && s.length > 0) {
-		let e = s.length > 1 && /^\d+$/.test(s[0]) ? s.slice(1) : s, n = Array.isArray(c) ? c : [], r = n.map((t) => We(Ge(t, e)));
+function Qe(e, t, n) {
+	let [r, ...i] = (t.sourceKey || "").split(".").filter(Boolean), a = S(e.definition).find((e) => e.handle === r), o = a?.type === "table" ? L(a) : [], s = i.map((e) => o.find((t) => t.id === e)?.handle ?? e), c = a ? e.values[a.id] : void 0, l = String(t.scope || "").trim().toLowerCase();
+	if (n && !l && r === n.handle && s.length > 0) return Je(Ye((Array.isArray(c) ? c : [])[n.index], /^\d+$/.test(s[0]) ? s.slice(1) : s));
+	if (Ke.has(l) && s.length > 0) {
+		let e = s.length > 1 && /^\d+$/.test(s[0]) ? s.slice(1) : s, n = Array.isArray(c) ? c : [], r = n.map((t) => Je(Ye(t, e)));
 		if (l === "count") return String(n.length);
 		if (l === "first") return r[0] ?? "";
 		if (l === "last") return r[r.length - 1] ?? "";
 		if (l === "index") return r[Number.parseInt(String(t.index ?? "0"), 10)] ?? "";
-		if (l === "all") return Ke(r);
-		let i = qe(String(t.rows || ""), r.length);
-		return i.length === 1 ? r[i[0]] ?? "" : i.length === 0 ? "" : Ke(i.map((e) => r[e]));
+		if (l === "all") return Xe(r);
+		let i = Ze(String(t.rows || ""), r.length);
+		return i.length === 1 ? r[i[0]] ?? "" : i.length === 0 ? "" : Xe(i.map((e) => r[e]));
 	}
-	return Ye(c, s, t.type?.endsWith("\\Number"));
+	return $e(c, s, t.type?.endsWith("\\Number"));
 }
-function Ye(e, t, n = !1) {
+function $e(e, t, n = !1) {
 	let r = [e];
-	for (let e of t) r = r.flatMap((t) => Array.isArray(t) ? t.map((t) => Ge(t, [e])) : [Ge(t, [e])]);
-	let i = r.flatMap((e) => Array.isArray(e) ? e : [e]).map((e) => n && e == null ? "" : e).filter((e) => e != null && typeof e != "object").map(X);
+	for (let e of t) r = r.flatMap((t) => Array.isArray(t) ? t.map((t) => Ye(t, [e])) : [Ye(t, [e])]);
+	let i = r.flatMap((e) => Array.isArray(e) ? e : [e]).map((e) => n && e == null ? "" : e).filter((e) => e != null && typeof e != "object").map(qe);
 	return t.length > 0 || Array.isArray(r[0]) ? i : i[0] ?? "";
 }
-function Xe(e, t) {
-	let [n, ...r] = String(t || "").split(".").filter(Boolean), i = n ? y(e.definition).find((e) => e.handle === n) : void 0;
+function et(e, t) {
+	let [n, ...r] = String(t || "").split(".").filter(Boolean), i = n ? S(e.definition).find((e) => e.handle === n) : void 0;
 	return i ? {
 		found: !0,
-		value: Ye(e.values[i.id], r)
+		value: $e(e.values[i.id], r)
 	} : {
 		found: !1,
 		value: ""
 	};
 }
-function Ze(e, t) {
-	return y(e.definition).flatMap((e) => {
-		if (ae(e)) return [{
+function tt(e, t) {
+	return S(e.definition).flatMap((e) => {
+		if (se(e)) return [{
 			field: e,
 			key: e.id,
 			path: [e.id]
 		}];
-		if (w(e)) return L(e).filter(ae).map((t) => ({
+		if (E(e)) return U(e).filter(se).map((t) => ({
 			field: t,
 			key: `${e.id}.${t.handle}`,
 			path: [e.id, t.handle]
 		}));
-		if (P(e)) {
-			let n = Array.isArray(t[e.id]) ? t[e.id] : [], r = z(e).filter(ae);
+		if (R(e)) {
+			let n = Array.isArray(t[e.id]) ? t[e.id] : [], r = G(e).filter(se);
 			return n.flatMap((t, n) => r.map((t) => ({
 				field: t,
 				key: `${e.id}.${n}.${t.handle}`,
@@ -3534,10 +3557,10 @@ function Ze(e, t) {
 		return [];
 	});
 }
-function Qe(e, t) {
+function nt(e, t) {
 	return t.slice(1).reduce((e, t) => e && typeof e == "object" ? e[t] : void 0, e[t[0]]);
 }
-function $e(e, t, n) {
+function rt(e, t, n) {
 	let r = (e, t) => {
 		let [i, ...a] = t, o = a.length === 0 ? n : r(e && typeof e == "object" ? e[i] : void 0, a);
 		return Array.isArray(e) ? e.map((e, t) => t === i ? o : e) : {
@@ -3547,36 +3570,36 @@ function $e(e, t, n) {
 	};
 	return r(e, t);
 }
-function et(e, t) {
-	let n = He(e, t.field), r = n ? f(n) : "";
+function it(e, t) {
+	let n = Ge(e, t.field), r = n ? g(n) : "";
 	if (!n || !r) return null;
 	let i = {};
-	p(n).forEach(([n, r]) => {
-		i[n] = g(r, Je(e, r, t.row));
+	_(n).forEach(([n, r]) => {
+		i[n] = b(r, Qe(e, r, t.row));
 	});
 	try {
-		let e = _(r, m(i, n.formatting), n);
+		let e = x(r, v(i, n.formatting), n);
 		return typeof e == "number" && !Number.isFinite(e) ? "" : e;
 	} catch {
 		return "";
 	}
 }
-function tt(e) {
-	let t = e.values, n = Ze(e, t), r = new Set(n.map((e) => e.field.id || e.field.handle)).size + 1;
+function at(e) {
+	let t = e.values, n = tt(e, t), r = new Set(n.map((e) => e.field.id || e.field.handle)).size + 1;
 	for (let i = 0; i < r; i++) {
 		let r = t;
 		for (let r of n) {
 			if (e.fieldStates?.[r.key]?.hidden === !0) continue;
-			let n = r.path.length > 1 ? Qe(t, r.path.slice(0, -1)) : t;
+			let n = r.path.length > 1 ? nt(t, r.path.slice(0, -1)) : t;
 			if (!n || typeof n != "object") continue;
-			let i = et({
+			let i = it({
 				...e,
 				values: t
 			}, r);
-			i !== null && Qe(t, r.path) !== i && (t = $e(t, r.path, i));
+			i !== null && nt(t, r.path) !== i && (t = rt(t, r.path, i));
 		}
 		if (t === r) break;
-		n = Ze(e, t);
+		n = tt(e, t);
 	}
 	return t === e.values ? e : {
 		...e,
@@ -3585,7 +3608,7 @@ function tt(e) {
 }
 //#endregion
 //#region src/condition-projections.ts
-function nt(e, t, n) {
+function ot(e, t, n) {
 	let r = t.scope;
 	if (r === "count") return { value: e.length };
 	if (r === "all") return { value: e };
@@ -3606,14 +3629,14 @@ function nt(e, t, n) {
 	}
 	return { diagnostic: "missingRowScope" };
 }
-function rt(e, t) {
+function st(e, t) {
 	let n = (Array.isArray(e) ? e : [e]).map((e) => {
 		let n = e && typeof e == "object" && "id" in e ? e.id : e;
 		return n == null ? "" : t[String(n)] ?? "";
 	}).filter((e) => e !== "");
 	return n.length > 1 ? n : n[0] ?? null;
 }
-var it = {
+var ct = {
 	version: 1,
 	operators: {
 		"=": [
@@ -3674,22 +3697,22 @@ var it = {
 }, Z = (e) => ({
 	value: null,
 	diagnostics: [{ code: e }]
-}), at = (e) => typeof e == "number" && !Number.isFinite(e) ? null : e == null ? "" : [
+}), lt = (e) => typeof e == "number" && !Number.isFinite(e) ? null : e == null ? "" : [
 	"string",
 	"number",
 	"boolean"
-].includes(typeof e) ? String(e) : null, ot = (e) => e.replace(/^[ \t\r\n\v\f]+|[ \t\r\n\v\f]+$/g, ""), st = (e) => e == null || typeof e == "string" && ot(e) === "";
-function ct(e) {
-	if (!["number", "string"].includes(typeof e) || !/^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/.test(ot(String(e)))) return null;
+].includes(typeof e) ? String(e) : null, ut = (e) => e.replace(/^[ \t\r\n\v\f]+|[ \t\r\n\v\f]+$/g, ""), dt = (e) => e == null || typeof e == "string" && ut(e) === "";
+function ft(e) {
+	if (!["number", "string"].includes(typeof e) || !/^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/.test(ut(String(e)))) return null;
 	let t = Number(e);
 	return Number.isFinite(t) ? t : null;
 }
-function lt(e, t) {
-	if (t === "text") return at(e);
-	if (t === "number") return ct(e);
+function pt(e, t) {
+	if (t === "text") return lt(e);
+	if (t === "number") return ft(e);
 	if (t === "boolean") {
 		if (typeof e == "boolean") return e;
-		let t = ot(at(e) ?? "").toLowerCase();
+		let t = ut(lt(e) ?? "").toLowerCase();
 		return [
 			"true",
 			"1",
@@ -3722,9 +3745,9 @@ function lt(e, t) {
 		}
 		let i = `${String(n.year ?? 1970).padStart(4, "0")}-${String(n.month ?? 1).padStart(2, "0")}-${String(n.day ?? 1).padStart(2, "0")}`, a = `${String(r).padStart(2, "0")}:${String(n.minute ?? 0).padStart(2, "0")}:${String(n.second ?? 0).padStart(2, "0")}`;
 		if (t === "datetime") {
-			if (lt(i, "date") === null || lt(a, "time") === null) return null;
+			if (pt(i, "date") === null || pt(a, "time") === null) return null;
 			let e = String(n.timezone ?? "UTC");
-			if (/^(Z|[+-][0-9]{2}:[0-9]{2})$/.test(e)) return lt(`${i}T${a}${e}`, "datetime");
+			if (/^(Z|[+-][0-9]{2}:[0-9]{2})$/.test(e)) return pt(`${i}T${a}${e}`, "datetime");
 			try {
 				let t = Date.parse(`${i}T${a}Z`), n = new Intl.DateTimeFormat("en-GB", {
 					timeZone: e,
@@ -3775,11 +3798,11 @@ function lt(e, t) {
 	let a = Date.parse(t === "date" ? `${e}T00:00:00Z` : e);
 	return Number.isFinite(a) ? a / 1e3 : null;
 }
-function ut(e) {
-	return e && typeof e == "object" ? Object.values(e).flatMap(ut) : [e];
+function mt(e) {
+	return e && typeof e == "object" ? Object.values(e).flatMap(mt) : [e];
 }
-function dt(e, t, n, r = "text") {
-	if (!it.operators[e]?.includes(r)) return Z("unsupportedOperator");
+function ht(e, t, n, r = "text") {
+	if (!ct.operators[e]?.includes(r)) return Z("unsupportedOperator");
 	if (e === "empty" || e === "notEmpty") {
 		if (t && typeof t == "object" && !Array.isArray(t) && ![
 			"collection",
@@ -3787,7 +3810,7 @@ function dt(e, t, n, r = "text") {
 			"time",
 			"datetime"
 		].includes(r)) return Z("invalidValue");
-		let n = t == null || typeof t == "object" && !!t && Object.keys(t).length === 0 || typeof t == "string" && ot(t) === "";
+		let n = t == null || typeof t == "object" && !!t && Object.keys(t).length === 0 || typeof t == "string" && ut(t) === "";
 		return {
 			value: e === "empty" ? n : !n,
 			diagnostics: []
@@ -3795,22 +3818,22 @@ function dt(e, t, n, r = "text") {
 	}
 	if (r === "collection") {
 		if (t != null && typeof t != "object") return Z("invalidValue");
-		let r = ut(t ?? []), i = Array.isArray(n) ? n : [n];
-		if ([...r, ...i].some((e) => at(e) === null)) return Z("invalidValue");
-		let a = r.some((e) => i.some((t) => at(e) === at(t)));
+		let r = mt(t ?? []), i = Array.isArray(n) ? n : [n];
+		if ([...r, ...i].some((e) => lt(e) === null)) return Z("invalidValue");
+		let a = r.some((e) => i.some((t) => lt(e) === lt(t)));
 		return {
 			value: ["!=", "notContains"].includes(e) ? !a : a,
 			diagnostics: []
 		};
 	}
-	if (r === "number" && ["=", "!="].includes(e) && (st(t) || st(n))) {
-		let i = st(t) ? n : t;
-		return !st(i) && lt(i, r) === null ? Z("invalidValue") : {
-			value: (st(t) && st(n)) === (e === "="),
+	if (r === "number" && ["=", "!="].includes(e) && (dt(t) || dt(n))) {
+		let i = dt(t) ? n : t;
+		return !dt(i) && pt(i, r) === null ? Z("invalidValue") : {
+			value: (dt(t) && dt(n)) === (e === "="),
 			diagnostics: []
 		};
 	}
-	let i = lt(t, r), a = lt(n, r);
+	let i = pt(t, r), a = pt(n, r);
 	if (i === null || a === null) return Z("invalidValue");
 	let o = r === "text" ? ((e, t) => {
 		let n = Array.from(e, (e) => e.codePointAt(0)), r = Array.from(t, (e) => e.codePointAt(0));
@@ -3831,7 +3854,7 @@ function dt(e, t, n, r = "text") {
 		diagnostics: []
 	};
 }
-function ft(e, t) {
+function gt(e, t) {
 	let n = t.flatMap((e, t) => e.diagnostics.map((e) => ({
 		...e,
 		rule: t
@@ -3844,13 +3867,13 @@ function ft(e, t) {
 		diagnostics: []
 	} : Z("invalidSchema");
 }
-function pt(e, t, n = {}) {
+function _t(e, t, n = {}) {
 	if (e.browserSafe === !1) return Z("serverOnlyReference");
 	let r = e.valueType ?? (t.length > 1 ? "collection" : "text");
-	return dt(e.condition, r === "collection" ? t : t[0] ?? null, e.value, r);
+	return ht(e.condition, r === "collection" ? t : t[0] ?? null, e.value, r);
 }
-function mt(e, t) {
-	let n = ft(e.conditionRule, t.map((e) => typeof e == "boolean" ? {
+function vt(e, t) {
+	let n = gt(e.conditionRule, t.map((e) => typeof e == "boolean" ? {
 		value: e,
 		diagnostics: []
 	} : e)), r = n.value === !0;
@@ -3862,36 +3885,36 @@ function mt(e, t) {
 }
 //#endregion
 //#region src/condition-state.ts
-var ht = (e) => [
+var yt = (e) => [
 	"show",
 	"hide",
 	"enable",
 	"disable"
 ].includes(e ?? "") ? e : "show";
-function gt(e) {
+function bt(e) {
 	let t = [], n = (e, r, i, a, o) => {
 		t.push({
 			field: e,
 			key: i,
 			path: a,
 			parent: o
-		}), P(e) ? (Array.isArray(r) ? r : []).forEach((t, r) => z(e).forEach((e) => n(e, t?.[e.handle], `${i}.${r}.${e.handle}`, [
+		}), R(e) ? (Array.isArray(r) ? r : []).forEach((t, r) => G(e).forEach((e) => n(e, t?.[e.handle], `${i}.${r}.${e.handle}`, [
 			...a,
 			String(r),
 			e.handle
-		], i))) : L(e).forEach((e) => n(e, r?.[e.handle], `${i}.${e.handle}`, [...a, e.handle], i));
+		], i))) : U(e).forEach((e) => n(e, r?.[e.handle], `${i}.${e.handle}`, [...a, e.handle], i));
 	};
-	return y(e.definition).forEach((t) => n(t, e.values[t.id], t.id, [t.handle])), t;
+	return S(e.definition).forEach((t) => n(t, e.values[t.id], t.id, [t.handle])), t;
 }
-function _t(e, t) {
+function xt(e, t) {
 	let [n, ...r] = t.key.split(".");
 	return r.reduce((e, t) => e && typeof e == "object" ? e[t] : null, e.values[n]);
 }
-function vt(e, t, n) {
+function St(e, t, n) {
 	let r = t.filter((t) => t.field.id === e.fieldId || t.field.handle === e.fieldId || t.path.filter((e) => !/^\d+$/.test(e)).join(".") === e.source?.handle);
 	return r.find((e) => e.parent && e.parent === n?.parent) ?? r.find((e) => !e.parent) ?? (r.length === 1 ? r[0] : void 0);
 }
-function yt(e, t, n) {
+function Ct(e, t, n) {
 	if (!e) return {
 		value: !0,
 		diagnostics: []
@@ -3905,9 +3928,9 @@ function yt(e, t, n) {
 		value: null,
 		diagnostics: [{ code: "invalidSchema" }]
 	};
-	let r = gt(t);
-	return ft(e.mode, e.rules.map((e) => {
-		let i = vt(e, r, n);
+	let r = bt(t);
+	return gt(e.mode, e.rules.map((e) => {
+		let i = St(e, r, n);
 		if (e.browserSafe === !1 || !i) return {
 			value: null,
 			diagnostics: [{ code: e.browserSafe === !1 ? "serverOnlyReference" : "unresolvedReference" }]
@@ -3916,23 +3939,23 @@ function yt(e, t, n) {
 			value: null,
 			diagnostics: [{ code: "serverOnlyReference" }]
 		};
-		let a = _t(t, i);
-		xe(i.field) && (a = De(a));
+		let a = xt(t, i);
+		k(i.field) && (a = Oe(a));
 		let o = (e.source?.selector ?? "").split(/[.:]/).filter(Boolean), s = { ...e.source?.transformerParams ?? {} }, c = (e, t) => t.reduce((e, t) => e && typeof e == "object" && Object.prototype.hasOwnProperty.call(e, t) ? e[t] : void 0, e);
-		if (P(i.field) && (o.length || s.scope)) {
+		if (R(i.field) && (o.length || s.scope)) {
 			/^[0-9]+$/.test(o[0] ?? "") && !s.scope && (s.scope = "index", s.index = o.shift());
 			let e = (Array.isArray(a) ? a : []).map((e) => c(e, o));
 			if (e.some((e) => e === void 0)) return {
 				value: null,
 				diagnostics: [{ code: "invalidSelector" }]
 			};
-			let t = n?.path[i.path.length], r = nt(e, s, t != null && /^[0-9]+$/.test(t) ? Number(t) : void 0);
+			let t = n?.path[i.path.length], r = ot(e, s, t != null && /^[0-9]+$/.test(t) ? Number(t) : void 0);
 			if (r.diagnostic) return {
 				value: null,
 				diagnostics: [{ code: r.diagnostic }]
 			};
 			a = s.scope === "rows" && !Array.isArray(r.value) ? [r.value] : r.value;
-		} else if (e.source?.elementValues) a = rt(a, e.source.elementValues);
+		} else if (e.source?.elementValues) a = st(a, e.source.elementValues);
 		else if (o.length) {
 			if (i.field.input.fieldKind === "options" && o.length === 1 && ["label", "value"].includes(o[0])) {
 				if (o[0] === "label") {
@@ -3947,22 +3970,22 @@ function yt(e, t, n) {
 		}
 		(a == null || a === "" || Array.isArray(a) && !a.length) && e.source?.defaultValue && (a = e.source.defaultValue);
 		let l = i.field.client?.valueType?.kind, u = e.source?.elementValues && Array.isArray(a) ? "collection" : e.valueType ?? (l === "boolean" ? "boolean" : Array.isArray(a) ? "collection" : "text");
-		return dt(e.operator, a, e.value, u);
+		return ht(e.operator, a, e.value, u);
 	}));
 }
-function bt(e) {
+function wt(e) {
 	let t = e.definition.pages.find((t) => t.id === e.currentPageId)?.actions.primary.condition;
 	if (!t) return !0;
-	let n = yt(t, e);
+	let n = Ct(t, e);
 	return n.value !== null && n.value === (t.effect === "show" || t.effect === "enable");
 }
-function xt(e) {
+function Tt(e) {
 	let t = (e) => Array.isArray(e) ? e.map(t) : e && typeof e == "object" && Object.getPrototypeOf(e) === Object.prototype ? Object.fromEntries(Object.entries(e).map(([e, n]) => [e, t(n)])) : e, n = {
 		...e,
 		values: t(e.values),
 		fieldStates: {},
 		pageStates: {}
-	}, r = gt(n), i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Set(), o = (e) => {
+	}, r = bt(n), i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Set(), o = (e) => {
 		if (a.has(e.key)) return;
 		if (i.has(e.key)) {
 			n.fieldStates[e.key] = {
@@ -3977,10 +4000,10 @@ function xt(e) {
 		}
 		let t = n.definition.pages.find((t) => t.rows.some((t) => t.fields.some((t) => t.id === e.key.split(".")[0])));
 		for (let n of [...e.field.condition?.rules ?? [], ...t?.condition?.rules ?? []]) {
-			let t = vt(n, r, e);
+			let t = St(n, r, e);
 			t && (o(t), n.source?.selector || r.filter((e) => e.key.startsWith(`${t.key}.`)).forEach(o));
 		}
-		let s = yt(e.field.condition, n, e), c = ht(e.field.condition?.effect), l = e.field.condition ? ["show", "enable"].includes(c) ? s.value !== !0 : s.value === !0 : !1, u = yt(t?.condition, n), d = t?.condition ? ["show", "enable"].includes(ht(t.condition.effect)) ? u.value !== !0 : u.value === !0 : !1, f = e.parent ? n.fieldStates[e.parent]?.hidden === !0 : !1, p = n.fieldStates[e.key]?.hidden === !0 || e.field.meta?.hidden === !0 || f || d || ["show", "hide"].includes(c) && l, m = e.field.meta?.disabled === !0 || (e.parent ? n.fieldStates[e.parent]?.disabled === !0 : !1) || ["enable", "disable"].includes(c) && l;
+		let s = Ct(e.field.condition, n, e), c = yt(e.field.condition?.effect), l = e.field.condition ? ["show", "enable"].includes(c) ? s.value !== !0 : s.value === !0 : !1, u = Ct(t?.condition, n), d = t?.condition ? ["show", "enable"].includes(yt(t.condition.effect)) ? u.value !== !0 : u.value === !0 : !1, f = e.parent ? n.fieldStates[e.parent]?.hidden === !0 : !1, p = n.fieldStates[e.key]?.hidden === !0 || e.field.meta?.hidden === !0 || f || d || ["show", "hide"].includes(c) && l, m = e.field.meta?.disabled === !0 || (e.parent ? n.fieldStates[e.parent]?.disabled === !0 : !1) || ["enable", "disable"].includes(c) && l;
 		if (n.fieldStates[e.key] = {
 			hidden: p,
 			disabled: m
@@ -3990,63 +4013,63 @@ function xt(e) {
 				let e = i[t];
 				for (let t of r.slice(0, -1)) e = e && typeof e == "object" ? e[t] : null;
 				e && typeof e == "object" && (e[r[r.length - 1]] = null);
-			} else i[t] = P(e.field) ? [] : null;
+			} else i[t] = R(e.field) ? [] : null;
 		}
 		i.delete(e.key), a.add(e.key);
 	};
 	r.forEach(o);
 	for (let e of n.definition.pages) {
-		let t = yt(e.condition, n);
-		n.pageStates[e.id] = { hidden: e.condition ? ["show", "enable"].includes(ht(e.condition.effect)) ? t.value !== !0 : t.value === !0 : !1 };
+		let t = Ct(e.condition, n);
+		n.pageStates[e.id] = { hidden: e.condition ? ["show", "enable"].includes(yt(e.condition.effect)) ? t.value !== !0 : t.value === !0 : !1 };
 	}
 	return n.pageStates[n.currentPageId]?.hidden && (n.currentPageId = n.definition.pages.find((e) => !n.pageStates[e.id]?.hidden)?.id ?? n.currentPageId), n;
 }
 //#endregion
 //#region src/request-profile.ts
-var St = /* @__PURE__ */ new Map();
-async function Ct(e, t, n = {}) {
-	let r = n.profile ?? "same-origin-browser", i = Et(e, n, t.headers), a = await fetch(e, {
+var Et = /* @__PURE__ */ new Map();
+async function Dt(e, t, n = {}) {
+	let r = n.profile ?? "same-origin-browser", i = At(e, n, t.headers), a = await fetch(e, {
 		...t,
 		headers: i,
 		credentials: r === "cross-origin-public" ? "omit" : "same-origin"
 	}), o = new URL(e, typeof location > "u" ? "http://localhost" : location.href).origin, s = a.headers.get("X-Formie-Session");
-	return r === "cross-origin-public" && s && St.set(o, s), a;
+	return r === "cross-origin-public" && s && Et.set(o, s), a;
 }
-var wt = () => {};
-async function Tt(e = {}) {
+var Ot = () => {};
+async function kt(e = {}) {
 	let t = Symbol.for("verbb.formie.uploadSession"), n = globalThis, r = n[t] ??= {
 		started: !1,
 		tail: Promise.resolve()
 	};
-	if ((e.profile ?? "same-origin-browser") !== "same-origin-browser" || r.started) return wt;
-	let i = wt, a = r.tail;
+	if ((e.profile ?? "same-origin-browser") !== "same-origin-browser" || r.started) return Ot;
+	let i = Ot, a = r.tail;
 	if (r.tail = new Promise((e) => {
 		i = e;
-	}), await a, r.started) return i(), wt;
+	}), await a, r.started) return i(), Ot;
 	let o = !1;
 	return (e) => {
 		o || (o = !0, r.started ||= e, i());
 	};
 }
-function Et(e, t = {}, n) {
+function At(e, t = {}, n) {
 	let r = t.profile ?? "same-origin-browser";
 	if (!["same-origin-browser", "cross-origin-public"].includes(r)) throw Error("Client-rendered forms require a public browser profile. Use administrative API mutations for trusted administration.");
 	let i = new Headers(n);
 	i.set("X-Formie-Profile", r);
 	let a = new URL(e, typeof location > "u" ? "http://localhost" : location.href).origin;
 	if (r === "cross-origin-public") {
-		let e = t.publicSession ?? St.get(a);
+		let e = t.publicSession ?? Et.get(a);
 		e && i.set("X-Formie-Session", e);
 	}
 	return i;
 }
 //#endregion
 //#region src/address-state.ts
-var Dt = /* @__PURE__ */ new Map(), Ot = /* @__PURE__ */ new Map();
-function kt(e) {
+var jt = /* @__PURE__ */ new Map(), Mt = /* @__PURE__ */ new Map();
+function Nt(e) {
 	return e.type === "address-state" && e.input.inputMode === "dropdownWhenAvailable" && typeof e.input.subdivisionsUrl == "string";
 }
-function At(e, t) {
+function Pt(e, t) {
 	return [
 		e.input.subdivisionsUrl,
 		t,
@@ -4054,16 +4077,16 @@ function At(e, t) {
 		e.input.optionValue
 	].join("|");
 }
-function jt(e, t) {
-	return Dt.get(At(e, t));
+function Ft(e, t) {
+	return jt.get(Pt(e, t));
 }
-function Mt(e, t, n = {}) {
-	let r = At(e, t);
-	if (Dt.has(r)) return Promise.resolve(Dt.get(r) ?? null);
-	let i = Ot.get(r);
+function It(e, t, n = {}) {
+	let r = Pt(e, t);
+	if (jt.has(r)) return Promise.resolve(jt.get(r) ?? null);
+	let i = Mt.get(r);
 	if (!i) {
 		let a = new URL(String(e.input.subdivisionsUrl), typeof location > "u" ? "http://localhost" : location.href);
-		a.searchParams.set("country", t), a.searchParams.set("optionLabel", e.input.optionLabel === "short" ? "short" : "name"), a.searchParams.set("optionValue", e.input.optionValue === "short" ? "short" : "name"), i = Ct(a.toString(), { headers: { Accept: "application/json" } }, n).then(async (e) => {
+		a.searchParams.set("country", t), a.searchParams.set("optionLabel", e.input.optionLabel === "short" ? "short" : "name"), a.searchParams.set("optionValue", e.input.optionValue === "short" ? "short" : "name"), i = Dt(a.toString(), { headers: { Accept: "application/json" } }, n).then(async (e) => {
 			if (!e.ok) return null;
 			let t = await e.json(), n = Array.isArray(t.subdivisions) ? t.subdivisions : [];
 			return {
@@ -4071,11 +4094,11 @@ function Mt(e, t, n = {}) {
 				used: t.administrativeAreaUsed !== !1,
 				options: n.filter((e) => !!e && typeof e.value == "string")
 			};
-		}).catch(() => null).then((e) => (Dt.set(r, e), Ot.delete(r), e)), Ot.set(r, i);
+		}).catch(() => null).then((e) => (jt.set(r, e), Mt.delete(r), e)), Mt.set(r, i);
 	}
 	return i;
 }
-function Nt(e, t) {
+function Lt(e, t) {
 	let n = e.trim().toLowerCase();
 	return n ? t.find((e) => [
 		e.value,
@@ -4084,9 +4107,9 @@ function Nt(e, t) {
 		e.label
 	].some((e) => (e ?? "").toLowerCase() === n))?.value ?? null : null;
 }
-function Pt(e, t, n) {
+function Rt(e, t, n) {
 	let r = typeof n == "string" ? n : "";
-	if (!kt(e)) return {
+	if (!Nt(e)) return {
 		field: e,
 		hidden: !1,
 		value: r,
@@ -4110,7 +4133,7 @@ function Pt(e, t, n) {
 		value: r,
 		loading: !1
 	};
-	let o = jt(e, a);
+	let o = Ft(e, a);
 	if (o === void 0) return {
 		field: e,
 		hidden: !1,
@@ -4133,7 +4156,7 @@ function Pt(e, t, n) {
 		value: r,
 		loading: !1
 	};
-	let l = Nt(r, c) ?? "", u = typeof e.input.placeholder == "string" && e.input.placeholder ? e.input.placeholder : "";
+	let l = Lt(r, c) ?? "", u = typeof e.input.placeholder == "string" && e.input.placeholder ? e.input.placeholder : "";
 	return {
 		field: {
 			...e,
@@ -4159,7 +4182,7 @@ function Pt(e, t, n) {
 }
 //#endregion
 //#region src/text.ts
-var Ft = (() => {
+var zt = (() => {
 	if (typeof Intl > "u") return null;
 	let e = Intl.Segmenter;
 	if (!e) return null;
@@ -4168,53 +4191,53 @@ var Ft = (() => {
 	} catch {
 		return null;
 	}
-})(), It = /[^\s\u0085]+/gu, Lt = (() => {
+})(), Bt = /[^\s\u0085]+/gu, Vt = (() => {
 	try {
 		return /* @__PURE__ */ RegExp("(?:\\p{Regional_Indicator}{2}|\\p{Extended_Pictographic}[\\p{Emoji_Modifier}\\p{M}\\u{E0020}-\\u{E007F}]*(?:\\u{200D}\\p{Extended_Pictographic}[\\p{Emoji_Modifier}\\p{M}\\u{E0020}-\\u{E007F}]*)*|[\\s\\S])\\p{M}*", "gu");
 	} catch {
 		return null;
 	}
 })();
-function Rt(e) {
+function Ht(e) {
 	return typeof DOMParser < "u" ? new DOMParser().parseFromString(e, "text/html").body.textContent || "" : e.replace(/<[^>]*>/g, "");
 }
-function zt(e) {
-	return Rt(e);
-}
-function Bt(e) {
-	return zt(e).replace(/[\s\u0085]+/g, " ").trim();
-}
-function Vt(e) {
-	return Ft ? Array.from(Ft.segment(e)).length : Lt ? e.match(Lt)?.length || 0 : Array.from(e).length;
-}
-function Ht(e) {
-	return e.match(It)?.length || 0;
-}
 function Ut(e) {
-	let t = zt(e), n = Bt(e);
+	return Ht(e);
+}
+function Wt(e) {
+	return Ut(e).replace(/[\s\u0085]+/g, " ").trim();
+}
+function Gt(e) {
+	return zt ? Array.from(zt.segment(e)).length : Vt ? e.match(Vt)?.length || 0 : Array.from(e).length;
+}
+function Kt(e) {
+	return e.match(Bt)?.length || 0;
+}
+function qt(e) {
+	let t = Ut(e), n = Wt(e);
 	return {
-		graphemeCount: Vt(t),
-		wordCount: Ht(n)
+		graphemeCount: Gt(t),
+		wordCount: Kt(n)
 	};
 }
 //#endregion
 //#region src/validation.ts
-var Wt = /* @__PURE__ */ new Map();
-function Gt(e, t) {
-	return Wt.set(e, t), () => {
-		Wt.get(e) === t && Wt.delete(e);
+var Jt = /* @__PURE__ */ new Map();
+function Yt(e, t) {
+	return Jt.set(e, t), () => {
+		Jt.get(e) === t && Jt.delete(e);
 	};
 }
-function Kt(e) {
+function Xt(e) {
 	return e == null || e === !1 || typeof e == "string" && e.trim() === "" || Array.isArray(e) && e.length === 0;
 }
-function qt(e, t, n = {}) {
-	let r = n.empty ?? Kt(e), i = n.label ?? "This field", a = (e, n) => t.messages?.[e] ?? t.message ?? n;
+function Zt(e, t, n = {}) {
+	let r = n.empty ?? Xt(e), i = n.label ?? "This field", a = (e, n) => t.messages?.[e] ?? t.message ?? n;
 	if (t.type === "required") return r ? a("required", `${i} cannot be blank.`) : null;
 	if (r) return null;
 	if (t.type === "email") return typeof e == "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? null : a("email", `${i} is not a valid email address.`);
 	if (t.type === "number") {
-		let n = ct(e);
+		let n = ft(e);
 		return n === null ? a("number", `${i} is not a valid number.`) : t.min != null && n < t.min ? a("numberMin", `${i} must be no less than ${t.min}.`) : t.max != null && n > t.max ? a("numberMax", `${i} must be no greater than ${t.max}.`) : null;
 	}
 	if (t.type === "url") {
@@ -4236,19 +4259,19 @@ function qt(e, t, n = {}) {
 		return typeof t.min == "number" && [...n].length < t.min ? a("minCharacters", `${i} must be no less than ${t.min} characters.`) : t.uppercase === !0 && !/[A-Z]/.test(n) ? a("passwordUppercase", `${i} must contain at least one uppercase letter.`) : t.lowercase === !0 && !/[a-z]/.test(n) ? a("passwordLowercase", `${i} must contain at least one lowercase letter.`) : t.specialCharacter === !0 && !/[^a-zA-Z0-9]/.test(n) ? a("passwordSpecialCharacter", `${i} must contain at least one special character.`) : null;
 	}
 	if (t.type === "textLimit") {
-		let n = Ut(String(e)), r = (e) => e === "words" ? n.wordCount : n.graphemeCount, o = (e) => e === "words" ? "Words" : "Characters";
+		let n = qt(String(e)), r = (e) => e === "words" ? n.wordCount : n.graphemeCount, o = (e) => e === "words" ? "Words" : "Characters";
 		return typeof t.min == "number" && t.min > 0 && r(t.minType) < t.min ? a(`min${o(t.minType)}`, `${i} must be no less than ${t.min} ${o(t.minType).toLowerCase()}.`) : typeof t.max == "number" && t.max > 0 && r(t.maxType) > t.max ? a(`max${o(t.maxType)}`, `${i} must be no greater than ${t.max} ${o(t.maxType).toLowerCase()}.`) : null;
 	}
 	if (t.type === "minmaxOptions" && Array.isArray(e)) {
 		if (t.min != null && e.length < t.min) return a("minOptions", `Please select at least ${t.min} options.`);
 		if (t.max != null && e.length > t.max) return a("maxOptions", `Please select no more than ${t.max} options.`);
 	}
-	return Wt.get(t.type)?.(e, t, n) ?? null;
+	return Jt.get(t.type)?.(e, t, n) ?? null;
 }
 //#endregion
 //#region src/browser-modules.ts
-var Jt = 2;
-function Yt(e) {
+var Qt = 2;
+function $t(e) {
 	let t = e;
 	if (!t || t.contractVersion !== 2 || ![
 		"server-rendered",
@@ -4273,49 +4296,49 @@ function Yt(e) {
 }
 //#endregion
 //#region src/contract.ts
-var Xt = 1;
-function Zt(e) {
+var en = 1;
+function tn(e) {
 	let t = e;
 	if (!t || t.contractVersion !== 1) throw Error("Unsupported client-rendered contractVersion. Update Formie and the client-rendered packages together.");
 	if (!t.definition || !Array.isArray(t.definition.pages) || !t.session) throw Error("Invalid client-rendered bootstrap: definition, pages and session are required.");
-	Yt(t.definition.modules);
+	$t(t.definition.modules);
 }
 //#endregion
 //#region src/date-parts-validation.ts
 function Q(e) {
 	return e == null ? "" : String(e).trim();
 }
-function Qt(e) {
-	return L(e).filter((e) => e.meta?.hidden !== !0).map((e) => e.handle).filter((e) => [
+function nn(e) {
+	return U(e).filter((e) => e.meta?.hidden !== !0).map((e) => e.handle).filter((e) => [
 		"year",
 		"month",
 		"day"
 	].includes(e));
 }
-function $t(e, t) {
-	let n = Qt(t);
+function rn(e, t) {
+	let n = nn(t);
 	return n.length !== 0 && n.every((t) => Q(e[t]) !== "");
 }
-function en(e, t, n) {
+function an(e, t, n) {
 	if (!Number.isInteger(e) || !Number.isInteger(t) || !Number.isInteger(n)) return !1;
 	let r = new Date(e, t - 1, n);
 	return r.getFullYear() === e && r.getMonth() === t - 1 && r.getDate() === n;
 }
-function tn(e) {
+function on(e) {
 	let t = Number.parseInt(Q(e.year), 10), n = Number.parseInt(Q(e.month), 10), r = Number.parseInt(Q(e.day), 10), i = Q(e.hour) === "" ? 0 : Number.parseInt(Q(e.hour), 10), a = Q(e.minute) === "" ? 0 : Number.parseInt(Q(e.minute), 10), o = Q(e.second) === "" ? 0 : Number.parseInt(Q(e.second), 10);
 	return new Date(t, n - 1, r, i, a, o);
 }
-function nn(e, t, n, r) {
+function sn(e, t, n, r) {
 	let i = e.validation.find((e) => e.type === "dateParts");
 	if (!i || e.input.dateEnabled === !1) return;
 	let a = t && typeof t == "object" ? t : {};
-	if (!$t(a, e)) return;
-	if (!en(Number.parseInt(Q(a.year), 10), Number.parseInt(Q(a.month), 10), Number.parseInt(Q(a.day), 10))) {
+	if (!rn(a, e)) return;
+	if (!an(Number.parseInt(Q(a.year), 10), Number.parseInt(Q(a.month), 10), Number.parseInt(Q(a.day), 10))) {
 		let e = `${n}.day`;
 		r[e] || (r[e] = ["Day is invalid."]);
 		return;
 	}
-	let o = tn(a);
+	let o = on(a);
 	if (i.minDate) {
 		let e = new Date(i.minDate);
 		if (Number.isFinite(e.getTime()) && o < e) {
@@ -4330,7 +4353,7 @@ function nn(e, t, n, r) {
 }
 //#endregion
 //#region src/events.ts
-var rn = class {
+var cn = class {
 	listeners = /* @__PURE__ */ new Map();
 	on(e, t) {
 		let n = this.listeners.get(e) ?? /* @__PURE__ */ new Set();
@@ -4347,10 +4370,10 @@ var rn = class {
 };
 //#endregion
 //#region src/form-instance.ts
-function an(e) {
-	return Array.isArray(e) ? e.map((e) => an(e)) : !e || typeof e != "object" || typeof File < "u" && e instanceof File || typeof Blob < "u" && e instanceof Blob ? e : Object.fromEntries(Object.entries(e).map(([e, t]) => [e, an(t)]));
+function ln(e) {
+	return Array.isArray(e) ? e.map((e) => ln(e)) : !e || typeof e != "object" || typeof File < "u" && e instanceof File || typeof Blob < "u" && e instanceof Blob ? e : Object.fromEntries(Object.entries(e).map(([e, t]) => [e, ln(t)]));
 }
-function on(e) {
+function un(e) {
 	return {
 		...e,
 		session: {
@@ -4358,7 +4381,7 @@ function on(e) {
 			tokens: { ...e.session.tokens },
 			continuation: e.session.continuation ? { ...e.session.continuation } : null
 		},
-		values: an(e.values),
+		values: ln(e.values),
 		errors: {
 			form: [...e.errors.form],
 			fields: Object.fromEntries(Object.entries(e.errors.fields).map(([e, t]) => [e, [...t]]))
@@ -4380,19 +4403,19 @@ function on(e) {
 		} : null
 	};
 }
-function sn(e) {
-	return Object.fromEntries(y(e.definition).map((e) => [e.id, V(e)]));
+function dn(e) {
+	return Object.fromEntries(S(e.definition).map((e) => [e.id, K(e)]));
 }
-function cn(e) {
-	return Object.fromEntries(y(e).map((e) => [e.id, {
+function fn(e) {
+	return Object.fromEntries(S(e).map((e) => [e.id, {
 		hidden: e.meta?.hidden === !0,
 		disabled: e.meta?.disabled === !0
 	}]));
 }
-function ln(e) {
+function pn(e) {
 	return Object.fromEntries(e.pages.map((e) => [e.id, { hidden: !1 }]));
 }
-function un(e, t) {
+function mn(e, t) {
 	let n = e.definition.pages.find((e) => e.id === t);
 	if (!n) return [];
 	let r = [];
@@ -4403,76 +4426,76 @@ function un(e, t) {
 	}), r;
 }
 function $(e) {
-	return tt(xt(tt(e)));
+	return at(Tt(at(e)));
 }
-function dn(e, t) {
+function hn(e, t) {
 	if (e.type === "checkboxes") return !Array.isArray(t) || t.length === 0;
-	if (Ie(e)) return t !== !0;
-	if (e.type === "survey" && Oe(e).length > 0) {
+	if (B(e)) return t !== !0;
+	if (e.type === "survey" && ke(e).length > 0) {
 		let n = t && typeof t == "object" ? t : {};
-		return Oe(e).some((e) => n[e.value] == null || n[e.value] === "");
+		return ke(e).some((e) => n[e.value] == null || n[e.value] === "");
 	}
-	if (e.type === "phone") return Me(t).number.trim() === "";
-	if (F(e) || P(e) || I(e)) return !Array.isArray(t) || t.length === 0;
-	if (xe(e)) {
+	if (e.type === "phone") return Ne(t).number.trim() === "";
+	if (z(e) || R(e) || Ie(e)) return !Array.isArray(t) || t.length === 0;
+	if (k(e)) {
 		let e = t && typeof t == "object" ? t.datetime : null;
 		return typeof e != "string" || e.trim() === "";
 	}
-	if (we(e)) {
+	if (Te(e)) {
 		let e = t && typeof t == "object" ? t : {};
 		return [e.startDatetime, e.endDatetime].some((e) => typeof e != "string" || e.trim() === "");
 	}
-	return w(e) && t && typeof t == "object" ? Object.values(t).every((e) => e == null || e === !1 || Array.isArray(e) && e.length === 0 || typeof e == "string" && e.trim() === "") : t == null || typeof t == "string" && t.trim() === "";
+	return E(e) && t && typeof t == "object" ? Object.values(t).every((e) => e == null || e === !1 || Array.isArray(e) && e.length === 0 || typeof e == "string" && e.trim() === "") : t == null || typeof t == "string" && t.trim() === "";
 }
-function fn(e) {
+function gn(e) {
 	return e.label?.trim() || e.handle;
 }
-function pn(e, t, n, r, i) {
+function _n(e, t, n, r, i) {
 	if (n.fieldStates[r]?.hidden || n.fieldStates[r]?.disabled) return;
 	let a = e.validation.slice();
 	e.required && !a.some((e) => e.type === "required") && a.unshift({ type: "required" });
 	for (let o of a) {
-		let a = (o.fieldId ? b(n.definition, o.fieldId) : void 0) || (o.fieldHandle ? ee(n.definition, o.fieldHandle) : void 0), s = qt(t, o, {
-			label: fn(e),
-			empty: dn(e, t),
+		let a = (o.fieldId ? C(n.definition, o.fieldId) : void 0) || (o.fieldHandle ? w(n.definition, o.fieldHandle) : void 0), s = Zt(t, o, {
+			label: gn(e),
+			empty: hn(e, t),
 			comparison: a ? n.values[a.id] : void 0,
-			comparisonLabel: a ? fn(a) : void 0
+			comparisonLabel: a ? gn(a) : void 0
 		});
 		if (s) {
 			i[r] = [s];
 			return;
 		}
 	}
-	if (!(xe(e) || we(e))) {
-		if (w(e)) {
-			let a = L(e), o = t && typeof t == "object" ? t : {};
+	if (!(k(e) || Te(e))) {
+		if (E(e)) {
+			let a = U(e), o = t && typeof t == "object" ? t : {};
 			a.forEach((e) => {
-				e.meta?.hidden !== !0 && (Pt(e, o.country, o[e.handle]).hidden || pn(e, o[e.handle], n, `${r}.${e.handle}`, i));
-			}), nn(e, o, r, i);
-		} else if (P(e)) {
-			let a = Array.isArray(t) ? t : [], o = z(e);
+				e.meta?.hidden !== !0 && (Rt(e, o.country, o[e.handle]).hidden || _n(e, o[e.handle], n, `${r}.${e.handle}`, i));
+			}), sn(e, o, r, i);
+		} else if (R(e)) {
+			let a = Array.isArray(t) ? t : [], o = G(e);
 			a.forEach((e, t) => {
 				let a = e && typeof e == "object" ? e : {};
 				o.forEach((e) => {
-					pn(e, a[e.handle], n, `${r}.${t}.${e.handle}`, i);
+					_n(e, a[e.handle], n, `${r}.${t}.${e.handle}`, i);
 				});
 			});
 		}
 	}
 }
-function mn(e) {
+function vn(e) {
 	let t = {
 		form: [],
 		fields: {}
 	};
-	return un(e, e.currentPageId).forEach((n) => {
-		let r = b(e.definition, n);
-		r && e.fieldStates[n]?.hidden !== !0 && e.fieldStates[n]?.disabled !== !0 && pn(r, e.values[n], e, n, t.fields);
+	return mn(e, e.currentPageId).forEach((n) => {
+		let r = C(e.definition, n);
+		r && e.fieldStates[n]?.hidden !== !0 && e.fieldStates[n]?.disabled !== !0 && _n(r, e.values[n], e, n, t.fields);
 	}), Object.keys(t.fields).length > 0 && (t.form = [e.definition.settings.validation.formErrorMessage || "Please correct the highlighted fields."]), t;
 }
-function hn({ envelope: e, transport: t }) {
-	Zt(e);
-	let n = new rn(), r = /* @__PURE__ */ new Set(), i = sn(e), a = 0, o = e.session, s = {
+function yn({ envelope: e, transport: t }) {
+	tn(e);
+	let n = new cn(), r = /* @__PURE__ */ new Set(), i = dn(e), a = 0, o = e.session, s = {
 		status: "ready",
 		definition: e.definition,
 		session: e.session,
@@ -4481,15 +4504,15 @@ function hn({ envelope: e, transport: t }) {
 			form: [],
 			fields: {}
 		},
-		fieldStates: cn(e.definition),
-		pageStates: ln(e.definition),
+		fieldStates: fn(e.definition),
+		pageStates: pn(e.definition),
 		currentPageId: e.session.currentPageId || e.definition.settings.initialPageId,
 		lastSubmitResult: null
 	};
 	s = $(s);
 	let c = () => {
 		if (s.status === "destroyed") return;
-		let e = on(s);
+		let e = un(s);
 		r.forEach((t) => {
 			t(e);
 		});
@@ -4510,10 +4533,10 @@ function hn({ envelope: e, transport: t }) {
 		},
 		id: e.session.id,
 		getState() {
-			return on(s);
+			return un(s);
 		},
 		subscribe(e) {
-			return r.add(e), e(on(s)), () => {
+			return r.add(e), e(un(s)), () => {
 				r.delete(e);
 			};
 		},
@@ -4565,7 +4588,7 @@ function hn({ envelope: e, transport: t }) {
 			};
 			let r = s.definition.pages.find((e) => e.id === s.currentPageId), i = e || r?.actions.primary.type || "submit", c = i === "next" ? "submit" : i;
 			if (c !== "back" && c !== "save" && s.definition.settings.validation.onSubmit) {
-				let e = mn(s);
+				let e = vn(s);
 				if (e.form.length > 0 || Object.keys(e.fields).length > 0) {
 					let t = {
 						success: !1,
@@ -4721,7 +4744,7 @@ function hn({ envelope: e, transport: t }) {
 				...t,
 				status: "ready",
 				session: o,
-				values: an(i),
+				values: ln(i),
 				errors: {
 					form: [],
 					fields: {}
@@ -4746,7 +4769,7 @@ function hn({ envelope: e, transport: t }) {
 }
 //#endregion
 //#region src/event-names.ts
-var gn = [
+var bn = [
 	"formie:client:ready",
 	"formie:submit:result",
 	"formie:page:navigate",
@@ -4754,8 +4777,8 @@ var gn = [
 	"formie:session:refreshed",
 	"formie:session:refresh:error",
 	"formie:state:reset"
-], _n = /* @__PURE__ */ new WeakMap();
-async function vn(e, t, n, r) {
+], xn = /* @__PURE__ */ new WeakMap();
+async function Sn(e, t, n, r) {
 	let i = async (n, a) => {
 		if (typeof Blob < "u" && n instanceof Blob) {
 			let i = JSON.stringify([
@@ -4763,16 +4786,16 @@ async function vn(e, t, n, r) {
 				t.tokens.render,
 				t.continuation?.draftContextToken,
 				a
-			]), o = _n.get(n) ?? /* @__PURE__ */ new Map();
-			if (_n.set(n, o), o.has(i)) return o.get(i);
+			]), o = xn.get(n) ?? /* @__PURE__ */ new Map();
+			if (xn.set(n, o), o.has(i)) return o.get(i);
 			let s = (async () => {
 				let i = new FormData();
 				i.set("file", n, n instanceof File ? n.name : "upload"), i.set("handle", e.handle), e.siteId && i.set("siteId", String(e.siteId)), i.set("fieldHandle", a.replace(/\.\d+$/, "")), i.set("renderId", t.tokens.render ?? ""), i.set("draftContext", String(t.continuation?.draftContext ?? "")), i.set("draftContextToken", String(t.continuation?.draftContextToken ?? "")), i.set("uploadCreateToken", t.tokens.uploadCreate ?? ""), t.continuation?.submissionId && i.set("submissionId", String(t.continuation.submissionId)), t.tokens.csrf && i.set(t.tokens.csrf.name, t.tokens.csrf.value);
 				let o = e.submission.uploadEndpoint;
 				if (!o) throw Error("The form bootstrap does not provide a staged upload endpoint.");
-				let s = await Tt(r), c = !1;
+				let s = await kt(r), c = !1;
 				try {
-					let e = await Ct(o, {
+					let e = await Dt(o, {
 						method: "POST",
 						headers: { Accept: "application/json" },
 						body: i
@@ -4794,12 +4817,12 @@ async function vn(e, t, n, r) {
 			}
 		}
 		return Array.isArray(n) ? Promise.all(n.map((e, t) => i(e, `${a}.${t}`))) : n && typeof n == "object" ? Object.fromEntries(await Promise.all(Object.entries(n).map(async ([e, t]) => [e, await i(t, `${a}.${e}`)]))) : n;
-	}, a = y(e);
+	}, a = S(e);
 	return Object.fromEntries(await Promise.all(Object.entries(n).map(async ([e, t]) => [e, await i(t, a.find((t) => t.id === e)?.handle ?? e)])));
 }
 //#endregion
 //#region src/grants.ts
-function yn(e) {
+function Cn(e) {
 	if (!e || typeof window > "u") return;
 	let t = new URL(window.location.href), n = !1;
 	for (let r of [
@@ -4811,7 +4834,7 @@ function yn(e) {
 }
 //#endregion
 //#region src/rest.ts
-function bn(e, t) {
+function wn(e, t) {
 	if (t.startsWith("http://") || t.startsWith("https://")) return t;
 	let n = t.startsWith("/") ? t : `/${t}`;
 	if (e.startsWith("http://") || e.startsWith("https://")) {
@@ -4821,8 +4844,8 @@ function bn(e, t) {
 	let r = e.trim();
 	return !r || r === "/" ? n : `${r.replace(/\/+$/, "")}${n}`;
 }
-async function xn(e, t, n) {
-	let r = await Ct(e, t, n), i = await r.json();
+async function Tn(e, t, n) {
+	let r = await Dt(e, t, n), i = await r.json();
 	if (!r.ok && !(typeof i.outcome == "string" && [
 		403,
 		409,
@@ -4831,34 +4854,34 @@ async function xn(e, t, n) {
 	].includes(r.status))) throw Error(`Request failed with status ${r.status}.`);
 	return i;
 }
-function Sn(e, t) {
+function En(e, t) {
 	let n = t?.tokens?.csrf;
 	n?.name && n.value && (e[n.name] = n.value);
 }
-async function Cn(e) {
-	let t = bn(e.endpoint, "/actions/formie/client/forms/load"), n = JSON.stringify({
+async function Dn(e) {
+	let t = wn(e.endpoint, "/actions/formie/client/forms/load"), n = JSON.stringify({
 		handle: e.formHandle,
 		siteId: e.siteId,
 		grantToken: e.grantToken,
 		grantPurpose: e.grantPurpose,
 		draftContext: e.draftContext,
 		query: e.query
-	}), r = await xn(t, {
+	}), r = await Tn(t, {
 		method: "POST",
 		credentials: e.credentials ?? "same-origin",
 		headers: { "Content-Type": "application/json" },
 		body: n
 	}, e);
-	return Zt(r), yn(e.grantToken), r;
+	return tn(r), Cn(e.grantToken), r;
 }
-function wn(e) {
+function On(e) {
 	return {
 		browserRequestOptions: {
 			profile: e.profile ?? "same-origin-browser",
 			publicSession: e.publicSession
 		},
 		async submit({ definition: t, session: n, values: r, action: i, browserData: a }) {
-			let o = bn(e.endpoint, "/actions/formie/client/submissions/submit"), s = await Y(t, await vn(t, n, r, e)), c = {
+			let o = wn(e.endpoint, "/actions/formie/client/submissions/submit"), s = await We(t, await Sn(t, n, r, e)), c = {
 				handle: e.formHandle,
 				siteId: e.siteId,
 				action: i,
@@ -4866,7 +4889,7 @@ function wn(e) {
 				session: n,
 				values: s
 			};
-			return Sn(c, n), xn(o, {
+			return En(c, n), Tn(o, {
 				method: "POST",
 				credentials: e.credentials ?? "same-origin",
 				headers: { "Content-Type": "application/json" },
@@ -4874,12 +4897,12 @@ function wn(e) {
 			}, e);
 		},
 		async refreshSession({ session: t }) {
-			let n = bn(e.endpoint, "/actions/formie/client/sessions/refresh"), r = {
+			let n = wn(e.endpoint, "/actions/formie/client/sessions/refresh"), r = {
 				handle: e.formHandle,
 				siteId: e.siteId,
 				session: t
 			};
-			return Sn(r, t), xn(n, {
+			return En(r, t), Tn(n, {
 				method: "POST",
 				credentials: e.credentials ?? "same-origin",
 				headers: { "Content-Type": "application/json" },
@@ -4887,7 +4910,7 @@ function wn(e) {
 			}, e);
 		},
 		async setPage({ definition: t, session: n, values: r, currentPageId: i, targetPageId: a }) {
-			let o = bn(e.endpoint, "/actions/formie/client/forms/page"), s = await Y(t, await vn(t, n, r, e)), c = {
+			let o = wn(e.endpoint, "/actions/formie/client/forms/page"), s = await We(t, await Sn(t, n, r, e)), c = {
 				handle: e.formHandle,
 				siteId: e.siteId,
 				currentPageId: i,
@@ -4895,7 +4918,7 @@ function wn(e) {
 				session: n,
 				values: s
 			};
-			return Sn(c, n), xn(o, {
+			return En(c, n), Tn(o, {
 				method: "POST",
 				credentials: e.credentials ?? "same-origin",
 				headers: { "Content-Type": "application/json" },
@@ -4906,7 +4929,7 @@ function wn(e) {
 }
 //#endregion
 //#region src/graphql.ts
-var Tn = "\n    id\n    version\n    currentPageId\n    tokens\n    continuation\n", En = `
+var kn = "\n    id\n    version\n    currentPageId\n    tokens\n    continuation\n", An = `
     success
     outcome
     version
@@ -4924,19 +4947,19 @@ var Tn = "\n    id\n    version\n    currentPageId\n    tokens\n    continuation
     payment
     summaryTokens
     session {
-        ${Tn}
+        ${kn}
     }
     quizResult
     completion
     redirect
 `;
-function Dn(e) {
+function jn(e) {
 	if (e.startsWith("http://") || e.startsWith("https://")) return e;
 	let t = e.trim();
 	return !t || t === "/" ? "/api" : t;
 }
-async function On(e, t, n) {
-	let r = await Ct(Dn(e.endpoint), {
+async function Mn(e, t, n) {
+	let r = await Dt(jn(e.endpoint), {
 		method: "POST",
 		credentials: e.credentials ?? "same-origin",
 		headers: {
@@ -4954,14 +4977,14 @@ async function On(e, t, n) {
 	if (!i.data) throw Error("GraphQL returned no data.");
 	return i.data;
 }
-async function kn(e) {
-	let t = await On(e, `
+async function Nn(e) {
+	let t = await Mn(e, `
             query ClientForm($handle: String!, $siteId: Int, $grantToken: String, $grantPurpose: String, $draftContext: String, $query: Json) {
                 formieClientForm(handle: $handle, siteId: $siteId, grantToken: $grantToken, grantPurpose: $grantPurpose, draftContext: $draftContext, query: $query) {
                     contractVersion
                     definition
                     session {
-                        ${Tn}
+                        ${kn}
                     }
                 }
             }
@@ -4974,21 +4997,21 @@ async function kn(e) {
 		query: e.query
 	});
 	if (!t.formieClientForm) throw Error("No client form definition was returned.");
-	return Zt(t.formieClientForm), yn(e.grantToken), t.formieClientForm;
+	return tn(t.formieClientForm), Cn(e.grantToken), t.formieClientForm;
 }
-function An(e) {
+function Pn(e) {
 	return {
 		browserRequestOptions: {
 			profile: e.profile ?? "same-origin-browser",
 			publicSession: e.publicSession
 		},
 		async submit({ definition: t, session: n, values: r, action: i, browserData: a }) {
-			let o = await Y(t, await vn(t, n, r, e)), s = await On(e, `
+			let o = await We(t, await Sn(t, n, r, e)), s = await Mn(e, `
                     mutation SubmitFormieClientForm(
                         $input: FormieClientSubmitInput!
                     ) {
                         submitFormieClientForm(input: $input) {
-                            ${En}
+                            ${An}
                         }
                     }
                 `, { input: {
@@ -5003,12 +5026,12 @@ function An(e) {
 			return s.submitFormieClientForm;
 		},
 		async refreshSession({ session: t }) {
-			let n = await On(e, `
+			let n = await Mn(e, `
                     mutation RefreshFormieClientSession(
                         $input: FormieClientSessionRefreshInput!
                     ) {
                         refreshFormieClientSession(input: $input) {
-                            ${Tn}
+                            ${kn}
                         }
                     }
                 `, { input: {
@@ -5020,12 +5043,12 @@ function An(e) {
 			return n.refreshFormieClientSession;
 		},
 		async setPage({ definition: t, session: n, values: r, currentPageId: i, targetPageId: a }) {
-			let o = await Y(t, await vn(t, n, r, e)), s = await On(e, `
+			let o = await We(t, await Sn(t, n, r, e)), s = await Mn(e, `
                     mutation SetFormieClientPage(
                         $input: FormieClientSetPageInput!
                     ) {
                         setFormieClientPage(input: $input) {
-                            success outcome httpStatus errors messages currentPageId nextPageId version session { ${Tn} }
+                            success outcome httpStatus errors messages currentPageId nextPageId version session { ${kn} }
                         }
                     }
                 `, { input: {
@@ -5043,7 +5066,7 @@ function An(e) {
 }
 //#endregion
 //#region src/reorder.ts
-function jn(e, t, n) {
+function Fn(e, t, n) {
 	let r = -1, i = 0, a = !1, o = -1, s = () => Array.from(e.querySelectorAll(t)).filter((t) => t.parentElement === e), c = (e) => {
 		let t = s(), n = t.findIndex((t) => {
 			let n = t.getBoundingClientRect();
@@ -5076,14 +5099,14 @@ function jn(e, t, n) {
 }
 //#endregion
 //#region src/accessibility.ts
-function Mn(e) {
+function In(e) {
 	return e.settings.validation.errorAriaLive || "polite";
 }
-function Nn(e, t) {
-	return `${Ln(e, t)}-errors`;
+function Ln(e, t) {
+	return `${Vn(e, t)}-errors`;
 }
-function Pn(e, t) {
-	let n = Ln(e, t);
+function Rn(e, t) {
+	let n = Vn(e, t);
 	return {
 		input: `${n}-input`,
 		label: `${n}-label`,
@@ -5091,8 +5114,8 @@ function Pn(e, t) {
 		errors: `${n}-errors`
 	};
 }
-function Fn(e, t) {
-	return U(e) || t === "signature" || t === "section" || e.type === "payment" || e.type === "summary" || he(e) !== null ? "none" : xe(e) || we(e) ? "control" : [
+function zn(e, t) {
+	return ze(e) || t === "signature" || t === "section" || e.type === "payment" || e.type === "summary" || _e(e) !== null ? "none" : k(e) || Te(e) ? "control" : [
 		"radio",
 		"checkboxes",
 		"agree",
@@ -5100,16 +5123,16 @@ function Fn(e, t) {
 		"survey-likert",
 		"survey-rank",
 		"survey-rating"
-	].includes(t) || w(e) || P(e) ? "group" : "control";
+	].includes(t) || E(e) || R(e) ? "group" : "control";
 }
-function In(...e) {
+function Bn(...e) {
 	let t = e.filter((e) => typeof e == "string" && e !== "");
 	return t.length > 0 ? t.join(" ") : void 0;
 }
-function Ln(e, t) {
+function Vn(e, t) {
 	return `formie-${e.tokens.render || e.id}-${t}`;
 }
-var Rn = {
+var Hn = {
 	addRow: "Add another row",
 	remove: "Remove",
 	removeRow: "Remove row",
@@ -5125,10 +5148,10 @@ var Rn = {
 	textLimitWordsLeft: "{count, plural, one{word left} other{words left}}",
 	textLimitWordsOver: "{count, plural, one{word over limit} other{words over limit}}"
 };
-function zn(e, t) {
-	return e?.settings?.strings?.[t] || Rn[t];
+function Un(e, t) {
+	return e?.settings?.strings?.[t] || Hn[t];
 }
-function Bn(e) {
+function Wn(e) {
 	let t = e.input.labelPosition;
 	return {
 		label: t === "below" || t === "left" || t === "right" || t === "hidden" ? t : "above",
@@ -5136,10 +5159,10 @@ function Bn(e) {
 		errors: e.input.errorMessagePosition === "above" ? "above" : "below"
 	};
 }
-function Vn(e) {
+function Gn(e) {
 	return e.input.labelPosition === "hidden";
 }
-var Hn = {
+var Kn = {
 	position: "absolute",
 	width: "1px",
 	height: "1px",
@@ -5149,13 +5172,13 @@ var Hn = {
 	clip: "rect(0, 0, 0, 0)",
 	whiteSpace: "nowrap",
 	border: "0"
-}, Un = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
-function Wn(e, t) {
+}, qn = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
+function Jn(e, t) {
 	if (!e) return;
 	let n = e.querySelector("[aria-invalid=\"true\"]"), r = e.querySelector("[data-formie-form-message]"), i = e.querySelector("[data-page-id]"), a = t != null && i?.getAttribute("data-page-id") !== t;
 	(n || r || (a && i ? i.hasAttribute("tabindex") ? i : i.querySelector("input:not([type=\"hidden\"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])") : null))?.focus();
 }
-function Gn(e, t) {
+function Yn(e, t) {
 	let n = e.settings.progress, r = e.pages.length;
 	if (!n?.display || r < 2) return null;
 	let i = Math.max(0, e.pages.findIndex((e) => e.id === t)), a = n.calculation === "page-position" ? i + 1 : i;
@@ -5165,12 +5188,12 @@ function Gn(e, t) {
 		valuePosition: n.valuePosition || "inside-center"
 	};
 }
-function Kn(e) {
+function Xn(e) {
 	return e.settings.displayCurrentPageTitle === !0;
 }
 //#endregion
 //#region src/text-limit.ts
-function qn(e) {
+function Zn(e) {
 	let t = e.input.textLimit;
 	if (!t || typeof t != "object") return null;
 	let n = t, r = (e) => typeof e == "number" && e > 0 ? e : null;
@@ -5181,7 +5204,7 @@ function qn(e) {
 		maxType: n.maxType === "words" ? "words" : "characters"
 	};
 }
-function Jn(e, t, n) {
+function Qn(e, t, n) {
 	let r = "", i = 0;
 	for (; i < e.length;) {
 		let a = e[i] === "{" ? e.slice(i).match(/^\{\w+,\s*plural,\s*/) : null;
@@ -5210,19 +5233,19 @@ function Jn(e, t, n) {
 	}
 	return r;
 }
-function Yn(e, t, n) {
-	let r = qn(e);
+function $n(e, t, n) {
+	let r = Zn(e);
 	if (!r?.max) return null;
-	let i = typeof t == "string" ? t : "", a = r.maxType === "words", o = Ut(i), s = r.max - (a ? o.wordCount : o.graphemeCount), c = (a ? i.trim() === "" : i === "") ? "Allowed" : s < 0 ? "Over" : "Left", l = c === "Allowed" ? r.max : Math.abs(s), u = `textLimit${a ? "Words" : "Characters"}${c}`, d = n?.locale ?? void 0;
+	let i = typeof t == "string" ? t : "", a = r.maxType === "words", o = qt(i), s = r.max - (a ? o.wordCount : o.graphemeCount), c = (a ? i.trim() === "" : i === "") ? "Allowed" : s < 0 ? "Over" : "Left", l = c === "Allowed" ? r.max : Math.abs(s), u = `textLimit${a ? "Words" : "Characters"}${c}`, d = n?.locale ?? void 0;
 	return {
 		count: l,
-		text: Jn(zn(n, u), l, d),
+		text: Qn(Un(n, u), l, d),
 		over: c === "Over"
 	};
 }
 //#endregion
 //#region src/references.ts
-var Xn = { username: "user:name" };
+var er = { username: "user:name" };
 Object.entries({
 	form: ["name", "handle"],
 	submission: [
@@ -5243,7 +5266,7 @@ Object.entries({
 	]
 }).forEach(([e, t]) => {
 	t.forEach((t) => {
-		Xn[`${e}.${t}`] = `${e}:${t}`;
+		er[`${e}.${t}`] = `${e}:${t}`;
 	});
 }), Object.entries({
 	form: ["Name", "Handle"],
@@ -5278,7 +5301,7 @@ Object.entries({
 	]
 }).forEach(([e, t]) => {
 	t.forEach((t) => {
-		Xn[e + t] = `${e}:${t[0].toLowerCase()}${t.slice(1)}`;
+		er[e + t] = `${e}:${t[0].toLowerCase()}${t.slice(1)}`;
 	});
 }), Object.entries({
 	dateUs: "m/d/Y",
@@ -5286,9 +5309,9 @@ Object.entries({
 	time12: "h:i a",
 	time24: "H:i"
 }).forEach(([e, t]) => {
-	Xn[e] = `timestamp;transform=format;preset=custom;pattern=${encodeURIComponent(t)}`;
+	er[e] = `timestamp;transform=format;preset=custom;pattern=${encodeURIComponent(t)}`;
 });
-function Zn(e) {
+function tr(e) {
 	let t = {
 		raw: e,
 		target: "",
@@ -5307,7 +5330,7 @@ function Zn(e) {
 	let i = r[1].replace(/^field\./, "field:"), a = i.indexOf("|"), o = a < 0 ? "" : i.slice(a + 1);
 	i = a < 0 ? i : i.slice(0, a);
 	let s = i.indexOf(";"), c = s < 0 ? i : i.slice(0, s);
-	i = (Object.prototype.hasOwnProperty.call(Xn, c) ? Xn[c] : c) + (s < 0 ? "" : i.slice(s));
+	i = (Object.prototype.hasOwnProperty.call(er, c) ? er[c] : c) + (s < 0 ? "" : i.slice(s));
 	let [l, ...u] = i.split(";"), d = Object.create(null);
 	try {
 		for (let e of u) {
@@ -5345,15 +5368,15 @@ function Zn(e) {
 		return n("invalidEncoding");
 	}
 }
-function Qn(e) {
+function nr(e) {
 	if (!e.isValid || e.version !== 1) throw Error("Cannot serialize an invalid reference expression.");
 	let t = (e) => encodeURIComponent(e).replace(/[!'()*]/g, (e) => `%${e.charCodeAt(0).toString(16).toUpperCase()}`), n = (e) => t(e).replace(/%2F/g, "/"), r = e.target;
 	e.identifier && (r += `:${n(e.identifier)}`), e.selector && (r += `:${n(e.selector).replace(/%3A/g, ":")}`), e.transformerId && (r += `;transform=${t(e.transformerId)}`);
 	for (let [n, i] of Object.entries(e.transformerParams)) r += `;${n}=${t(i)}`;
 	return e.default && (r += `|${t(e.default)}`), `{${r}}`;
 }
-function $n(e, t) {
-	let n = Zn(e);
+function rr(e, t) {
+	let n = tr(e);
 	if (!n.isValid) return {
 		expression: n,
 		diagnostic: "invalidExpression"
@@ -5410,4 +5433,4 @@ function $n(e, t) {
 	};
 }
 //#endregion
-export { Jt as BROWSER_MODULE_CONTRACT_VERSION, Xt as CLIENT_FORM_CONTRACT_VERSION, gn as CLIENT_FORM_EVENT_NAMES, je as PHONE_COUNTRY_CHANGE_EVENT, Un as VISUALLY_HIDDEN_CSS, Hn as VISUALLY_HIDDEN_STYLE, ue as addressAutocompleteMarkup, le as addressPartMarker, Pt as addressStatePart, y as allFields, ve as allOptionsSelected, Yt as assertBrowserModuleManifest, Zt as assertClientFormBootstrap, jn as attachPointerReorder, Ct as browserRequest, Et as browserRequestHeaders, Kt as browserValueEmpty, bn as buildActionUrl, jt as cachedAddressSubdivisions, _e as checkboxToggle, bt as clientActionAllowed, m as coerceCalculationVariables, ft as combineConditions, L as compositePartDefinitions, ct as conditionNumber, Vt as countGraphemes, hn as createClientFormInstance, An as createGraphqlClientTransport, W as createRepeaterRowValue, wn as createRestClientTransport, N as createTableRowValue, he as customFieldMarkup, Se as datePickerInputValue, De as datePickerParts, Ce as datePickerValue, Te as dateRangePickerMarkup, Ee as dateRangePickerValue, V as defaultValueForField, tt as deriveCalculationValues, U as displayFieldContent, k as dropdownOptions, _ as evaluateCalculationExpression, yt as evaluateClientCondition, dt as evaluateCondition, pt as evaluateConditionDefinition, se as fieldContentPath, D as fieldOptions, qn as fieldTextLimit, G as fieldValueAsStrings, S as fieldValueContract, C as fieldValueStructure, mt as finalizeConditionEvaluation, ee as findFieldByHandle, b as findFieldById, Wn as focusClientFormResult, h as formatCalculationValue, Jn as formatPluralMessage, f as getCalculationFormula, p as getCalculationVariableEntries, Mn as getClientErrorAriaLive, Nn as getClientFieldErrorId, Pn as getClientFieldIds, Fn as getClientFieldLabelTarget, Bn as getClientFieldLayout, Gn as getClientPageProgress, zn as getClientString, Ut as getTextLimitMetrics, Ht as getWordCount, T as isAddressAutocompletePart, de as isAddressField, O as isArrayValuedField, Ie as isBooleanField, ae as isCalculationField, w as isCompositeField, xe as isDatePickerField, we as isDateRangePickerField, kt as isDynamicAddressStatePart, Re as isEmailField, ze as isFieldLabelHidden, Vn as isFieldLabelVisuallyHidden, F as isFileField, x as isKnownClientFieldType, I as isMultiValueField, Le as isNumericField, Ne as isPhoneCountryEnabled, P as isRepeatableField, be as isRichTextField, A as isSearchableDropdown, In as joinIdReferences, Mt as loadAddressSubdivisions, Cn as loadClientFormBootstrap, kn as loadGraphqlClientFormBootstrap, Ae as moveListItem, Bt as normalizeText, Zn as parseReference, qe as parseRowsExpression, me as paymentFieldMarkup, Me as phoneFieldValue, rt as projectElementConditionValues, E as readAddressParts, g as readCalculationVariableValue, ge as readCustomFieldControls, Xe as readFieldValueByKey, Pe as readPhoneFieldControls, pe as readUploadManagerEntries, Gt as registerBrowserValidationRule, z as repeaterFieldDefinitions, R as repeaterRowDefinitions, ie as resolveClientRendererType, $n as resolveReference, j as searchableDropdownMarkup, Fe as searchableDropdownValue, nt as selectConditionRows, te as serializeFieldValues, Qn as serializeReference, Y as serializeTransportFieldValues, Kn as showsClientPageTitle, oe as summaryFieldMarkup, Oe as surveyLikertRows, ke as surveyRankOrder, M as tableColumns, Yn as textLimitCounter, ye as toggleAllOptions, fe as uploadManagerMarkup, qt as validateBrowserValue, Tt as waitForUploadSession };
+export { Qt as BROWSER_MODULE_CONTRACT_VERSION, en as CLIENT_FORM_CONTRACT_VERSION, bn as CLIENT_FORM_EVENT_NAMES, Me as PHONE_COUNTRY_CHANGE_EVENT, qn as VISUALLY_HIDDEN_CSS, Kn as VISUALLY_HIDDEN_STYLE, de as addressAutocompleteMarkup, le as addressPartMarker, Rt as addressStatePart, S as allFields, be as allOptionsSelected, $t as assertBrowserModuleManifest, tn as assertClientFormBootstrap, Fn as attachPointerReorder, Dt as browserRequest, At as browserRequestHeaders, Xt as browserValueEmpty, wn as buildActionUrl, Ft as cachedAddressSubdivisions, ye as checkboxToggle, wt as clientActionAllowed, v as coerceCalculationVariables, gt as combineConditions, U as compositePartDefinitions, ft as conditionNumber, Gt as countGraphemes, yn as createClientFormInstance, Pn as createGraphqlClientTransport, q as createRepeaterRowValue, On as createRestClientTransport, Fe as createTableRowValue, _e as customFieldMarkup, Ce as datePickerInputValue, Oe as datePickerParts, we as datePickerValue, Ee as dateRangePickerMarkup, De as dateRangePickerValue, K as defaultValueForField, at as deriveCalculationValues, ze as displayFieldContent, P as dropdownOptions, x as evaluateCalculationExpression, Ct as evaluateClientCondition, ht as evaluateCondition, _t as evaluateConditionDefinition, ce as fieldContentPath, M as fieldOptions, Zn as fieldTextLimit, J as fieldValueAsStrings, ne as fieldValueContract, re as fieldValueStructure, vt as finalizeConditionEvaluation, w as findFieldByHandle, C as findFieldById, Jn as focusClientFormResult, y as formatCalculationValue, Qn as formatPluralMessage, g as getCalculationFormula, _ as getCalculationVariableEntries, In as getClientErrorAriaLive, Ln as getClientFieldErrorId, Rn as getClientFieldIds, zn as getClientFieldLabelTarget, Wn as getClientFieldLayout, Yn as getClientPageProgress, Un as getClientString, qt as getTextLimitMetrics, Kt as getWordCount, ue as isAddressAutocompletePart, pe as isAddressField, N as isArrayValuedField, B as isBooleanField, se as isCalculationField, E as isCompositeField, k as isDatePickerField, Te as isDateRangePickerField, Nt as isDynamicAddressStatePart, H as isEmailField, Be as isFieldLabelHidden, Gn as isFieldLabelVisuallyHidden, z as isFileField, te as isKnownClientFieldType, Ie as isMultiValueField, V as isNumericField, A as isPhoneCountryEnabled, R as isRepeatableField, Se as isRichTextField, F as isSearchableDropdown, Bn as joinIdReferences, It as loadAddressSubdivisions, Dn as loadClientFormBootstrap, Nn as loadGraphqlClientFormBootstrap, je as moveListItem, Wt as normalizeText, tr as parseReference, Ze as parseRowsExpression, ge as paymentFieldMarkup, Ne as phoneFieldValue, st as projectElementConditionValues, fe as readAddressParts, b as readCalculationVariableValue, ve as readCustomFieldControls, et as readFieldValueByKey, j as readPhoneFieldControls, he as readUploadManagerEntries, Yt as registerBrowserValidationRule, G as repeaterFieldDefinitions, W as repeaterRowDefinitions, oe as resolveClientRendererType, rr as resolveReference, I as searchableDropdownMarkup, Pe as searchableDropdownValue, ot as selectConditionRows, T as serializeFieldValues, nr as serializeReference, We as serializeTransportFieldValues, Xn as showsClientPageTitle, D as summaryFieldMarkup, ke as surveyLikertRows, Ae as surveyRankOrder, L as tableColumns, $n as textLimitCounter, xe as toggleAllOptions, me as uploadManagerMarkup, Zt as validateBrowserValue, kt as waitForUploadSession };
