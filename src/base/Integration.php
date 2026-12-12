@@ -419,6 +419,7 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
         \verbb\formie\integrations\emailmarketing\IterableIntegration::class => 'iterable',
         \verbb\formie\integrations\helpdesk\HelpScout::class => 'help-scout',
         \verbb\formie\integrations\miscellaneous\GoogleSheets::class => 'google-sheets',
+        \verbb\formie\integrations\payments\GlobalPayments::class => 'global-payments',
         \verbb\formie\integrations\payments\PayWay::class => 'westpac-payway',
     ];
 
