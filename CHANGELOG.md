@@ -12,6 +12,7 @@
 - Fixed around 1,900 control panel and front-end messages showing in English on Dutch sites, because the Dutch translations didn’t have them.
 - Fixed around 300 newer control panel and front-end messages showing in English on German, Spanish, French, Italian and Portuguese sites.
 - Fixed the **Submission Guards** setting having a mistranslated name in Spanish, French, Italian and Portuguese.
+- Fixed a once-off Stripe payment failing with “Unable to establish the payment amount and ownership.” when a visitor changed the amount and submitted again after their card was declined, so they couldn’t finish the form. The unpaid payment is now cancelled in Stripe and a new one is created for the new amount. A payment Stripe has already taken, is processing or is holding for capture is never replaced.
 - Fixed forms using **Set Integration Order** sending their notifications timed after integrations again each time a submission was edited, whether in the control panel, on the front end or with the submissions index’s **Set status** action. Retrying a failed integration from an edit sent them again too. Editing still runs the integrations set to run on edits.
 - Fixed a form with a very large submission, around 256 KB of field content or more, failing to be deleted, trashed or restored with “Out of sort memory” on MySQL 8.
 - Fixed Address fields still offering **Auto-Complete** with an address provider integration that was deleted while it was enabled.

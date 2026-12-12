@@ -110,6 +110,14 @@ class Payments extends Component
                 }
 
                 if (!PaymentMoney::fromDecimal($payment->amount, (string)$payment->currency)->equals($amount)) {
+                    // A payment keeps the amount it was made for, so an unpaid one is cancelled and replaced by another.
+                    if ($integration->cancelUnpaidPayment($payment)) {
+                        $payment->status = Payment::STATUS_CANCELLED;
+                        $this->savePayment($payment);
+
+                        continue;
+                    }
+
                     throw new RuntimeException('The existing payment amount changed; reconcile it before retrying.');
                 }
 

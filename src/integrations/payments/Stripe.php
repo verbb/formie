@@ -766,6 +766,41 @@ class Stripe extends Payment
         return true;
     }
 
+    public function cancelUnpaidPayment(PaymentModel $payment): bool
+    {
+        // A subscription's first payment belongs to its invoice, so it can't be replaced on its own.
+        if (!$payment->reference || ($payment->scope['operation'] ?? 'payment') !== 'payment' || $payment->status === PaymentModel::STATUS_SUCCEEDED) {
+            return false;
+        }
+
+        try {
+            $paymentIntents = $this->getStripe()->paymentIntents;
+            $paymentIntent = $paymentIntents->retrieve($payment->reference);
+
+            // Stripe can also cancel a payment it's holding for capture, but that one has been authorised by the visitor.
+            if (in_array($paymentIntent->status, [
+                PaymentIntent::STATUS_REQUIRES_PAYMENT_METHOD,
+                PaymentIntent::STATUS_REQUIRES_CONFIRMATION,
+                PaymentIntent::STATUS_REQUIRES_ACTION,
+            ], true)) {
+                $paymentIntent = $paymentIntents->cancel($payment->reference);
+            }
+        } catch (Throwable $e) {
+            // It may have been paid in the meantime, so the existing payment stands.
+            Integration::apiError($this, $e, false);
+
+            return false;
+        }
+
+        if ($paymentIntent->status !== PaymentIntent::STATUS_CANCELED) {
+            return false;
+        }
+
+        $payment->response = $paymentIntent->toArray();
+
+        return true;
+    }
+
     public function verifyWebhook(PaymentWebhookCommand $request): VerifiedWebhookBatch
     {
         $rawData = $request->body;
@@ -2155,9 +2190,16 @@ class Stripe extends Payment
 
     private function _createResourceOnce(Submission $submission, string $resource, string $action, array $payload): mixed
     {
+        $replacement = null;
+
         if ($this->id && $this->getField()?->id && in_array($resource, ['paymentIntents', 'subscriptions'], true)) {
             $payment = Formie::$plugin->getPayments()->prepareAttempt($this, $submission);
             $payload['metadata']['formiePaymentUid'] = $payment->uid;
+
+            // A payment that replaced a cancelled one needs its own PaymentIntent, not the one already created.
+            if ($resource === 'paymentIntents' && $this->_replacesCancelledPayment($submission, $payment)) {
+                $replacement = $payment->uid;
+            }
 
             if ($resource === 'subscriptions') {
                 $payload['metadata']['formieSubscriptionUid'] = Formie::$plugin->getPayments()->prepareSubscription($this, $submission)->uid;
@@ -2165,11 +2207,12 @@ class Stripe extends Payment
         }
 
         $service = $this->getStripe()->$resource;
-        $identity = $this->_getIdempotencyKey($submission, $action);
+        $identity = $this->_getIdempotencyKey($submission, $action, $replacement ? ['paymentUid' => $replacement] : []);
         $providerKey = $action === 'payment-intent-create' ? $this->_getIdempotencyKey($submission, $action, [
             'amount' => $payload['amount'] ?? null,
             'currency' => $payload['currency'] ?? null,
             'fieldId' => $this->getField()?->id,
+            ...($replacement ? ['paymentUid' => $replacement] : []),
         ]) : $identity;
 
         return (new DeliveryAttempt((int)$submission->id, $resource, $identity, $providerKey))->execute(
@@ -2179,6 +2222,18 @@ class Stripe extends Payment
             fn($result) => $result->id,
             fn(string $id) => $service->retrieve($id, []),
         );
+    }
+
+    private function _replacesCancelledPayment(Submission $submission, PaymentModel $payment): bool
+    {
+        foreach (Formie::$plugin->getPayments()->getSubmissionPayments($submission) as $existing) {
+            if ($existing->id !== $payment->id && $existing->integrationId === $payment->integrationId && $existing->fieldId === $payment->fieldId
+                && $existing->status === PaymentModel::STATUS_CANCELLED) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function _getIdempotencyKey(Submission $submission, string $action, array $fingerprint = []): string
