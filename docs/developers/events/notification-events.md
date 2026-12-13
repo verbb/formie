@@ -386,6 +386,6 @@ use verbb\formie\services\PdfTemplates;
 use yii\base\Event;
 
 Event::on(PdfTemplates::class, PdfTemplates::EVENT_MODIFY_RENDER_OPTIONS, function(PdfRenderOptionsEvent $event) {
-    $renderOptions = $event->renderOptions;
+    $event->options->setDefaultFont('serif');
 });
 ```

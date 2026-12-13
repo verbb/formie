@@ -12,9 +12,11 @@ Turn on **Limit Submissions**, then choose **Apply Limit To**:
 
 | Scope | What it counts | When the limit is reached |
 | --- | --- | --- |
-| **All submissions for this form** | Every submission stored for the form | The form closes and shows your limit message |
+| **All submissions for this form** | Submissions to this form from anyone | The form closes and shows your limit message |
 | **Per IP address** | Submissions from the same IP for this form | The form stays open; the visitor sees a validation error |
 | **Per logged-in user** | Submissions linked to the same Craft user for this form | The form stays open; the visitor sees a validation error |
+
+Only completed submissions count towards a limit. Incomplete submissions and submissions marked as spam aren’t counted.
 
 Set **Allow** to the number of submissions permitted for the chosen scope, and choose a period (**all time**, **per day**, **per week**, **per month**, or **per year**).
 

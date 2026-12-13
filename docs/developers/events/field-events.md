@@ -25,8 +25,10 @@ use verbb\formie\services\Fields;
 use yii\base\Event;
 
 Event::on(Fields::class, Fields::EVENT_REGISTER_LABEL_POSITIONS, function(RegisterFieldOptionsEvent $event) {
-    $fields = $event->fields;
-    $options = $event->options;
+    // The field the positions are for, or `null` when listing positions for every field.
+    $field = $event->field;
+
+    $event->options[] = MyPosition::class;
     // ...
 });
 ```
@@ -40,8 +42,10 @@ use verbb\formie\services\Fields;
 use yii\base\Event;
 
 Event::on(Fields::class, Fields::EVENT_REGISTER_INSTRUCTIONS_POSITIONS, function(RegisterFieldOptionsEvent $event) {
-    $fields = $event->fields;
-    $options = $event->options;
+    // The field the positions are for, or `null` when listing positions for every field.
+    $field = $event->field;
+
+    $event->options[] = MyPosition::class;
     // ...
 });
 ```
@@ -503,24 +507,19 @@ The event that is triggered to modify the nested field layout for the field.
 ```php
 use verbb\formie\events\ModifyNestedFieldLayoutEvent;
 use verbb\formie\fields\Date;
+use verbb\formie\fields\subfields\DateYearDropdown;
 use yii\base\Event;
 
 Event::on(Date::class, Date::EVENT_MODIFY_NESTED_FIELD_LAYOUT, function(ModifyNestedFieldLayoutEvent $event) {
     // Look up the sub-field by handle; its position in the layout can change.
-    $year = ArrayHelper::firstWhere($event->fields, 'handle', 'year');
+    $year = $event->fieldLayout->getFieldByHandle('year');
 
-    $yearOptions = [];
-    $minYear = 2000;
-    $maxYear = 2050;
-
-    for ($y = $minYear; $y < $maxYear; ++$y) {
-        $yearOptions[] = ['value' => $y, 'label' => $y];
+    // Only Date fields displayed as dropdowns have a year dropdown.
+    if ($year instanceof DateYearDropdown) {
+        // Offer this year and the next five. The range counts from the field's default date when it has one.
+        $year->minYearRange = 0;
+        $year->maxYearRange = 5;
     }
-
-    // Modify the `year` field - a `SingleLineText` field.
-    $year->options = $yearOptions;
-    $year->min = $minYear;
-    $year->max = $maxYear;
 });
 ```
 
@@ -548,6 +547,7 @@ Event::on(Email::class, Email::EVENT_MODIFY_UNIQUE_QUERY, function(ModifyFieldUn
 The event that is triggered to modify the Craft user query that determines whether an email address is already associated with a user account. You can modify the query to add your own logic.
 
 ```php
+use Craft;
 use verbb\formie\events\ModifyFieldUniqueUserQueryEvent;
 use verbb\formie\fields\Email;
 use yii\base\Event;

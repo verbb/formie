@@ -286,6 +286,7 @@ Event::on(Formie::class, Formie::EVENT_MODIFY_TWIG_ENVIRONMENT, function(ModifyT
 Triggered when resolving a Hidden field **Template** default value. Use this to inject project-specific variables (for example an `event` entry) without opening arbitrary `craft.entries()` access in CP-authored templates.
 
 ```php
+use Craft;
 use craft\elements\Entry;
 use verbb\formie\events\DefineHiddenDefaultTemplateContextEvent;
 use verbb\formie\helpers\HiddenDefaultTemplateResolver;

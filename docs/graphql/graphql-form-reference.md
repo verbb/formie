@@ -191,7 +191,7 @@ Field | Type | Description
 
             ... on Field_Group {
                 nestedRows {
-                    fields {
+                    rowFields {
                         label
                         handle
                     }
