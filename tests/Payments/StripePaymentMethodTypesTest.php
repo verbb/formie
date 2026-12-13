@@ -87,3 +87,22 @@ it('offers every payment method type in the field settings', function(): void {
         ->and($methods['options'][0])->toBe(['label' => 'Cards', 'value' => 'card'])
         ->and(array_column($schema, 'name'))->toContain('hideLink', 'hideWallets');
 });
+
+it('only tells the browser to hide the postal code when a billing address can supply it', function(array $settings, bool $expected): void {
+    [, $integration, $field] = stripeMethodTypesFlow($settings);
+    $config = $integration->getBrowserModule(new BrowserModuleContext(['field' => $field]))->config;
+
+    expect($config['hidePostalCode'])->toBe($expected)
+        ->and($config)->not->toHaveKey('hideIcon');
+})->with([
+    'with an address' => [['hidePostalCode' => '1', 'hideIcon' => '1', 'billingDetails' => ['billingAddress' => '{field:address}']], true],
+    'without an address' => [['hidePostalCode' => '1', 'billingDetails' => ['billingAddress' => '']], false],
+    'no billing details' => [['hidePostalCode' => '1'], false],
+    'turned off' => [['billingDetails' => ['billingAddress' => '{field:address}']], false],
+]);
+
+it('no longer offers a setting for the card icon', function(): void {
+    $schema = (new Stripe(['name' => 'Stripe', 'handle' => 'stripeSchema', 'hideIcon' => true]))->defineFormBuilderAppearanceSchema();
+
+    expect(array_column($schema, 'name'))->toContain('hidePostalCode')->not->toContain('hideIcon');
+});

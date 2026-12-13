@@ -6,7 +6,7 @@ import { t as o } from "./styles-CBQ_fQem.js";
 //#endregion
 //#region src/js/modules/payments/stripe.ts
 o("stripe", ["@layer formie-theme{.formie-stripe-placeholder{justify-content:center;align-items:center;gap:var(--formie-space-2);width:100%;min-height:12rem;padding:var(--formie-space-4);border:var(--formie-border-width) solid var(--formie-color-border-control);border-radius:var(--formie-radius-sm);background:var(--formie-color-surface);color:var(--formie-color-text-muted);text-align:center;box-sizing:border-box;flex-direction:column;display:flex}.formie-stripe-placeholder[hidden]{display:none}}"]);
-var s = "FORMIE_STRIPE_SCRIPT", c = e("stripe", "confirm"), l = "[data-formie-stripe-elements-placeholder]", u = /* @__PURE__ */ new Set([
+var s = "FORMIE_STRIPE_SCRIPT", c = e("stripe", "confirm"), l = "[data-formie-stripe-elements-placeholder]", u = (e) => !!(e.hidePostalCode && e.billingDetails?.billingAddress), d = (e) => ({ fields: { billingDetails: { address: { postalCode: e } } } }), f = /* @__PURE__ */ new Set([
 	"BIF",
 	"CLP",
 	"DJF",
@@ -22,36 +22,36 @@ var s = "FORMIE_STRIPE_SCRIPT", c = e("stripe", "confirm"), l = "[data-formie-st
 	"XAF",
 	"XOF",
 	"XPF"
-]), d = /* @__PURE__ */ new Set([
+]), p = /* @__PURE__ */ new Set([
 	"BHD",
 	"JOD",
 	"KWD",
 	"OMR",
 	"TND"
 ]);
-function f(e, t) {
-	return u.has(t.toUpperCase()) ? Math.ceil(e) : d.has(t.toUpperCase()) ? Math.round((e + 2 ** -52) * 100) * 10 : Math.round((e + 2 ** -52) * 100);
+function m(e, t) {
+	return f.has(t.toUpperCase()) ? Math.ceil(e) : p.has(t.toUpperCase()) ? Math.round((e + 2 ** -52) * 100) * 10 : Math.round((e + 2 ** -52) * 100);
 }
-function p(e, t) {
+function h(e, t) {
 	e && (r(e, t, "fieldErrors", "fieldError"), e.querySelectorAll("[data-payment-placeholder-error]").forEach((e) => {
 		r(e, t, "fieldError");
 	}));
 }
-function m(e, t, n = "Loading payment options...") {
+function g(e, t, n = "Loading payment options...") {
 	if (!e) return;
-	p(e, t), e.removeAttribute("hidden"), e.innerHTML = "";
+	h(e, t), e.removeAttribute("hidden"), e.innerHTML = "";
 	let r = document.createElement("div");
 	i(r, t, "loading");
 	let a = document.createElement("div");
 	a.textContent = n, e.append(r, a);
 }
-function h(e, t, n) {
+function _(e, t, n) {
 	if (!e) return;
-	p(e, t), e.removeAttribute("hidden"), i(e, t, "fieldErrors"), e.innerHTML = "";
+	h(e, t), e.removeAttribute("hidden"), i(e, t, "fieldErrors"), e.innerHTML = "";
 	let r = document.createElement("div");
 	r.setAttribute("data-payment-placeholder-error", ""), r.textContent = n, i(r, t, "fieldError"), e.appendChild(r);
 }
-var g = n({
+var v = n({
 	moduleId: "formie:stripe",
 	defaultRequiredInputSuffixes: ["stripePaymentIntentId"],
 	load: async (e) => {
@@ -64,10 +64,10 @@ var g = n({
 	mount: async (e) => {
 		let { api: t, field: n, services: r, provider: i } = e, a = n.querySelector("[data-formie-stripe-elements]"), o = n.querySelector(l), s = n, c = r.form || r.root;
 		if (!a || !t) return null;
-		let u = i.initialPaymentInformation || {}, d = Array.isArray(i.paymentMethodTypes) ? i.paymentMethodTypes.filter((e) => typeof e == "string" && e !== "") : [], g = [u.amount, u.currency].map((e) => String(e ?? "").trim()).filter((e, t) => (t === 0 ? i.amountType : i.currencyType) === "dynamic" && e !== ""), _ = () => {
+		let f = i.initialPaymentInformation || {}, p = Array.isArray(i.paymentMethodTypes) ? i.paymentMethodTypes.filter((e) => typeof e == "string" && e !== "") : [], v = [f.amount, f.currency].map((e) => String(e ?? "").trim()).filter((e, t) => (t === 0 ? i.amountType : i.currencyType) === "dynamic" && e !== ""), y = () => {
 			let e = r.resolveAmount({
 				type: i.amountType,
-				value: u.amount
+				value: f.amount
 			});
 			if (!e.ok) return {
 				ok: !1,
@@ -75,69 +75,73 @@ var g = n({
 			};
 			let t = r.resolveCurrency({
 				type: i.currencyType,
-				value: u.currency
+				value: f.currency
 			});
 			if (!t.ok) return {
 				ok: !1,
 				error: "error" in t ? t.error : "Provide a payment currency to proceed."
 			};
-			let n = t.value.toLowerCase(), a = i.amountType === "dynamic" || i.currencyType === "dynamic" ? f(e.value, n) : e.value;
+			let n = t.value.toLowerCase(), a = i.amountType === "dynamic" || i.currencyType === "dynamic" ? m(e.value, n) : e.value;
 			return {
 				ok: !0,
 				value: {
-					...u,
+					...f,
 					capture_method: "automatic",
 					mode: i.paymentType === "subscription" ? "subscription" : "payment",
 					appearance: {},
 					amount: a,
 					currency: n,
-					...d.length > 0 ? { paymentMethodTypes: d } : {}
+					...p.length > 0 ? { paymentMethodTypes: p } : {}
 				}
 			};
-		}, v = () => {
+		}, b = () => {
 			let e = {};
-			return i.hideWallets && (e.applePay = "never", e.googlePay = "never"), i.hideLink && (e.link = "never"), Object.keys(e).length > 0 ? { wallets: e } : {};
-		}, y = () => {
+			return i.hideWallets && (e.applePay = "never", e.googlePay = "never"), i.hideLink && (e.link = "never"), {
+				...Object.keys(e).length > 0 ? { wallets: e } : {},
+				...u(i) ? d("never") : {}
+			};
+		}, x = () => {
 			try {
 				s.__formieStripeWidget?.paymentElement?.destroy?.();
 			} catch {}
 			s.__formieStripeWidget = null, s.__formieStripeElements = void 0, a.innerHTML = "";
-		}, b = () => {
-			let e = _();
-			if (!e.ok) y(), h(o, c, "error" in e ? e.error : "Unable to resolve payment details.");
+		}, S = () => {
+			let e = y();
+			if (!e.ok) x(), _(o, c, "error" in e ? e.error : "Unable to resolve payment details.");
 			else try {
 				if (s.__formieStripeAmount = e.value.amount, s.__formieStripeWidget && s.__formieStripeElements) {
-					s.__formieStripeElements.update(e.value), p(o, c), o?.setAttribute("hidden", "hidden");
+					s.__formieStripeElements.update(e.value), h(o, c), o?.setAttribute("hidden", "hidden");
 					return;
 				}
-				m(o, c);
-				let n = t.elements(e.value), r = n.create("payment", v());
-				r.mount(a), r.on?.("loaderror", (e) => {
+				g(o, c);
+				let n = t.elements(e.value), r = n.create("payment", b());
+				s.__formieStripePostalCodeHidden = u(i), s.__formieStripePostalCode = "", r.mount(a), r.on?.("loaderror", (e) => {
 					let t = e?.error?.message || "Unable to load payment options.";
-					y(), h(o, c, t);
+					x(), _(o, c, t);
 				}), r.on?.("ready", () => {
-					p(o, c), o?.setAttribute("hidden", "hidden");
+					h(o, c), o?.setAttribute("hidden", "hidden");
 				}), s.__formieStripeElements = n, s.__formieStripeInstance = t, s.__formieStripeWidget = {
 					elements: n,
 					paymentElement: r
-				}, r.on || (p(o, c), o?.setAttribute("hidden", "hidden"));
+				}, r.on || (h(o, c), o?.setAttribute("hidden", "hidden"));
 			} catch (e) {
-				y(), h(o, c, e instanceof Error ? e.message : "Unable to initialize Stripe payment element.");
+				x(), _(o, c, e instanceof Error ? e.message : "Unable to initialize Stripe payment element.");
 			}
 		};
-		return s.__formieStripeEvaluateAndRender = b, s.__formieStripeDynamicUnbind?.(), g.length > 0 && (s.__formieStripeDynamicUnbind = r.watchFieldValueChanges(g, () => {
-			b();
-		}, 600)), b(), s.__formieStripeWidget || null;
+		return s.__formieStripeEvaluateAndRender = S, s.__formieStripeDynamicUnbind?.(), v.length > 0 && (s.__formieStripeDynamicUnbind = r.watchFieldValueChanges(v, () => {
+			S();
+		}, 600)), S(), s.__formieStripeWidget || null;
 	},
 	unmount: async (e) => {
 		let t = e.field;
 		t.__formieStripeWidget?.paymentElement?.destroy(), t.__formieStripeWidget = null, t.__formieStripeElements = void 0, t.__formieStripeInstance = null, t.__formieStripeLastClientSecret = void 0, t.__formieStripeEvaluateAndRender = null, t.__formieStripeDynamicUnbind?.(), t.__formieStripeDynamicUnbind = null;
 	},
 	onBeforePayment: async (e) => {
-		let { widget: t, services: n, field: r } = e, i = r, a = t;
-		if (a?.elements || (i.__formieStripeEvaluateAndRender?.(), a = i.__formieStripeWidget || null), !a?.elements) return !1;
-		let o = await a.elements.submit();
-		return !o?.error || (n.addError(o.error.message), !1);
+		let { widget: t, services: n, field: r, provider: i } = e, a = r, o = t;
+		if (o?.elements || (a.__formieStripeEvaluateAndRender?.(), o = a.__formieStripeWidget || null), !o?.elements) return !1;
+		a.__formieStripePostalCodeHidden && (a.__formieStripePostalCode = n.getBillingData({ billingAddress: i.billingDetails?.billingAddress }).billing_details?.address?.postal_code || "", a.__formieStripePostalCode || (o.paymentElement.update?.(d("auto")), a.__formieStripePostalCodeHidden = !1));
+		let s = await o.elements.submit();
+		return !s?.error || (n.addError(s.error.message), !1);
 	},
 	setup: async (e) => {
 		let { services: n, options: r } = e, i = r.provider, a = e.target;
@@ -169,7 +173,10 @@ var g = n({
 					elements: o,
 					clientSecret: r.clientSecret,
 					redirect: "if_required",
-					confirmParams: { return_url: l.toString() }
+					confirmParams: {
+						return_url: l.toString(),
+						...a.__formieStripePostalCodeHidden ? { payment_method_data: { billing_details: { address: { postal_code: a.__formieStripePostalCode || "" } } } } : {}
+					}
 				});
 				if (u?.error) {
 					n.releaseSubmitLoading(), n.addError(u.error.message);
@@ -199,4 +206,4 @@ var g = n({
 	}
 });
 //#endregion
-export { g as stripeModule };
+export { v as stripeModule };

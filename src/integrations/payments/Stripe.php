@@ -198,6 +198,8 @@ class Stripe extends Payment
     public ?string $webhookSecretKey = null;
 
     public bool $hidePostalCode = false;
+
+    /** @deprecated No longer used. Stripe's Payment Element has no setting for card icons. Kept so saved integrations load. */
     public bool $hideIcon = false;
 
     private ?StripeClient $_stripe = null;
@@ -274,8 +276,8 @@ class Stripe extends Payment
             $billingDetails = $normalizedBillingDetails;
         }
 
-        $hidePostalCode = $this->getFieldSetting('hidePostalCode', false);
-        $hideIcon = $this->getFieldSetting('hideIcon', false);
+        // Stripe has to be given the postal code when its own field is hidden, so a billing address needs to supply it.
+        $hidePostalCode = $this->getFieldSetting('hidePostalCode', false) && !empty($billingDetails['billingAddress']);
         $paymentType = $this->getFieldSetting('type', 'single');
 
         return new BrowserModule([
@@ -285,7 +287,6 @@ class Stripe extends Payment
                 'publishableKey' => App::parseEnv($this->publishableKey),
                 'billingDetails' => $billingDetails,
                 'hidePostalCode' => $hidePostalCode,
-                'hideIcon' => $hideIcon,
                 'paymentMethodTypes' => $this->getPaymentMethodTypes(),
                 'hideLink' => (bool)$this->getFieldSetting('hideLink', false),
                 'hideWallets' => (bool)$this->getFieldSetting('hideWallets', false),
@@ -1356,13 +1357,8 @@ class Stripe extends Payment
             ]),
             SchemaHelper::lightswitchField([
                 'label' => Craft::t('formie', 'Hide ZIP / Postal Code'),
-                'instructions' => Craft::t('formie', 'Whether to hide the zip/postal code field, shown alongside credit card number fields.'),
+                'instructions' => Craft::t('formie', 'Whether to hide Stripe’s ZIP/postal code field and use the one from the field’s billing address instead. It still shows when no billing address is mapped, as Stripe needs the postal code.'),
                 'name' => 'hidePostalCode',
-            ]),
-            SchemaHelper::lightswitchField([
-                'label' => Craft::t('formie', 'Hide Icon'),
-                'instructions' => Craft::t('formie', 'Whether to hide the card icon, shown alongside credit card number fields.'),
-                'name' => 'hideIcon',
             ]),
         ];
     }

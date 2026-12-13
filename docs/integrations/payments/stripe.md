@@ -57,6 +57,7 @@ By default, the Payment field offers the payment methods turned on in your Strip
 
 - Turn on **Hide Link** to hide Link, Stripe’s option to save payment details for faster checkout. To remove Link entirely, select payment methods without **Link**.
 - Turn on **Hide Apple Pay and Google Pay** to hide those buttons while still accepting cards.
+- Turn on **Hide ZIP / Postal Code** to hide Stripe’s postal code field and use the one from your form instead. Map an Address field to **Billing Address** under **Billing Details** on the **Settings** tab, as Stripe rejects a payment without a postal code when its own field is hidden. Stripe’s field still shows when no billing address is mapped, or when the visitor leaves the postal code blank. Hiding it can lower how many cards are approved.
 
 ### Promotion Codes
 Visitors can enter a [promotion code](https://docs.stripe.com/billing/subscriptions/coupons) you’ve created in your Stripe Dashboard. Add a **Single-Line Text**, **Dropdown** or **Hidden** field for the code, then edit the **Payment** field, turn on **Promotion Codes** on its **Settings** tab and select that field under **Promotion Code Field**. A blank code charges the full amount. A code Stripe doesn’t recognise, or one that’s inactive or expired, stops the submission with an error on the Payment field, so the visitor can correct it.
