@@ -583,7 +583,8 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
             unset($layoutRows);
         }
 
-        if (array_key_exists('useDatePicker', $config) && $config['useDatePicker']) {
+        // Formie 2 left this setting on for Dropdowns and Inputs, where it did nothing.
+        if (!empty($config['useDatePicker']) && in_array($config['displayType'] ?? 'calendar', ['', 'calendar'], true)) {
             $config['displayType'] = 'datePicker';
         }
 

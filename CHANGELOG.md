@@ -47,6 +47,8 @@
 - Fixed a low-severity broken access control vulnerability.
 - Fixed the message for a failed or cancelled off-site payment, such as Mollie’s, not showing when the visitor returns to a form that was loaded through Formie’s render endpoint or GraphQL.
 - Fixed `Formie.refreshForCache()` leaving a returning visitor’s cached form on the wrong version, so their first submit was refused when they already had progress on a multi-page form.
+- Fixed Date/Time fields using **Dropdowns** or **Inputs** in Formie 2 showing only a **Year** dropdown after upgrading through Formie 3, and refusing the form with “Year is invalid”. They show all their parts again, with the right range of years.
+- Fixed saving a form with one of those Date/Time fields in the form builder breaking email notifications and conditions that use the field’s day, month or other parts.
 
 ## 4.5.0 - 2026-12-11
 
