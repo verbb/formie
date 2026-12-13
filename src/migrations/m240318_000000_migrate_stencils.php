@@ -73,6 +73,11 @@ class m240318_000000_migrate_stencils extends Migration
                         $field['settings']['rows'] = ArrayHelper::remove($field, 'rows', []);
                     }
 
+                    // Older stencils never stored the date picker flag, which Formie 2 had on by default.
+                    if ($field['type'] === 'verbb\\formie\\fields\\formfields\\Date') {
+                        $field['settings']['useDatePicker'] ??= true;
+                    }
+
                     $field['type'] = str_replace('verbb\\formie\\fields\\formfields\\', 'verbb\\formie\\fields\\', $field['type']);
 
                     // Remove everything apart from settings and type - everything should be under settings

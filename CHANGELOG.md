@@ -49,6 +49,7 @@
 - Fixed `Formie.refreshForCache()` leaving a returning visitor’s cached form on the wrong version, so their first submit was refused when they already had progress on a multi-page form.
 - Fixed Date/Time fields using **Dropdowns** or **Inputs** in Formie 2 showing only a **Year** dropdown after upgrading through Formie 3, and refusing the form with “Year is invalid”. They show all their parts again, with the right range of years.
 - Fixed saving a form with one of those Date/Time fields in the form builder breaking email notifications and conditions that use the field’s day, month or other parts.
+- Fixed Date/Time fields with a pop-up calendar in Formie 2 becoming the browser’s plain date input when upgrading straight from Formie 2, which ignored their **Available Days** and **Date Picker Options**. They now become **Calendar (Advanced)**, including in stencils. Sites that have already upgraded aren’t changed, so switch those fields’ **Display Type** to **Calendar (Advanced)** to get the calendar back.
 
 ## 4.5.0 - 2026-12-11
 
