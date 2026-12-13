@@ -22,6 +22,15 @@ use GuzzleHttp\Client;
 
 class CiviCrm extends Crm
 {
+    // Constants
+    // =========================================================================
+
+    private const ADDRESS_FIELDS = ['address_primary', 'address_billing'];
+
+    // Separates an address from its part, such as `address_primary__city`.
+    private const ADDRESS_PART_SEPARATOR = '__';
+
+
     // Static Methods
     // =========================================================================
 
@@ -117,7 +126,7 @@ class CiviCrm extends Crm
                 $contactValues = $this->getFieldMappingValues($submission, $this->contactFieldMapping, 'contact');
 
                 $payload = [
-                    'values' => $contactValues,
+                    'values' => $this->_getAddressValues($contactValues),
                 ];
 
                 $response = $this->deliverPayload($submission, 'Contact/create', $payload);
@@ -322,6 +331,18 @@ class CiviCrm extends Crm
                 continue;
             }
 
+            // CiviCRM lists a contact's addresses as the ID of another record, so offer the parts it can save instead.
+            if (in_array($field['name'], self::ADDRESS_FIELDS, true)) {
+                foreach ($this->_getAddressParts() as $part => $label) {
+                    $customFields[] = new IntegrationField([
+                        'handle' => $field['name'] . self::ADDRESS_PART_SEPARATOR . $part,
+                        'name' => Craft::t('formie', '{addressLabel}: {label}', ['addressLabel' => $field['label'], 'label' => $label]),
+                    ]);
+                }
+
+                continue;
+            }
+
             $type = $field['input_type'] ?? IntegrationField::TYPE_STRING;
 
             $customFields[] = new IntegrationField([
@@ -334,5 +355,54 @@ class CiviCrm extends Crm
         }
 
         return $customFields;
+    }
+
+    private function _getAddressParts(): array
+    {
+        return [
+            'street_address' => Craft::t('formie', 'Address 1'),
+            'supplemental_address_1' => Craft::t('formie', 'Address 2'),
+            'supplemental_address_2' => Craft::t('formie', 'Address 3'),
+            'city' => Craft::t('formie', 'City'),
+            'state_province_id' => Craft::t('formie', 'State / Province'),
+            'postal_code' => Craft::t('formie', 'ZIP / Postal Code'),
+            'country_id' => Craft::t('formie', 'Country'),
+        ];
+    }
+
+    private function _getAddressValues(array $values): array
+    {
+        $prepared = [];
+
+        foreach ($values as $handle => $value) {
+            [$field, $part] = explode(self::ADDRESS_PART_SEPARATOR, (string)$handle, 2) + [1 => null];
+
+            if (!in_array($field, self::ADDRESS_FIELDS, true)) {
+                $prepared[$handle] = $value;
+
+                continue;
+            }
+
+            // A whole address was offered before its parts were, and CiviCRM refuses the contact over it.
+            if ($part === null) {
+                continue;
+            }
+
+            $value = is_scalar($value) ? trim((string)$value) : '';
+
+            // Blank parts would still create an empty address on the contact.
+            if ($value === '') {
+                continue;
+            }
+
+            // CiviCRM ignores a state or country unless it's told whether it has the code, such as `VIC`, or the name.
+            if ($part === 'state_province_id' || $part === 'country_id') {
+                $part .= preg_match('/^[A-Z0-9]{1,3}$/', $value) ? ':abbr' : ':label';
+            }
+
+            $prepared["$field.$part"] = $value;
+        }
+
+        return $prepared;
     }
 }
