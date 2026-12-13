@@ -112,8 +112,13 @@ test.describe('client-rendered', () => {
     });
 
     test('a file still uploading stops the submit until it finishes', async ({ page }) => {
+        // The upload can reach the route after release() is called, so the response waits on a promise made beforehand.
         let release: () => void = () => {};
-        await page.route(`${origin}/upload`, (route) => new Promise<void>((resolve) => { release = () => { void succeedUpload(route).then(resolve); }; }));
+        const released = new Promise<void>((resolve) => { release = resolve; });
+        await page.route(`${origin}/upload`, async(route) => {
+            await released;
+            await succeedUpload(route);
+        });
         await open(page, 'client-rendered');
         await page.locator('[data-formie-upload-manager-input]').setInputFiles(file);
         await expect(page.locator('[data-formie-upload-manager-list] li')).toHaveCount(1);
