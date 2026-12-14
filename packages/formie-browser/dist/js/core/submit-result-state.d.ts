@@ -1,5 +1,6 @@
 import type { FormAction } from '#contracts/common';
 import type { FormSubmitResult } from '#contracts/schema';
+export declare function setHiddenInputValue(form: HTMLFormElement, name: string, value: string): void;
 export declare function setFormHiddenState(form: HTMLFormElement, hidden: boolean): void;
 export declare function setSubmitLoading(form: HTMLFormElement, submitter?: HTMLElement | null): void;
 export declare function clearSubmitLoading(form: HTMLFormElement): void;

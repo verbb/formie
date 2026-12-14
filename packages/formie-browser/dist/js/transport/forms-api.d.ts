@@ -6,6 +6,7 @@ export declare function requestRefreshTokens(endpoint: string, handle: string, r
 export declare function requestSetPage(url: string, form?: HTMLFormElement, pageId?: string): Promise<{
     success?: boolean;
     pageId?: string | number;
+    submissionUid?: string | null;
     errors?: Record<string, string[]>;
 }>;
 export declare function clearSubmissionOnUnload(endpoint: string, form: HTMLFormElement): void;

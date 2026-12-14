@@ -172,6 +172,7 @@ class SubmissionsController extends Controller
                     'draftContext' => $this->_nullableStringParam('draftContext'),
                     'draftContextToken' => $this->_nullableStringParam('draftContextToken'),
                     'progressId' => $this->_nullableStringParam('progressId'),
+                    'submissionUid' => $this->_nullableStringParam('submissionUid'),
                 ], static function($value) {
                     return $value !== null && $value !== '';
                 }),
@@ -183,6 +184,7 @@ class SubmissionsController extends Controller
         return $this->asJson([
             'success' => $result->success,
             'pageId' => $result->currentPageId,
+            'submissionUid' => $result->submissionUid,
             'errors' => SubmissionErrors::fromClient($result->errors, Formie::$plugin->getForms()->getFormByHandle($handle))->toValuePathMap(),
             'session' => $result->session?->toArrayRecursive(),
         ]);

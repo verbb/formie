@@ -25,7 +25,7 @@ type ResetSubmissionStateOptions = {
     preserveHiddenState?: boolean;
 };
 
-function setHiddenInputValue(form: HTMLFormElement, name: string, value: string): void {
+export function setHiddenInputValue(form: HTMLFormElement, name: string, value: string): void {
     let input = form.querySelector(`input[name="${name}"]`) as HTMLInputElement | null;
 
     if (!input) {

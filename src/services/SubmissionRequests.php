@@ -403,6 +403,20 @@ class SubmissionRequests extends Component
 
     private function _resolveSessionContinuationSubmission(Form $form, ?ProgressState $progressState, array $continuation, ?bool $isIncomplete, bool $exchangeGrant): ?Submission
     {
+        $submissionUid = $continuation['submissionUid'] ?? null;
+
+        // A server-rendered form names the submission it's filling in, as its Next button does. The UID is only a
+        // reference, so the browser must already have access. Refuse rather than save the answers as a new submission.
+        if (is_string($submissionUid) && trim($submissionUid) !== '') {
+            $submission = $this->_findSubmissionByUid($submissionUid, $isIncomplete, (int)$form->id);
+
+            if (!$submission || !Formie::$plugin->getSubmissionGrants()->bound($form, SubmissionGrants::CONTINUE, (int)$submission->id)) {
+                throw new ForbiddenHttpException('Submission is unavailable.');
+            }
+
+            return $submission;
+        }
+
         $continuationSubmissionId = $this->_resolveSubmissionIdFromGrant($form, $continuation, $exchangeGrant);
 
         // Prefer an explicit session continuation token. When automatic restore is
@@ -926,6 +940,12 @@ class SubmissionRequests extends Component
         ], static function($value) {
             return $value !== null && $value !== '';
         }) ?: null;
+
+        // A conflict stops before the form takes on its submission, which leaves the session at version 0 when automatic
+        // restore is off. The form still names that submission, so its next request needs the real version.
+        if (!$response->success && $submission->id && !empty($request->session['continuation']['submissionUid'])) {
+            $session->version = $response->outcome->version ?? $submission->stateVersion;
+        }
 
         $notice = null;
         $error = null;

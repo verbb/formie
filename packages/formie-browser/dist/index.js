@@ -1,10 +1,10 @@
 import { n as e } from "./chunks/request-profile-DhwkeCpS.js";
 import { a as t, c as n, r, t as i } from "./chunks/dist-CCDxPM25.js";
 import { c as a, d as o, l as s, o as c, r as l, t as u, u as d } from "./chunks/event-names-BCI2FLD8.js";
-import { _ as f, a as p, b as m, c as h, d as g, f as _, g as v, h as y, i as b, l as ee, m as te, o as x, p as S, s as C, t as ne, u as w, v as re, x as T, y as ie } from "./chunks/api-BBLYGoKu.js";
-import { a as E, i as D, n as O, r as ae, t as k } from "./chunks/debug-rhzqP1j2.js";
-import { i as A, r as oe, t as j } from "./chunks/theme-classes-DAQuEqdP.js";
-import { n as M } from "./chunks/skip-CEW89ExY.js";
+import { S as f, _ as p, a as m, b as h, c as g, d as _, f as v, g as y, h as ee, i as b, l as te, m as x, o as ne, p as S, s as C, t as w, u as T, v as E, x as D, y as re } from "./chunks/api-BCDCMKpS.js";
+import { a as O, i as k, n as ie, r as ae, t as A } from "./chunks/debug-rhzqP1j2.js";
+import { i as j, r as oe, t as M } from "./chunks/theme-classes-DAQuEqdP.js";
+import { n as N } from "./chunks/skip-CEW89ExY.js";
 import { i as se, t as ce } from "./chunks/csrf-DxHg_ZYt.js";
 import { n as le, t as ue } from "./chunks/http-Cj30mJRX.js";
 import { i as de } from "./chunks/async-2GdXNFCE.js";
@@ -154,7 +154,7 @@ function Pe({ target: e, form: t, instance: n, options: r, unbinds: i }) {
 }
 //#endregion
 //#region src/js/compatibility/validator-adapter.ts
-function N(e, t, n) {
+function P(e, t, n) {
 	e.dispatchEvent(new CustomEvent(t, {
 		bubbles: !0,
 		detail: n
@@ -170,14 +170,14 @@ function Ie({ target: e, form: t, validatorDetail: n, options: r, unbinds: i }) 
 		form: t,
 		target: e
 	};
-	N(document, "formieValidatorInitialized", c);
+	P(document, "formieValidatorInitialized", c);
 	let l = (e) => {
-		e instanceof CustomEvent && Fe(e.detail, a) && N(document, "formieValidatorDestroyed", {
+		e instanceof CustomEvent && Fe(e.detail, a) && P(document, "formieValidatorDestroyed", {
 			...c,
 			...e.detail
 		});
 	}, u = (n) => {
-		n instanceof CustomEvent && Fe(n.detail, a) && n.target instanceof Element && t.contains(n.target) && N(n.target, "formieValidatorShowError", {
+		n instanceof CustomEvent && Fe(n.detail, a) && n.target instanceof Element && t.contains(n.target) && P(n.target, "formieValidatorShowError", {
 			...n.detail,
 			addValidator: o,
 			removeValidator: s,
@@ -185,7 +185,7 @@ function Ie({ target: e, form: t, validatorDetail: n, options: r, unbinds: i }) 
 			target: e
 		});
 	}, d = (n) => {
-		n instanceof CustomEvent && Fe(n.detail, a) && n.target instanceof Element && t.contains(n.target) && N(n.target, "formieValidatorClearError", {
+		n instanceof CustomEvent && Fe(n.detail, a) && n.target instanceof Element && t.contains(n.target) && P(n.target, "formieValidatorClearError", {
 			...n.detail,
 			addValidator: o,
 			removeValidator: s,
@@ -199,7 +199,7 @@ function Ie({ target: e, form: t, validatorDetail: n, options: r, unbinds: i }) 
 }
 //#endregion
 //#region src/js/core/error-aria-live.ts
-function P(e) {
+function F(e) {
 	let t = (e.dataset.formieErrorAriaLive || "polite").trim().toLowerCase();
 	return t === "assertive" || t === "off" ? t : "polite";
 }
@@ -252,7 +252,7 @@ function Ke(e) {
 	return null;
 }
 function qe(e) {
-	return Ke(Array.from(e.querySelectorAll("[aria-invalid=\"true\"]")).filter((e) => !M(e))) || Ke(Array.from(e.querySelectorAll("input:not([type=\"hidden\"]):not([disabled]), select:not([disabled]), textarea:not([disabled])")));
+	return Ke(Array.from(e.querySelectorAll("[aria-invalid=\"true\"]")).filter((e) => !N(e))) || Ke(Array.from(e.querySelectorAll("input:not([type=\"hidden\"]):not([disabled]), select:not([disabled]), textarea:not([disabled])")));
 }
 function Je(e) {
 	return e.querySelector("[data-formie-message-error], [data-formie-error-container], [data-formie-errors]");
@@ -261,12 +261,12 @@ function Ye(e) {
 	e.querySelectorAll("[data-formie-field-handle]").forEach((t) => {
 		let n = t, r = Array.from(n.querySelectorAll("[data-formie-field-error]")), i = r.some((e) => e.closest("[data-formie-field-handle]") === n), a = n.getAttribute("data-formie-field-has-error") === "true" && r.length === 0;
 		if (!i && !a) return;
-		n.setAttribute("data-formie-field-has-error", "true"), j(n, e, "fieldLayoutError");
+		n.setAttribute("data-formie-field-has-error", "true"), M(n, e, "fieldLayoutError");
 		let o = n.querySelector("[data-formie-field-error]")?.id || "";
 		n.querySelectorAll("input, select, textarea").forEach((t) => {
 			let r = t;
-			if (M(r)) return;
-			r.setAttribute("aria-invalid", "true"), j(r, e, "fieldControlError"), r.setAttribute("data-formie-input-has-error", "true"), o && He(r, o);
+			if (N(r)) return;
+			r.setAttribute("aria-invalid", "true"), M(r, e, "fieldControlError"), r.setAttribute("data-formie-input-has-error", "true"), o && He(r, o);
 			let i = n.querySelector("[data-formie-instructions]");
 			i?.id && Be(r, i.id);
 		});
@@ -277,9 +277,9 @@ function Xe(e) {
 }
 function Ze(e) {
 	let t = document.activeElement;
-	(!t || t === document.body || t.getClientRects().length === 0) && F(e);
+	(!t || t === document.body || t.getClientRects().length === 0) && I(e);
 }
-function F(e) {
+function I(e) {
 	let t = We(e);
 	if (t) {
 		let e = qe(t);
@@ -335,7 +335,7 @@ function et(e, t, n, r = !1) {
 }
 //#endregion
 //#region src/js/core/submit-result-ui.ts
-var I = /* @__PURE__ */ new WeakMap();
+var L = /* @__PURE__ */ new WeakMap();
 function tt(e) {
 	return (e.dataset.formieCompletionBehavior || e.dataset.formieSubmitAction || "").trim();
 }
@@ -358,8 +358,8 @@ function at(e) {
 	return n === "true" || n === "1" || n === "";
 }
 function ot(e) {
-	let t = I.get(e);
-	typeof t == "number" && (window.clearTimeout(t), I.delete(e));
+	let t = L.get(e);
+	typeof t == "number" && (window.clearTimeout(t), L.delete(e));
 }
 function st(e) {
 	return e.querySelector("[data-formie-form-messages-top]") || e;
@@ -375,38 +375,38 @@ function ut(e, t) {
 }
 function dt(e) {
 	let t = nt(e), n = lt(e, t), r = n.querySelector("[data-formie-error-container], [data-formie-errors]");
-	return r || (r = document.createElement("div"), r.setAttribute("data-formie-errors", "true"), j(r, e, "errors")), r.setAttribute("data-formie-error-container", "true"), t === "bottom-form" ? n.append(r) : n.prepend(r), r;
+	return r || (r = document.createElement("div"), r.setAttribute("data-formie-errors", "true"), M(r, e, "errors")), r.setAttribute("data-formie-error-container", "true"), t === "bottom-form" ? n.append(r) : n.prepend(r), r;
 }
 function ft(e, t) {
 	let n = t.querySelector("[data-formie-error-message-container], [data-formie-message][data-formie-message-error]");
-	return n || (n = document.createElement("div"), n.setAttribute("data-formie-error-message-container", "true"), t.appendChild(n)), et(n, e, "messageError"), n.setAttribute("data-formie-message", "true"), n.setAttribute("data-formie-message-error", "true"), j(n, e, "message", "messageError"), n.setAttribute("role", "alert"), ze(n, Re(P(e))), n;
+	return n || (n = document.createElement("div"), n.setAttribute("data-formie-error-message-container", "true"), t.appendChild(n)), et(n, e, "messageError"), n.setAttribute("data-formie-message", "true"), n.setAttribute("data-formie-message-error", "true"), M(n, e, "message", "messageError"), n.setAttribute("role", "alert"), ze(n, Re(F(e))), n;
 }
 function pt(e, t) {
 	let n = e.querySelector("[data-formie-success-container]"), r = ut(e, t);
-	return n || (n = document.createElement("div"), n.setAttribute("data-formie-success-container", "true"), j(n, e, "successes")), t === "bottom-form" ? r.append(n) : r.prepend(n), n;
+	return n || (n = document.createElement("div"), n.setAttribute("data-formie-success-container", "true"), M(n, e, "successes")), t === "bottom-form" ? r.append(n) : r.prepend(n), n;
 }
 function mt(e) {
 	return $e(e, (t) => {
-		j(t, e, "fieldErrors");
+		M(t, e, "fieldErrors");
 	});
 }
 function ht(e) {
 	e.querySelectorAll("[data-formie-field-handle]").forEach((t) => {
 		let n = t, r = n.querySelector("[data-formie-field-errors]"), i = Array.from(n.querySelectorAll("[data-formie-field-error]")).map((e) => e.id).filter(Boolean);
-		A(n, e, "fieldLayoutError"), n.removeAttribute("data-formie-field-has-error"), n.querySelectorAll("[data-formie-field-error]").forEach((e) => {
+		j(n, e, "fieldLayoutError"), n.removeAttribute("data-formie-field-has-error"), n.querySelectorAll("[data-formie-field-error]").forEach((e) => {
 			e.remove();
 		}), r && !r.querySelector("[data-formie-field-error]") && (r.innerHTML = ""), n.querySelectorAll("input, select, textarea").forEach((t) => {
 			let n = t;
-			n.removeAttribute("aria-invalid"), A(n, e, "fieldControlError"), n.removeAttribute("data-formie-input-has-error"), Ue(n, i);
+			n.removeAttribute("aria-invalid"), j(n, e, "fieldControlError"), n.removeAttribute("data-formie-input-has-error"), Ue(n, i);
 		});
-	}), v(e);
+	}), p(e);
 }
 function gt(e) {
 	e.querySelectorAll("[data-formie-error-container], [data-formie-errors]").forEach((t) => {
 		let n = t;
 		n.querySelectorAll("[data-formie-error]").forEach((e) => {
 			e.remove();
-		}), A(n, e, "message", "messageError"), n.removeAttribute("data-formie-message"), n.removeAttribute("data-formie-message-error"), n.removeAttribute("role"), n.removeAttribute("aria-live"), n.removeAttribute("aria-atomic"), n.querySelector("[data-formie-error]") || (n.innerHTML = "");
+		}), j(n, e, "message", "messageError"), n.removeAttribute("data-formie-message"), n.removeAttribute("data-formie-message-error"), n.removeAttribute("role"), n.removeAttribute("aria-live"), n.removeAttribute("aria-atomic"), n.querySelector("[data-formie-error]") || (n.innerHTML = "");
 	});
 }
 function _t(e) {
@@ -416,8 +416,8 @@ function _t(e) {
 		let n = t;
 		n.querySelectorAll("[data-formie-success]").forEach((e) => {
 			e.remove();
-		}), et(n, e, "messageSuccess", !0), A(n, e, "message", "messageSuccess"), n.removeAttribute("data-formie-message"), n.removeAttribute("data-formie-message-success"), n.removeAttribute("role"), n.removeAttribute("aria-live"), n.removeAttribute("aria-atomic"), n.querySelector("[data-formie-success]") || (n.innerHTML = "");
-	}), tt(e) === "message" && at(e) || ee(e, !1);
+		}), et(n, e, "messageSuccess", !0), j(n, e, "message", "messageSuccess"), n.removeAttribute("data-formie-message"), n.removeAttribute("data-formie-message-success"), n.removeAttribute("role"), n.removeAttribute("aria-live"), n.removeAttribute("aria-atomic"), n.querySelector("[data-formie-success]") || (n.innerHTML = "");
+	}), tt(e) === "message" && at(e) || te(e, !1);
 }
 function vt(e) {
 	e.querySelectorAll("[aria-invalid=\"true\"]").forEach((e) => {
@@ -425,30 +425,30 @@ function vt(e) {
 	});
 }
 function yt(e, t) {
-	let n = Re(P(e));
+	let n = Re(F(e));
 	Object.entries(t).forEach(([t, r]) => {
 		let i = `fields[${t.split(".").join("][")}]`, a = e.querySelector(`[name="${CSS.escape(i)}"], [name="${CSS.escape(i + "[]")}"]`)?.closest("[data-formie-field-handle]") || e.querySelector(`[data-formie-field-handle="${CSS.escape(t)}"]`);
 		if (!a) return;
 		let o = mt(a), s = o.id && o.id.trim() ? o.id : `${t}-errors`;
-		o.id = s, ze(o, n), j(a, e, "fieldLayoutError"), a.setAttribute("data-formie-field-has-error", "true"), r.forEach((t, n) => {
+		o.id = s, ze(o, n), M(a, e, "fieldLayoutError"), a.setAttribute("data-formie-field-has-error", "true"), r.forEach((t, n) => {
 			let r = document.createElement("div");
-			r.setAttribute("data-formie-field-error", "true"), r.id = `${s}-${n + 1}`, j(r, e, "fieldError"), r.textContent = t, o.appendChild(r);
+			r.setAttribute("data-formie-field-error", "true"), r.id = `${s}-${n + 1}`, M(r, e, "fieldError"), r.textContent = t, o.appendChild(r);
 		});
 		let c = o.querySelector("[data-formie-field-error]")?.id;
 		a.querySelectorAll("input, select, textarea").forEach((t) => {
 			let n = t;
-			n.setAttribute("aria-invalid", "true"), j(n, e, "fieldControlError"), n.setAttribute("data-formie-input-has-error", "true"), c && He(n, c);
+			n.setAttribute("aria-invalid", "true"), M(n, e, "fieldControlError"), n.setAttribute("data-formie-input-has-error", "true"), c && He(n, c);
 			let r = a.querySelector("[data-formie-instructions]");
 			r?.id && Be(n, r.id);
 		});
-	}), v(e);
+	}), p(e);
 }
 function bt(e, t) {
 	if (!nt(e)) return;
 	let n = dt(e), r = ft(e, n);
-	j(n, e, "errors"), t.forEach((t) => {
+	M(n, e, "errors"), t.forEach((t) => {
 		let n = document.createElement("div");
-		n.setAttribute("data-formie-error", "true"), j(n, e, "error"), n.innerHTML = t, r.appendChild(n);
+		n.setAttribute("data-formie-error", "true"), M(n, e, "error"), n.innerHTML = t, r.appendChild(n);
 	});
 }
 function xt(e) {
@@ -458,9 +458,9 @@ function xt(e) {
 }
 function St(e, t) {
 	let n = dt(e), r = ft(e, n);
-	j(n, e, "errors");
+	M(n, e, "errors");
 	let i = document.createElement("div");
-	i.setAttribute("data-formie-notice", "true"), i.setAttribute("role", "status"), j(i, e, "message"), i.textContent = t, r.appendChild(i);
+	i.setAttribute("data-formie-notice", "true"), i.setAttribute("role", "status"), M(i, e, "message"), i.textContent = t, r.appendChild(i);
 }
 function Ct(e, t) {
 	return !t.message || t.nextPage || t.redirect ? !1 : t.action === "save" || tt(e) === "message" && rt(e) !== "";
@@ -469,9 +469,9 @@ function wt(e, t, n = {}) {
 	let r = rt(e);
 	if (!r) return;
 	let i = pt(e, r);
-	et(i, e, "messageSuccess"), j(i, e, "message", "messageSuccess"), i.setAttribute("data-formie-message", "true"), i.setAttribute("data-formie-message-success", "true"), i.setAttribute("role", "status"), i.setAttribute("aria-live", "polite"), i.setAttribute("aria-atomic", "true");
+	et(i, e, "messageSuccess"), M(i, e, "message", "messageSuccess"), i.setAttribute("data-formie-message", "true"), i.setAttribute("data-formie-message-success", "true"), i.setAttribute("role", "status"), i.setAttribute("aria-live", "polite"), i.setAttribute("aria-atomic", "true");
 	let a = document.createElement("div");
-	a.setAttribute("data-formie-success", "true"), j(a, e, "success"), a.innerHTML = t, i.appendChild(a), n.hideForm !== !1 && at(e) && ee(e, !0);
+	a.setAttribute("data-formie-success", "true"), M(a, e, "success"), a.innerHTML = t, i.appendChild(a), n.hideForm !== !1 && at(e) && te(e, !0);
 	let o = e.dataset.formieScrollToTop?.trim().toLowerCase();
 	o !== void 0 && [
 		"",
@@ -484,12 +484,12 @@ function wt(e, t, n = {}) {
 	let s = it(e);
 	if (s !== null) {
 		let t = window.setTimeout(() => {
-			I.delete(e), _t(e);
+			L.delete(e), _t(e);
 		}, s);
-		I.set(e, t);
+		L.set(e, t);
 	}
 }
-function L(e, t) {
+function R(e, t) {
 	if (ht(e), gt(e), _t(e), vt(e), t.ok) {
 		let n = t.meta?.summaryTokens;
 		n && typeof n == "object" && e.querySelectorAll("[data-formie-field-uid]").forEach((e) => {
@@ -502,19 +502,19 @@ function L(e, t) {
 			n && St(e, n);
 			return;
 		}
-		t.fieldErrors && yt(e, t.fieldErrors), t.formErrors?.length ? bt(e, t.formErrors) : !t.fieldErrors && t.message && bt(e, [t.message]), F(e);
+		t.fieldErrors && yt(e, t.fieldErrors), t.formErrors?.length ? bt(e, t.formErrors) : !t.fieldErrors && t.message && bt(e, [t.message]), I(e);
 	}
 }
 //#endregion
 //#region src/js/core/revise-pages.ts
-function R(e) {
+function z(e) {
 	return e.hasAttribute("data-formie-revise");
 }
 function Tt(e) {
-	return _(e).filter((e) => !e.hasAttribute("data-formie-conditionally-hidden"));
+	return S(e).filter((e) => !e.hasAttribute("data-formie-conditionally-hidden"));
 }
 function Et(e) {
-	return _(e).find((e) => !e.hasAttribute("data-formie-page-hidden")) || null;
+	return S(e).find((e) => !e.hasAttribute("data-formie-page-hidden")) || null;
 }
 function Dt(e) {
 	return !!e.querySelector("[data-formie-field-has-error]");
@@ -522,18 +522,18 @@ function Dt(e) {
 function Ot(e, t, n, r) {
 	if (!r || !n) return !0;
 	let i = n.submit(t, { final: !1 });
-	return !i.length || (L(e, {
+	return !i.length || (R(e, {
 		ok: !1,
 		stage: "validate",
 		code: "VALIDATION_FAILED",
 		message: n.config.errorMessage || "Validation failed.",
 		fieldErrors: n.getFieldErrors(i),
 		formErrors: [n.config.errorMessage || "Validation failed."]
-	}), F(e), !1);
+	}), I(e), !1);
 }
 function kt(e, t, n) {
 	let r = t.getAttribute("data-formie-page-id");
-	r && (V(e), n?.resetLiveState(), p(e, r), h(e), m(e, "formie:page:navigate:after", { pageId: r }));
+	r && (H(e), n?.resetLiveState(), m(e, r), g(e), D(e, "formie:page:navigate:after", { pageId: r }));
 }
 function At(e, t, n, r) {
 	if (t !== "submit" && t !== "back") return !1;
@@ -541,7 +541,7 @@ function At(e, t, n, r) {
 	if (!a || o === -1) return !1;
 	if (t === "back") return o > 0 && kt(e, i[o - 1], n), !0;
 	let s = i[o + 1];
-	return s ? (Ot(e, a, n, r) && (f(e, t), kt(e, s, n)), !0) : !1;
+	return s ? (Ot(e, a, n, r) && (E(e, t), kt(e, s, n)), !0) : !1;
 }
 function jt(e, t, n, r) {
 	let i = Tt(e), a = Et(e), o = i.find((e) => e.getAttribute("data-formie-page-id") === t);
@@ -551,11 +551,11 @@ function Mt(e) {
 	let t = Et(e);
 	if (t && Dt(t)) return;
 	let n = Tt(e).find(Dt)?.getAttribute("data-formie-page-id");
-	n && (p(e, n), F(e));
+	n && (m(e, n), I(e));
 }
 //#endregion
 //#region src/js/transport/forms-api.ts
-var z = k("general", "transport");
+var B = A("general", "transport");
 function Nt(e) {
 	let t = {};
 	return [
@@ -613,7 +613,7 @@ async function Ft(e, t, n = {}, r = {}) {
 		handle: t,
 		renderOptions: n
 	});
-	z.log("requestRender start.", {
+	B.log("requestRender start.", {
 		endpoint: e,
 		handle: t
 	});
@@ -623,7 +623,7 @@ async function Ft(e, t, n = {}, r = {}) {
 		body: i,
 		headers: { "Content-Type": "application/json" }
 	});
-	return z.log("requestRender complete.", { hasHtml: !!a.html }), a;
+	return B.log("requestRender complete.", { hasHtml: !!a.html }), a;
 }
 async function It(e, t, n = {}, r = {}) {
 	let i = JSON.stringify({
@@ -633,7 +633,7 @@ async function It(e, t, n = {}, r = {}) {
 			input: Nt(n)
 		}
 	});
-	z.log("requestGraphqlRender start.", {
+	B.log("requestGraphqlRender start.", {
 		endpoint: e,
 		handle: t
 	});
@@ -646,27 +646,29 @@ async function It(e, t, n = {}, r = {}) {
 	if (Array.isArray(a.errors) && a.errors.length > 0) throw Error(a.errors.map((e) => e.message || "Unknown GraphQL error").join("; "));
 	if (!a.data?.formieHtmlForm) throw Error(`Form not found for handle "${t}".`);
 	let o = a.data.formieHtmlForm;
-	return z.log("requestGraphqlRender complete.", { hasHtml: !!o.html }), o;
+	return B.log("requestGraphqlRender complete.", { hasHtml: !!o.html }), o;
 }
 async function Lt(e, t, n, r = {}, i, a, o) {
 	let s = new URL(e, window.location.origin);
-	s.searchParams.set("handle", t), a !== void 0 && a !== "" && s.searchParams.set("siteId", String(a)), n && s.searchParams.set("renderId", n), i && s.searchParams.set("requestToken", i), o && s.searchParams.set("draftContextToken", o), z.log("requestRefreshTokens start.", {
+	s.searchParams.set("handle", t), a !== void 0 && a !== "" && s.searchParams.set("siteId", String(a)), n && s.searchParams.set("renderId", n), i && s.searchParams.set("requestToken", i), o && s.searchParams.set("draftContextToken", o), B.log("requestRefreshTokens start.", {
 		endpoint: s.toString(),
 		handle: t,
 		hasRenderId: !!n
 	});
 	let c = await le(s.toString(), r);
-	return z.log("requestRefreshTokens complete.", { hasRefreshTokens: !!c.refreshTokens }), c.refreshTokens || c;
+	return B.log("requestRefreshTokens complete.", { hasRefreshTokens: !!c.refreshTokens }), c.refreshTokens || c;
 }
 async function Rt(e, t, n) {
 	let r = new URL(e, window.location.origin), i = new FormData();
 	if (n && i.append("pageId", n), t) {
 		[
 			"handle",
+			"siteId",
 			"renderId",
 			"draftContextToken",
 			"draftContext",
 			"progressId",
+			"submissionUid",
 			"requestToken",
 			"expectedVersion"
 		].forEach((e) => {
@@ -675,7 +677,7 @@ async function Rt(e, t, n) {
 		}), ce(i, t);
 		for (let [e, n] of new FormData(t)) e.startsWith("fields[") && i.append(e, n);
 	}
-	z.log("requestSetPage start.", {
+	B.log("requestSetPage start.", {
 		requestUrl: r.toString(),
 		pageId: n || null
 	});
@@ -688,7 +690,7 @@ async function Rt(e, t, n) {
 		let e = a.session, n = t.querySelector("input[name=\"expectedVersion\"]"), r = t.querySelector("input[name=\"requestToken\"]");
 		n && (n.value = String(e.version)), r && e.tokens?.request && (r.value = e.tokens.request);
 	}
-	return z.log("requestSetPage complete.", a), a;
+	return B.log("requestSetPage complete.", a), a;
 }
 function zt(e, t) {
 	let n = new URL(e, window.location.origin), i = new FormData();
@@ -700,7 +702,7 @@ function zt(e, t) {
 	].forEach((e) => {
 		let n = t.querySelector(`input[name="${e}"]`)?.value?.trim();
 		n && i.append(e, n);
-	}), ce(i, t), z.log("clearSubmissionOnUnload start.", { requestUrl: n.toString() });
+	}), ce(i, t), B.log("clearSubmissionOnUnload start.", { requestUrl: n.toString() });
 	try {
 		if (t.dataset.formieRequestProfile !== "cross-origin-public" && typeof navigator.sendBeacon == "function" && navigator.sendBeacon(n.toString(), i)) return;
 	} catch {}
@@ -713,7 +715,7 @@ function zt(e, t) {
 }
 async function Bt(e, t) {
 	let n = (e.getAttribute("method") || "POST").toUpperCase(), i = e.getAttribute("action") || window.location.href, a = e.dataset.formieErrorMessage?.trim() || "Submission failed.";
-	z.log("submitForm start.", {
+	B.log("submitForm start.", {
 		method: n,
 		action: i,
 		submitAction: t.get("submitAction")
@@ -723,13 +725,13 @@ async function Bt(e, t) {
 		body: t,
 		headers: { Accept: "application/json" }
 	}, { profile: e.dataset.formieRequestProfile }), s = o.headers.get("content-type") || "";
-	if (!s.includes("application/json")) return o.ok ? (z.log("submitForm non-JSON success response.", {
+	if (!s.includes("application/json")) return o.ok ? (B.log("submitForm non-JSON success response.", {
 		status: o.status,
 		contentType: s
 	}), {
 		ok: !0,
 		message: "Submission completed."
-	}) : (z.warn("submitForm non-JSON HTTP error.", {
+	}) : (B.warn("submitForm non-JSON HTTP error.", {
 		status: o.status,
 		contentType: s
 	}), {
@@ -739,7 +741,7 @@ async function Bt(e, t) {
 		formErrors: [`Request failed (${o.status}).`]
 	});
 	let c = Pt(await o.json(), a);
-	return z.log("submitForm JSON response normalized.", {
+	return B.log("submitForm JSON response normalized.", {
 		ok: c.ok,
 		code: c.code,
 		hasRedirect: !!c.redirect?.url,
@@ -760,7 +762,7 @@ var Vt = [
 	"validate",
 	"challenge",
 	"payment"
-], B = k("general", "pipeline");
+], V = A("general", "pipeline");
 function Ut(e, t) {
 	return {
 		ok: !1,
@@ -808,7 +810,7 @@ function Yt(e, t) {
 	});
 }
 function Xt(e, t) {
-	let n = _(e), r = n.find((e) => !e.hasAttribute("data-formie-page-hidden")) || null;
+	let n = S(e), r = n.find((e) => !e.hasAttribute("data-formie-page-hidden")) || null;
 	if (!n.length || !r) {
 		let n = new FormData(e);
 		return n.set("submitAction", t), n;
@@ -816,7 +818,7 @@ function Xt(e, t) {
 	let i = new FormData();
 	qt(i, e);
 	let a = /* @__PURE__ */ new Set();
-	return (R(e) ? n : [r]).forEach((e) => {
+	return (z(e) ? n : [r]).forEach((e) => {
 		Jt(i, e).forEach((e) => {
 			a.add(e);
 		});
@@ -824,24 +826,24 @@ function Xt(e, t) {
 }
 function Zt(e, t) {
 	if (t !== "submit") return !1;
-	let n = _(e);
+	let n = S(e);
 	return !n.length || (n.find((e) => !e.hasAttribute("data-formie-page-hidden")) || n[n.length - 1]) === n[n.length - 1];
 }
 async function Qt(e, t, n, r = {}) {
-	B.log("Starting submit pipeline.", {
+	V.log("Starting submit pipeline.", {
 		action: t,
 		preflightOnly: r.preflightOnly === !0
 	});
-	let i = !1, a, o = null, s = Zt(e, t), c = T(e, {
+	let i = !1, a, o = null, s = Zt(e, t), c = f(e, {
 		form: e,
 		action: t,
 		formData: Xt(e, t),
 		abort: (e) => {
-			i = !0, a = e, B.warn("Pipeline aborted.", { reason: e });
+			i = !0, a = e, V.warn("Pipeline aborted.", { reason: e });
 		},
 		isAborted: () => i,
 		abortReason: () => a
-	}), l = (t, r) => n.emitSafe(t, T(e, r)), u = {
+	}), l = (t, r) => n.emitSafe(t, f(e, r)), u = {
 		prepare: async (e) => {
 			let t = e.form.querySelector("input[name=\"submitAction\"]");
 			return t && (t.value = e.action), e.formData.set("submitAction", e.action), null;
@@ -849,7 +851,7 @@ async function Qt(e, t, n, r = {}) {
 		validate: async (e) => {
 			if (e.action !== "submit" || r.validateOnSubmit === !1) return null;
 			if (r.validator) {
-				let { scope: t, final: n } = S(e.form), i = r.validator.submit(n ? e.form : t, { final: n });
+				let { scope: t, final: n } = x(e.form), i = r.validator.submit(n ? e.form : t, { final: n });
 				if (i.length > 0) {
 					let e = i[0]?.input;
 					if (e) {
@@ -893,24 +895,24 @@ async function Qt(e, t, n, r = {}) {
 	};
 	{
 		let e = await n.emitSafe("formie:submit:before", c);
-		e.failed.length > 0 && B.warn("Submit before listeners failed.", {
+		e.failed.length > 0 && V.warn("Submit before listeners failed.", {
 			eventName: e.eventName,
 			failed: e.failed.length
 		});
 	}
 	if (s) {
 		let e = await n.emitSafe("formie:submit:final:before", c);
-		e.failed.length > 0 && B.warn("Final submit before listeners failed.", {
+		e.failed.length > 0 && V.warn("Final submit before listeners failed.", {
 			eventName: e.eventName,
 			failed: e.failed.length
 		});
 	}
 	let d = r.preflightOnly ? Ht : Vt;
 	for (let e of d) {
-		if (B.log("Stage start.", {
+		if (V.log("Stage start.", {
 			stage: e,
 			action: t
-		}), i) return B.warn("Stage skipped due to abort.", {
+		}), i) return V.warn("Stage skipped due to abort.", {
 			stage: e,
 			reason: a
 		}), Ut(e, a);
@@ -919,7 +921,7 @@ async function Qt(e, t, n, r = {}) {
 				...c,
 				stage: e
 			});
-			t.failed.length > 0 && B.warn("Stage before listeners failed.", {
+			t.failed.length > 0 && V.warn("Stage before listeners failed.", {
 				stage: e,
 				failed: t.failed.length
 			});
@@ -928,25 +930,25 @@ async function Qt(e, t, n, r = {}) {
 			let t = Ut(e, a);
 			{
 				let n = await l("formie:submit:after", t);
-				n.failed.length > 0 && B.warn("Submit after listeners failed (abort before stage).", {
+				n.failed.length > 0 && V.warn("Submit after listeners failed (abort before stage).", {
 					stage: e,
 					failed: n.failed.length
 				});
 			}
 			if (s) {
 				let n = await l("formie:submit:final:after", t);
-				n.failed.length > 0 && B.warn("Final submit after listeners failed (abort before stage).", {
+				n.failed.length > 0 && V.warn("Final submit after listeners failed (abort before stage).", {
 					stage: e,
 					failed: n.failed.length
 				});
 			}
-			return B.warn("Aborted after stage before-hooks.", {
+			return V.warn("Aborted after stage before-hooks.", {
 				stage: e,
 				reason: a
 			}), t;
 		}
 		let r = await u[e](c);
-		B.log("Stage runner complete.", {
+		V.log("Stage runner complete.", {
 			stage: e,
 			hasResult: !!r,
 			ok: r ? r.ok : void 0,
@@ -958,7 +960,7 @@ async function Qt(e, t, n, r = {}) {
 				stage: e,
 				result: r
 			});
-			t.failed.length > 0 && B.warn("Stage after listeners failed.", {
+			t.failed.length > 0 && V.warn("Stage after listeners failed.", {
 				stage: e,
 				failed: t.failed.length
 			});
@@ -967,19 +969,19 @@ async function Qt(e, t, n, r = {}) {
 			let t = Ut(e, a);
 			{
 				let n = await l("formie:submit:after", t);
-				n.failed.length > 0 && B.warn("Submit after listeners failed (abort after stage).", {
+				n.failed.length > 0 && V.warn("Submit after listeners failed (abort after stage).", {
 					stage: e,
 					failed: n.failed.length
 				});
 			}
 			if (s) {
 				let n = await l("formie:submit:final:after", t);
-				n.failed.length > 0 && B.warn("Final submit after listeners failed (abort after stage).", {
+				n.failed.length > 0 && V.warn("Final submit after listeners failed (abort after stage).", {
 					stage: e,
 					failed: n.failed.length
 				});
 			}
-			return B.warn("Aborted after stage after-hooks.", {
+			return V.warn("Aborted after stage after-hooks.", {
 				stage: e,
 				reason: a
 			}), t;
@@ -987,60 +989,60 @@ async function Qt(e, t, n, r = {}) {
 		if (r && !r.ok) {
 			{
 				let t = await l("formie:submit:after", r);
-				t.failed.length > 0 && B.warn("Submit after listeners failed (failed stage).", {
+				t.failed.length > 0 && V.warn("Submit after listeners failed (failed stage).", {
 					stage: e,
 					failed: t.failed.length
 				});
 			}
 			if (s) {
 				let t = await l("formie:submit:final:after", r);
-				t.failed.length > 0 && B.warn("Final submit after listeners failed (failed stage).", {
+				t.failed.length > 0 && V.warn("Final submit after listeners failed (failed stage).", {
 					stage: e,
 					failed: t.failed.length
 				});
 			}
-			return B.warn("Pipeline short-circuited by failed stage.", {
+			return V.warn("Pipeline short-circuited by failed stage.", {
 				stage: e,
 				code: r.code,
 				message: r.message
 			}), r;
 		}
 	}
-	let f = o || {
+	let p = o || {
 		ok: !0,
 		stage: r.preflightOnly ? "payment" : "result",
 		code: r.preflightOnly ? "PREFLIGHT_COMPLETE" : void 0,
 		message: r.preflightOnly ? "Submission preflight completed." : "Submission completed."
 	};
 	{
-		let e = await l("formie:submit:after", f);
-		e.failed.length > 0 && B.warn("Submit after listeners failed (success).", { failed: e.failed.length });
+		let e = await l("formie:submit:after", p);
+		e.failed.length > 0 && V.warn("Submit after listeners failed (success).", { failed: e.failed.length });
 	}
 	if (s) {
-		let e = await l("formie:submit:final:after", f);
-		e.failed.length > 0 && B.warn("Final submit after listeners failed (success).", { failed: e.failed.length });
+		let e = await l("formie:submit:final:after", p);
+		e.failed.length > 0 && V.warn("Final submit after listeners failed (success).", { failed: e.failed.length });
 	}
-	return B.log("Pipeline completed.", {
-		ok: f.ok,
-		stage: f.stage,
-		code: f.code
-	}), f;
+	return V.log("Pipeline completed.", {
+		ok: p.ok,
+		stage: p.stage,
+		code: p.code
+	}), p;
 }
 //#endregion
 //#region src/js/core/submit-flow.ts
-var $t = k("general", "submit-flow");
+var $t = A("general", "submit-flow");
 function en(e) {
 	return !(!e.ok && e.stage === "validate");
 }
 function tn(e) {
 	return e ? !!(e.keepSubmitLoading === !0 || e.ok && e.redirect?.url && e.redirect.target !== "new-tab") : !1;
 }
-function V(e) {
+function H(e) {
 	ht(e), gt(e), _t(e), vt(e);
 }
 async function nn(e) {
 	let { id: t, target: n, form: r, bus: i, validator: a, validateOnSubmit: o, action: s, submitter: c, waitForSubmitDelay: l, onRefreshTokensAfterSubmit: u, dispatchSubmitResult: d } = e;
-	V(r), w(r, c || null);
+	H(r), _(r, c || null);
 	let f = {
 		ok: !1,
 		code: "SUBMIT_ERROR",
@@ -1051,14 +1053,14 @@ async function nn(e) {
 		await l(r), f = await Qt(r, s, i, {
 			validator: a,
 			validateOnSubmit: o
-		}), L(r, f), d(f), x(r, f, s), en(f) && await u(f);
+		}), R(r, f), d(f), ne(r, f, s), en(f) && await u(f);
 	} catch (e) {
 		f = {
 			ok: !1,
 			code: "SUBMIT_ERROR",
 			message: e instanceof Error ? e.message : "Submission failed.",
 			formErrors: [e instanceof Error ? e.message : "Submission failed."]
-		}, L(r, f), d(f), $t.warn("Submit failed with exception.", {
+		}, R(r, f), d(f), $t.warn("Submit failed with exception.", {
 			id: t,
 			action: s,
 			target: n,
@@ -1121,7 +1123,7 @@ var rn = class {
 	clear() {
 		this.listeners.clear();
 	}
-}, H = class {
+}, an = class {
 	modules = /* @__PURE__ */ new Map();
 	register(e, t = {}) {
 		if (!/^[a-z][a-z0-9.-]*:[a-z][a-z0-9.-]*$/.test(e.moduleId) || e.version !== 2 || !Array.isArray(e.surfaces) || e.surfaces.length === 0 || e.surfaces.some((e) => ![
@@ -1147,12 +1149,12 @@ var rn = class {
 	getAll() {
 		return Array.from(this.modules.values());
 	}
-}, an = new H(), on = {
+}, on = new an(), sn = {
 	"address-finder": () => import("./chunks/address-finder-ChSNCcm_.js").then((e) => e.addressFinderModule),
 	"google-address": () => import("./chunks/google-address-CmgjUf9E.js").then((e) => e.googleAddressModule),
 	loqate: () => import("./chunks/loqate-BdJ6dlN4.js").then((e) => e.loqateModule),
 	"place-kit": () => import("./chunks/place-kit-BUOGAm6N.js").then((e) => e.placeKitModule)
-}, sn = {
+}, cn = {
 	"captcha-eu": () => import("./chunks/captcha-eu-D9AClU5R.js").then((e) => e.captchaEuModule),
 	"friendly-captcha-v1": () => import("./chunks/friendly-captcha-v1-roLHwqvH.js").then((e) => e.friendlyCaptchaV1Module),
 	"friendly-captcha-v2": () => import("./chunks/friendly-captcha-v2-DtaBEiuN.js").then((e) => e.friendlyCaptchaV2Module),
@@ -1164,7 +1166,7 @@ var rn = class {
 	"recaptcha-v3": () => import("./chunks/recaptcha-v3-DYQD60Os.js").then((e) => e.recaptchaV3Module),
 	snaptcha: () => import("./chunks/snaptcha-P3EoSQud.js").then((e) => e.snaptchaModule),
 	turnstile: () => import("./chunks/turnstile-DQF_MuTJ.js").then((e) => e.turnstileModule)
-}, cn = {
+}, ln = {
 	calculations: () => import("./chunks/calculations-BOjWvypy.js").then((e) => e.calculationsModule),
 	"checkbox-radio": () => import("./chunks/checkbox-radio-CjN5R4ag.js").then((e) => e.checkboxRadioModule),
 	combobox: () => import("./chunks/combobox-BbVhQgqc.js").then((e) => e.comboboxModule),
@@ -1189,25 +1191,25 @@ var rn = class {
 	"survey-rating": () => import("./chunks/survey-rating-DgZuY18y.js").then((e) => e.surveyRatingModule),
 	table: () => import("./chunks/table-Byo-2UU-.js").then((e) => e.tableModule),
 	"text-limit": () => import("./chunks/text-limit-CMR_RvtG.js").then((e) => e.textLimitModule)
-}, ln = {
-	bpoint: () => import("./chunks/bpoint-CX4c0atN.js").then((e) => e.bpointModule),
-	eway: () => import("./chunks/eway-CIQD-Uys.js").then((e) => e.ewayModule),
-	"go-cardless": () => import("./chunks/go-cardless-CEkaWERo.js").then((e) => e.goCardlessModule),
-	mollie: () => import("./chunks/mollie--naATs2b.js").then((e) => e.mollieModule),
-	moneris: () => import("./chunks/moneris-CRF4RGgP.js").then((e) => e.monerisModule),
-	opayo: () => import("./chunks/opayo-DQSov1t4.js").then((e) => e.opayoModule),
-	paddle: () => import("./chunks/paddle-D3tBG-ei.js").then((e) => e.paddleModule),
-	paypal: () => import("./chunks/paypal-DtErUK5U.js").then((e) => e.paypalModule),
-	payway: () => import("./chunks/payway-CkzKgNj-.js").then((e) => e.paywayModule),
-	square: () => import("./chunks/square-BIlUw2iy.js").then((e) => e.squareModule),
-	stripe: () => import("./chunks/stripe-DhWBtnn_.js").then((e) => e.stripeModule)
 }, un = {
-	...cn,
-	...on,
+	bpoint: () => import("./chunks/bpoint-DvOUfWKM.js").then((e) => e.bpointModule),
+	eway: () => import("./chunks/eway-BDRtdSo8.js").then((e) => e.ewayModule),
+	"go-cardless": () => import("./chunks/go-cardless-DMnabX3Y.js").then((e) => e.goCardlessModule),
+	mollie: () => import("./chunks/mollie-BSJqF8ml.js").then((e) => e.mollieModule),
+	moneris: () => import("./chunks/moneris-C91kw_ut.js").then((e) => e.monerisModule),
+	opayo: () => import("./chunks/opayo-4fOPK5XX.js").then((e) => e.opayoModule),
+	paddle: () => import("./chunks/paddle-W7ni_ocC.js").then((e) => e.paddleModule),
+	paypal: () => import("./chunks/paypal-COeCOPi-.js").then((e) => e.paypalModule),
+	payway: () => import("./chunks/payway-BcSbScyW.js").then((e) => e.paywayModule),
+	square: () => import("./chunks/square--3OCLnsJ.js").then((e) => e.squareModule),
+	stripe: () => import("./chunks/stripe-D168k_CK.js").then((e) => e.stripeModule)
+}, dn = {
+	...ln,
 	...sn,
-	...ln
-}, dn = /* @__PURE__ */ new Map();
-function fn(e) {
+	...cn,
+	...un
+}, fn = /* @__PURE__ */ new Map();
+function pn(e) {
 	if (e instanceof Error) return {
 		name: e.name || "Error",
 		message: e.message || "No error message was provided.",
@@ -1229,7 +1231,7 @@ function fn(e) {
 		};
 	}
 }
-function pn(e, t, n) {
+function mn(e, t, n) {
 	let r = [...t].filter((e) => e.required), i = [
 		"Formie browser module diagnostics",
 		`Surface: ${e}`,
@@ -1240,7 +1242,7 @@ function pn(e, t, n) {
 		i.push("", `Failure ${r + 1}`, `Module: ${t.moduleId}`, `Key: ${t.key}`, `Code: ${t.code}`), e === "cp-edit" && a && (i.push(`Error: ${a.name}: ${a.message}`), a.stack && i.push("Stack:", a.stack));
 	}), i.join("\n");
 }
-async function mn(e) {
+async function hn(e) {
 	if (navigator.clipboard?.writeText) {
 		await navigator.clipboard.writeText(e);
 		return;
@@ -1253,26 +1255,26 @@ async function mn(e) {
 		t.remove();
 	}
 }
-async function hn(e, t) {
+async function gn(e, t) {
 	let n = t.get(e);
 	if (n) return n;
-	let r = e.startsWith("formie:") && Object.prototype.hasOwnProperty.call(un, e.slice(7)) ? un[e.slice(7)] : void 0;
+	let r = e.startsWith("formie:") && Object.prototype.hasOwnProperty.call(dn, e.slice(7)) ? dn[e.slice(7)] : void 0;
 	if (!r) throw Error(`Browser module ${e} is not registered.`);
-	dn.has(e) || dn.set(e, r().catch((t) => {
-		throw dn.delete(e), t;
+	fn.has(e) || fn.set(e, r().catch((t) => {
+		throw fn.delete(e), t;
 	}));
-	let i = await dn.get(e);
+	let i = await fn.get(e);
 	if (i.moduleId !== e) throw Error(`Module definition does not match ${e}.`);
 	return t.register(i), i;
 }
-function gn(e, t, n) {
+function _n(e, t, n) {
 	return [...new Set(e.targets.flatMap((e) => {
 		if (e.type === "form") return [n || t];
 		let r = e.type === "selector" ? e.selector : e.type === "field" ? `[data-formie-field-uid="${CSS.escape(e.uid)}"]` : e.type === "page" ? `[data-formie-page-id="${CSS.escape(e.id)}"]` : `[data-formie-action="${CSS.escape(e.action)}"]`;
 		return [...t.matches(r) ? [t] : [], ...t.querySelectorAll(r)];
 	}))].filter((e) => !e.closest("[hidden], [data-formie-hidden=\"true\"], [data-formie-conditionally-hidden], [data-formie-page-hidden]"));
 }
-async function _n(e, t) {
+async function vn(e, t) {
 	i(e);
 	let n = e.surface;
 	if (t.matchContext.surface !== n || t.setupContext.surface !== n) throw Error(`Browser module manifest surface ${n} cannot mount as ${t.matchContext.surface}.`);
@@ -1285,7 +1287,7 @@ async function _n(e, t) {
 			code: "MODULE_UNAVAILABLE",
 			message: "A form feature could not start. Reload the page or contact the site administrator."
 		};
-		s.set(e.key, i), c.set(e.key, fn(r)), console.error("[formie] Browser module failure", i, r), await t.setupContext.emit("formie:browser:module:error", i);
+		s.set(e.key, i), c.set(e.key, pn(r)), console.error("[formie] Browser module failure", i, r), await t.setupContext.emit("formie:browser:module:error", i);
 	}, m = async (e) => {
 		try {
 			await e.destroy();
@@ -1327,7 +1329,7 @@ async function _n(e, t) {
 				let d = document.createElement("span");
 				d.className = "formie-module-error__copy-status", d.setAttribute("role", "status"), d.setAttribute("aria-live", "polite"), u.addEventListener("click", async () => {
 					try {
-						await mn(i.textContent || ""), d.textContent = "Details copied.";
+						await hn(i.textContent || ""), d.textContent = "Details copied.";
 					} catch {
 						d.textContent = "Copy failed. Select the details above and copy them manually.";
 						let e = document.createRange();
@@ -1337,7 +1339,7 @@ async function _n(e, t) {
 			}
 			e.dataset.formieModuleError = "true", r !== a && a.contains(r) ? r.before(e) : a.prepend(e);
 		}
-		let t = e.querySelector("[data-formie-module-error-details]"), i = pn(n, s.values(), c);
+		let t = e.querySelector("[data-formie-module-error-details]"), i = mn(n, s.values(), c);
 		t && t.textContent !== i && (t.textContent = i);
 	}, _ = (e) => {
 		h() && (e.preventDefault(), e.stopImmediatePropagation(), g());
@@ -1356,7 +1358,7 @@ async function _n(e, t) {
 			});
 			let d;
 			try {
-				d = gn(i, r, a);
+				d = _n(i, r, a);
 			} catch (e) {
 				s.has(i.key) || await p(i, e);
 				continue;
@@ -1366,7 +1368,7 @@ async function _n(e, t) {
 			for (let [e, t] of Array.from(f.entries()).reverse()) d.includes(e) || (await m(t.instance), f.delete(e), l.splice(l.indexOf(t.instance), 1));
 			let h;
 			try {
-				h = await hn(i.moduleId, t.registry);
+				h = await gn(i.moduleId, t.registry);
 			} catch (e) {
 				s.has(i.key) || await p(i, e);
 				continue;
@@ -1496,7 +1498,7 @@ async function _n(e, t) {
 }
 //#endregion
 //#region src/js/utils/unload-warning.ts
-var vn = /* @__PURE__ */ new Set([
+var yn = /* @__PURE__ */ new Set([
 	"action",
 	"redirect",
 	"requestToken",
@@ -1511,9 +1513,9 @@ var vn = /* @__PURE__ */ new Set([
 	"progressId",
 	"altcha"
 ]);
-function yn(e) {
+function bn(e) {
 	let t = /* @__PURE__ */ new Set(), n = !0;
-	return m(e, "formie:unload-warning:collect-exclusions", {
+	return D(e, "formie:unload-warning:collect-exclusions", {
 		form: e,
 		exclude: (...e) => {
 			n && e.forEach((e) => {
@@ -1522,40 +1524,40 @@ function yn(e) {
 		}
 	}), n = !1, t;
 }
-function bn(e, t) {
+function xn(e, t) {
 	if (e == null) return String(e);
 	if (typeof e == "string") return JSON.stringify(e);
 	if (typeof e == "number" || typeof e == "boolean") return String(e);
 	if (typeof e == "function") return "[function]";
 	if (typeof File < "u" && e instanceof File) return `[file:${e.name}:${e.size}:${e.type}]`;
 	if (typeof Blob < "u" && e instanceof Blob) return `[blob:${e.size}:${e.type}]`;
-	if (Array.isArray(e)) return `[${e.map((e) => bn(e, t)).join(",")}]`;
+	if (Array.isArray(e)) return `[${e.map((e) => xn(e, t)).join(",")}]`;
 	if (typeof e == "object") {
 		if (t.has(e)) return "[circular]";
 		t.add(e);
-		let n = Object.entries(e).sort(([e], [t]) => e.localeCompare(t)).map(([e, n]) => `${JSON.stringify(e)}:${bn(n, t)}`);
+		let n = Object.entries(e).sort(([e], [t]) => e.localeCompare(t)).map(([e, n]) => `${JSON.stringify(e)}:${xn(n, t)}`);
 		return t.delete(e), `{${n.join(",")}}`;
 	}
 	return JSON.stringify(String(e));
 }
-function xn(e) {
-	return bn(e, /* @__PURE__ */ new WeakSet());
+function Sn(e) {
+	return xn(e, /* @__PURE__ */ new WeakSet());
 }
-function Sn(e, t) {
+function Cn(e, t) {
 	if (!e) return !1;
 	let n = e.endsWith("[]") ? e.slice(0, -2) : e;
-	return !se(n, t) && !vn.has(n);
+	return !se(n, t) && !yn.has(n);
 }
-function Cn(e, t, n) {
-	return xn(e.filter(([e]) => !n.has(e) && Sn(String(e || ""), t)));
+function wn(e, t, n) {
+	return Sn(e.filter(([e]) => !n.has(e) && Cn(String(e || ""), t)));
 }
-function wn(e, t = {}) {
+function Tn(e, t = {}) {
 	let n = [], r = !1, i = !1, a = !1, o = null, s = null, c = null, l = () => {
 		o !== null && (window.cancelAnimationFrame(o), o = null), s !== null && (window.clearTimeout(s), s = null), c !== null && (window.clearTimeout(c), c = null);
 	}, u = () => {
 		if (!r) return !1;
-		let t = yn(e);
-		return a = Cn(Array.from(new FormData(e).entries()), e, t) !== Cn(n, e, t), a;
+		let t = bn(e);
+		return a = wn(Array.from(new FormData(e).entries()), e, t) !== wn(n, e, t), a;
 	}, d = () => {
 		i || (l(), n = Array.from(new FormData(e).entries()), r = !0, a = !1);
 	}, f = () => {
@@ -1582,12 +1584,12 @@ function wn(e, t = {}) {
 }
 //#endregion
 //#region src/js/validation/rules/date-parts.ts
-var Tn = [
+var En = [
 	"year",
 	"month",
 	"day"
 ];
-function En(e) {
+function Dn(e) {
 	try {
 		let t = JSON.parse(e.getAttribute("data-formie-validation") || "[]");
 		return Array.isArray(t) ? t.find((e) => e && typeof e == "object" && e.type === "dateParts") ?? null : null;
@@ -1595,63 +1597,63 @@ function En(e) {
 		return null;
 	}
 }
-function Dn(e) {
+function On(e) {
 	let t = (e?.closest("[data-formie-field-handle]"))?.parentElement?.closest("[data-formie-field-handle]");
 	if (!t) return null;
-	let n = En(t);
+	let n = Dn(t);
 	return n ? {
 		field: t,
 		rule: n
 	} : null;
 }
-function On(e, t) {
+function kn(e, t) {
 	return e.querySelector(`input[name$="[${t}]"]:not([disabled]), select[name$="[${t}]"]:not([disabled])`);
 }
-function kn(e) {
+function An(e) {
 	if (e instanceof HTMLSelectElement) {
 		let t = Array.from(e.options);
 		return (t.find((e) => e.defaultSelected) ?? t[0])?.value ?? "";
 	}
 	return e.defaultValue;
 }
-function An(e) {
-	return Tn.map((t) => On(e, t)).filter((e) => !!e).sort((e, t) => e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1).pop() ?? null;
+function jn(e) {
+	return En.map((t) => kn(e, t)).filter((e) => !!e).sort((e, t) => e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1).pop() ?? null;
 }
-function jn(e, t) {
-	let n = On(e, t)?.value.trim() ?? "";
+function Mn(e, t) {
+	let n = kn(e, t)?.value.trim() ?? "";
 	return n === "" ? null : Number.parseInt(n, 10);
 }
-function Mn(e) {
-	let [t, n, r] = Tn.map((t) => jn(e, t));
+function Nn(e) {
+	let [t, n, r] = En.map((t) => Mn(e, t));
 	if (t === null || n === null || r === null) return null;
-	let i = jn(e, "hour") ?? 0, a = On(e, "ampm")?.value.toUpperCase();
+	let i = Mn(e, "hour") ?? 0, a = kn(e, "ampm")?.value.toUpperCase();
 	a === "AM" && i === 12 ? i = 0 : a === "PM" && i < 12 && (i += 12);
-	let o = new Date(t, n - 1, r, i, jn(e, "minute") ?? 0, jn(e, "second") ?? 0);
+	let o = new Date(t, n - 1, r, i, Mn(e, "minute") ?? 0, Mn(e, "second") ?? 0);
 	return o.getFullYear() !== t || o.getMonth() !== n - 1 || o.getDate() !== r ? null : o;
 }
-function Nn(e, t) {
-	return t.querySelector("input[name=\"submissionId\"]")?.value ? Array.from(e.querySelectorAll("input[name], select[name]")).every((e) => e.value === kn(e)) : !1;
+function Pn(e, t) {
+	return t.querySelector("input[name=\"submissionId\"]")?.value ? Array.from(e.querySelectorAll("input[name], select[name]")).every((e) => e.value === An(e)) : !1;
 }
-function Pn({ field: e, rule: t }, n) {
-	let r = Mn(e);
-	if (!r || Nn(e, n)) return null;
+function Fn({ field: e, rule: t }, n) {
+	let r = Nn(e);
+	if (!r || Pn(e, n)) return null;
 	let i = typeof t.minDate == "string" ? new Date(t.minDate) : null, a = typeof t.maxDate == "string" ? new Date(t.maxDate) : null;
 	return i && Number.isFinite(i.getTime()) && r < i ? "dateMin" : a && Number.isFinite(a.getTime()) && r > a ? "dateMax" : null;
 }
-function Fn(e) {
-	let t = Dn(e.input);
-	return t && An(t.field) === e.input ? t : null;
+function In(e) {
+	let t = On(e.input);
+	return t && jn(t.field) === e.input ? t : null;
 }
-var In = {
+var Ln = {
 	rule: (e) => {
-		let t = Fn(e);
-		return !t || Pn(t, e.form) === null;
+		let t = In(e);
+		return !t || Fn(t, e.form) === null;
 	},
 	message: (e) => {
-		let t = Fn(e), n = t ? Pn(t, e.form) : null, r = t?.rule.messages ?? {}, i = n === "dateMax" ? t?.rule.maxDate : t?.rule.minDate;
+		let t = In(e), n = t ? Fn(t, e.form) : null, r = t?.rule.messages ?? {}, i = n === "dateMax" ? t?.rule.maxDate : t?.rule.minDate;
 		return n && r[n] ? r[n] : e.t(n === "dateMax" ? "The date must be on or before {date}." : "The date must be on or after {date}.", { date: typeof i == "string" ? new Date(i).toLocaleDateString() : "" });
 	}
-}, Ln = {
+}, Rn = {
 	rule: ({ input: e, getRule: n }) => {
 		let r = n("email");
 		return !r || t(e.value, {
@@ -1663,20 +1665,20 @@ var In = {
 };
 //#endregion
 //#region src/js/validation/rules/shared.ts
-function Rn(e) {
+function zn(e) {
 	return e?.querySelector("[data-formie-field-label]")?.childNodes[0]?.textContent?.trim() || "";
 }
-function zn(e) {
+function Bn(e) {
 	let t = e.getRule("match");
 	if (!t || t === !0 || typeof t != "object" || !e.field) return null;
 	let n = typeof t.fieldHandle == "string" ? t.fieldHandle.trim() : "";
 	if (!n) return null;
 	let r = e.form.querySelector(`[data-formie-field-handle="${n}"]`);
-	return r ? Array.from(r.querySelectorAll(e.config.fieldsSelector)).find((e) => (e instanceof HTMLInputElement || e instanceof HTMLSelectElement || e instanceof HTMLTextAreaElement) && !M(e)) ?? null : null;
+	return r ? Array.from(r.querySelectorAll(e.config.fieldsSelector)).find((e) => (e instanceof HTMLInputElement || e instanceof HTMLSelectElement || e instanceof HTMLTextAreaElement) && !N(e)) ?? null : null;
 }
 //#endregion
 //#region src/js/validation/rules.ts
-var Bn = {
+var Vn = {
 	required: {
 		rule: ({ input: e, getRule: n }) => {
 			if (!n("required") || e.type === "hidden" || e.closest("[data-formie-field-handle]")?.getAttribute("data-formie-field-type") === "table") return !0;
@@ -1693,7 +1695,7 @@ var Bn = {
 		},
 		message: ({ input: e, label: t, t: n }) => e.getAttribute("data-formie-required-message") ?? e.getAttribute("data-required-message") ?? n("{label} cannot be blank.", { label: t })
 	},
-	email: Ln,
+	email: Rn,
 	url: {
 		rule: ({ input: e, getRule: n }) => {
 			let r = n("url");
@@ -1722,19 +1724,19 @@ var Bn = {
 	},
 	match: {
 		rule: (e) => {
-			let n = zn(e);
+			let n = Bn(e);
 			return !n || t(e.input.value, { type: "match" }, { comparison: n.value }) === null;
 		},
 		message: (e) => {
-			let t = zn(e)?.closest("[data-formie-field-handle]"), n = Rn(t);
+			let t = Bn(e)?.closest("[data-formie-field-handle]"), n = zn(t);
 			return e.input.getAttribute("data-formie-validation-match-message") ?? e.t("{label} must match {value}.", {
 				label: e.label,
 				value: n
 			});
 		}
 	},
-	dateParts: In
-}, Vn = {
+	dateParts: Ln
+}, Hn = {
 	email: /^([^\x00-\x20\x22\x28\x29\x2c\x2e\x3a-\x3c\x3e\x40\x5b-\x5d\x7f-\xff]+|\x22([^\x0d\x22\x5c\x80-\xff]|\x5c[\x00-\x7f])*\x22)(\x2e([^\x00-\x20\x22\x28\x29\x2c\x2e\x3a-\x3c\x3e\x40\x5b-\x5d\x7f-\xff]+|\x22([^\x0d\x22\x5c\x80-\xff]|\x5c[\x00-\x7f])*\x22))*\x40([^\x00-\x20\x22\x28\x29\x2c\x2e\x3a-\x3c\x3e\x40\x5b-\x5d\x7f-\xff]+|\x5b([^\x0d\x5b-\x5d\x80-\xff]|\x5c[\x00-\x7f])*\x5d)(\x2e([^\x00-\x20\x22\x28\x29\x2c\x2e\x3a-\x3c\x3e\x40\x5b-\x5d\x7f-\xff]+|\x5b([^\x0d\x5b-\x5d\x80-\xff]|\x5c[\x00-\x7f])*\x5d))*(\.\w{2,})+$/,
 	url: /^(?:(?:https?|HTTPS?|ftp|FTP):\/\/)(?:\S+(?::\S*)?@)?(?:(?!(?:10|127)(?:\.\d{1,3}){3})(?!(?:169\.254|192\.168)(?:\.\d{1,3}){2})(?!172\.(?:1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2})(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}(?:\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4]))|(?:(?:[a-zA-Z\u00a1-\uffff0-9]-*)*[a-zA-Z\u00a1-\uffff0-9]+)(?:\.(?:[a-zA-Z\u00a1-\uffff0-9]-*)*[a-zA-Z\u00a1-\uffff0-9]+)*(?:\.(?:[a-zA-Z\u00a1-\uffff]{2,}))\.?)(?::\d{2,5})?(?:[/?#]\S*)?$/,
 	number: /^(?:[-+]?[0-9]*[.,]?[0-9]+)$/,
@@ -1742,14 +1744,14 @@ var Bn = {
 	date: /(?:19|20)[0-9]{2}-(?:(?:0[1-9]|1[0-2])-(?:0[1-9]|1[0-9]|2[0-9])|(?:(?!02)(?:0[1-9]|1[0-2])-(?:30))|(?:(?:0[13578]|1[02])-31))/,
 	time: /^(?:(0[0-9]|1[0-9]|2[0-3])(:[0-5][0-9]))$/,
 	month: /^(?:(?:19|20)[0-9]{2}-(?:(?:0[1-9]|1[0-2])))$/
-}, U = k("general", "validator");
+}, U = A("general", "validator");
 function W(e) {
 	return !!e && (e instanceof HTMLInputElement || e instanceof HTMLSelectElement || e instanceof HTMLTextAreaElement) && (!!e.name || e.hasAttribute("data-formie-date-datepicker-input") || e.hasAttribute("data-formie-upload-manager-status"));
 }
 function G(e) {
 	return !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
 }
-var Hn = class {
+var Un = class {
 	form;
 	errors = [];
 	validators = {};
@@ -1771,9 +1773,9 @@ var Hn = class {
 			messagesClass: [],
 			messageClass: [],
 			fieldsSelector: "input:not([type=\"hidden\"]):not([type=\"submit\"]):not([type=\"button\"]):not([disabled]), select:not([disabled]), textarea:not([disabled])",
-			patterns: Vn,
+			patterns: Hn,
 			...t
-		}, Object.entries(Bn).forEach(([e, t]) => {
+		}, Object.entries(Vn).forEach(([e, t]) => {
 			this.addValidator(e, t.rule, t.message);
 		}), this.init();
 	}
@@ -1786,9 +1788,9 @@ var Hn = class {
 		}), this.config.live && this.addEventListeners(), this.emitEvent(document, s("ready"), { validator: this });
 	}
 	inputs(e = null) {
-		if (W(e)) return M(e) ? [] : [e];
+		if (W(e)) return N(e) ? [] : [e];
 		let t = e || this.form;
-		return Array.from(t.querySelectorAll(this.config.fieldsSelector)).filter((e) => W(e) && !M(e));
+		return Array.from(t.querySelectorAll(this.config.fieldsSelector)).filter((e) => W(e) && !N(e));
 	}
 	getInputValue(e) {
 		return e instanceof HTMLInputElement && (e.type === "checkbox" || e.type === "radio") ? e.checked : e instanceof HTMLInputElement && e.type === "file" ? e.files?.length ? Array.from(e.files).map((e) => e.name).join("|") : "" : e.value ?? "";
@@ -1803,7 +1805,7 @@ var Hn = class {
 		return this.validate(e, t).length === 0;
 	}
 	validate(e = null, t = {}) {
-		this.errors = [], W(e) && (e = Dn(e)?.field ?? e);
+		this.errors = [], W(e) && (e = On(e)?.field ?? e);
 		let n = /* @__PURE__ */ new Set();
 		return this.inputs(e).forEach((e) => {
 			let r = !1, i = t.renderErrors !== !1 && this.shouldShowError(e);
@@ -1852,7 +1854,7 @@ var Hn = class {
 			t.removeAttribute("aria-invalid"), this.config.inputErrorClass.length && t.classList.remove(...this.config.inputErrorClass), t.removeAttribute("data-formie-input-has-error"), Ue(t, r);
 		});
 		for (let e = t; e; e = e.parentElement?.closest("[data-formie-field-handle]")) this.config.fieldContainerErrorClass.length && e.classList.remove(...this.config.fieldContainerErrorClass), e.removeAttribute("data-formie-field-has-error");
-		this.emitEvent(e, s("clear-error"), { validator: this }), v(this.form);
+		this.emitEvent(e, s("clear-error"), { validator: this }), p(this.form);
 	}
 	showError(e, t, n) {
 		let r = e.closest("[data-formie-field-handle]");
@@ -1868,14 +1870,14 @@ var Hn = class {
 		let c = document.createElement("div");
 		c.setAttribute("data-formie-field-error", "true"), c.setAttribute(`data-formie-field-error-${t}`, "true"), c.setAttribute("id", o), this.config.messageClass.length && c.classList.add(...this.config.messageClass), c.textContent = n, i.appendChild(c), r.setAttribute("data-formie-field-has-error", "true"), r.querySelectorAll("input, select, textarea").forEach((e) => {
 			let t = e;
-			M(t) || (t.setAttribute("aria-invalid", "true"), this.config.inputErrorClass.length && t.classList.add(...this.config.inputErrorClass), t.setAttribute("data-formie-input-has-error", "true"), He(t, o));
+			N(t) || (t.setAttribute("aria-invalid", "true"), this.config.inputErrorClass.length && t.classList.add(...this.config.inputErrorClass), t.setAttribute("data-formie-input-has-error", "true"), He(t, o));
 		});
 		for (let e = r; e; e = e.parentElement?.closest("[data-formie-field-handle]")) this.config.fieldContainerErrorClass.length && e.classList.add(...this.config.fieldContainerErrorClass), e.setAttribute("data-formie-field-has-error", "true");
 		this.emitEvent(e, s("show-error"), {
 			validator: this,
 			validatorName: t,
 			errorMessage: n
-		}), v(this.form);
+		}), p(this.form);
 	}
 	getValidatorCallbackOptions(e) {
 		let t = e.closest("[data-formie-field-handle]"), n = t?.querySelector("[data-formie-field-label]")?.childNodes[0]?.textContent?.trim() ?? "", r = this.parseValidationRules(t?.getAttribute("data-formie-validation"));
@@ -1937,13 +1939,13 @@ var Hn = class {
 		return e instanceof HTMLSelectElement && n instanceof HTMLElement ? G(e) || G(n) : G(e);
 	}
 	blurHandler(e) {
-		e.target instanceof HTMLElement && W(e.target) && !M(e.target) && e.target.form?.isSameNode(this.form) && (e instanceof CustomEvent || e.target instanceof HTMLInputElement && e.target.type === "file" || e.target instanceof HTMLInputElement && (e.target.type === "checkbox" || e.target.type === "radio") || (this.isDirty(e.target) && this.activated.add(e.target), this.shouldShowError(e.target) && this.validate(e.target)));
+		e.target instanceof HTMLElement && W(e.target) && !N(e.target) && e.target.form?.isSameNode(this.form) && (e instanceof CustomEvent || e.target instanceof HTMLInputElement && e.target.type === "file" || e.target instanceof HTMLInputElement && (e.target.type === "checkbox" || e.target.type === "radio") || (this.isDirty(e.target) && this.activated.add(e.target), this.shouldShowError(e.target) && this.validate(e.target)));
 	}
 	changeHandler(e) {
-		e.target instanceof HTMLElement && W(e.target) && !M(e.target) && e.target.form?.isSameNode(this.form) && (e instanceof CustomEvent || (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement && (e.target.type === "file" || e.target.type === "checkbox" || e.target.type === "radio")) && (this.activated.add(e.target), this.validate(e.target)));
+		e.target instanceof HTMLElement && W(e.target) && !N(e.target) && e.target.form?.isSameNode(this.form) && (e instanceof CustomEvent || (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement && (e.target.type === "file" || e.target.type === "checkbox" || e.target.type === "radio")) && (this.activated.add(e.target), this.validate(e.target)));
 	}
 	inputHandler(e) {
-		e.target instanceof HTMLElement && W(e.target) && !M(e.target) && e.target.form?.isSameNode(this.form) && (e instanceof CustomEvent || e.target instanceof HTMLInputElement && (e.target.type === "checkbox" || e.target.type === "radio") || this.shouldShowError(e.target) && this.validate(e.target));
+		e.target instanceof HTMLElement && W(e.target) && !N(e.target) && e.target.form?.isSameNode(this.form) && (e instanceof CustomEvent || e.target instanceof HTMLInputElement && (e.target.type === "checkbox" || e.target.type === "radio") || this.shouldShowError(e.target) && this.validate(e.target));
 	}
 	submit(e = null, { final: t = !1 } = {}) {
 		return this.submitted = !0, U.log("Submit validation requested.", { final: t }), this.boundListeners || this.addEventListeners(), this.removeAllErrors(), this.validate(e, { includeHiddenPages: t });
@@ -1975,25 +1977,25 @@ var Hn = class {
 };
 //#endregion
 //#region src/js/validation/enter-key-guard.ts
-function Un(e) {
+function Wn(e) {
 	return e.hasAttribute("data-formie-conditionally-hidden") || !!e.closest("[data-formie-conditionally-hidden]") || e.hasAttribute("data-formie-page-hidden") || !!e.closest("[data-formie-page-hidden]");
 }
-function Wn(e, t) {
+function Gn(e, t) {
 	let n = e.querySelectorAll(`[data-formie-action="${t}"]`);
-	return Array.from(n).some((e) => !Un(e));
-}
-function Gn(e) {
-	let { final: t } = S(e);
-	return "submit";
+	return Array.from(n).some((e) => !Wn(e));
 }
 function Kn(e) {
-	return !Wn(e, Gn(e));
+	let { final: t } = x(e);
+	return "submit";
 }
 function qn(e) {
+	return !Gn(e, Kn(e));
+}
+function Jn(e) {
 	let t = (t) => {
 		if (t.key !== "Enter" || t.defaultPrevented) return;
 		let n = t.target;
-		(n instanceof HTMLInputElement || n instanceof HTMLSelectElement) && (n instanceof HTMLInputElement && (n.type === "button" || n.type === "submit" || n.type === "reset" || n.type === "file") || Kn(e) && t.preventDefault());
+		(n instanceof HTMLInputElement || n instanceof HTMLSelectElement) && (n instanceof HTMLInputElement && (n.type === "button" || n.type === "submit" || n.type === "reset" || n.type === "file") || qn(e) && t.preventDefault());
 	};
 	return e.addEventListener("keydown", t, !0), () => {
 		e.removeEventListener("keydown", t, !0);
@@ -2001,13 +2003,13 @@ function qn(e) {
 }
 //#endregion
 //#region src/js/core/create-formie-client.ts
-var K = "[data-formie]:not([data-formie-init=\"false\"]), [data-formie-form]:not([data-formie-init=\"false\"])", Jn = 300, Yn = "/actions/formie/server/forms/render", Xn = "/api", Zn = "/actions/formie/server/forms/refresh-tokens", Qn = "/actions/formie/server/submissions/submit", $n = "/actions/formie/server/submissions/set-page", er = "/actions/formie/server/submissions/clear-submission", tr = "/actions/formie/file-upload/hydrate", nr = "/actions/formie/fields/get-summary-html", q = k("general", "client"), rr = /* @__PURE__ */ new Set();
+var K = "[data-formie]:not([data-formie-init=\"false\"]), [data-formie-form]:not([data-formie-init=\"false\"])", Yn = 300, Xn = "/actions/formie/server/forms/render", Zn = "/api", Qn = "/actions/formie/server/forms/refresh-tokens", $n = "/actions/formie/server/submissions/submit", er = "/actions/formie/server/submissions/set-page", tr = "/actions/formie/server/submissions/clear-submission", nr = "/actions/formie/file-upload/hydrate", rr = "/actions/formie/fields/get-summary-html", q = A("general", "client"), ir = /* @__PURE__ */ new Set();
 function J(e, t) {
 	if (e == null || e === "") return t;
 	let n = e.toLowerCase();
 	return n !== "false" && n !== "0" && n !== "off";
 }
-function ir(e) {
+function ar(e) {
 	return e.formieRefreshTokens == null ? e.formieStaticCache != null && J(e.formieStaticCache, !0) : J(e.formieRefreshTokens, !0);
 }
 function Y(e) {
@@ -2018,23 +2020,23 @@ function Y(e) {
 		profile: t.formieRequestProfile,
 		formHandle: t.formieHandle,
 		endpoint: t.formieEndpoint,
-		staticCache: ir(t),
+		staticCache: ar(t),
 		autoVisible: J(t.formieAutoVisible, !0),
 		compatibility: J(t.formieCompatibility, !1)
 	};
 }
-function ar(e) {
+function or(e) {
 	if (e && e !== "server-rendered") throw Error("@verbb/formie-browser enhances server-rendered HTML only. Use @verbb/formie-core for client-rendered forms.");
 	return "server-rendered";
 }
-function or(e) {
+function sr(e) {
 	return e || "rest";
 }
-function sr(e) {
+function cr(e) {
 	return e instanceof HTMLFormElement ? e : e.querySelector("form");
 }
-function cr(e, t) {
-	rr.has(e) || (rr.add(e), q.warn(t));
+function lr(e, t) {
+	ir.has(e) || (ir.add(e), q.warn(t));
 }
 function X(e, t) {
 	if (!e) return e;
@@ -2059,59 +2061,59 @@ function Z(e, t) {
 	} catch {}
 	return X(t, n);
 }
-function lr(e, t) {
-	return Z(e.endpoint || t.dataset.formieEndpoint, Yn);
-}
 function ur(e, t) {
-	let n = (e.endpoint || t.dataset.formieEndpoint || "").trim();
-	return n ? n.includes("/graphql") || n.endsWith("/api") || n.includes("/actions/graphql/") ? n : X(Xn, n) : Xn;
+	return Z(e.endpoint || t.dataset.formieEndpoint, Xn);
 }
 function dr(e, t) {
-	let n = t.dataset.formieRefreshTokensEndpoint || sr(t)?.dataset.formieRefreshTokensEndpoint;
-	return n ? X(n, e.endpoint || t.dataset.formieEndpoint) : Z(e.endpoint || t.dataset.formieEndpoint, Zn);
+	let n = (e.endpoint || t.dataset.formieEndpoint || "").trim();
+	return n ? n.includes("/graphql") || n.endsWith("/api") || n.includes("/actions/graphql/") ? n : X(Zn, n) : Zn;
 }
-function fr(e) {
+function fr(e, t) {
+	let n = t.dataset.formieRefreshTokensEndpoint || cr(t)?.dataset.formieRefreshTokensEndpoint;
+	return n ? X(n, e.endpoint || t.dataset.formieEndpoint) : Z(e.endpoint || t.dataset.formieEndpoint, Qn);
+}
+function pr(e) {
 	try {
 		return new URL(e, window.location.href).origin !== window.location.origin;
 	} catch {
 		return !0;
 	}
 }
-function pr(e, t, n) {
+function mr(e, t, n) {
 	let r = n.endpoint || e.dataset.formieEndpoint, i = t.getAttribute("action") || t.dataset.formieSubmitEndpoint;
-	t.setAttribute("action", i ? X(i, r) : Z(r, Qn)), t.querySelectorAll("[data-formie-tab-link]").forEach((e) => {
+	t.setAttribute("action", i ? X(i, r) : Z(r, $n)), t.querySelectorAll("[data-formie-tab-link]").forEach((e) => {
 		let t = e.getAttribute("href");
-		e.setAttribute("href", t ? X(t, r) : Z(r, $n));
+		e.setAttribute("href", t ? X(t, r) : Z(r, er));
 	}), t.querySelectorAll("[data-formie-file-upload-hydrate-endpoint]").forEach((e) => {
-		e.setAttribute("data-formie-file-upload-hydrate-endpoint", X(e.getAttribute("data-formie-file-upload-hydrate-endpoint") || tr, r));
+		e.setAttribute("data-formie-file-upload-hydrate-endpoint", X(e.getAttribute("data-formie-file-upload-hydrate-endpoint") || nr, r));
 	});
 	let a = t.getAttribute("data-formie-summary-endpoint");
-	(a || r && fr(r)) && t.setAttribute("data-formie-summary-endpoint", a ? X(a, r) : Z(r, nr));
+	(a || r && pr(r)) && t.setAttribute("data-formie-summary-endpoint", a ? X(a, r) : Z(r, rr));
 }
-function mr(e) {
+function hr(e) {
 	if (e == null) return !1;
 	let t = e.trim().toLowerCase();
 	return t === "true" || t === "1" || t === "";
 }
-function hr(e) {
+function gr(e) {
 	return J(e.dataset.formieAutomaticSubmissionState, !0);
 }
-function gr(e, t, n) {
-	return n.dataset.formieClearSubmissionEndpoint ? X(n.dataset.formieClearSubmissionEndpoint, e.endpoint || t.dataset.formieEndpoint) : Z(e.endpoint || t.dataset.formieEndpoint, er);
+function _r(e, t, n) {
+	return n.dataset.formieClearSubmissionEndpoint ? X(n.dataset.formieClearSubmissionEndpoint, e.endpoint || t.dataset.formieEndpoint) : Z(e.endpoint || t.dataset.formieEndpoint, tr);
 }
-function _r(e) {
-	return mr(e.dataset.formieUnloadWarning);
+function vr(e) {
+	return hr(e.dataset.formieUnloadWarning);
 }
-function vr(e, t) {
+function yr(e, t) {
 	e.setAttribute("data-formie-internal-navigation", t);
 }
-function yr(e) {
+function br(e) {
 	e.removeAttribute("data-formie-internal-navigation");
 }
-function br(e) {
+function xr(e) {
 	return e.getAttribute("data-formie-internal-navigation") !== null;
 }
-function xr(e, t) {
+function Sr(e, t) {
 	if (!e) return !1;
 	try {
 		return new URL(e, window.location.origin).searchParams.has(t);
@@ -2119,27 +2121,27 @@ function xr(e, t) {
 		return !1;
 	}
 }
-function Sr(e) {
-	return xr(window.location.href, "resumeToken") || xr(e.getAttribute("action"), "resumeToken");
+function Cr(e) {
+	return Sr(window.location.href, "resumeToken") || Sr(e.getAttribute("action"), "resumeToken");
 }
-function Cr(e, t = 0) {
+function wr(e, t = 0) {
 	if (!e) return t;
 	let n = Number.parseInt(e, 10);
 	return Number.isFinite(n) ? n : t;
 }
-function wr(e) {
-	return Math.max(0, Cr(e.dataset.formieSubmitDelay, Jn));
+function Tr(e) {
+	return Math.max(0, wr(e.dataset.formieSubmitDelay, Yn));
 }
 function Q(e) {
-	return mr(e.dataset.formieValidationOnSubmit);
+	return hr(e.dataset.formieValidationOnSubmit);
 }
-async function Tr(e) {
-	let t = wr(e);
+async function Er(e) {
+	let t = Tr(e);
 	await new Promise((e) => {
 		window.setTimeout(e, t);
 	});
 }
-function Er(e, t) {
+function Dr(e, t) {
 	let n = e?.getAttribute(t)?.trim();
 	if (!n) return null;
 	try {
@@ -2149,29 +2151,29 @@ function Er(e, t) {
 		return console.error(`[formie] Failed to parse ${t}.`, e), null;
 	}
 }
-function Dr(e, t) {
+function Or(e, t) {
 	let n = t || (e instanceof HTMLFormElement ? e : null);
 	if (!n) return null;
-	let r = Er(n, "data-formie-modules"), i = Er(n, "data-formie-theme-classes") || Er(n, "data-formie-theme");
+	let r = Dr(n, "data-formie-modules"), i = Dr(n, "data-formie-theme-classes") || Dr(n, "data-formie-theme");
 	return !r && !i ? null : {
 		modules: r || void 0,
 		theme: i || void 0
 	};
 }
-function Or(e) {
+function kr(e) {
 	if (!(e instanceof HTMLElement)) return !0;
 	if (!e.isConnected || e.hidden || e.closest("[hidden]")) return !1;
 	let t = window.getComputedStyle(e);
 	return t.display === "none" || t.visibility === "hidden" ? !1 : e.getClientRects().length > 0;
 }
-function kr(e, t) {
+function Ar(e, t) {
 	return t === document ? !0 : t instanceof Element ? t === e || t.contains(e) : !0;
 }
 function $(e) {
 	let t = e, n = t.id ? `#${t.id}` : "", r = t.dataset?.formieHandle ? `[handle="${t.dataset.formieHandle}"]` : "";
 	return `${t.tagName ? t.tagName.toLowerCase() : "element"}${n}${r}`;
 }
-function Ar(e, t) {
+function jr(e, t) {
 	if (t) {
 		if (t.csrf?.param && t.csrf?.token) {
 			let n = e.querySelector(`input[name="${t.csrf.param}"]`);
@@ -2198,16 +2200,16 @@ function Ar(e, t) {
 		});
 	}
 }
-function jr(e, t) {
+function Mr(e, t) {
 	if (typeof t?.version != "number" || e.querySelector("input[name=\"submissionUid\"], input[name=\"submissionEditToken\"]")) return;
 	let n = e.querySelector("input[name=\"expectedVersion\"]");
 	n && (n.value = String(t.version));
 }
-async function Mr(e, t) {
-	let n = ar(t.mode), r = or(t.transport);
+async function Nr(e, t) {
+	let n = or(t.mode), r = sr(t.transport);
 	if (n !== "server-rendered") return null;
 	if (t.payload) return t.payload.html && (e.innerHTML = t.payload.html), t.payload;
-	let i = !!sr(e), a = t.formHandle || e.dataset.formieHandle;
+	let i = !!cr(e), a = t.formHandle || e.dataset.formieHandle;
 	if (i || !a) return null;
 	let o = {
 		mode: n,
@@ -2216,26 +2218,26 @@ async function Mr(e, t) {
 		siteId: t.siteId,
 		theme: t.theme,
 		themeConfig: t.themeConfig
-	}, s = r === "graphql" ? ur(t, e) : lr(t, e), c = r === "graphql" ? await It(s, a, o, t) : await Ft(s, a, {
+	}, s = r === "graphql" ? dr(t, e) : ur(t, e), c = r === "graphql" ? await It(s, a, o, t) : await Ft(s, a, {
 		...o,
 		endpoint: s
 	}, t);
 	return c?.html && (e.innerHTML = c.html), c;
 }
-async function Nr(e, t, n) {
+async function Pr(e, t, n) {
 	if (t.refreshTokens === !1) return;
 	let r = t.formHandle || e.dataset.formieHandle;
 	if (!r) return;
-	let i = await Lt(dr(t, e), r, n.querySelector("input[name=\"renderId\"]")?.value || void 0, t, n.querySelector("input[name=\"requestToken\"]")?.value, n.querySelector("input[name=\"siteId\"]")?.value || t.siteId);
-	Ar(n, i), m(e, "formie:refresh-tokens:refreshed", i);
+	let i = await Lt(fr(t, e), r, n.querySelector("input[name=\"renderId\"]")?.value || void 0, t, n.querySelector("input[name=\"requestToken\"]")?.value, n.querySelector("input[name=\"siteId\"]")?.value || t.siteId);
+	jr(n, i), D(e, "formie:refresh-tokens:refreshed", i);
 }
-function Pr(e, t, n, r, i, a) {
+function Fr(e, t, n, r, i, a) {
 	t.dataset.formieRequestProfile = n.profile ?? "same-origin-browser", n.profile === "cross-origin-public" && (t.dataset.formieSubmitMethod = "ajax");
-	let o = String(t.dataset.formieSubmitMethod || "").trim().toLowerCase(), s = gr(n, e, t), c = !1, l = t.querySelectorAll("[data-formie-action]"), u = (e) => {
+	let o = String(t.dataset.formieSubmitMethod || "").trim().toLowerCase(), s = _r(n, e, t), c = !1, l = t.querySelectorAll("[data-formie-action]"), u = (e) => {
 		e ? t.setAttribute("data-formie-pending-action", e) : t.removeAttribute("data-formie-pending-action");
 	};
-	if (_r(t)) {
-		let n = wn(t, { shouldWarn: () => !br(t) }), r = (e) => {
+	if (vr(t)) {
+		let n = Tn(t, { shouldWarn: () => !xr(t) }), r = (e) => {
 			if (!(e instanceof CustomEvent)) return;
 			let t = e.detail;
 			t?.ok && (t.action === "save" || t.outcome === "revised") && n.scheduleBaselineCapture();
@@ -2259,24 +2261,24 @@ function Pr(e, t, n, r, i, a) {
 			n.preventDefault();
 			let r = n.currentTarget, a = r?.getAttribute("data-formie-page-id"), o = r?.getAttribute("href");
 			if (a && o) {
-				if (m(e, "formie:page:navigate", {
+				if (D(e, "formie:page:navigate", {
 					pageId: a,
 					href: o
-				}), R(t)) jt(t, a, i, Q(t));
+				}), z(t)) jt(t, a, i, Q(t));
 				else try {
 					let n = await Rt(o, t, a);
-					if (n.pageId && p(t, String(n.pageId)), !n.success) {
+					if (n.pageId && m(t, String(n.pageId)), !n.success) {
 						let { form: e = [], ...r } = n.errors ?? {};
-						V(t), yt(t, r), bt(t, e), F(t);
+						H(t), yt(t, r), bt(t, e), I(t);
 						return;
 					}
-					V(t), h(t), m(e, "formie:page:navigate:after", {
+					n.submissionUid && T(t, "submissionUid", n.submissionUid), H(t), g(t), D(e, "formie:page:navigate:after", {
 						pageId: a,
 						href: o,
 						response: n
 					});
 				} catch (t) {
-					console.error("[formie] Failed to persist page navigation state.", t), m(e, "formie:page:navigate:error", {
+					console.error("[formie] Failed to persist page navigation state.", t), D(e, "formie:page:navigate:error", {
 						pageId: a,
 						href: o,
 						error: t
@@ -2287,9 +2289,9 @@ function Pr(e, t, n, r, i, a) {
 		n.addEventListener("click", r), a.push(() => {
 			n.removeEventListener("click", r);
 		});
-	}), !hr(t)) {
+	}), !gr(t)) {
 		let e = !1, n = () => {
-			e || br(t) || Sr(t) || (e = !0, zt(s, t));
+			e || xr(t) || Cr(t) || (e = !0, zt(s, t));
 		};
 		window.addEventListener("pagehide", n), window.addEventListener("beforeunload", n), a.push(() => {
 			window.removeEventListener("pagehide", n), window.removeEventListener("beforeunload", n);
@@ -2302,40 +2304,40 @@ function Pr(e, t, n, r, i, a) {
 			if (t.getAttribute("data-formie-internal-resubmit") !== "true") return;
 			t.removeAttribute("data-formie-internal-resubmit");
 		} else t.removeAttribute("data-formie-internal-resubmit");
-		let l = a.submitter, d = l?.getAttribute("data-formie-action"), p = t.getAttribute("data-formie-pending-action"), h = t.querySelector("input[name=\"submitAction\"]"), g = d || p || h?.value || "submit";
-		if (R(t) && At(t, g, i, Q(t))) {
+		let l = a.submitter, d = l?.getAttribute("data-formie-action"), f = t.getAttribute("data-formie-pending-action"), p = t.querySelector("input[name=\"submitAction\"]"), m = d || f || p?.value || "submit";
+		if (z(t) && At(t, m, i, Q(t))) {
 			u(null);
 			return;
 		}
-		let _ = null, v = !1;
+		let h = null, g = !1;
 		try {
-			if (s) _ = await nn({
+			if (s) h = await nn({
 				target: e,
 				form: t,
 				bus: r,
 				validator: i,
 				validateOnSubmit: Q(t),
-				action: g,
+				action: m,
 				submitter: l,
-				waitForSubmitDelay: Tr,
+				waitForSubmitDelay: Er,
 				onRefreshTokensAfterSubmit: async () => {
-					await Nr(e, n, t);
+					await Pr(e, n, t);
 				},
 				dispatchSubmitResult: (t) => {
-					m(e, "formie:submit:result", t);
+					D(e, "formie:submit:result", t);
 				}
-			}), R(t) && !_.ok && Mt(t);
+			}), z(t) && !h.ok && Mt(t);
 			else {
-				if (V(t), w(t, l), await Tr(t), _ = await Qt(t, g, r, {
+				if (H(t), _(t, l), await Er(t), h = await Qt(t, m, r, {
 					validator: i,
 					validateOnSubmit: Q(t),
 					preflightOnly: !0
-				}), _.ok) {
-					f(t, g), c = !0, vr(t, "submit"), u(null);
+				}), h.ok) {
+					E(t, m), c = !0, yr(t, "submit"), u(null);
 					let e = !1, n = () => {
-						if (e = !0, c = !1, yr(t), C(t), i && Q(t)) {
-							let { scope: e, final: n } = S(t), r = i.submit(n ? t : e, { final: n });
-							r.length > 0 && L(t, {
+						if (e = !0, c = !1, br(t), C(t), i && Q(t)) {
+							let { scope: e, final: n } = x(t), r = i.submit(n ? t : e, { final: n });
+							r.length > 0 && R(t, {
 								ok: !1,
 								stage: "validate",
 								code: "VALIDATION_FAILED",
@@ -2354,37 +2356,37 @@ function Pr(e, t, n, r, i, a) {
 						}
 					} else t.submit();
 					if (e) return;
-					v = !0;
+					g = !0;
 					return;
 				}
-				L(t, _), R(t) && Mt(t), m(e, "formie:submit:result", _), yr(t);
+				R(t, h), z(t) && Mt(t), D(e, "formie:submit:result", h), br(t);
 			}
 		} catch (n) {
-			c = !1, _ = {
+			c = !1, h = {
 				ok: !1,
 				code: "SUBMIT_ERROR",
 				message: n instanceof Error ? n.message : "Submission failed.",
 				formErrors: [n instanceof Error ? n.message : "Submission failed."]
-			}, L(t, _), m(e, "formie:submit:result", _), yr(t);
+			}, R(t, h), D(e, "formie:submit:result", h), br(t);
 		} finally {
-			u(null), !s && !v && !tn(_) && C(t);
+			u(null), !s && !g && !tn(h) && C(t);
 		}
 	};
 	t.addEventListener("submit", d), a.push(() => {
 		t.removeEventListener("submit", d);
-	}), R(t) && Mt(t);
+	}), z(t) && Mt(t);
 }
-async function Fr(e, t, n) {
+async function Ir(e, t, n) {
 	if (t.refreshTokens === !1 || !t.staticCache) return;
 	let r = t.formHandle || e.dataset.formieHandle;
-	r && await Ir(e, t, n, r);
+	r && await Lr(e, t, n, r);
 }
-async function Ir(e, t, n, r) {
-	let i = await Lt(dr(t, e), r, n?.querySelector("input[name=\"renderId\"]")?.value || void 0, t, n?.querySelector("input[name=\"requestToken\"]")?.value, n?.querySelector("input[name=\"siteId\"]")?.value || t.siteId, n?.querySelector("input[name=\"draftContextToken\"]")?.value);
-	i && n && (Ar(n, i), jr(n, i), m(e, "formie:refresh-tokens:after", i));
+async function Lr(e, t, n, r) {
+	let i = await Lt(fr(t, e), r, n?.querySelector("input[name=\"renderId\"]")?.value || void 0, t, n?.querySelector("input[name=\"requestToken\"]")?.value, n?.querySelector("input[name=\"siteId\"]")?.value || t.siteId, n?.querySelector("input[name=\"draftContextToken\"]")?.value);
+	i && n && (jr(n, i), Mr(n, i), D(e, "formie:refresh-tokens:after", i));
 }
-function Lr() {
-	let t = /* @__PURE__ */ new Map(), n = new H(), r = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), o = [
+function Rr() {
+	let t = /* @__PURE__ */ new Map(), n = new an(), r = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), o = [
 		"prepare",
 		"normalize",
 		"validate",
@@ -2403,9 +2405,9 @@ function Lr() {
 			let n = r.get(e);
 			n && (n(), r.delete(e));
 			let i = t.get(e);
-			i ? (m(e, "formie:unmount:before", { id: i.instance.id }), i.unbinds.forEach((e) => {
+			i ? (D(e, "formie:unmount:before", { id: i.instance.id }), i.unbinds.forEach((e) => {
 				e();
-			}), i.unbinds = [], i.validator?.destroy(), i.validator = null, await i.modules.destroy(), i.bus.clear(), t.delete(e), m(e, "formie:unmount:after", { id: i.instance.id }), i.unbindEventContext(), q.log("Unmount complete.", {
+			}), i.unbinds = [], i.validator?.destroy(), i.validator = null, await i.modules.destroy(), i.bus.clear(), t.delete(e), D(e, "formie:unmount:after", { id: i.instance.id }), i.unbindEventContext(), q.log("Unmount complete.", {
 				id: i.instance.id,
 				target: $(e)
 			})) : q.log("Unmount skipped (no mounted state).", { target: $(e) });
@@ -2426,18 +2428,18 @@ function Lr() {
 			id: u.instance.id,
 			target: $(a)
 		}), u.instance;
-		let d = new rn(), f = [], p = a?.id || `formie-${t.size + 1}`, h = Y(a), _ = {
-			...h,
+		let d = new rn(), f = [], m = a?.id || `formie-${t.size + 1}`, g = Y(a), _ = {
+			...g,
 			...c,
-			mode: ar(c.mode ?? h.mode),
-			transport: or(c.transport ?? h.transport)
-		}, y = await Mr(a, _), b = sr(a);
+			mode: or(c.mode ?? g.mode),
+			transport: sr(c.transport ?? g.transport)
+		}, y = await Nr(a, _), b = cr(a);
 		c.compatibility === void 0 && b?.hasAttribute("data-formie-compatibility") && (_.compatibility = Y(b).compatibility);
-		let ee = ke(_.compatibility);
-		b && e(b, _), _.staticCache = c.staticCache ?? ir(b ? b.dataset : a.dataset);
+		let te = ke(_.compatibility);
+		b && e(b, _), _.staticCache = c.staticCache ?? ar(b ? b.dataset : a.dataset);
 		let x;
 		try {
-			x = Dr(a, b), y?.modules && i(y.modules), x?.modules && i(x.modules);
+			x = Or(a, b), y?.modules && i(y.modules), x?.modules && i(x.modules);
 		} catch (e) {
 			if (b) {
 				b.addEventListener("submit", (e) => {
@@ -2448,10 +2450,10 @@ function Lr() {
 			}
 			throw e;
 		}
-		let S = y || x ? {
+		let ne = y || x ? {
 			...y || {},
 			...x || {}
-		} : null, C = S?.theme, ne = {}, w = S?.modules ?? {
+		} : null, S = ne?.theme, C = {}, w = ne?.modules ?? {
 			contractVersion: 2,
 			surface: "server-rendered",
 			entries: []
@@ -2462,9 +2464,9 @@ function Lr() {
 			hasEmbeddedPayload: !!x,
 			moduleCount: w.entries.length
 		});
-		let T = oe(a, C, b), E = b ? new Hn(b, {
-			live: mr(b.dataset.formieValidationOnFocus),
-			errorAriaLive: P(b),
+		let T = oe(a, S, b), E = b ? new Un(b, {
+			live: hr(b.dataset.formieValidationOnFocus),
+			errorAriaLive: F(b),
 			errorMessage: b.dataset.formieErrorMessage || "",
 			fieldContainerErrorClass: T.fieldLayoutError || [],
 			inputErrorClass: T.fieldControlError || [],
@@ -2473,16 +2475,16 @@ function Lr() {
 		}) : null;
 		if (b && E) {
 			let e = b;
-			e.formieValidation = E, ne.validation = E;
+			e.formieValidation = E, C.validation = E;
 			let t = {
 				validator: E,
 				addValidator: E.addValidator.bind(E),
 				removeValidator: E.removeValidator.bind(E)
 			};
-			m(b, "formie:validator:ready", t), m(a, "formie:validator:ready", t);
+			D(b, "formie:validator:ready", t), D(a, "formie:validator:ready", t);
 		}
-		b && (te(b), (y || _.endpoint || a.dataset.formieEndpoint) && pr(a, b, _), _.mode === "server-rendered" && Xe(b) && (Ye(b), F(b)), v(b)), Object.keys(T).length && m(a, "formie:theme:applied", { hasClasses: !0 }), b?.querySelector("craft-csrf-input") && await de("craft-csrf-input", b);
-		let D = await _n(w, {
+		b && (ee(b), (y || _.endpoint || a.dataset.formieEndpoint) && mr(a, b, _), _.mode === "server-rendered" && Xe(b) && (Ye(b), I(b)), p(b)), Object.keys(T).length && D(a, "formie:theme:applied", { hasClasses: !0 }), b?.querySelector("craft-csrf-input") && await de("craft-csrf-input", b);
+		let O = await vn(w, {
 			registry: n,
 			matchContext: {
 				root: a,
@@ -2490,15 +2492,15 @@ function Lr() {
 				surface: w.surface
 			},
 			setupContext: {
-				formId: p,
+				formId: m,
 				root: a,
 				form: b,
 				target: a,
 				scope: "form",
 				surface: w.surface,
-				state: ne,
+				state: C,
 				on: (e, t) => d.on(e, t),
-				emit: (e, t) => (m(a, e, t), d.emitSafe(e, t).then((t) => {
+				emit: (e, t) => (D(a, e, t), d.emitSafe(e, t).then((t) => {
 					t.failed.length > 0 && q.warn("Lifecycle listeners failed.", {
 						eventName: e,
 						failed: t.failed.length
@@ -2508,14 +2510,14 @@ function Lr() {
 		});
 		q.log("Module setup complete.", {
 			target: $(a),
-			moduleInstances: D.instances.length
+			moduleInstances: O.instances.length
 		});
-		let O = {
-			id: p,
+		let k = {
+			id: m,
 			root: a,
 			submit: async (e = "submit") => {
 				if (q.log("Submit requested.", {
-					id: p,
+					id: m,
 					target: $(a),
 					action: e
 				}), !b) return {
@@ -2532,7 +2534,7 @@ function Lr() {
 					formErrors: []
 				};
 				let n = b.querySelector(`[data-formie-action="${e}"]`), r = await nn({
-					id: p,
+					id: m,
 					target: a,
 					form: b,
 					bus: d,
@@ -2540,16 +2542,16 @@ function Lr() {
 					validateOnSubmit: Q(b),
 					action: e,
 					submitter: n,
-					waitForSubmitDelay: Tr,
+					waitForSubmitDelay: Er,
 					onRefreshTokensAfterSubmit: async () => {
-						await Nr(a, _, b);
+						await Pr(a, _, b);
 					},
 					dispatchSubmitResult: (e) => {
-						m(a, "formie:submit:result", e);
+						D(a, "formie:submit:result", e);
 					}
 				});
 				return q.log("Submit completed.", {
-					id: p,
+					id: m,
 					action: e,
 					ok: r.ok,
 					code: r.code,
@@ -2560,7 +2562,7 @@ function Lr() {
 				await s(a);
 			},
 			on: (e, t) => d.on(e, t)
-		}, ae = ie(a, b, O);
+		}, ie = h(a, b, k);
 		if (b && (Ie({
 			target: a,
 			form: b,
@@ -2569,25 +2571,25 @@ function Lr() {
 				addValidator: E.addValidator.bind(E),
 				removeValidator: E.removeValidator.bind(E)
 			} : null,
-			options: ee,
+			options: te,
 			unbinds: f
 		}), Pe({
 			target: a,
 			form: b,
-			instance: O,
-			options: ee,
+			instance: k,
+			options: te,
 			unbinds: f
 		})), b) {
-			Pr(a, b, _, d, E, f), E && (f.push(g(b, E, a)), f.push(qn(b)));
+			Fr(a, b, _, d, E, f), E && (f.push(v(b, E, a)), f.push(Jn(b)));
 			try {
-				await Fr(a, _, b);
+				await Ir(a, _, b);
 			} catch (e) {
-				throw ae(), e;
+				throw ie(), e;
 			}
 		}
 		o.forEach((e) => {
 			let t = d.on(`formie:stage:${e}:before`, async (t) => {
-				m(a, `formie:stage:${e}:before`, t);
+				D(a, `formie:stage:${e}:before`, t);
 			}), n = d.on(`formie:stage:${e}:before`, async (t) => {
 				let n = {
 					core: "prepare",
@@ -2597,12 +2599,12 @@ function Lr() {
 					payment: "payment"
 				}, r = t;
 				if (e === "prepare") try {
-					D.assertReady();
+					O.assertReady();
 				} catch {
 					r.abort("A required form feature could not start. Reload the page or contact the site administrator.");
 					return;
 				}
-				for (let t of D.instances) if (t.beforeSubmit && n[t.kind ?? "core"] === e) {
+				for (let t of O.instances) if (t.beforeSubmit && n[t.kind ?? "core"] === e) {
 					let { form: e, action: n, formData: i, abort: a, isAborted: o, abortReason: s } = r;
 					await t.beforeSubmit({
 						form: e,
@@ -2614,14 +2616,14 @@ function Lr() {
 					});
 				}
 			}), r = d.on(`formie:stage:${e}:after`, async (t) => {
-				m(a, `formie:stage:${e}:after`, t);
+				D(a, `formie:stage:${e}:after`, t);
 			});
 			f.push(t, n, r);
 		});
-		let k = d.on("formie:submit:before", async (e) => {
-			m(a, "formie:submit:before", e);
+		let ae = d.on("formie:submit:before", async (e) => {
+			D(a, "formie:submit:before", e);
 		}), A = d.on("formie:submit:after", async (e) => {
-			if (m(a, "formie:submit:after", e), !b) return;
+			if (D(a, "formie:submit:after", e), !b) return;
 			let t = e;
 			if (t.code === "PREFLIGHT_COMPLETE") return;
 			let n = {
@@ -2629,32 +2631,32 @@ function Lr() {
 				action: t.action ?? "submit",
 				formData: new FormData(b)
 			};
-			for (let e of D.instances) await e.afterSubmit?.(n, t);
+			for (let e of O.instances) await e.afterSubmit?.(n, t);
 		}), j = d.on("formie:submit:final:before", async (e) => {
-			m(a, "formie:submit:final:before", e);
+			D(a, "formie:submit:final:before", e);
 		}), M = d.on("formie:submit:final:after", async (e) => {
-			m(a, "formie:submit:final:after", e);
+			D(a, "formie:submit:final:after", e);
 		});
-		return f.push(k, A, j, M), t.set(a, {
+		return f.push(ae, A, j, M), t.set(a, {
 			options: _,
 			bus: d,
 			form: b,
 			validator: E,
-			modules: D,
+			modules: O,
 			unbinds: f,
-			instance: O,
-			unbindEventContext: ae
-		}), b instanceof HTMLFormElement && _.mode === "server-rendered" && Xe(b) && Ze(b), m(a, "formie:mount:after", {
-			id: p,
+			instance: k,
+			unbindEventContext: ie
+		}), b instanceof HTMLFormElement && _.mode === "server-rendered" && Xe(b) && Ze(b), D(a, "formie:mount:after", {
+			id: m,
 			mode: _.mode,
-			instance: O
+			instance: k
 		}), b instanceof HTMLFormElement && re(b), q.log("Mount complete.", {
-			id: p,
+			id: m,
 			target: $(a),
 			mode: _.mode
-		}), O;
+		}), k;
 	}, l = (e, n) => {
-		if (!n.autoVisible || Or(e) || typeof IntersectionObserver > "u") return c(e, n);
+		if (!n.autoVisible || kr(e) || typeof IntersectionObserver > "u") return c(e, n);
 		if (t.has(e)) return Promise.resolve(t.get(e)?.instance || null);
 		if (r.has(e)) return q.log("Mount deferred (already waiting visibility).", { target: $(e) }), Promise.resolve(null);
 		let i = new IntersectionObserver((t) => {
@@ -2681,27 +2683,27 @@ function Lr() {
 				...r.options,
 				...n
 			};
-			let i = n.payload?.theme || r.options.payload?.theme || Dr(e, r.form)?.theme, a = oe(e, i, r.form);
-			return r.validator && (r.validator.config.fieldContainerErrorClass = a.fieldLayoutError || [], r.validator.config.inputErrorClass = a.fieldControlError || [], r.validator.config.messagesClass = a.fieldErrors || [], r.validator.config.messageClass = a.fieldError || []), Object.keys(a).length && m(e, "formie:theme:applied", {
+			let i = n.payload?.theme || r.options.payload?.theme || Or(e, r.form)?.theme, a = oe(e, i, r.form);
+			return r.validator && (r.validator.config.fieldContainerErrorClass = a.fieldLayoutError || [], r.validator.config.inputErrorClass = a.fieldControlError || [], r.validator.config.messagesClass = a.fieldErrors || [], r.validator.config.messageClass = a.fieldError || []), Object.keys(a).length && D(e, "formie:theme:applied", {
 				hasClasses: !0,
 				reason: "update"
 			}), r.instance;
 		},
 		getInstance: (e) => t.get(e)?.instance || null,
 		refreshForCache: async (e) => {
-			cr("refreshForCache", "Global `Formie.refreshForCache()` has been deprecated. Use built-in static-cache token refresh handling instead.");
+			lr("refreshForCache", "Global `Formie.refreshForCache()` has been deprecated. Use built-in static-cache token refresh handling instead.");
 			let n = null;
 			if (n = typeof e == "string" ? document.getElementById(e) || document.querySelector(`[data-formie-form-id="${e}"]`) : e, !n) {
 				q.warn("refreshForCache target not found.", { targetOrId: e });
 				return;
 			}
-			let r = t.get(n), i = sr(n), a = r?.options || Y(n);
+			let r = t.get(n), i = cr(n), a = r?.options || Y(n);
 			if (!i) {
 				q.warn("refreshForCache found no form element for target.", { target: $(n) });
 				return;
 			}
 			let o = a.formHandle || n.dataset.formieHandle || i.dataset.formieHandle;
-			o ? await Ir(n, a, i, o) : q.warn("refreshForCache found no form handle for target.", { target: $(n) });
+			o ? await Lr(n, a, i, o) : q.warn("refreshForCache found no form handle for target.", { target: $(n) });
 		},
 		registerModule: (e, t) => n.register(e, t),
 		unregisterModule: (e) => {
@@ -2745,7 +2747,7 @@ function Lr() {
 				subtree: !0
 			}), () => {
 				i.disconnect(), q.log("Observer stopped."), r.forEach((e, t) => {
-					kr(t, n) && (e(), r.delete(t));
+					Ar(t, n) && (e(), r.delete(t));
 				});
 				let e = [];
 				n instanceof Element && n.matches(K) && e.push(n), n.querySelectorAll(K).forEach((t) => {
@@ -2759,13 +2761,13 @@ function Lr() {
 }
 //#endregion
 //#region src/js/core/hydrate-modules.ts
-var Rr = k("general", "module-hydrator");
-async function zr(e) {
+var zr = A("general", "module-hydrator");
+async function Br(e) {
 	let t = e.root, n = e.form ?? (t instanceof HTMLFormElement ? t : t.closest("form") ?? t.querySelector("form")), r = e.surface ?? "cp-edit", i = e.modules ?? {
 		contractVersion: 2,
 		surface: r,
 		entries: []
-	}, a = e.registry ?? new H(), o = new rn(), s = await _n(i, {
+	}, a = e.registry ?? new an(), o = new rn(), s = await vn(i, {
 		registry: a,
 		setupContext: {
 			formId: n?.id || t.id || "formie-modules",
@@ -2790,7 +2792,7 @@ async function zr(e) {
 			surface: r
 		}
 	});
-	return Rr.log("Hydrated module manifest.", {
+	return zr.log("Hydrated module manifest.", {
 		moduleCount: i.entries.length,
 		instanceCount: s.instances.length,
 		surface: r
@@ -2857,44 +2859,44 @@ async function zr(e) {
 }
 //#endregion
 //#region src/js/core/formie.ts
-function Br(e) {
+function Vr(e) {
 	return e instanceof Element;
 }
-function Vr(e) {
+function Hr(e) {
 	return e.ok;
 }
-function Hr(e) {
-	return typeof e == "string" ? `selector "${e}"` : Br(e) ? `element "${e.tagName.toLowerCase()}"` : "provided element collection";
-}
 function Ur(e) {
-	let t = /* @__PURE__ */ new Set(), n = [];
-	for (let r of e) Br(r) && !t.has(r) && (t.add(r), n.push(r));
-	return n;
+	return typeof e == "string" ? `selector "${e}"` : Vr(e) ? `element "${e.tagName.toLowerCase()}"` : "provided element collection";
 }
 function Wr(e) {
-	return typeof e == "string" ? Array.from(document.querySelectorAll(e)) : Br(e) ? [e] : Ur(e);
+	let t = /* @__PURE__ */ new Set(), n = [];
+	for (let r of e) Vr(r) && !t.has(r) && (t.add(r), n.push(r));
+	return n;
 }
-function Gr() {
+function Gr(e) {
+	return typeof e == "string" ? Array.from(document.querySelectorAll(e)) : Vr(e) ? [e] : Wr(e);
+}
+function Kr() {
 	return document.readyState === "loading" ? new Promise((e) => {
 		document.addEventListener("DOMContentLoaded", () => e(), { once: !0 });
 	}) : Promise.resolve();
 }
-async function Kr(e) {
-	let t = Wr(e);
-	return t.length > 0 || typeof e != "string" ? t : (await Gr(), Wr(e));
-}
-function qr(e) {
-	return typeof e == "string" ? document : Br(e) ? e.getRootNode() : document;
+async function qr(e) {
+	let t = Gr(e);
+	return t.length > 0 || typeof e != "string" ? t : (await Kr(), Gr(e));
 }
 function Jr(e) {
+	return typeof e == "string" ? document : Vr(e) ? e.getRootNode() : document;
+}
+function Yr(e) {
 	let { element: t, observe: n, allowEmpty: r, client: i, onReady: a, onResult: o, onSuccess: s, onError: c, onEvent: l, ...u } = e;
 	return {
 		mode: "server-rendered",
 		...u
 	};
 }
-async function Yr(e, t, n, r) {
-	let i = [], a = Jr(e);
+async function Xr(e, t, n, r) {
+	let i = [], a = Yr(e);
 	for (let o of r) {
 		let r = n.get(o);
 		if (r) {
@@ -2904,7 +2906,7 @@ async function Yr(e, t, n, r) {
 		let s = await t.mount(o, a), c = [];
 		if (e.onReady?.(s), c.push(s.on("formie:submit:result", (t) => {
 			let n = t;
-			e.onResult?.(n, s), Vr(n) ? e.onSuccess?.(n, s) : e.onError?.(n, s);
+			e.onResult?.(n, s), Hr(n) ? e.onSuccess?.(n, s) : e.onError?.(n, s);
 		})), e.onEvent) for (let t of u) c.push(s.on(t, (n) => {
 			e.onEvent?.({
 				name: t,
@@ -2918,11 +2920,11 @@ async function Yr(e, t, n, r) {
 	}
 	return i;
 }
-async function Xr(e) {
-	let t = e.client ?? Lr(), n = /* @__PURE__ */ new Map(), r = await Kr(e.element);
-	if (r.length === 0 && !e.allowEmpty) throw Error(`Formie could not find any elements for ${Hr(e.element)}.`);
-	await Yr(e, t, n, r);
-	let i = e.observe ? t.observe(qr(e.element)) : null;
+async function Zr(e) {
+	let t = e.client ?? Rr(), n = /* @__PURE__ */ new Map(), r = await qr(e.element);
+	if (r.length === 0 && !e.allowEmpty) throw Error(`Formie could not find any elements for ${Ur(e.element)}.`);
+	await Xr(e, t, n, r);
+	let i = e.observe ? t.observe(Jr(e.element)) : null;
 	return {
 		client: t,
 		get instances() {
@@ -2933,8 +2935,8 @@ async function Xr(e) {
 			return r ? n.get(r)?.instance ?? t.getInstance(r) : null;
 		},
 		async rescan() {
-			let r = Wr(e.element);
-			return r.length === 0 ? Array.from(n.values()).map(({ instance: e }) => e) : Yr(e, t, n, r);
+			let r = Gr(e.element);
+			return r.length === 0 ? Array.from(n.values()).map(({ instance: e }) => e) : Xr(e, t, n, r);
 		},
 		async destroy() {
 			i?.();
@@ -2945,23 +2947,23 @@ async function Xr(e) {
 }
 //#endregion
 //#region src/js/core/craft-forms.ts
-var Zr = "form[data-formie-craft-form]:not([data-formie-init=\"false\"])", Qr = /* @__PURE__ */ new WeakMap();
-function $r(e) {
-	let t = Qr.get(e);
+var Qr = "form[data-formie-craft-form]:not([data-formie-init=\"false\"])", $r = /* @__PURE__ */ new WeakMap();
+function ei(e) {
+	let t = $r.get(e);
 	if (t) return t;
-	let n = JSON.parse(e.dataset.formieThemeClasses || "{}"), r = oe(e, n), i = e.getAttribute("novalidate"), a = new Hn(e, {
+	let n = JSON.parse(e.dataset.formieThemeClasses || "{}"), r = oe(e, n), i = e.getAttribute("novalidate"), a = new Un(e, {
 		live: e.dataset.formieValidationOnFocus === "true",
-		errorAriaLive: P(e),
+		errorAriaLive: F(e),
 		fieldContainerErrorClass: r.fieldLayoutError || [],
 		inputErrorClass: r.fieldControlError || [],
 		messagesClass: r.fieldErrors || [],
 		messageClass: r.fieldError || []
 	}), o = (t) => {
 		let n = t.submitter;
-		t.defaultPrevented || i !== null || e.dataset.formieValidationOnSubmit === "false" || n?.hasAttribute("formnovalidate") || a.submit().length && (t.preventDefault(), F(e));
+		t.defaultPrevented || i !== null || e.dataset.formieValidationOnSubmit === "false" || n?.hasAttribute("formnovalidate") || a.submit().length && (t.preventDefault(), I(e));
 	}, s = (t) => {
 		queueMicrotask(() => {
-			!t.defaultPrevented && Qr.has(e) && a.resetLiveState();
+			!t.defaultPrevented && $r.has(e) && a.resetLiveState();
 		});
 	};
 	e.addEventListener("submit", o), e.addEventListener("reset", s);
@@ -2969,10 +2971,10 @@ function $r(e) {
 		validator: a,
 		owners: /* @__PURE__ */ new Set(),
 		destroy: () => {
-			e.removeEventListener("submit", o), e.removeEventListener("reset", s), a.removeEventListeners(), a.resetLiveState(), i === null ? e.removeAttribute("novalidate") : e.setAttribute("novalidate", i), Qr.delete(e);
+			e.removeEventListener("submit", o), e.removeEventListener("reset", s), a.removeEventListeners(), a.resetLiveState(), i === null ? e.removeAttribute("novalidate") : e.setAttribute("novalidate", i), $r.delete(e);
 		}
 	};
-	return Qr.set(e, c), e.dispatchEvent(new CustomEvent("formie:validator:ready", {
+	return $r.set(e, c), e.dispatchEvent(new CustomEvent("formie:validator:ready", {
 		bubbles: !0,
 		detail: {
 			validator: a,
@@ -2981,16 +2983,16 @@ function $r(e) {
 		}
 	})), c;
 }
-function ei({ root: e = document, observe: t = !1 } = {}) {
+function ti({ root: e = document, observe: t = !1 } = {}) {
 	let n = Symbol("craftForms"), r = /* @__PURE__ */ new Map(), i = !1, a = (e, t) => {
 		t.owners.delete(n), t.owners.size || t.destroy(), r.delete(e);
 	}, o = () => {
 		if (i) return;
-		let t = new Set(e.querySelectorAll(Zr));
-		e instanceof HTMLFormElement && e.matches(Zr) && t.add(e);
+		let t = new Set(e.querySelectorAll(Qr));
+		e instanceof HTMLFormElement && e.matches(Qr) && t.add(e);
 		for (let [e, n] of r) t.has(e) || a(e, n);
 		for (let e of t) if (!r.has(e)) try {
-			let t = $r(e);
+			let t = ei(e);
 			t.owners.add(n), r.set(e, t);
 		} catch (e) {
 			console.warn("Formie could not initialize Craft form validation.", e);
@@ -3014,7 +3016,7 @@ function ei({ root: e = document, observe: t = !1 } = {}) {
 }
 //#endregion
 //#region src/js/core/client-rendered-modules.ts
-var ti = {
+var ni = {
 	conditions: {
 		kind: "core",
 		reason: "Core evaluates structured conditions and the adapter renders visibility."
@@ -3048,8 +3050,8 @@ var ti = {
 		reason: "The adapter owns table rows and core owns row values."
 	}
 };
-async function ni(t, r, i = an) {
-	for (let [e, t] of Object.entries(ti)) {
+async function ri(t, r, i = on) {
+	for (let [e, t] of Object.entries(ni)) {
 		let n = `formie:${e}`;
 		i.get(n) || i.register({
 			moduleId: n,
@@ -3089,7 +3091,7 @@ async function ni(t, r, i = an) {
 		subscribe: (e) => r.subscribe(() => e())
 	}, l = [t, a].filter((e) => !!e);
 	l.forEach((e) => b(e, c));
-	let u = await zr({
+	let u = await Br({
 		root: t,
 		modules: r.getState().definition.modules,
 		surface: "client-rendered",
@@ -3131,4 +3133,4 @@ async function ni(t, r, i = an) {
 	};
 }
 //#endregion
-export { u as FORMIE_HTML_EVENT_NAMES, Hn as FormieValidator, De as LEGACY_FORMIE_DOM_EVENT_BRIDGES, Oe as LEGACY_FORMIE_VALIDATOR_EVENT_BRIDGES, H as ModuleRegistry, Pe as bindLegacyDomEventCompatibility, Ie as bindLegacyValidatorCompatibility, we as buildFieldValueRegistry, an as clientRenderedModuleRegistry, ei as craftForms, k as createDebug, Lr as createFormieClient, O as debugLog, ae as debugWarn, Ee as defineAddressModule, ve as defineCaptchaModule, _e as definePassiveCaptchaModule, ne as definePaymentModule, xe as fieldKeyToInputName, Xr as formie, l as getFieldModuleEventName, ge as getFormieTranslations, c as getGlobalModuleLifecycleEventName, a as getScopedModuleLifecycleEventName, zr as hydrateFormieModules, ye as inputNameToFieldKey, D as isFormieDebugEnabled, me as mergeFormieTranslations, ni as mountClientRenderedModules, be as normalizeFieldKey, d as normalizeFormieEventName, Se as parseFieldReference, Te as resolveFieldReferenceFromFormData, Ce as resolveFieldReferenceLive, ke as resolveLegacyCompatibilityOptions, E as setFormieDebugEnabled, he as setFormieTranslations, pe as t, o as toDomEventName, fe as translate };
+export { u as FORMIE_HTML_EVENT_NAMES, Un as FormieValidator, De as LEGACY_FORMIE_DOM_EVENT_BRIDGES, Oe as LEGACY_FORMIE_VALIDATOR_EVENT_BRIDGES, an as ModuleRegistry, Pe as bindLegacyDomEventCompatibility, Ie as bindLegacyValidatorCompatibility, we as buildFieldValueRegistry, on as clientRenderedModuleRegistry, ti as craftForms, A as createDebug, Rr as createFormieClient, ie as debugLog, ae as debugWarn, Ee as defineAddressModule, ve as defineCaptchaModule, _e as definePassiveCaptchaModule, w as definePaymentModule, xe as fieldKeyToInputName, Zr as formie, l as getFieldModuleEventName, ge as getFormieTranslations, c as getGlobalModuleLifecycleEventName, a as getScopedModuleLifecycleEventName, Br as hydrateFormieModules, ye as inputNameToFieldKey, k as isFormieDebugEnabled, me as mergeFormieTranslations, ri as mountClientRenderedModules, be as normalizeFieldKey, d as normalizeFormieEventName, Se as parseFieldReference, Te as resolveFieldReferenceFromFormData, Ce as resolveFieldReferenceLive, ke as resolveLegacyCompatibilityOptions, O as setFormieDebugEnabled, he as setFormieTranslations, pe as t, o as toDomEventName, fe as translate };

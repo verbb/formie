@@ -1,4 +1,4 @@
-import { t as e } from "./api-BBLYGoKu.js";
+import { t as e } from "./api-BCDCMKpS.js";
 //#region src/js/modules/payments/bpoint.ts
 var t = e({
 	moduleId: "formie:bpoint",

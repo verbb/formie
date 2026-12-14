@@ -24,7 +24,7 @@ import {
 } from '#core/validation-focus';
 import { clearSubmitFeedback, executeAjaxSubmitFlow, shouldKeepSubmitLoading } from '#core/submit-flow';
 import { applySubmitResultUi, renderFieldErrors, renderFormErrors } from '#core/submit-result-ui';
-import { applyPageState, clearSubmitLoading, scrollToFormTop, setSubmitLoading } from '#core/submit-result-state';
+import { applyPageState, clearSubmitLoading, scrollToFormTop, setHiddenInputValue, setSubmitLoading } from '#core/submit-result-state';
 import { handleRevisePageAction, handleRevisePageTab, isReviseForm, showRevisePageWithErrors } from '#core/revise-pages';
 import { EventBus } from '#events/event-bus';
 import { ModuleRegistry } from '#modules/registry';
@@ -705,6 +705,8 @@ function bindFormEvents(
                     return;
                 }
 
+                // A tab can be what starts the submission, so later clicks and submits need to continue it.
+                if (response.submissionUid) setHiddenInputValue(form, 'submissionUid', response.submissionUid);
                 clearSubmitFeedback(form);
                 scrollToFormTop(form);
                 dispatchFormieDomEvent(target, 'formie:page:navigate:after', {
