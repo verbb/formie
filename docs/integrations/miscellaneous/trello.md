@@ -7,15 +7,25 @@ Connect Trello to send submitted information to your connected account. You need
 1. Select Trello as the **Integration Provider**.
 
 ### Step 2. Connect to the Trello API
-1. Go to the <a href="https://trello.com/app-key" target="_blank">Trello API Key</a> page.
-1. Under the **Developer API Keys** heading, copy the **Key** value into the **Client ID** field in Formie.
-1. Under the **Allowed Origins** heading, enter the value from the **Redirect URI** field in Formie into the text field under **New Allowed Origin** and hit **Submit**.
-1. Under the **OAuth** heading, copy the **Secret** value into the **Client Secret** field in Formie.
+1. Go to <a href="https://trello.com/apps/admin" target="_blank">Trello's app admin</a> and login to your account. Trello may ask you to accept its developer agreement the first time.
+1. Click the **New** button.
+1. Select the option for an app that doesn't use Power-Up capabilities, as Trello limits Power-Ups to a single workspace.
+1. Fill in the rest of your app details and click the **Create** button.
+1. Click the **OAuth 2.0** tab and set the security type to confidential.
+1. Under **Callback URLs**, enter the value from the **Redirect URI** field in Formie and click **Add**.
+1. Under **Scopes**, select `read:member:trello`, `read:board:trello` and `write:board:trello`. Formie uses these to list your boards and create cards.
+1. Click the **Save** button.
+1. Copy the **Client ID** from Trello and paste in the **Client ID** field in Formie.
+1. Copy the **Client Secret** from Trello and paste in the **Client Secret** field in Formie.
+
+Use the client ID and secret from the **OAuth 2.0** tab. The API key and secret in Trello's **Trello Auth** tab are for a different way of connecting and won't work here.
 
 ### Step 3. Test Connection
 1. Save this integration.
 1. Click on the **Connect** button in the right-hand sidebar.
 1. You‘ll be redirected to Trello, where you must approve Formie to access your Trello account.
+
+Trello ends a connection that hasn't been used for 90 days. If a form can go that long without a submission, check the connection from time to time and click **Connect** again if it has ended.
 
 ### Step 4. Form Setting
 
