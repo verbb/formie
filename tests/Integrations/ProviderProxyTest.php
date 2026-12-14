@@ -171,6 +171,7 @@ it('sends OAuth requests and token refreshes through the proxy together', functi
         ->and($history)->toHaveCount(2);
 })->with([
     'both fixed' => ['https://slack.com/api/', 'https://slack.com/api/oauth.access', true],
+    'Trello with OAuth 2' => ['https://api.trello.com/1/', 'https://auth.atlassian.com/oauth/token', true],
     // A provider can tie a token to the address it was issued to, so one connection never mixes the two.
     'API host from the settings' => ['https://example.com/api/', 'https://oauth2.googleapis.com/token', false],
 ]);

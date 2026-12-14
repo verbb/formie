@@ -456,6 +456,7 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
         'app.adestra.com',
         'app.frontapp.com',
         'app.icontact.com',
+        'auth.atlassian.com',
         'auth.aweber.com',
         'authz.constantcontact.com',
         'clientapi.benchmarkemail.com',
