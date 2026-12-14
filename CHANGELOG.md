@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed the Trello integration being unable to connect. It now uses Trello’s OAuth 2 (through Auth), so create a new Trello app with an OAuth 2.0 client, replace the client ID and secret, and connect again, as described in the [Trello docs](https://verbb.io/craft-plugins/formie/docs/v3/integrations/miscellaneous#trello).
+
 ## 3.3.3 - 2026-12-10
 
 ### Fixed
