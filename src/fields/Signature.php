@@ -75,6 +75,12 @@ class Signature extends Field implements PreviewableFieldInterface
         return false;
     }
 
+    public function getSearchKeywords(mixed $value, ElementInterface $element): string
+    {
+        // Groups and Repeaters collect keywords from their fields directly, where the image would leave no room for others.
+        return '';
+    }
+
     public function getImageUrl(Submission $submission, mixed $value)
     {
         // If `devMode` is on, assume local development, and use base64 as image
