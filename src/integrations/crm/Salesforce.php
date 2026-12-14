@@ -67,11 +67,11 @@ class Salesforce extends Crm implements OAuthProviderInterface
     public const GRANT_AUTHORIZATION_CODE = 'authorization_code';
     public const GRANT_CLIENT_CREDENTIALS = 'client_credentials';
     public const GRANT_PASSWORD = 'password';
-    
+
 
     // Properties
     // =========================================================================
-    
+
     public ?string $apiDomain = null;
     public ?string $authDomain = null;
     public ?string $grant = null;
@@ -116,6 +116,7 @@ class Salesforce extends Crm implements OAuthProviderInterface
             }
 
             $formatted = self::_normalizeMappedDateTimeForSalesforce($event->rawValue, $event->value);
+
             if ($formatted !== null) {
                 $event->value = $formatted;
             }
@@ -128,11 +129,13 @@ class Salesforce extends Crm implements OAuthProviderInterface
 
             foreach ($event->fieldValues as $tag => $value) {
                 $integrationField = ArrayHelper::firstWhere($event->fieldSettings, 'handle', $tag);
+
                 if (!$integrationField || $integrationField->getType() !== IntegrationField::TYPE_DATETIME) {
                     continue;
                 }
 
                 $formatted = self::_normalizeMappedDateTimeForSalesforce($value, $value);
+
                 if ($formatted !== null) {
                     $event->fieldValues[$tag] = $formatted;
                 }
@@ -261,7 +264,7 @@ class Salesforce extends Crm implements OAuthProviderInterface
             'refresh_token',
             'offline_access',
         ];
-        
+
         return $options;
     }
 
@@ -312,7 +315,8 @@ class Salesforce extends Crm implements OAuthProviderInterface
             if ($this->mapToContact) {
                 $response = $this->request('GET', 'sobjects/Contact/describe');
                 $fields = $response['fields'] ?? [];
-                $settings['contact'] = $this->_getCustomFields($fields);
+                // Delivery updates a Contact that already exists, so its fields need to be editable. The others are only created.
+                $settings['contact'] = $this->_getCustomFields($fields, [], 'updateable');
             }
 
             // Get Lead fields
@@ -377,7 +381,8 @@ class Salesforce extends Crm implements OAuthProviderInterface
                             'options' => $campaignOptions,
                         ],
                     ])
-                ], $this->_getCustomFields($fields));
+                    // Campaign ID is added above with its options, and delivery sets the Lead and Contact.
+                ], $this->_getCustomFields($fields, ['CampaignId', 'LeadId', 'ContactId']));
             }
         } catch (Throwable $e) {
             Integration::apiError($this, $e);
@@ -848,7 +853,7 @@ class Salesforce extends Crm implements OAuthProviderInterface
         return $fieldTypes[$fieldType] ?? IntegrationField::TYPE_STRING;
     }
 
-    private function _getCustomFields(array $fields, array $excludeNames = []): array
+    private function _getCustomFields(array $fields, array $excludeNames = [], string $access = 'createable'): array
     {
         $customFields = [];
 
@@ -872,7 +877,8 @@ class Salesforce extends Crm implements OAuthProviderInterface
         ];
 
         foreach ($fields as $key => $field) {
-            if (!$field['updateable']) {
+            // Salesforce grants creating and editing separately, so check the one delivery needs.
+            if (empty($field[$access])) {
                 continue;
             }
 
@@ -930,6 +936,11 @@ class Salesforce extends Crm implements OAuthProviderInterface
 
             if ($isCreateable === true && $isNillable === false && $field['type'] !== 'boolean') {
                 $required = true;
+            }
+
+            // Salesforce fills in insert-only fields such as Created Date itself, so they can be left unmapped.
+            if (empty($field['updateable']) && !empty($field['defaultedOnCreate'])) {
+                $required = false;
             }
 
             $customFields[] = new IntegrationField([
