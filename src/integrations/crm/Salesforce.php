@@ -38,11 +38,11 @@ class Salesforce extends Crm
     {
         return Craft::t('formie', 'Salesforce');
     }
-    
+
 
     // Properties
     // =========================================================================
-    
+
     public ?string $clientId = null;
     public ?string $clientSecret = null;
     public ?string $apiDomain = null;
@@ -263,7 +263,8 @@ class Salesforce extends Crm
             if ($this->mapToContact) {
                 $response = $this->request('GET', 'sobjects/Contact/describe');
                 $fields = $response['fields'] ?? [];
-                $settings['contact'] = $this->_getCustomFields($fields);
+                // Delivery updates a Contact that already exists, so its fields need to be editable. The others are only created.
+                $settings['contact'] = $this->_getCustomFields($fields, [], 'updateable');
             }
 
             // Get Lead fields
@@ -324,7 +325,8 @@ class Salesforce extends Crm
                             'options' => $campaignOptions,
                         ],
                     ])
-                ], $this->_getCustomFields($fields));
+                    // Campaign ID is added above with its options, and delivery sets the Lead and Contact.
+                ], $this->_getCustomFields($fields, ['CampaignId', 'LeadId', 'ContactId']));
             }
         } catch (Throwable $e) {
             Integration::apiError($this, $e);
@@ -638,7 +640,7 @@ class Salesforce extends Crm
         return true;
     }
 
-    
+
     // Protected Methods
     // =========================================================================
 
@@ -703,7 +705,7 @@ class Salesforce extends Crm
         return $fieldTypes[$fieldType] ?? IntegrationField::TYPE_STRING;
     }
 
-    private function _getCustomFields($fields, $excludeNames = []): array
+    private function _getCustomFields($fields, $excludeNames = [], $access = 'createable'): array
     {
         $customFields = [];
 
@@ -727,7 +729,8 @@ class Salesforce extends Crm
         ];
 
         foreach ($fields as $key => $field) {
-            if (!$field['updateable']) {
+            // Salesforce grants creating and editing separately, so check the one delivery needs.
+            if (empty($field[$access])) {
                 continue;
             }
 
@@ -778,12 +781,15 @@ class Salesforce extends Crm
                 ];
             }
 
+            // Salesforce fills in insert-only fields such as Created Date itself, so they can be left unmapped.
+            $filledBySalesforce = empty($field['updateable']) && !empty($field['defaultedOnCreate']);
+
             $customFields[] = new IntegrationField([
                 'handle' => $field['name'],
                 'name' => $field['label'],
                 'type' => $this->_convertFieldType($field['type']),
                 'sourceType' => $field['type'],
-                'required' => !$field['nillable'],
+                'required' => !$field['nillable'] && !$filledBySalesforce,
                 'options' => $options,
             ]);
         }

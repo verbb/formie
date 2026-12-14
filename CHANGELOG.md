@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed the Salesforce integration listing no fields to map for Leads, Opportunities, Accounts and Cases when its Salesforce user can create records but not edit them, and listing only **Campaign ID** for Campaign Members. Formie only creates these records, so it now lists the fields the user can set when creating one. Refresh the integration’s fields to see them. Contacts still need edit access, as Formie updates existing ones. ([#3206](https://github.com/verbb/formie/issues/3206))
+
 ## 2.2.45 - 2026-12-10
 
 ### Fixed
