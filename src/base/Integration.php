@@ -397,6 +397,94 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
     public const CONNECT_FAIL = 'fail';
     public const OAUTH_CALLBACK_ACTION = 'formie/integrations/callback';
 
+    // API and token hosts that are written into Formie's integrations, so no setting can change them. Requests to
+    // these can use the site's outbound proxy. Never add a host that comes from an integration's settings.
+    private const FIXED_PROVIDER_HOSTS = [
+        'a.klaviyo.com',
+        'accounts.livechat.com',
+        'accounts.zoho.com',
+        'accounts.zoho.com.au',
+        'accounts.zoho.com.cn',
+        'accounts.zoho.eu',
+        'accounts.zoho.in',
+        'accounts.zoho.jp',
+        'accounts.zohocloud.ca',
+        'api.ap3api.com',
+        'api.attio.com',
+        'api.au.ap3api.com',
+        'api.aweber.com',
+        'api.beehiiv.com',
+        'api.brevo.com',
+        'api.capsulecrm.com',
+        'api.cc.email',
+        'api.clickup.com',
+        'api.convertkit.com',
+        'api.copper.com',
+        'api.createsend.com',
+        'api.emailoctopus.com',
+        'api.eu.ap3api.com',
+        'api.getdrip.com',
+        'api.getresponse.com',
+        'api.getvero.com',
+        'api.helpscout.net',
+        'api.hsforms.com',
+        'api.hubapi.com',
+        'api.infusionsoft.com',
+        'api.insightly.com',
+        'api.intercom.io',
+        'api.iterable.com',
+        'api.livechatinc.com',
+        'api.mailerlite.com',
+        'api.mailjet.com',
+        'api.monday.com',
+        'api.moosend.com',
+        'api.omnisend.com',
+        'api.ontraport.com',
+        'api.pipedrive.com',
+        'api.plivo.com',
+        'api.salesflare.com',
+        'api.sender.net',
+        'api.sharpspring.com',
+        'api.telegram.org',
+        'api.trello.com',
+        'api.twilio.com',
+        'api.vcita.biz',
+        'api.xero.com',
+        'api2.ecomailapp.com',
+        'api2.frontapp.com',
+        'apis.connective.com.au',
+        'app.adestra.com',
+        'app.frontapp.com',
+        'app.icontact.com',
+        'auth.aweber.com',
+        'authz.constantcontact.com',
+        'clientapi.benchmarkemail.com',
+        'developer.zohoapis.com',
+        'identity.procurios.com',
+        'identity.xero.com',
+        'login.salesforce.com',
+        'oauth2.googleapis.com',
+        'pi.demo.pardot.com',
+        'pi.pardot.com',
+        'rest.cleverreach.com',
+        'sheets.googleapis.com',
+        'slack.com',
+        'test.salesforce.com',
+        'track-eu.customer.io',
+        'track.customer.io',
+        'trello.com',
+        'uatapis.connective.com.au',
+        'www.avochato.com',
+        'www.getdrip.com',
+        'www.zohoapis.ca',
+        'www.zohoapis.com',
+        'www.zohoapis.com.au',
+        'www.zohoapis.com.cn',
+        'www.zohoapis.eu',
+        'www.zohoapis.in',
+        'www.zohoapis.jp',
+    ];
+
     // Documentation page names that differ from the lowercased class name.
     private const DOCUMENTATION_PAGES = [
         \verbb\formie\integrations\addressproviders\Google::class => 'google-places',
@@ -1198,7 +1286,7 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
             throw new IntegrationStepException(IntegrationResult::failed('provider_origin_mismatch'));
         }
 
-        $this->_applyPublicEndpointDnsPin($options, (string)$target);
+        $this->_applyProviderTransport($options, $this->isFixedProviderUrl((string)$target), (string)$target);
         $text = $this->executeDeliveryWrite($method, (string)$target, $options, fn() => $this->_readDeliveryResponse($client->request($method, (string)$target, $options)));
 
         if (!in_array(strtoupper($method), ['GET', 'HEAD', 'OPTIONS'], true)) {
@@ -1233,7 +1321,7 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
                 throw new IntegrationStepException(IntegrationResult::failed('provider_origin_mismatch'));
             }
 
-            $this->_applyPublicEndpointDnsPin($options, (string)$target);
+            $this->_applyProviderTransport($options, $this->isFixedProviderUrl((string)$target), (string)$target);
         }
 
         $writes = !in_array(strtoupper($method), ['GET', 'HEAD', 'OPTIONS'], true);
@@ -1914,6 +2002,23 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
         return false;
     }
 
+    /**
+     * Returns whether a provider URL's host is fixed in code, so requests to it can use the site's outbound proxy.
+     * Integrations with their own fixed API host can override this, but never for a host that comes from a setting.
+     */
+    protected function isFixedProviderUrl(string $url): bool
+    {
+        $uri = new Uri($url);
+        $host = strtolower($uri->getHost());
+
+        if ($uri->getScheme() !== 'https' || $uri->getPort() !== null || $uri->getUserInfo() !== '') {
+            return false;
+        }
+
+        // Mailchimp's data center and Recruitee's company name are subdomains of a host the provider owns.
+        return in_array($host, self::FIXED_PROVIDER_HOSTS, true) || preg_match('/^[a-z0-9-]+\.(api\.mailchimp|recruitee)\.com$/D', $host) === 1;
+    }
+
     protected function requirePublicHttpEndpoint(string $url): string
     {
         if (!$this->isPublicHttpEndpoint($url)) {
@@ -2380,14 +2485,17 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
             $origins[] = $provider->getBaseAccessTokenUrl([]);
         }
 
+        // Providers can tie a token to the IP address it was issued to, so the token and API requests must leave the
+        // same way. Only use the site's proxy when every host is fixed.
+        $fixed = !array_filter($origins, fn($url) => !$this->isFixedProviderUrl((string)$url));
+
         $transport = $this->createDeliveryHttpHandler();
         $config = $this->getClient()->getConfig();
         $config['allow_redirects'] = false;
-        $config['proxy'] = '';
         $config['verify'] = true;
         // OAuth request factories discard transport options. Guard the actual
         // HTTP handler, including token refresh, rather than the request builder.
-        $config['handler'] = function($request, $options) use ($transport, $origins) {
+        $config['handler'] = function($request, $options) use ($transport, $origins, $fixed) {
             $target = $request->getUri();
             $allowed = false;
 
@@ -2405,7 +2513,7 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
                 throw new IntegrationStepException(IntegrationResult::failed('provider_origin_mismatch'));
             }
 
-            $this->_applyPublicEndpointDnsPin($options, (string)$target);
+            $this->_applyProviderTransport($options, $fixed, (string)$target);
             unset($options['handler']);
 
             return $transport($request, $options)->then(function($response) use ($request) {
@@ -2418,6 +2526,21 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
         };
         $this->_client = new Client($config);
         $provider->setHttpClient($this->_client);
+    }
+
+    private function _applyProviderTransport(array &$config, bool $fixed, string $url): void
+    {
+        if (!$fixed) {
+            $this->_applyPublicEndpointDnsPin($config, $url);
+
+            return;
+        }
+
+        // Leave the client's proxy in place and let the proxy resolve the host. Pinning a locally resolved address
+        // would bypass it, and protects nothing when the host can't be changed.
+        $config['allow_redirects'] = false;
+        $config['verify'] = true;
+        $config['handler'] = $this->createDeliveryHttpHandler();
     }
 
     private function _applyPublicEndpointDnsPin(array &$config, string $url): void
