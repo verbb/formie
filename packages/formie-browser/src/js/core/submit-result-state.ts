@@ -7,6 +7,7 @@ import { addThemeClasses, removeThemeClasses, toggleThemeClasses } from '#theme/
 import { createDebug } from '#utils/debug';
 import { resetFormStartedAt } from '#utils/form-started-at';
 import { getFormStateEventName, normalizeFormieEventName } from '#utils/event-names';
+import { ACTION_SELECTOR, LOCKED_DISABLED_ATTR } from '#utils/submit-lock';
 import type { FormieValidator } from '#validation/validator';
 import { syncSubmitReadiness } from '#validation/submit-readiness';
 
@@ -246,7 +247,7 @@ function applySubmitterLoadingState(form: HTMLFormElement, submitter?: HTMLEleme
 }
 
 function getActionButtons(form: HTMLFormElement): HTMLElement[] {
-    return Array.from(form.querySelectorAll('[data-formie-action]')) as HTMLElement[];
+    return Array.from(form.querySelectorAll(ACTION_SELECTOR)) as HTMLElement[];
 }
 
 export function setSubmitLoading(form: HTMLFormElement, submitter?: HTMLElement | null): void {
@@ -262,9 +263,9 @@ export function setSubmitLoading(form: HTMLFormElement, submitter?: HTMLElement 
             // Remember pre-existing disabled buttons so clearSubmitLoading only
             // restores buttons that the browser client disabled for this submit cycle.
             if ((button as HTMLButtonElement).disabled) {
-                button.setAttribute('data-formie-was-disabled', 'true');
+                button.setAttribute(LOCKED_DISABLED_ATTR, 'true');
             } else {
-                button.removeAttribute('data-formie-was-disabled');
+                button.removeAttribute(LOCKED_DISABLED_ATTR);
             }
 
             (button as HTMLButtonElement).disabled = true;
@@ -284,12 +285,12 @@ export function clearSubmitLoading(form: HTMLFormElement): void {
     buttons.forEach((button) => {
         if ('disabled' in button) {
             const element = button as HTMLButtonElement;
-            const wasDisabled = element.getAttribute('data-formie-was-disabled') === 'true';
+            const wasDisabled = element.getAttribute(LOCKED_DISABLED_ATTR) === 'true';
             element.disabled = wasDisabled;
         }
 
         restoreSubmitterLoadingText(button);
-        button.removeAttribute('data-formie-was-disabled');
+        button.removeAttribute(LOCKED_DISABLED_ATTR);
         button.removeAttribute('data-formie-loading');
         toggleThemeClasses(button, form, 'loading', false);
         button.removeAttribute('data-formie-loading-indicator');
