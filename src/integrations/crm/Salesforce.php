@@ -398,7 +398,8 @@ class Salesforce extends Crm implements OAuthProviderInterface
         }
 
         $objectDefinitions = [
-            'contact' => ['enabled' => $this->mapToContact, 'sObject' => 'Contact'],
+            // Delivery updates a Contact that already exists, so its fields need to be editable. The others are only created.
+            'contact' => ['enabled' => $this->mapToContact, 'sObject' => 'Contact', 'access' => 'updateable'],
             'lead' => ['enabled' => $this->mapToLead, 'sObject' => 'Lead'],
             'opportunity' => ['enabled' => $this->mapToOpportunity, 'sObject' => 'Opportunity'],
             'account' => ['enabled' => $this->mapToAccount, 'sObject' => 'Account'],
@@ -413,6 +414,7 @@ class Salesforce extends Crm implements OAuthProviderInterface
             $fields = $this->_fetchSObjectSettings(
                 $definition['sObject'],
                 $definition['excludeNames'] ?? [],
+                $definition['access'] ?? 'createable',
             );
 
             if ($fields !== null) {
@@ -1153,10 +1155,11 @@ class Salesforce extends Crm implements OAuthProviderInterface
         };
     }
 
-    private function _getCustomFields(array $fields, array $excludeNames = []): array
+    private function _getCustomFields(array $fields, array $excludeNames = [], string $access = 'createable'): array
     {
         $customFields = [];
-        $skipped = ['notUpdateable' => 0, 'unsupportedTypes' => [], 'excludedNames' => 0];
+        $skippedAccess = 'not' . ucfirst($access);
+        $skipped = [$skippedAccess => 0, 'unsupportedTypes' => [], 'excludedNames' => 0];
 
         $supportedFields = [
             'string',
@@ -1178,8 +1181,9 @@ class Salesforce extends Crm implements OAuthProviderInterface
         ];
 
         foreach ($fields as $key => $field) {
-            if (!$field['updateable']) {
-                $skipped['notUpdateable']++;
+            // Salesforce grants creating and editing separately, so check the one delivery needs.
+            if (empty($field[$access])) {
+                $skipped[$skippedAccess]++;
 
                 continue;
             }
@@ -1244,6 +1248,11 @@ class Salesforce extends Crm implements OAuthProviderInterface
                 $required = true;
             }
 
+            // Salesforce fills in insert-only fields such as Created Date itself, so they can be left unmapped.
+            if (empty($field['updateable']) && !empty($field['defaultedOnCreate'])) {
+                $required = false;
+            }
+
             $customFields[] = new IntegrationField([
                 'handle' => $field['name'],
                 'name' => $field['label'],
@@ -1291,7 +1300,7 @@ class Salesforce extends Crm implements OAuthProviderInterface
         }
     }
 
-    private function _fetchSObjectSettings(string $sObject, array $excludeNames = []): ?array
+    private function _fetchSObjectSettings(string $sObject, array $excludeNames = [], string $access = 'createable'): ?array
     {
         try {
             Integration::info($this, "Fetching Salesforce {$sObject} fields.");
@@ -1303,7 +1312,7 @@ class Salesforce extends Crm implements OAuthProviderInterface
                 'updateable' => $response['updateable'] ?? null,
                 'queryable' => $response['queryable'] ?? null,
             ]));
-            $customFields = $this->_getCustomFields($fields, $excludeNames);
+            $customFields = $this->_getCustomFields($fields, $excludeNames, $access);
             $updateable = count(array_filter($fields, static fn(array $field) => !empty($field['updateable'])));
             $createable = count(array_filter($fields, static fn(array $field) => !empty($field['createable'])));
 
@@ -1356,7 +1365,8 @@ class Salesforce extends Crm implements OAuthProviderInterface
                         'options' => $campaignOptions,
                     ],
                 ]),
-            ], $this->_getCustomFields($fields));
+                // Campaign ID is added above with its options, and delivery sets the Lead and Contact.
+            ], $this->_getCustomFields($fields, ['CampaignId', 'LeadId', 'ContactId']));
         } catch (RequestException $e) {
             if ($this->_isSalesforceNotFoundError($e)) {
                 Integration::info($this, Craft::t('formie', 'Salesforce {object} object is not available for this org.', [

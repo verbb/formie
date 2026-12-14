@@ -22,7 +22,7 @@ Leave **Enable Client Credentials Flow** disabled unless another system also use
 Configure the app’s policies to allow the Salesforce user who will click Formie’s **Connect** button to authorise the app. The callback URL must exactly match the **Redirect URI** shown by Formie.
 
 #### Client Credentials
-Under **Flow Enablement**, select **Enable Client Credentials Flow**. After creating the app, open its policies, enable the Client Credentials flow and choose a **Run As** user. Every Salesforce API request from Formie uses that user’s permissions, so give the account only the access required by the mapped objects and fields.
+Under **Flow Enablement**, select **Enable Client Credentials Flow**. After creating the app, open its policies, enable the Client Credentials flow and choose a **Run As** user. Every Salesforce API request from Formie uses that user’s permissions, so give the account only the access required by the mapped objects and fields. Formie creates Leads, Opportunities, Accounts, Cases and Campaign Members but never edits them, so the user doesn’t need edit access to those. Contacts need both create and edit access, because Formie updates a Contact that already has the submitted email address.
 
 Copy the Current My Domain URL from Salesforce’s **My Domain** settings. It normally resembles `https://example.my.salesforce.com` and must not include `/services/oauth2/token`; Formie adds the token endpoint path.
 
