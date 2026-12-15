@@ -30,6 +30,13 @@ class Section extends CosmeticField
         return 'formie/_formfields/section/icon.svg';
     }
 
+    public static function defineFieldType(): array
+    {
+        return array_merge(parent::defineFieldType(), [
+            'hasHandle' => false,
+        ]);
+    }
+
 
     // Properties
     // =========================================================================

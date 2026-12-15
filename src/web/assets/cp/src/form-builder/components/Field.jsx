@@ -47,7 +47,7 @@ import { SnapTopLeftCornerToCursor } from '@utils';
 import { FieldPreview } from './FieldPreview';
 import { ExistingFields } from './ExistingFields';
 import { FieldEditorNotices } from './FieldEditorNotices';
-import { FieldBuilderHandle } from './FieldBuilderHandle';
+import { FieldBuilderHandle, shouldShowFieldHandle } from './FieldBuilderHandle';
 import { FieldBuilderEncryptedBadge } from './FieldBuilderEncryptedBadge';
 import { useFieldEditorLockState } from '@form-builder/hooks/useFieldEditorLockState';
 
@@ -695,11 +695,11 @@ const Field = ({
                     isInlineContainerBuilder ? 'pointer-events-auto select-auto' : 'pointer-events-none select-none',
                     isBuilderField ? 'space-y-0' : 'space-y-2',
                 )}>
-                    {!isBuilderField && (shouldUseFieldLabel || hasRichTextValue(field.instructions) || hasFieldStatusIndicators || (showFieldHandles && field.handle)) && (
+                    {!isBuilderField && (shouldUseFieldLabel || hasRichTextValue(field.instructions) || hasFieldStatusIndicators || shouldShowFieldHandle(field.handle, fieldType, showFieldHandles)) && (
                         <div className={cn(
                             'space-y-1 leading-none pr-8',
                         )}>
-                            {(shouldUseFieldLabel || hasFieldStatusIndicators || (showFieldHandles && field.handle)) && (
+                            {(shouldUseFieldLabel || hasFieldStatusIndicators || shouldShowFieldHandle(field.handle, fieldType, showFieldHandles)) && (
                                 <div className={cn(
                                     'relative font-medium',
                                     'flex items-center gap-1 min-w-0',
@@ -819,7 +819,7 @@ const Field = ({
                                     )}
                                     </div>
 
-                                    <FieldBuilderHandle handle={field.handle} isAnyDragActive={isAnyDragActive} />
+                                    <FieldBuilderHandle handle={field.handle} fieldType={fieldType} isAnyDragActive={isAnyDragActive} />
                                 </div>
                             )}
 

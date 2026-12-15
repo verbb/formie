@@ -29,18 +29,27 @@ vi.mock('@utils/copyToClipboard', () => {
 });
 
 import '../../utils/formieIcons';
-import { FieldBuilderHandle } from './FieldBuilderHandle';
+import { FieldBuilderHandle, shouldShowFieldHandle } from './FieldBuilderHandle';
 
 afterEach(() => {
     vi.unstubAllGlobals();
     showFieldHandles = true;
 });
 
-const renderHandle = (handle) => {
+const renderHandle = (handle, fieldType = { hasHandle: true }) => {
     vi.stubGlobal('Craft', { t: (_category, message) => { return message; } });
 
-    return renderToStaticMarkup(React.createElement(FieldBuilderHandle, { handle }));
+    return renderToStaticMarkup(React.createElement(FieldBuilderHandle, { handle, fieldType }));
 };
+
+it('hides the handle for field types without a Handle setting, such as Section and Summary', () => {
+    expect(renderHandle('sectionHandleb0639aff7ede64080a885441f96a208c', { hasHandle: false })).toBe('');
+    expect(renderHandle('emailAddress', {})).toContain('emailAddress');
+    expect(shouldShowFieldHandle('sectionHandle1', { hasHandle: false }, true)).toBe(false);
+    expect(shouldShowFieldHandle('emailAddress', { hasHandle: true }, true)).toBe(true);
+    expect(shouldShowFieldHandle('emailAddress', undefined, true)).toBe(true);
+    expect(shouldShowFieldHandle('emailAddress', { hasHandle: true }, false)).toBe(false);
+});
 
 it('uses the outline copy icon, which is registered for the builder', () => {
     const html = renderHandle('emailAddress');

@@ -5,7 +5,12 @@ import { Button, Icon } from '@verbb/plugin-kit-react/components';
 import { cn } from '@verbb/plugin-kit-react/utils';
 import { copyToClipboardWithMeta } from '@utils/copyToClipboard';
 
-const FieldBuilderHandle = ({ handle, className, isAnyDragActive = false }) => {
+// Section and Summary fields have no Handle setting, so their generated handle isn't shown.
+const shouldShowFieldHandle = (handle, fieldType, showFieldHandles) => {
+    return Boolean(showFieldHandles && handle && fieldType?.hasHandle !== false);
+};
+
+const FieldBuilderHandle = ({ handle, fieldType, className, isAnyDragActive = false }) => {
     const showFieldHandles = useAppStore((state) => { return state.showFieldHandles; });
     const [hasCopied, setHasCopied] = useState(false);
 
@@ -23,7 +28,7 @@ const FieldBuilderHandle = ({ handle, className, isAnyDragActive = false }) => {
         };
     }, [hasCopied]);
 
-    if (!showFieldHandles || !handle) {
+    if (!shouldShowFieldHandle(handle, fieldType, showFieldHandles)) {
         return null;
     }
 
@@ -62,4 +67,4 @@ const FieldBuilderHandle = ({ handle, className, isAnyDragActive = false }) => {
     );
 };
 
-export { FieldBuilderHandle };
+export { FieldBuilderHandle, shouldShowFieldHandle };

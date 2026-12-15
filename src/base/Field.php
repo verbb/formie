@@ -129,6 +129,8 @@ abstract class Field extends SavableComponent implements FieldInterface, Searcha
             'type' => static::class,
             'label' => static::displayName(),
             'hasLabel' => !$isCosmetic,
+            // Whether the builder shows the field's handle. Off for fields without a Handle setting.
+            'hasHandle' => true,
             'hasConditions' => false,
             'isCosmetic' => $isCosmetic,
             'isBuilderField' => $isBuilderField,

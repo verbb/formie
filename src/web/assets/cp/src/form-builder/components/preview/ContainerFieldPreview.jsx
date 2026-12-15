@@ -34,7 +34,7 @@ import { resolveContainerRows } from '@form-builder/utils/containerLayoutVariant
 import { announceFormBuilderStatus, focusFieldActionsTrigger } from '@form-builder/utils/accessibility';
 import { submitSchemaFormAfterPendingTableUpdates } from '@form-builder/utils/submitSchemaForm';
 import { FieldEditorNotices } from '@form-builder/components/FieldEditorNotices';
-import { FieldBuilderHandle } from '@form-builder/components/FieldBuilderHandle';
+import { FieldBuilderHandle, shouldShowFieldHandle } from '@form-builder/components/FieldBuilderHandle';
 import { FieldBuilderEncryptedBadge } from '@form-builder/components/FieldBuilderEncryptedBadge';
 import { useFieldEditorLockState } from '@form-builder/hooks/useFieldEditorLockState';
 import { normalizeFieldEditorValues, normalizeRichTextValue, hasRichTextValue } from '@form-builder/utils/richTextValue';
@@ -914,9 +914,9 @@ const NestedFieldCard = ({
                 </div>
 
                 <div className="pointer-events-none select-none space-y-2">
-                    {(shouldUseNestedFieldLabel || hasRichTextValue(nestedField?.instructions) || hasNestedFieldStatusIndicators || (showFieldHandles && nestedField?.handle)) && (
+                    {(shouldUseNestedFieldLabel || hasRichTextValue(nestedField?.instructions) || hasNestedFieldStatusIndicators || shouldShowFieldHandle(nestedField?.handle, nestedFieldType, showFieldHandles)) && (
                         <div className="space-y-1 leading-none pr-8">
-                            {(shouldUseNestedFieldLabel || hasNestedFieldStatusIndicators || (showFieldHandles && nestedField?.handle)) && (
+                            {(shouldUseNestedFieldLabel || hasNestedFieldStatusIndicators || shouldShowFieldHandle(nestedField?.handle, nestedFieldType, showFieldHandles)) && (
                                 <div className="relative font-medium flex items-center gap-1 min-w-0">
                                     <div className="flex min-w-0 flex-1 items-center gap-1">
                                         {shouldUseNestedFieldLabel && (
@@ -975,7 +975,7 @@ const NestedFieldCard = ({
                                         />
                                     </div>
 
-                                    <FieldBuilderHandle handle={nestedField?.handle} isAnyDragActive={isAnyDragActive} />
+                                    <FieldBuilderHandle handle={nestedField?.handle} fieldType={nestedFieldType} isAnyDragActive={isAnyDragActive} />
                                 </div>
                             )}
 
