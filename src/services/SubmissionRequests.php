@@ -924,6 +924,12 @@ class SubmissionRequests extends Component
             return;
         }
 
+        // An incomplete submission shown with setSubmission() posts its continue grant as the edit token. Saved progress
+        // belongs to the page it was started on, so this is the only thing that lets the edit page continue it.
+        if ($request->submissionEditToken && $this->_validateSubmissionEditToken($form, $submission, $request->submissionEditToken)) {
+            return;
+        }
+
         throw new ForbiddenHttpException('User is not permitted to perform this action');
     }
 
