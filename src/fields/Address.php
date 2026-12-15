@@ -29,6 +29,7 @@ use verbb\formie\gql\types\input\AddressInputType;
 use verbb\formie\helpers\SchemaHelper;
 use verbb\formie\helpers\StringHelper;
 use verbb\formie\helpers\Table;
+use verbb\formie\helpers\UrlHelper as FormieUrlHelper;
 use verbb\formie\helpers\ValidationHelper;
 use verbb\formie\integrations\addressproviders\Google;
 use verbb\formie\models\BrowserModule;
@@ -810,7 +811,7 @@ class Address extends FixedParentField implements ReportSubfieldsInterface, Prev
                     'countryPreselectFromIp' => true,
                     'allowedCountryCodes' => $this->allowedCountryCodes,
                     'countryOptionValue' => $countrySubfield->optionValue ?? 'short',
-                    'countryFromIpAction' => UrlHelper::actionUrl('formie/address/country-from-ip'),
+                    'countryFromIpAction' => FormieUrlHelper::onRequestedSiteOrigin(UrlHelper::actionUrl('formie/address/country-from-ip')),
                 ],
             ]);
         }
