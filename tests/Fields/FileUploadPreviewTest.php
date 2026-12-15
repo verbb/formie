@@ -2,6 +2,8 @@
 
 use craft\base\FsInterface;
 use craft\fs\Local;
+use craft\fs\Temp;
+use craft\models\VolumeFolder;
 use Tests\Support\UploadTestHelper;
 use Tests\Support\WebRequestTestHelper;
 use verbb\formie\controllers\FileUploadController;
@@ -76,6 +78,33 @@ it('refuses to stage files in a temporary filesystem that exposes public URLs', 
     } finally {
         Craft::$app->set('assets', $assets);
     }
+});
+
+it('stages files in a private temporary filesystem that still reports a root URL', function (): void {
+    // Craft Cloud's temporary filesystem leaves `hasUrls` off, but its getRootUrl() always returns a CDN URL.
+    WebRequestTestHelper::withWebRequestContext(function (): void {
+        $assets = Craft::$app->getAssets();
+        Craft::$app->set('assets', new class extends \craft\services\Assets {
+            private ?FsInterface $tempFs = null;
+
+            public function getTempAssetUploadFs(): FsInterface
+            {
+                return $this->tempFs ??= new class extends Temp {
+                    public function getRootUrl(): ?string
+                    {
+                        return 'https://cdn.example.test/tmp/';
+                    }
+                };
+            }
+        });
+        try {
+            $folder = Formie::$plugin->getFileUploads()->getStagingFolder();
+            expect($folder)->toBeInstanceOf(VolumeFolder::class)
+                ->and($folder->volumeId)->toBeNull();
+        } finally {
+            Craft::$app->set('assets', $assets);
+        }
+    });
 });
 
 it('returns a capability URL when hydrating a staged upload', function (): void {

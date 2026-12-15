@@ -20,6 +20,7 @@ use verbb\formie\records\Submission as SubmissionRecord;
 
 use Craft;
 use craft\base\ElementInterface;
+use craft\base\Fs;
 use craft\db\Query;
 use craft\db\Table as CraftTable;
 use craft\elements\Asset;
@@ -87,8 +88,13 @@ class FileUploads extends Component
     public function getStagingFolder(): VolumeFolder
     {
         $assets = Craft::$app->getAssets();
+        $tempFs = $assets->getTempAssetUploadFs();
 
-        if ($assets->getTempAssetUploadFs()->getRootUrl() !== null) {
+        // Craft only gives assets URLs when their filesystem has `hasUrls` on, so trust that where a filesystem has it.
+        // Craft Cloud's private temporary filesystem leaves it off but still returns a root URL for its image resizer.
+        $hasPublicUrls = $tempFs instanceof Fs ? $tempFs->hasUrls : $tempFs->getRootUrl() !== null;
+
+        if ($hasPublicUrls) {
             throw new RuntimeException('Formie uploads require a private temporary asset filesystem without public URLs.');
         }
 
