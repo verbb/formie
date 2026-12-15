@@ -1561,6 +1561,7 @@ To review it please log into your control panel.
   'Keyword' => 'Palavra-chave',
   'Label' => 'Etiqueta',
   'Label & value mapping' => 'Mapeamento de rótulos e valores',
+  'Label Hidden' => 'Etiqueta oculta',
   'Label Position' => 'Posição da etiqueta',
   'Labels' => 'Etiquetas',
   'Label Source' => 'Fonte da etiqueta',

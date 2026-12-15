@@ -1561,6 +1561,7 @@ Per rivederla, accedi al tuo pannello di controllo.
   'Keyword' => 'Parola chiave',
   'Label' => 'Etichetta',
   'Label & value mapping' => 'Mappatura di etichette e valori',
+  'Label Hidden' => 'Etichetta nascosta',
   'Label Position' => 'Posizione etichetta',
   'Labels' => 'Etichette',
   'Label Source' => 'Fonte etichetta',

@@ -36,12 +36,14 @@ import { submitSchemaFormAfterPendingTableUpdates } from '@form-builder/utils/su
 import { FieldEditorNotices } from '@form-builder/components/FieldEditorNotices';
 import { FieldBuilderHandle, shouldShowFieldHandle } from '@form-builder/components/FieldBuilderHandle';
 import { FieldBuilderEncryptedBadge } from '@form-builder/components/FieldBuilderEncryptedBadge';
+import { FieldBuilderLabelHiddenBadge } from '@form-builder/components/FieldBuilderLabelHiddenBadge';
 import { useFieldEditorLockState } from '@form-builder/hooks/useFieldEditorLockState';
 import { normalizeFieldEditorValues, normalizeRichTextValue, hasRichTextValue } from '@form-builder/utils/richTextValue';
 import {
     getFieldDisplayLabel,
     shouldShowFieldDisplayLabel,
     hasQuestionFieldLabelContent,
+    isFieldLabelHidden,
 } from '@form-builder/utils/fieldDisplayLabel';
 import { getFieldEditorConditionContext } from '@form-builder/utils/fieldEditorConditionContext';
 import { SnapTopLeftCornerToCursor } from '@utils';
@@ -560,7 +562,8 @@ const NestedFieldCard = ({
         moveNestedFieldWithinParent,
         addFieldBetweenNestedRows,
     } = useBuilderActions();
-    const { errors: formErrors, hasErrorsForPrefix } = useFormBuilderForm();
+    const { errors: formErrors, hasErrorsForPrefix, getValueAtPath } = useFormBuilderForm();
+    const defaultLabelPosition = getValueAtPath('settings.defaultLabelPosition');
     const [editing, setEditing] = useState(false);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const nestedFieldEditorDismissAttemptRef = useRef(null);
@@ -597,6 +600,7 @@ const NestedFieldCard = ({
         return renderFieldPreviewSchema(nestedFieldType?.preview, nestedField, nestedFieldType);
     }, [nestedFieldType?.preview, nestedFieldType?.icon, nestedField]);
     const shouldUseNestedFieldLabel = shouldShowFieldDisplayLabel(nestedField, nestedFieldType);
+    const isNestedLabelHidden = shouldUseNestedFieldLabel && isFieldLabelHidden(nestedField, nestedFieldType, defaultLabelPosition);
     const nestedFieldDisplayLabel = getFieldDisplayLabel(nestedField, nestedFieldType);
     const showNestedQuestionRichTextLabel = hasQuestionFieldLabelContent(nestedField, nestedFieldType);
 
@@ -923,14 +927,14 @@ const NestedFieldCard = ({
                                             <>
                                                 {showNestedQuestionRichTextLabel ? (
                                                     <div
-                                                        className="truncate min-w-0 [&_.ProseMirror]:truncate"
+                                                        className={cn('truncate min-w-0 [&_.ProseMirror]:truncate', isNestedLabelHidden && 'text-gray-400')}
                                                         title={nestedFieldDisplayLabel}
                                                     >
                                                         <TiptapContent value={normalizeRichTextValue(nestedField.question)} />
                                                     </div>
                                                 ) : (
                                                     <span
-                                                        className="truncate"
+                                                        className={cn('truncate', isNestedLabelHidden && 'text-gray-400')}
                                                         title={nestedFieldDisplayLabel}
                                                     >
                                                         {nestedFieldDisplayLabel}
@@ -940,6 +944,8 @@ const NestedFieldCard = ({
                                                 {nestedField?.required && (
                                                     <span className="text-error">*</span>
                                                 )}
+
+                                                <FieldBuilderLabelHiddenBadge enabled={isNestedLabelHidden} className="ml-2" />
                                             </>
                                         )}
 

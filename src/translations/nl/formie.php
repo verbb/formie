@@ -2075,6 +2075,7 @@ Om het te bekijken, log in op uw controlepaneel.
   'Kyrgyzstan' => 'Kirgizië',
   'Label' => 'Label',
   'Label & value mapping' => 'Koppeling van label en waarde',
+  'Label Hidden' => 'Label verborgen',
   'Label Position' => 'Labelpositie',
   'Labels' => 'Labels',
   'Label Source' => 'Labelbron',

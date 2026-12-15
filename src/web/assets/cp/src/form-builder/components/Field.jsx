@@ -40,6 +40,7 @@ import {
     getFieldDisplayLabel,
     shouldShowFieldDisplayLabel,
     hasQuestionFieldLabelContent,
+    isFieldLabelHidden,
 } from '@form-builder/utils/fieldDisplayLabel';
 import { getFieldEditorConditionContext } from '@form-builder/utils/fieldEditorConditionContext';
 import { SnapTopLeftCornerToCursor } from '@utils';
@@ -49,6 +50,7 @@ import { ExistingFields } from './ExistingFields';
 import { FieldEditorNotices } from './FieldEditorNotices';
 import { FieldBuilderHandle, shouldShowFieldHandle } from './FieldBuilderHandle';
 import { FieldBuilderEncryptedBadge } from './FieldBuilderEncryptedBadge';
+import { FieldBuilderLabelHiddenBadge } from './FieldBuilderLabelHiddenBadge';
 import { useFieldEditorLockState } from '@form-builder/hooks/useFieldEditorLockState';
 
 const resolveCustomFieldAdapterDefinition = (adapters, adapterValue) => {
@@ -83,6 +85,7 @@ const Field = ({
     const fieldType = getFieldTypeByType(field.type);
     const isBuilderField = Boolean(fieldType?.isBuilderField);
     const shouldUseFieldLabel = !isBuilderField && shouldShowFieldDisplayLabel(field, fieldType);
+    const isLabelHidden = shouldUseFieldLabel && isFieldLabelHidden(field, fieldType, formValues?.settings?.defaultLabelPosition);
     const fieldDisplayLabel = getFieldDisplayLabel(field, fieldType);
     const showQuestionRichTextLabel = hasQuestionFieldLabelContent(field, fieldType);
     const isInlineContainerBuilder = Boolean(fieldType?.isContainerParentField || fieldType?.isRepeatableParentField);
@@ -709,14 +712,14 @@ const Field = ({
                                             <>
                                                 {showQuestionRichTextLabel ? (
                                                     <div
-                                                        className={cn('truncate min-w-0 [&_.ProseMirror]:truncate')}
+                                                        className={cn('truncate min-w-0 [&_.ProseMirror]:truncate', isLabelHidden && 'text-gray-400')}
                                                         title={fieldDisplayLabel}
                                                     >
                                                         <TiptapContent value={normalizeRichTextValue(field.question)} />
                                                     </div>
                                                 ) : (
                                                     <span
-                                                        className={cn('truncate')}
+                                                        className={cn('truncate', isLabelHidden && 'text-gray-400')}
                                                         title={fieldDisplayLabel}
                                                     >
                                                         {fieldDisplayLabel}
@@ -726,6 +729,8 @@ const Field = ({
                                                 {field.required && (
                                                     <span className={cn('text-error')}>*</span>
                                                 )}
+
+                                                <FieldBuilderLabelHiddenBadge enabled={isLabelHidden} className="ml-2" />
                                             </>
                                         )}
 

@@ -1625,6 +1625,7 @@ It happened in {{ errorLocation }}{% if requestUrl %}, when submitting to {{ req
   'Keyword' => 'Keyword',
   'Label' => 'Label',
   'Label & value mapping' => 'Label & value mapping',
+  'Label Hidden' => 'Label Hidden',
   'Label Position' => 'Label Position',
   'Labels' => 'Labels',
   'Label Source' => 'Label Source',

@@ -1561,6 +1561,7 @@ Pour la consulter, veuillez vous connecter à votre panneau de contrôle.
   'Keyword' => 'Mot-clé',
   'Label' => 'Libellé',
   'Label & value mapping' => 'Mappage des étiquettes et des valeurs',
+  'Label Hidden' => 'Libellé masqué',
   'Label Position' => 'Position du libellé',
   'Labels' => 'Étiquettes',
   'Label Source' => 'Source du libellé',

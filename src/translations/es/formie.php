@@ -1561,6 +1561,7 @@ To review it please log into your control panel.
   'Keyword' => 'Palabra clave',
   'Label' => 'Etiqueta',
   'Label & value mapping' => 'Asignación de etiquetas y valores',
+  'Label Hidden' => 'Etiqueta oculta',
   'Label Position' => 'Posición de la etiqueta',
   'Labels' => 'Etiquetas',
   'Label Source' => 'Fuente de la etiqueta',

@@ -1561,6 +1561,7 @@ Zur Überprüfung bitte im Bedienfeld anmelden.
   'Keyword' => 'Schlüsselwort',
   'Label' => 'Bezeichnung',
   'Label & value mapping' => 'Zuordnung von Bezeichnungen und Werten',
+  'Label Hidden' => 'Label ausgeblendet',
   'Label Position' => 'Position des Labels',
   'Labels' => 'Etiketten',
   'Label Source' => 'Bezeichnungsquelle',
