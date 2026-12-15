@@ -875,6 +875,26 @@ pk-button.form-builder-page-tab-action.has-errors[size='sm']:hover:not([disabled
     background: transparent;
 }
 
+/*
+ * size='none' zeroes pk-button's padding, gap and radius inside its shadow root, where padding on the host can't
+ * reach the border. Set them through its variables so the copy icon sits apart from the handle.
+ */
+pk-button.form-builder-field-handle {
+    --pk-btn-padding-inline: 5px;
+    --pk-btn-padding-block: 2px;
+    --pk-btn-icon-gap: 4px;
+    --pk-btn-icon-size: 10px;
+    --pk-btn-radius: 4px;
+}
+
+.form-builder-field-handle-icon {
+    color: var(--pk-color-gray-400, #9aa5b1);
+}
+
+pk-button.form-builder-field-handle:hover .form-builder-field-handle-icon {
+    color: currentColor;
+}
+
 @media (hover: none), (pointer: coarse) {
     .form-builder-field-actions,
     .form-builder-field-handle {
