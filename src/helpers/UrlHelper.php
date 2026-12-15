@@ -30,6 +30,25 @@ class UrlHelper extends CraftUrlHelper
         return $url;
     }
 
+    /**
+     * Returns the site action URL for an endpoint visitors post to.
+     *
+     * Craft puts every action URL on the control panel route in headless mode, where Formie refuses
+     * guest submissions, so headless front ends would be given an endpoint they can't post to.
+     */
+    public static function frontEndActionUrl(string $path = '', array|string|null $params = null, ?string $scheme = null, ?bool $showScriptName = null): string
+    {
+        $generalConfig = Craft::$app->getConfig()->getGeneral();
+        $headlessMode = $generalConfig->headlessMode;
+        $generalConfig->headlessMode = false;
+
+        try {
+            return static::actionUrl($path, $params, $scheme, $showScriptName);
+        } finally {
+            $generalConfig->headlessMode = $headlessMode;
+        }
+    }
+
     public static function isSameSiteUrl(?string $url): bool
     {
         if (!$url) {

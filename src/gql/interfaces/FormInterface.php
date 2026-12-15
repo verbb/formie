@@ -8,12 +8,12 @@ use verbb\formie\gql\types\CaptchaValueType;
 use verbb\formie\gql\types\CsrfTokenType;
 use verbb\formie\gql\types\FormSettingsType;
 use verbb\formie\gql\types\generators\FormGenerator;
+use verbb\formie\helpers\UrlHelper;
 
 use Craft;
 use craft\gql\interfaces\Element;
 use craft\gql\GqlEntityRegistry;
 use craft\helpers\Json;
-use craft\helpers\UrlHelper;
 
 use GraphQL\Type\Definition\InterfaceType;
 use GraphQL\Type\Definition\Type;
@@ -221,7 +221,7 @@ class FormInterface extends Element
                 'type' => Type::string(),
                 'description' => 'The form’s endpoint for sending submissions to, if using POST requests.',
                 'resolve' => function($source) {
-                    return UrlHelper::actionUrl('formie/submissions/submit');
+                    return UrlHelper::frontEndActionUrl('formie/submissions/submit');
                 },
             ],
             'isAvailable' => [

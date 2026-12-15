@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Fixed a form’s `submissionEndpoint` in GraphQL using the control panel URL when Craft’s `headlessMode` is enabled, where guest submissions are refused with a 403 error. It now uses the site’s action URL.
 - Fixed the Trello integration being unable to connect. It now uses Trello’s OAuth 2 (through Auth), so create a new Trello app with an OAuth 2.0 client, replace the client ID and secret, and connect again, as described in the [Trello docs](https://verbb.io/craft-plugins/formie/docs/v3/integrations/miscellaneous#trello).
 - Fixed the Salesforce integration listing no fields to map for Leads, Opportunities, Accounts and Cases when its Salesforce user can create records but not edit them, and listing only **Campaign ID** for Campaign Members. Formie only creates these records, so it now lists the fields the user can set when creating one. Refresh the integration’s fields to see them. Contacts still need edit access, as Formie updates existing ones. ([#3206](https://github.com/verbb/formie/issues/3206))
 
