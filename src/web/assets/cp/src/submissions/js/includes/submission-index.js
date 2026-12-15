@@ -166,35 +166,38 @@ Craft.Formie.SubmissionIndex = FormieElementIndex.extend({
 
         const self = this;
 
+        const applyState = ($option) => {
+            $btn.html($option.html());
+            $menu.find('.sel').removeClass('sel');
+            $option.addClass('sel');
+
+            if ($option.data('state') === 'all') {
+                self.settings.criteria.isIncomplete = null;
+                self.settings.criteria.isSpam = null;
+            }
+
+            if ($option.data('state') === 'complete') {
+                self.settings.criteria.isIncomplete = false;
+                self.settings.criteria.isSpam = false;
+            }
+
+            if ($option.data('state') === 'incomplete') {
+                self.settings.criteria.isIncomplete = true;
+                self.settings.criteria.isSpam = false;
+            }
+
+            if ($option.data('state') === 'spam') {
+                self.settings.criteria.isIncomplete = false;
+                self.settings.criteria.isSpam = true;
+            }
+
+            Craft.setQueryParam('state', $option.data('state'));
+        };
+
         var menu = new Garnish.Menu($menu, {
             onOptionSelect(option) {
-                const $option = $(option);
-                $btn.html($option.html());
+                applyState($(option));
                 menu.setPositionRelativeToAnchor();
-                $menu.find('.sel').removeClass('sel');
-                $option.addClass('sel');
-
-                if ($option.data('state') === 'all') {
-                    self.settings.criteria.isIncomplete = null;
-                    self.settings.criteria.isSpam = null;
-                }
-
-                if ($option.data('state') === 'complete') {
-                    self.settings.criteria.isIncomplete = false;
-                    self.settings.criteria.isSpam = false;
-                }
-
-                if ($option.data('state') === 'incomplete') {
-                    self.settings.criteria.isIncomplete = true;
-                    self.settings.criteria.isSpam = false;
-                }
-
-                if ($option.data('state') === 'spam') {
-                    self.settings.criteria.isIncomplete = false;
-                    self.settings.criteria.isSpam = true;
-                }
-
-                Craft.setQueryParam('state', $option.data('state'));
                 self.updateElements();
             },
         });
@@ -203,12 +206,13 @@ Craft.Formie.SubmissionIndex = FormieElementIndex.extend({
 
         $btn.insertBefore($('.search-container'));
 
-        // Set the current state based on query string, or plugin defaults
+        // Set the current state based on query string, or plugin defaults. Craft loads the first
+        // elements after this with these criteria, and its request would cancel one sent here.
         const currentState = Craft.getQueryParam('state') ? Craft.getQueryParam('state') : Craft.Formie.defaultState;
         const $option = menu.$options.filter(`[data-state=${currentState}]`);
 
         if ($option.length) {
-            menu.selectOption($option[0]);
+            applyState($option);
         }
     },
 

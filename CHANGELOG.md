@@ -47,6 +47,7 @@
 - Fixed forms staying unavailable on some sites after deleting a form group that limited them to other sites.
 - Fixed choosing a new default form or submission status leaving the old one as the default too, so new forms kept using the old status. If you’ve changed a default status before, open the status you want and save it again to clear the old one.
 - Fixed editing a form or submission status moving it to the top of the list.
+- Fixed the Submissions index loading its submissions twice each time it opened, leaving an “Uncaught (in promise) CanceledError: canceled” error in the browser console.
 - Fixed Survey questions inside a Group missing from a form’s **Results**. When every question was in a Group, the form didn’t show **Results** at all. Answers from existing submissions are included.
 - Fixed a Signature field inside a Group or Repeater still being added to the search index as base64 text, so submissions couldn’t be found by the values of the fields after it. Existing submissions are corrected the next time they’re indexed, such as when they’re saved again. ([#3193](https://github.com/verbb/formie/issues/3193))
 - Fixed a form with a very large submission, around 256 KB of field content or more, failing to be deleted, trashed or restored with “Out of sort memory” on MySQL 8.
