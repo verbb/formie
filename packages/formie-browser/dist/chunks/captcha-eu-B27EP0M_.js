@@ -16,15 +16,22 @@ var i = t({
 	defaultPlaceholderSelector: "[data-captcha-eu-placeholder]",
 	defaultTokenFieldNames: ["captcha-eu-token"],
 	load: ({ options: e }) => r(e.provider),
-	mount: ({ api: e, container: t, provider: n, services: r }) => (e.init(), e.setup(String(n.publicKey || "")), e.WidgetV2.render(t), e.on("CPT_OK", (e) => {
+	mount: ({ api: e, container: t, provider: n, services: r }) => (e.init(), e.setup(String(n.publicKey || "")), n.mode === "invisible" || (e.WidgetV2.render(t), e.on("CPT_OK", (e) => {
 		r.tokens.write(JSON.stringify(e.detail || {}), { container: t }), r.errors.clear();
 	}, t), e.on("CPT_EXPIRED", () => {
 		r.tokens.clear(), r.errors.clear();
-	}, t), t),
-	challenge: async ({ placeholder: e, services: t, stageCtx: n }) => {
-		if (!await t.tokens.wait()) {
-			let r = t.errors.getDefaultMessage();
-			t.errors.show(r, e), n.abort(r);
+	}, t)), t),
+	challenge: async ({ api: e, widget: t, placeholder: n, provider: r, services: i, stageCtx: a }) => {
+		if (r.mode === "invisible") {
+			i.tokens.clear();
+			try {
+				let n = await e.getSolution();
+				i.tokens.write(JSON.stringify(n || {}), { container: t });
+			} catch {}
+		}
+		if (!await i.tokens.wait()) {
+			let e = i.errors.getDefaultMessage();
+			i.errors.show(e, n), a.abort(e);
 		}
 	}
 });

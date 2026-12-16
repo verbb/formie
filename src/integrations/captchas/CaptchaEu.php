@@ -17,6 +17,13 @@ use Throwable;
 
 class CaptchaEu extends Captcha
 {
+    // Constants
+    // =========================================================================
+
+    public const MODE_WIDGET = 'widget';
+    public const MODE_INVISIBLE = 'invisible';
+
+
     // Properties
     // =========================================================================
 
@@ -27,6 +34,9 @@ class CaptchaEu extends Captcha
 
     public ?string $publicKey = null;
     public ?string $endPoint = null;
+
+    // The visible widget stays the default, so existing installs keep their checkbox.
+    public ?string $mode = self::MODE_WIDGET;
 
 
     // Public Methods
@@ -71,6 +81,7 @@ class CaptchaEu extends Captcha
                 'placeholderSelector' => '[data-captcha-eu-placeholder]',
                 'publicKey' => App::parseEnv($this->publicKey),
                 'endPoint' => App::parseEnv($this->endPoint ?: 'https://www.captcha.eu'),
+                'mode' => $this->mode === self::MODE_INVISIBLE ? self::MODE_INVISIBLE : self::MODE_WIDGET,
                 'formId' => $context->form->getRenderId(),
             ],
         ]);

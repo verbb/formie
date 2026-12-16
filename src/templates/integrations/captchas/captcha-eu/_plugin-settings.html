@@ -1,6 +1,25 @@
 {% import '_includes/forms' as forms %}
 {% import 'verbb-base/_macros' as macros %}
 
+{{ macros.proxyField(fieldVariables, 'selectField', {
+    label: 'Mode' | t('formie'),
+    instructions: 'Choose whether visitors tick a checkbox before submitting, or are checked in the background when they submit. Widget shows the checkbox and is the default.' | t('formie'),
+    name: 'mode',
+    required: true,
+    value: integration.settings.mode ?? 'widget',
+    options: [
+        {
+            value: 'widget',
+            label: 'Widget' | t('formie'),
+        },
+        {
+            value: 'invisible',
+            label: 'Invisible' | t('formie'),
+        },
+    ],
+    warning: macros.configWarning('mode', 'formie'),
+}) }}
+
 {{ macros.proxyField(fieldVariables, 'autosuggestField', {
     label: 'Public Key' | t('formie'),
     name: 'publicKey',

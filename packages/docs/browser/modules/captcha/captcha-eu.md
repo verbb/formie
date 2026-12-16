@@ -5,6 +5,7 @@ CAPTCHA.eu is a managed captcha provider module for CAPTCHA.eu challenges inside
 ## Notes
 
 - This provider loads its own external challenge script as part of setup.
+- With the **Invisible** mode, no widget is rendered and the challenge is solved through `KROT.getSolution()` each time the form is submitted.
 
 ## Events
 

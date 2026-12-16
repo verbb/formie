@@ -17,6 +17,7 @@ Follow the below steps to connect Formie to Captcha.eu.
 1. Paste the **Public Key** into the **Public Key** field in Formie.
 1. Paste the **Rest Key** into the **Rest Key** field in Formie.
 1. Leave **Endpoint** as `https://www.captcha.eu` unless Captcha.eu has given you a different endpoint.
+1. Choose a **Mode**. **Widget** shows a checkbox that visitors tick before they submit. **Invisible** shows nothing and checks visitors in the background when they submit the form.
 1. Save the captcha settings.
 
 ### Step 4. Form Setting

@@ -39,3 +39,14 @@ if ($path === '/browser-captcha-setup' && in_array($_GET['recaptcha'] ?? '', ['v
     echo 'ok';
     exit;
 }
+
+// Switches the Captcha.eu mode for the next test, between the visible widget and the invisible check when the form is submitted.
+if ($path === '/browser-captcha-setup' && in_array($_GET['captchaEu'] ?? '', ['widget', 'invisible'], true)) {
+    Craft::$app->getUser()->setIdentity(\craft\elements\User::find()->admin()->one());
+    $integrations = \verbb\formie\Formie::$plugin->getIntegrations();
+    $captcha = $integrations->getCaptchaByHandle('captchaEu');
+    $captcha->mode = $_GET['captchaEu'];
+    $integrations->saveCaptcha($captcha);
+    echo 'ok';
+    exit;
+}

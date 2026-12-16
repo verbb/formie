@@ -53,10 +53,15 @@ function scripts(token: string): Record<string, { url: RegExp; body: string }> {
             url: /captcha\.eu\/sdk\.js/,
             body: `(function () { window.KROT = { init: function () {}, setup: function () {}, WidgetV2: { render: function () {} }, on: function (name, callback) { if (name === 'CPT_OK') setTimeout(function () { callback({ detail: { token: ${JSON.stringify(token)} } }); }, 10); } }; })();`,
         },
+        // The invisible mode solves through getSolution() on submit. Its widget would need a click that nobody makes.
+        captchaEuInvisible: {
+            url: /captcha\.eu\/sdk\.js/,
+            body: `(function () { window.KROT = { init: function () {}, setup: function () {}, WidgetV2: { render: function (container) { var box = document.createElement('button'); box.type = 'button'; box.textContent = 'I am human'; container.appendChild(box); } }, on: function () {}, getSolution: function () { return new Promise(function (resolve) { setTimeout(function () { resolve({ token: ${JSON.stringify(token)} }); }, 10); }); } }; })();`,
+        },
     };
 }
 
-type Provider = { name: string; form: string; script?: string; recaptcha?: string; solve?: (page: Page) => Promise<void> };
+type Provider = { name: string; form: string; script?: string; recaptcha?: string; captchaEu?: string; solve?: (page: Page) => Promise<void> };
 
 const clickCheckbox = async (page: Page) => page.getByRole('button', { name: 'I am human' }).click();
 
@@ -67,7 +72,8 @@ const PROVIDERS: Provider[] = [
     { name: 'reCAPTCHA Enterprise', form: 'captchaRecaptcha', script: 'recaptcha', recaptcha: 'enterprise' },
     { name: 'hCaptcha', form: 'captchaHcaptcha', script: 'hcaptcha', solve: clickCheckbox },
     { name: 'Turnstile', form: 'captchaTurnstile', script: 'turnstile' },
-    { name: 'Captcha.eu', form: 'captchaCaptchaEu', script: 'captchaEu' },
+    { name: 'Captcha.eu', form: 'captchaCaptchaEu', script: 'captchaEu', captchaEu: 'widget' },
+    { name: 'Captcha.eu invisible', form: 'captchaCaptchaEu', script: 'captchaEuInvisible', captchaEu: 'invisible' },
     { name: 'Question', form: 'captchaQuestion', solve: async (page) => page.getByRole('textbox', { name: 'What colour is a clear sky?' }).fill('Blue') },
 ];
 
@@ -77,6 +83,10 @@ async function submit(page: Page, surface: string, provider: Provider, token = T
 
     if (provider.recaptcha) {
         expect(await (await page.request.get(`/browser-captcha-setup?recaptcha=${provider.recaptcha}`)).text()).toBe('ok');
+    }
+
+    if (provider.captchaEu) {
+        expect(await (await page.request.get(`/browser-captcha-setup?captchaEu=${provider.captchaEu}`)).text()).toBe('ok');
     }
 
     if (provider.script) {
@@ -110,6 +120,11 @@ for (const provider of PROVIDERS) {
                 expect(saved.isSpam).toBe(false);
                 expect(saved.values.visitorName).toBe('Ada');
                 expect(errors).toEqual([]);
+
+                // An invisible captcha shows nothing for the visitor to complete.
+                if (provider.captchaEu === 'invisible') {
+                    await expect(page.getByRole('button', { name: 'I am human' })).toHaveCount(0);
+                }
             });
         }
     });
