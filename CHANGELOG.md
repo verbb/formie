@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.6.0 - 2026-12-19
 
 ### Added
 - Added **Send Email Alert for Failed Submission** to **Formie → Settings → Submissions**, to email a user group or other addresses when a submission fails because of an error on the server, such as a database error, rather than because of what the visitor entered. Formie sends at most one alert for each form every 15 minutes, and the alert names the error but not what the visitor entered. It’s off by default, and its wording is the **When a submission fails because of an error on the server** system message. See [Configuration](https://verbb.io/craft-plugins/formie/docs/v4/get-started/configuration#sendsubmissionalerts). ([#2493](https://github.com/verbb/formie/issues/2493))
