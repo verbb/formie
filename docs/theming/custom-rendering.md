@@ -234,7 +234,7 @@ When enabled, add this markup inside your `<form>`. It is written explicitly so 
 {% set guardSettings = craft.formie.plugin.settings %}
 
 {% if guardSettings.enableHoneypot %}
-    <div aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">
+    <div aria-hidden="true" style="position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden;">
         <label for="{{ form.getRenderId() }}-honeypot">Leave this field blank</label>
         <input type="text" id="{{ form.getRenderId() }}-honeypot"
             name="{{ guardSettings.honeypotFieldName }}" value=""
@@ -321,7 +321,7 @@ Here is the template combined, with the spam-protection inputs included only whe
     {% set guardSettings = craft.formie.plugin.settings %}
 
     {% if guardSettings.enableHoneypot %}
-        <div aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">
+        <div aria-hidden="true" style="position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden;">
             <label for="{{ form.getRenderId() }}-honeypot">Leave this field blank</label>
             <input type="text" id="{{ form.getRenderId() }}-honeypot"
                 name="{{ guardSettings.honeypotFieldName }}" value=""
