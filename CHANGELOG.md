@@ -22,6 +22,7 @@
 - Exporting submissions is faster for forms with many fields, from the Submissions index, scheduled reports and the `formie/submissions/export` console command. A 135-field form exports in about half the time.
 - Forms with many options in choice fields, such as Radio Buttons, Checkboxes and Survey fields, render faster. Option labels now share one HTML Purifier setup instead of each building their own.
 - The `formie/repair/emoji-shortcodes` console command now skips stored text that can’t contain an emoji shortcode, so it finishes much faster on sites with many submissions and sent notifications.
+- `craft.formie.getSubmissionRelations()` now loads an entry’s related submissions in batches instead of with one query each, so pages listing many related submissions load faster.
 - Update the minimum Auth requirement to `2.2.0`.
 
 ### Fixed

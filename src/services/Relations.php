@@ -44,11 +44,49 @@ class Relations extends Component
             ->where(['sourceId' => $element->id, 'sourceSiteId' => $element->siteId])
             ->all();
 
-        foreach ($relations as $relation) {
-            $element = Craft::$app->getElements()->getElementById($relation['targetId'], Submission::class);
+        if (!$relations) {
+            return $elements;
+        }
 
-            if ($element) {
-                $elements[] = $element;
+        // Load the related submissions with the criteria `getElementById()` uses, rather than one query per relation.
+        // Batches of up to 100 IDs keep Craft's per-element cache tags, and the fixed order populates them in the
+        // relation rows' order.
+        $submissions = [];
+        $ids = array_values(array_unique(array_map(static fn(array $relation): int => (int)$relation['targetId'], $relations)));
+
+        foreach (array_chunk($ids, 100) as $batch) {
+            $query = Submission::find()
+                ->id($batch)
+                ->fixedOrder()
+                ->siteId(null)
+                ->status(null)
+                ->drafts(null)
+                ->provisionalDrafts(null)
+                ->revisions(null);
+
+            foreach ($query->all() as $submission) {
+                // Each submission stands alone, as it did when loaded by ID, with no previous or next element.
+                $submission->elementQueryResult = [$submission];
+                $submission->setPrev(false);
+                $submission->setNext(false);
+                $submissions[$submission->id] = $submission;
+            }
+        }
+
+        $returnedIds = [];
+
+        foreach ($relations as $relation) {
+            $targetId = (int)$relation['targetId'];
+            $submission = $submissions[$targetId] ?? null;
+
+            // A repeated relation row gets its own instance, as it did when every row was loaded by ID.
+            if ($submission && isset($returnedIds[$targetId])) {
+                $submission = Craft::$app->getElements()->getElementById($targetId, Submission::class);
+            }
+
+            if ($submission) {
+                $returnedIds[$targetId] = true;
+                $elements[] = $submission;
             }
         }
 
