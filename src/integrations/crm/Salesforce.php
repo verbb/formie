@@ -232,7 +232,7 @@ class Salesforce extends Crm
         ];
 
         $rules[] = [
-            ['campaignMemberFieldMapping'], 'validateFieldMapping', 'params' => $case, 'when' => function($model) {
+            ['campaignMemberFieldMapping'], 'validateFieldMapping', 'params' => $campaignMember, 'when' => function($model) {
                 return $model->enabled && $model->mapToCampaignMember;
             }, 'on' => [Integration::SCENARIO_FORM],
         ];
