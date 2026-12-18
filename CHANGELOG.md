@@ -21,6 +21,7 @@
 - Updating now adds Auth’s new index to its token table, so finding a connected account’s token stays fast on sites with many stored tokens.
 - Exporting submissions is faster for forms with many fields, from the Submissions index, scheduled reports and the `formie/submissions/export` console command. A 135-field form exports in about half the time.
 - Forms with many options in choice fields, such as Radio Buttons, Checkboxes and Survey fields, render faster. Option labels now share one HTML Purifier setup instead of each building their own.
+- The `formie/repair/emoji-shortcodes` console command now skips stored text that can’t contain an emoji shortcode, so it finishes much faster on sites with many submissions and sent notifications.
 - Update the minimum Auth requirement to `2.2.0`.
 
 ### Fixed
