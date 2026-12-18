@@ -734,6 +734,7 @@ class Salesforce extends Crm implements OAuthProviderInterface
         $opportunity = $this->getFormSettingValue('opportunity');
         $account = $this->getFormSettingValue('account');
         $case = $this->getFormSettingValue('case');
+        $campaignMember = $this->getFormSettingValue('campaignMember');
 
         // Validate the following when saving form settings
         $rules[] = [
@@ -767,7 +768,7 @@ class Salesforce extends Crm implements OAuthProviderInterface
         ];
 
         $rules[] = [
-            ['campaignMemberFieldMapping'], 'validateFieldMapping', 'params' => $case, 'when' => function($model) {
+            ['campaignMemberFieldMapping'], 'validateFieldMapping', 'params' => $campaignMember, 'when' => function($model) {
                 return $model->enabled && $model->mapToCampaignMember;
             }, 'on' => [Integration::SCENARIO_FORM],
         ];
