@@ -35,6 +35,13 @@ class ReportColumns extends Component
     public const FIELD_ORDER_CUSTOM = 'custom';
 
 
+    // Properties
+    // =========================================================================
+
+    private ?Submission $_rowSubmission = null;
+    private ?array $_rowFieldsByHandle = null;
+
+
     // Public Methods
     // =========================================================================
 
@@ -412,13 +419,15 @@ class ReportColumns extends Component
 
     public function formatRow(Submission $submission, array $columns, array $display): array
     {
-        $cells = [];
+        return $this->_withRowFields($submission, function() use ($submission, $columns, $display): array {
+            $cells = [];
 
-        foreach ($columns as $column) {
-            $cells[] = $this->formatCell($submission, $column, $display);
-        }
+            foreach ($columns as $column) {
+                $cells[] = $this->formatCell($submission, $column, $display);
+            }
 
-        return $cells;
+            return $cells;
+        });
     }
 
     public function formatViewerRow(Submission $submission, array $columns, array $display): array
@@ -434,14 +443,17 @@ class ReportColumns extends Component
 
     public function formatRowAssoc(Submission $submission, array $columns, array $display): array
     {
-        $row = [];
         $headers = $this->getExportHeaders($columns);
 
-        foreach (array_values($columns) as $index => $column) {
-            $row[$headers[$index]] = $this->formatCell($submission, $column, $display);
-        }
+        return $this->_withRowFields($submission, function() use ($submission, $columns, $display, $headers): array {
+            $row = [];
 
-        return $row;
+            foreach (array_values($columns) as $index => $column) {
+                $row[$headers[$index]] = $this->formatCell($submission, $column, $display);
+            }
+
+            return $row;
+        });
     }
 
     public function getExportHeaders(array $columns): array
@@ -823,11 +835,43 @@ class ReportColumns extends Component
         return $value;
     }
 
+    private function _withRowFields(Submission $submission, callable $formatRow): array
+    {
+        $previous = [$this->_rowSubmission, $this->_rowFieldsByHandle];
+        $this->_rowSubmission = $submission;
+        $this->_rowFieldsByHandle = null;
+
+        try {
+            return $formatRow();
+        } finally {
+            [$this->_rowSubmission, $this->_rowFieldsByHandle] = $previous;
+        }
+    }
+
+    private function _getFieldByHandle(Submission $submission, string $handle): ?FieldInterface
+    {
+        if ($this->_rowSubmission !== $submission) {
+            return $submission->getForm()?->getFieldByHandle($handle);
+        }
+
+        // Within a row, index the form's fields once for all of its field columns. The layout rebuilds its handle
+        // index on every lookup, so a wide form otherwise pays columns × fields per row. Last field wins on a
+        // duplicate handle, as `FieldLayout::getFieldByHandle()` resolves it.
+        if ($this->_rowFieldsByHandle === null) {
+            $this->_rowFieldsByHandle = [];
+
+            foreach ($submission->getForm()?->getFields() ?? [] as $field) {
+                $this->_rowFieldsByHandle[$field->handle] = $field;
+            }
+        }
+
+        return $this->_rowFieldsByHandle[$handle] ?? null;
+    }
+
     private function _formatFieldCell(Submission $submission, string $handle, array $display): mixed
     {
-        $form = $submission->getForm();
         [$rootHandle, $childHandle] = array_pad(explode('.', $handle, 2), 2, null);
-        $field = $form?->getFieldByHandle($rootHandle);
+        $field = $this->_getFieldByHandle($submission, $rootHandle);
 
         if ($childHandle !== null) {
             if (!$field instanceof ReportSubfieldsInterface) {

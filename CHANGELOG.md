@@ -19,6 +19,7 @@
 - The unload warning now ignores the hidden `altcha` field, so a form using ALTCHA, such as through the ALTCHA plugin, no longer asks visitors to confirm leaving the page once the challenge is solved in the background. ([#3003](https://github.com/verbb/formie/issues/3003))
 - Giving a user’s submissions to someone else while deleting the user now needs the **Delete users** permission, as reassigning their entries does in Craft. People deleting their own account without it can still detach or delete their submissions.
 - Updating now adds Auth’s new index to its token table, so finding a connected account’s token stays fast on sites with many stored tokens.
+- Exporting submissions is faster for forms with many fields, from the Submissions index, scheduled reports and the `formie/submissions/export` console command. A 135-field form exports in about half the time.
 - Update the minimum Auth requirement to `2.2.0`.
 
 ### Fixed
