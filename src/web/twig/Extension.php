@@ -7,6 +7,7 @@ use verbb\formie\helpers\ArrayHelper;
 use verbb\formie\helpers\Html;
 use verbb\formie\helpers\HtmlHelper;
 use verbb\formie\helpers\RichTextHelper;
+use verbb\formie\helpers\StringHelper;
 use verbb\formie\models\Notification;
 use verbb\formie\models\SlotTag;
 use verbb\formie\theme\context\RenderContext;
@@ -143,7 +144,22 @@ class Extension extends AbstractExtension
     {
         return [
             new TwigFilter('camel2words', [$this, 'camel2words'], ['is_safe' => ['html']]),
+            new TwigFilter('formiePurify', [$this, 'formiePurify'], ['is_safe' => ['html']]),
         ];
+    }
+
+    /**
+     * Purifies HTML exactly like Craft's `purify` filter with no config, but reuses one configured purifier.
+     * Craft's filter rebuilds the purifier's HTML definition on every call, which adds up on forms with many
+     * option labels.
+     */
+    public function formiePurify(?string $html): ?string
+    {
+        if ($html === null) {
+            return null;
+        }
+
+        return StringHelper::cleanString($html);
     }
 
     public function camel2words(string $string): string

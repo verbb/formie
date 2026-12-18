@@ -20,6 +20,7 @@
 - Giving a user’s submissions to someone else while deleting the user now needs the **Delete users** permission, as reassigning their entries does in Craft. People deleting their own account without it can still detach or delete their submissions.
 - Updating now adds Auth’s new index to its token table, so finding a connected account’s token stays fast on sites with many stored tokens.
 - Exporting submissions is faster for forms with many fields, from the Submissions index, scheduled reports and the `formie/submissions/export` console command. A 135-field form exports in about half the time.
+- Forms with many options in choice fields, such as Radio Buttons, Checkboxes and Survey fields, render faster. Option labels now share one HTML Purifier setup instead of each building their own.
 - Update the minimum Auth requirement to `2.2.0`.
 
 ### Fixed

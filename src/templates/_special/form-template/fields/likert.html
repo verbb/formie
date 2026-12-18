@@ -14,7 +14,7 @@
             {% for option in fieldOptions %}
                 {% if option.optgroup is not defined %}
                     {% fieldtag 'fieldColumnLabel' %}
-                        {{- option.label | purify | md(inlineOnly=true) | raw -}}
+                        {{- option.label | formiePurify | md(inlineOnly=true) | raw -}}
                     {% endfieldtag %}
                 {% endif %}
             {% endfor %}
@@ -28,7 +28,7 @@
 
                 {% fieldtag 'fieldInputsRow' %}
                     {% fieldtag 'fieldRowLabel' %}
-                        {{- likertRow.label | purify | md(inlineOnly=true) | raw -}}
+                        {{- likertRow.label | formiePurify | md(inlineOnly=true) | raw -}}
                     {% endfieldtag %}
 
                     {% for option in fieldOptions %}
@@ -44,7 +44,7 @@
 
                                 {% fieldtag 'fieldOptionLabel' %}
                                     <span class="formie-likert-option-label-text">
-                                        {{- option.label | purify | md(inlineOnly=true) | raw -}}
+                                        {{- option.label | formiePurify | md(inlineOnly=true) | raw -}}
                                     </span>
                                 {% endfieldtag %}
                             {% endfieldtag %}
@@ -67,7 +67,7 @@
 
                             {% fieldtag 'fieldOptionLabel' %}
                                 <span class="formie-likert-option-label-text">
-                                    {{- option.label | purify | md(inlineOnly=true) | raw -}}
+                                    {{- option.label | formiePurify | md(inlineOnly=true) | raw -}}
                                 </span>
                             {% endfieldtag %}
                         {% endfieldtag %}

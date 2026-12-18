@@ -18,7 +18,7 @@
                         title: option.label,
                     } %}
                         <span class="formie-rating-star" aria-hidden="true"></span>
-                        <span class="formie-sr-only">{{ option.label | purify | md(inlineOnly=true) | raw }}</span>
+                        <span class="formie-sr-only">{{ option.label | formiePurify | md(inlineOnly=true) | raw }}</span>
                     {% endfieldtag %}
                 {% endfieldtag %}
             {% endif %}

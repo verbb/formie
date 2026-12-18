@@ -22,7 +22,7 @@
         }) }}
 
         {% fieldtag 'fieldOtherOptionLabel' %}
-            {{- field.getOtherOptionLabel() | purify | md(inlineOnly=true) | raw -}}
+            {{- field.getOtherOptionLabel() | formiePurify | md(inlineOnly=true) | raw -}}
         {% endfieldtag %}
 
         {{ fieldtag('fieldOtherOptionText', {
