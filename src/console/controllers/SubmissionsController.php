@@ -4,6 +4,7 @@ namespace verbb\formie\console\controllers;
 use verbb\formie\Formie;
 use verbb\formie\elements\Form;
 use verbb\formie\elements\Submission;
+use verbb\formie\helpers\ElementQueryHelper;
 
 use Craft;
 use craft\console\Controller;
@@ -167,7 +168,7 @@ class SubmissionsController extends Controller
 
             $elementsService = Craft::$app->getElements();
 
-            foreach (Db::each($query) as $element) {
+            foreach (ElementQueryHelper::eachById($query) as $element) {
                 $elementsService->deleteElement($element);
 
                 $this->stdout("Deleted submission #{$element->id} ..." . PHP_EOL, Console::FG_GREEN);

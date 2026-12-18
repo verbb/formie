@@ -23,6 +23,7 @@
 - Forms with many options in choice fields, such as Radio Buttons, Checkboxes and Survey fields, render faster. Option labels now share one HTML Purifier setup instead of each building their own.
 - The `formie/repair/emoji-shortcodes` console command now skips stored text that can’t contain an emoji shortcode, so it finishes much faster on sites with many submissions and sent notifications.
 - `craft.formie.getSubmissionRelations()` now loads an entry’s related submissions in batches instead of with one query each, so pages listing many related submissions load faster.
+- Pruning sent notifications, and the `formie/sent-notifications/delete` and `formie/submissions/delete` console commands, now load what they delete in batches of 100 instead of all at once, so they use much less memory when deleting many rows. For plugins and modules listening to element query events, these queries now run once per batch.
 - Update the minimum Auth requirement to `2.2.0`.
 
 ### Fixed

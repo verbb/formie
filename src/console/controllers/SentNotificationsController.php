@@ -3,11 +3,11 @@ namespace verbb\formie\console\controllers;
 
 use verbb\formie\elements\Form;
 use verbb\formie\elements\SentNotification;
+use verbb\formie\helpers\ElementQueryHelper;
 
 use Craft;
 use craft\console\Controller;
 use craft\helpers\Console;
-use craft\helpers\Db;
 
 use yii\console\ExitCode;
 
@@ -91,7 +91,7 @@ class SentNotificationsController extends Controller
 
             $elementsService = Craft::$app->getElements();
 
-            foreach (Db::each($query) as $element) {
+            foreach (ElementQueryHelper::eachById($query) as $element) {
                 $elementsService->deleteElement($element, $this->hardDelete);
 
                 $this->stdout("Deleted sent notification #{$element->id} ..." . PHP_EOL, Console::FG_GREEN);
