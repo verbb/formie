@@ -1085,24 +1085,93 @@ class Fields extends Component
         ] + $nestedFieldConfig, $nestedFieldConfigs);
     }
 
+    private function _getSavedNestedLayoutId(array $fieldConfig): int
+    {
+        $settings = $this->getFieldConfigSettings($fieldConfig);
+
+        if (array_key_exists('rows', $fieldConfig) || array_key_exists('rows', $settings)) {
+            return 0;
+        }
+
+        return (int)($fieldConfig['nestedLayoutId'] ?? $settings['nestedLayoutId'] ?? 0);
+    }
+
+    private function _getPreloadNestedLayoutId(array $fieldConfig): int
+    {
+        // Only a hint for loading layouts together, read without decoding or caching every config's settings.
+        // A wrong hint costs an extra or a separate query, never a different result: the resolve path still
+        // decides from the decoded settings.
+        if (array_key_exists('rows', $fieldConfig)) {
+            return 0;
+        }
+
+        // Date fields keep their parts in a nested layout that GraphQL never reads, so they load on demand instead.
+        if (is_a((string)($fieldConfig['type'] ?? ''), Date::class, true)) {
+            return 0;
+        }
+
+        if (!empty($fieldConfig['nestedLayoutId'])) {
+            return (int)$fieldConfig['nestedLayoutId'];
+        }
+
+        $settings = $fieldConfig['settings'] ?? null;
+
+        if (is_string($settings) && str_contains($settings, '"nestedLayoutId"')) {
+            $settings = Json::decodeIfJson($settings);
+        }
+
+        if (!is_array($settings) || array_key_exists('rows', $settings)) {
+            return 0;
+        }
+
+        return (int)($settings['nestedLayoutId'] ?? 0);
+    }
+
+    private function _loadNestedFieldConfigs(int $nestedLayoutId): void
+    {
+        $cache = $this->_getFieldLookupCache();
+        $layoutIds = [$nestedLayoutId => true];
+
+        // Load the other saved nested layouts of the forms already loaded at the same time. GraphQL asks for
+        // every nested layout of every form in the schema, and one statement each adds up on large installs.
+        foreach ([...array_values($cache->fieldsForForm), ...array_values($cache->nestedFieldConfigsByLayoutId)] as $loadedFieldConfigs) {
+            foreach ($loadedFieldConfigs as $loadedFieldConfig) {
+                $layoutId = $this->_getPreloadNestedLayoutId($loadedFieldConfig);
+
+                if ($layoutId && !array_key_exists($layoutId, $cache->nestedFieldConfigsByLayoutId)) {
+                    $layoutIds[$layoutId] = true;
+                }
+            }
+        }
+
+        $records = $this->_createFormFieldConfigQuery()->where(['ff.layoutId' => array_keys($layoutIds)])->all();
+        $nestedFieldConfigs = array_fill_keys(array_keys($layoutIds), []);
+
+        foreach ($records as $record) {
+            $config = $this->_normalizeFormFieldConfig($record);
+            $config['enabled'] = (bool)($this->getFieldConfigSettings($config)['enabled'] ?? true);
+
+            $nestedFieldConfigs[(int)$record['layoutId']][] = $config;
+        }
+
+        // Only cache once the query has succeeded, so a failed load is retried rather than remembered as empty.
+        foreach ($nestedFieldConfigs as $layoutId => $configs) {
+            $cache->nestedFieldConfigsByLayoutId[$layoutId] = $configs;
+        }
+    }
+
     private function _resolveNestedFieldConfigs(array $fieldConfig): array
     {
         $settings = $this->getFieldConfigSettings($fieldConfig);
-        $nestedLayoutId = (int)($fieldConfig['nestedLayoutId'] ?? $settings['nestedLayoutId'] ?? 0);
+        $nestedLayoutId = $this->_getSavedNestedLayoutId($fieldConfig);
 
         // Saved parent fields reference a normalized layout instead of embedding rows.
         // Read its child configs without hydrating fields, while allowing explicit draft rows.
-        if ($nestedLayoutId && !array_key_exists('rows', $fieldConfig) && !array_key_exists('rows', $settings)) {
+        if ($nestedLayoutId) {
             $cache = $this->_getFieldLookupCache();
 
             if (!array_key_exists($nestedLayoutId, $cache->nestedFieldConfigsByLayoutId)) {
-                $records = $this->_createFormFieldConfigQuery()->where(['ff.layoutId' => $nestedLayoutId])->all();
-                $cache->nestedFieldConfigsByLayoutId[$nestedLayoutId] = array_map(function(array $record): array {
-                    $config = $this->_normalizeFormFieldConfig($record);
-                    $config['enabled'] = (bool)($this->getFieldConfigSettings($config)['enabled'] ?? true);
-
-                    return $config;
-                }, $records);
+                $this->_loadNestedFieldConfigs($nestedLayoutId);
             }
 
             return $cache->nestedFieldConfigsByLayoutId[$nestedLayoutId];
