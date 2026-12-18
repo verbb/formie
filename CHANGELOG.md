@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.3.4 - 2026-12-19
 
 ### Fixed
 - Fixed a form’s `submissionEndpoint` in GraphQL using the control panel URL when Craft’s `headlessMode` is enabled, where guest submissions are refused with a 403 error. It now uses the site’s action URL.
