@@ -1127,6 +1127,10 @@ const buildFieldReferenceOptions = (field, config, visited = new Set()) => {
             topLevelOption.children = childOptions;
         }
 
+        if (isTableFieldType(field, config)) {
+            topLevelOption.isTableField = true;
+        }
+
         return [hasParentPrimary ? applyVariableSourceMetadata(topLevelOption, primarySource) : topLevelOption];
     }
 

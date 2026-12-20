@@ -46,6 +46,35 @@ describe('field reference options', () => {
             types: ['email', 'text'],
         });
     });
+
+    it('marks a Table in the top-level picker, so a mapping can offer the whole Table', () => {
+        const values = {
+            pages: [{
+                rows: [{
+                    fields: [
+                        { _id: 'table-field', type: 'TableField', reference: 'table-reference', handle: 'attendees', label: 'Attendees', columns: { col1: { heading: 'Email', type: 'email' } } },
+                        { _id: 'text-field', type: 'TextField', reference: 'text-reference', handle: 'notes', label: 'Notes' },
+                    ],
+                }],
+            }],
+        };
+        const getFieldTypeByType = (type) => {
+            return type === 'TableField'
+                ? { isTableField: true, referenceValues: [] }
+                : { referenceValues: [{ kind: 'primary', types: ['text'], shape: 'inline', supportsVariablePicker: true }] };
+        };
+
+        const options = getFieldReferenceOptions(values, {
+            getFieldTypeByType,
+            target: 'variablePicker',
+            variablePickerMode: 'topLevel',
+        });
+
+        expect(options.map((option) => { return [option.label, option.isTableField === true]; })).toEqual([
+            ['Attendees', true],
+            ['Notes', false],
+        ]);
+    });
 });
 
 describe('element field link options', () => {

@@ -2,6 +2,7 @@
 namespace verbb\formie\models;
 
 use craft\base\Model;
+use craft\fields\Table as CraftTable;
 
 class IntegrationField extends Model
 {
@@ -52,5 +53,11 @@ class IntegrationField extends Model
     public function acceptsSummaries(): bool
     {
         return $this->getType() === self::TYPE_STRING && !$this->options;
+    }
+
+    /** Whether a whole Table can be mapped to this destination, which takes its rows. */
+    public function acceptsTableRows(): bool
+    {
+        return $this->sourceType !== null && is_a($this->sourceType, CraftTable::class, true);
     }
 }

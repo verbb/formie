@@ -2124,9 +2124,11 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
             $attributes = is_array($integrationField) ? $integrationField : get_object_vars($integrationField);
             $definition = $integrationField instanceof IntegrationField ? $integrationField : new IntegrationField([
                 'type' => $attributes['type'] ?? null,
+                'sourceType' => $attributes['sourceType'] ?? null,
                 'options' => $options ?? [],
             ]);
             $fieldMeta['acceptsSummaries'] = $definition->acceptsSummaries();
+            $fieldMeta['acceptsTableRows'] = $definition->acceptsTableRows();
 
             if (!empty($options)) {
                 $fieldMeta['options'] = $options;

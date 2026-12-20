@@ -29,6 +29,8 @@ import {
     MAPPING_VARIABLE_CONFIG,
     SUMMARY_MAPPING_VARIABLE_CONFIG,
     supportsMappingSummaries,
+    supportsMappingTableRows,
+    withWholeTableOptions,
 } from './utils/integrationMappingVariables';
 
 export { MAPPING_VARIABLE_CONFIG } from './utils/integrationMappingVariables';
@@ -99,6 +101,7 @@ const normalizeIntegrationField = (integrationField, fallbackHandle) => {
         required: Boolean(integrationField?.required),
         options: normalizeIntegrationOptions(integrationField?.options),
         acceptsSummaries: integrationField?.acceptsSummaries === true,
+        acceptsTableRows: integrationField?.acceptsTableRows === true,
     };
 };
 
@@ -469,6 +472,9 @@ const IntegrationFieldMappingField = ({ form, field }) => {
     const baseFieldOptionValues = useMemo(() => {
         return collectSelectableValues(baseVariableCategories);
     }, [baseVariableCategories]);
+    const tableRowsVariableCategories = useMemo(() => {
+        return withWholeTableOptions(baseVariableCategories);
+    }, [baseVariableCategories]);
     const summaryVariableCategories = useVariableCategories(SUMMARY_MAPPING_VARIABLE_CONFIG, { form });
     const summaryVariableOptionIndex = useMemo(() => {
         return buildVariableOptionIndex(summaryVariableCategories, { includeParentLabel: true });
@@ -754,6 +760,12 @@ const IntegrationFieldMappingField = ({ form, field }) => {
                             {visibleIntegrationFields.map((integrationField) => {
                                 const mappingValue = normalizeMappingValue(value?.[integrationField.handle]);
                                 const summaries = supportsMappingSummaries(integrationField);
+                                let variableCategories = summaries ? summaryVariableCategories : baseVariableCategories;
+
+                                if (supportsMappingTableRows(integrationField)) {
+                                    variableCategories = tableRowsVariableCategories;
+                                }
+
                                 return (
                                     <MappingRow
                                         key={integrationField.handle}
@@ -761,7 +773,7 @@ const IntegrationFieldMappingField = ({ form, field }) => {
                                         mappingValue={mappingValue}
                                         mappingKind={value?.[integrationField.handle]?.kind}
                                         onMappingValueChange={updateMappingValue}
-                                        variableCategories={summaries ? summaryVariableCategories : baseVariableCategories}
+                                        variableCategories={variableCategories}
                                         baseVariableOptionIndex={summaries ? summaryVariableOptionIndex : baseVariableOptionIndex}
                                         baseFieldOptionValues={summaries ? summaryFieldOptionValues : baseFieldOptionValues}
                                         variableTransformerRegistry={variableTransformerRegistry}

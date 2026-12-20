@@ -8,11 +8,13 @@ use verbb\formie\errors\IntegrationStepException;
 use verbb\formie\events\ModifyElementFieldsEvent;
 use verbb\formie\events\ModifyElementMatchEvent;
 use verbb\formie\events\ModifyFieldIntegrationValueEvent;
+use verbb\formie\fields\CustomField;
 use verbb\formie\fields\Date;
 use verbb\formie\fields\MultiLineText;
 use verbb\formie\fields\SingleLineText;
 use verbb\formie\fields\subfields\AddressCountry;
 use verbb\formie\fields\Table;
+use verbb\formie\fields\values\CustomLinkFieldValue;
 use verbb\formie\fields\values\MultiOptionFieldValue;
 use verbb\formie\fields\values\SingleOptionFieldValue;
 use verbb\formie\helpers\StringHelper;
@@ -35,6 +37,7 @@ use craft\fields\Dropdown;
 use craft\fields\Email;
 use craft\fields\Entries;
 use craft\fields\Lightswitch;
+use craft\fields\Link as CraftLink;
 use craft\fields\MultiSelect;
 use craft\fields\Number;
 use craft\fields\PlainText;
@@ -271,6 +274,15 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
 
             if (is_a($fieldClass, CraftTable::class, true)) {
                 $event->value = $this->_prepareTableRows($event->field, $event->value, $event->rawValue);
+            }
+        }
+
+        // A Craft Link field reads the link type, label and advanced settings from an array, but only the link from a URL.
+        if (is_a($fieldClass, CraftLink::class, true) && $event->field instanceof CustomField) {
+            $link = $event->field->getAdapter()->normalizeValue($event->rawValue, $event->field, null);
+
+            if ($link instanceof CustomLinkFieldValue) {
+                $event->value = $link->serialize();
             }
         }
 
