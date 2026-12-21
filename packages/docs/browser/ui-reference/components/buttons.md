@@ -28,8 +28,6 @@ Action-role classes also exist for default ordering and layout:
 - `formie-button-submit`
 - `formie-button-save`
 
-Submit, back and save buttons wrap their text in a `formie-button-label` element, so you can style the label separately from the button. In server-rendered forms, change or remove it with the `buttonLabel` [theme tag](https://verbb.io/craft-plugins/formie/docs/v4/reference/theme-tag-reference).
-
 ## Browser Attributes
 
 Useful button-level hooks include:
@@ -39,7 +37,6 @@ Useful button-level hooks include:
 | `data-formie-action="submit"` | Submit action button |
 | `data-formie-action="back"` | Back action button |
 | `data-formie-action="save"` | Save action button |
-| `data-formie-button-label` | Label inside a submit, back or save button |
 | `data-formie-loading="true"` | Loading state marker |
 | `data-formie-loading-indicator` | Loading indicator style metadata |
 | `data-formie-loading-text` | Loading text metadata |

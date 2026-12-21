@@ -100,7 +100,6 @@ The available tags are grouped below.
 - `submitButton`
 - `saveButton`
 - `backButton`
-- `buttonLabel`
 - `progressWrapper`
 - `progress`
 - `progressContainer`

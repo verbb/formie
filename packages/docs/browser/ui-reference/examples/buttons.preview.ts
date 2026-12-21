@@ -29,9 +29,9 @@ const preview: FormiePreviewSourceDefinition = {
                         <div class="formie-page-footer" data-formie-page-footer>
                             <div class="formie-page-buttons" data-formie-page-buttons data-formie-buttons-position="left-right" data-formie-save-button-style="link">
                                 <div class="formie-button-container" data-formie-button-container data-formie-buttons-position="left-right">
-                                    <button type="submit" name="submitAction" value="submit" class="formie-button formie-button-submit formie-button-primary" data-formie-action="submit"><span class="formie-button-label" data-formie-button-label>Submit</span></button>
-                                    <button type="submit" name="submitAction" value="back" class="formie-button formie-button-back" data-formie-action="back"><span class="formie-button-label" data-formie-button-label>Back</span></button>
-                                    <button type="submit" name="submitAction" value="save" class="formie-button formie-button-save formie-button-ghost" data-formie-action="save" data-formie-button-style="link"><span class="formie-button-label" data-formie-button-label>Save</span></button>
+                                    <button type="submit" name="submitAction" value="submit" class="formie-button formie-button-submit formie-button-primary" data-formie-action="submit">Submit</button>
+                                    <button type="submit" name="submitAction" value="back" class="formie-button formie-button-back" data-formie-action="back">Back</button>
+                                    <button type="submit" name="submitAction" value="save" class="formie-button formie-button-save formie-button-ghost" data-formie-action="save" data-formie-button-style="link">Save</button>
                                 </div>
                             </div>
                         </div>

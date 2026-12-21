@@ -76,11 +76,6 @@
         display: none !important;
     }
 
-    /* Keep the button itself as the click target, for click tracking and other scripts that match on `event.target`. */
-    :where([data-formie-button-label]) {
-        pointer-events: none;
-    }
-
     .formie-module-error--fallback {
         margin-block: 0 1.5rem;
         padding: 1rem;

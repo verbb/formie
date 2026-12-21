@@ -10,13 +10,13 @@
 
         {% if page.settings.showBackButton and prevPage %}
             {% formtag 'backButton' %}
-                {% formtag 'buttonLabel' %}{{- page.settings.backButtonLabel -}}{% endformtag %}
+                {{ page.settings.backButtonLabel }}
             {% endformtag %}
         {% endif %}
 
         {% if page.settings.showSaveButton %}
             {% formtag 'saveButton' %}
-                {% formtag 'buttonLabel' %}{{- page.settings.saveButtonLabel -}}{% endformtag %}
+                {{ page.settings.saveButtonLabel }}
             {% endformtag %}
         {% endif %}
     {% endformtag %}
