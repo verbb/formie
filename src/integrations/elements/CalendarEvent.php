@@ -395,8 +395,9 @@ class CalendarEvent extends Element
         ]);
 
         $fieldMappingSchema = $this->convertIntegrationFieldsToSchema($this->_getCalendarSettings($selectedCalendarId)->fields ?? []);
+        $fieldCollections = $this->getElementFieldCollections();
 
-        if ($fieldMappingSchema) {
+        if (array_filter($fieldCollections)) {
             $schema[] = SchemaHelper::integrationFieldMappingField([
                 'name' => 'fieldMapping',
                 'label' => Craft::t('formie', 'Event Field Mapping'),
@@ -404,6 +405,8 @@ class CalendarEvent extends Element
                 'integrationLabel' => Craft::t('formie', 'Element Field'),
                 'showRefreshButton' => false,
                 'valueLabel' => Craft::t('formie', 'Form Field / Static Value'),
+                'selectedCollectionField' => 'calendarId',
+                'integrationFieldCollections' => $this->convertFieldCollectionsToSchema($fieldCollections),
                 'integrationFields' => $fieldMappingSchema,
             ]);
         }
@@ -422,7 +425,7 @@ class CalendarEvent extends Element
         $updateAttributes = $this->getUpdateAttributes();
         $updateMappingSchema = $this->convertIntegrationFieldsToSchema($updateAttributes[$selectedCalendarId] ?? []);
 
-        if ($updateMappingSchema) {
+        if ($updateAttributes) {
             $schema[] = SchemaHelper::integrationFieldMappingField([
                 'name' => 'updateElementMapping',
                 'label' => Craft::t('formie', 'Update Element Mapping'),
@@ -432,6 +435,8 @@ class CalendarEvent extends Element
                 'showRefreshButton' => false,
                 'showUnavailableFields' => true,
                 'valueLabel' => Craft::t('formie', 'Form Field / Static Value'),
+                'selectedCollectionField' => 'calendarId',
+                'integrationFieldCollections' => $this->convertFieldCollectionsToSchema($updateAttributes),
                 'integrationFields' => $updateMappingSchema,
             ]);
         }

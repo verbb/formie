@@ -399,6 +399,35 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
         return $event->fields;
     }
 
+    /**
+     * The fields of each type the element can be saved as, so the builder's mapping tables follow the selected type before saving.
+     * Entry types are grouped by section.
+     */
+    protected function getElementFieldCollections(): array
+    {
+        $collections = [];
+
+        foreach ((array)$this->getConfigValue('elements') as $element) {
+            foreach (is_array($element) && !isset($element['id']) ? $element : [$element] as $type) {
+                $id = $type->id ?? $type['id'] ?? null;
+
+                if ($id !== null) {
+                    $collections[$id] = $type->fields ?? $type['fields'] ?? [];
+                }
+            }
+        }
+
+        return $collections;
+    }
+
+    protected function convertFieldCollectionsToSchema(array $collections): array
+    {
+        return array_map(fn(int|string $id, array $fields): array => [
+            'id' => (string)$id,
+            'fields' => $this->convertIntegrationFieldsToSchema($fields),
+        ], array_keys($collections), $collections);
+    }
+
     protected function getElementForPayload(string $elementType, string $identifier, Submission $submission, array $criteria = []): ElementInterface
     {
         $element = $this->defineElementForPayload($elementType, $identifier, $submission, $criteria);

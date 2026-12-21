@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     MappingValueControl,
     getDefaultMappingMode,
+    getMappingIntegrationFields,
     getUnavailableMappingFields,
     normalizeMappingValue,
 } from './IntegrationFieldMappingField';
@@ -269,5 +270,33 @@ describe('getUnavailableMappingFields', () => {
         }, integrationFields)).toEqual([]);
         expect(getUnavailableMappingFields([], integrationFields)).toEqual([]);
         expect(getUnavailableMappingFields(null, integrationFields)).toEqual([]);
+    });
+});
+
+describe('getMappingIntegrationFields', () => {
+    const field = {
+        selectedCollectionField: 'entryTypeSection',
+        integrationFieldCollections: [
+            { id: 'section:news', fields: [{ handle: 'summary', name: 'Intro text' }] },
+            { id: 'section:pages', fields: [{ handle: 'body', name: 'Body' }] },
+            { id: 'section:empty', fields: [] },
+        ],
+        integrationFields: [{ handle: 'summary', name: 'Intro text' }],
+    };
+    const handles = (selected) => {return getMappingIntegrationFields(field, selected).map(({ handle }) => {return handle})};
+
+    it('follows the selected destination', () => {
+        expect(handles('section:news')).toEqual(['summary']);
+        expect(handles('section:pages')).toEqual(['body']);
+    });
+
+    it('lists nothing for a destination with no fields', () => {
+        expect(handles('section:empty')).toEqual([]);
+    });
+
+    it('keeps the saved fields when the selection is not listed', () => {
+        expect(handles(null)).toEqual(['summary']);
+        expect(handles('3:5')).toEqual(['summary']);
+        expect(getMappingIntegrationFields({ integrationFields: field.integrationFields }, 'section:pages')).toHaveLength(1);
     });
 });

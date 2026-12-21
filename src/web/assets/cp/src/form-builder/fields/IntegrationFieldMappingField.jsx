@@ -105,6 +105,21 @@ const normalizeIntegrationField = (integrationField, fallbackHandle) => {
     };
 };
 
+// The fields of the selected destination, such as an Entry Type, or the saved ones when the selection isn't listed.
+export const getMappingIntegrationFields = (field, selectedCollectionValue) => {
+    const collections = Array.isArray(field.integrationFieldCollections) ? field.integrationFieldCollections : [];
+    const selectedCollection = field.selectedCollectionField && collections.find((collection) => {
+        return String(collection?.id ?? '') === String(selectedCollectionValue ?? '');
+    });
+    const sourceFields = selectedCollection ? selectedCollection.fields : field.integrationFields;
+
+    return (Array.isArray(sourceFields) ? sourceFields : [])
+        .map((integrationField, index) => {
+            return normalizeIntegrationField(integrationField, `field${index + 1}`);
+        })
+        .filter(Boolean);
+};
+
 // Rows mapped for a destination that's since changed, such as another Entry Type. They have no name any more.
 export const getUnavailableMappingFields = (mapping, integrationFields) => {
     if (!mapping || typeof mapping !== 'object' || Array.isArray(mapping)) {
@@ -536,30 +551,11 @@ const IntegrationFieldMappingField = ({ form, field }) => {
     }, [field.name, getIntegrationSettingsPath, getLiveIntegrationSettings, parentForm]);
 
     const integrationFields = useMemo(() => {
-        const fallbackFields = Array.isArray(field.integrationFields) ? field.integrationFields : [];
-        const collections = Array.isArray(field.integrationFieldCollections) ? field.integrationFieldCollections : [];
-
-        if (!field.selectedCollectionField || !collections.length) {
-            return fallbackFields
-                .map((integrationField, index) => {
-                    return normalizeIntegrationField(integrationField, `field${index + 1}`);
-                })
-                .filter(Boolean);
-        }
-
-        const selectedId = selectedCollectionValue == null ? '' : String(selectedCollectionValue);
-        const selectedCollection = collections.find((collection) => {
-            return String(collection?.id ?? '') === selectedId;
-        });
-
-        const selectedFields = Array.isArray(selectedCollection?.fields) ? selectedCollection.fields : [];
-        const sourceFields = selectedFields.length ? selectedFields : fallbackFields;
-
-        return sourceFields
-            .map((integrationField, index) => {
-                return normalizeIntegrationField(integrationField, `field${index + 1}`);
-            })
-            .filter(Boolean);
+        return getMappingIntegrationFields({
+            integrationFields: field.integrationFields,
+            integrationFieldCollections: field.integrationFieldCollections,
+            selectedCollectionField: field.selectedCollectionField,
+        }, selectedCollectionValue);
     }, [field.integrationFields, field.integrationFieldCollections, field.selectedCollectionField, selectedCollectionValue]);
     const [visibleRowCount, setVisibleRowCount] = useState(() => {
         return Math.min(INITIAL_VISIBLE_MAPPING_ROWS, integrationFields.length);
