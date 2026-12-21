@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed Composer refusing to install or update Formie, as every 8.x release of `giggsey/libphonenumber-for-php` is covered by a [security advisory](https://github.com/giggsey/libphonenumber-for-php/security/advisories/GHSA-3cvc-gvcf-v335). Formie now also allows 9.0.46 and later, where it’s fixed. Formie doesn’t use the affected function. ([#3222](https://github.com/verbb/formie/issues/3222))
+
 ## 3.3.4 - 2026-12-19
 
 ### Fixed
