@@ -422,7 +422,7 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
             $resource = Formie::$plugin->getDeliveryAttempts()->resource($uid);
 
             if (($resource['elementType'] ?? null) === $elementType && !empty($resource['elementId'])) {
-                $saved = Craft::$app->getElements()->getElementById((int)$resource['elementId'], $elementType);
+                $saved = Craft::$app->getElements()->getElementById((int)$resource['elementId'], $elementType, $this->_getDestinationSiteId($elementType, $submission));
 
                 if ($saved) {
                     return $saved;
@@ -462,6 +462,11 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
 
             // Find elements of any status, like disabled
             $query->status(null);
+
+            // Queued and control panel deliveries run on another site to the one the element is saved to.
+            if ($siteId = $this->_getDestinationSiteId($elementType, $submission)) {
+                $query->siteId($siteId);
+            }
 
             Craft::configure($query, $updateElementValues);
 
@@ -573,6 +578,26 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
 
     // Private Methods
     // =========================================================================
+
+    /** The site a localized element is saved to, which is the submission's unless the Site ID attribute is mapped. */
+    private function _getDestinationSiteId(string $elementType, Submission $submission): ?int
+    {
+        if (!$elementType::isLocalized()) {
+            return null;
+        }
+
+        $mapping = $this->attributeMapping['siteId'] ?? '';
+
+        if ($this->normalizeFieldMappingValue($mapping) !== '') {
+            $siteId = $this->resolveMappedFieldValue($mapping, $submission, new IntegrationField(['handle' => 'siteId']));
+
+            if (is_numeric($siteId) && (int)$siteId > 0) {
+                return (int)$siteId;
+            }
+        }
+
+        return $submission->siteId ? (int)$submission->siteId : null;
+    }
 
     /**
      * A Craft Table reads a cell by its column's ID or handle, so offer both. Formie stores a date as a calendar day and a time
