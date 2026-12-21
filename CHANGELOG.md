@@ -6,6 +6,7 @@
 - Changed the **GA4 — Generate Lead** client event template so mapping an email field is optional, as Google doesn’t allow email addresses in Analytics. Events already added to a form aren’t changed. See [Client Events](https://verbb.io/craft-plugins/formie/docs/v4/guides/frontend-headless/client-events-gtm-ga4-and-meta).
 
 ### Fixed
+- Fixed Composer refusing to install or update Formie, as every 8.x release of `giggsey/libphonenumber-for-php` is covered by a [security advisory](https://github.com/giggsey/libphonenumber-for-php/security/advisories/GHSA-3cvc-gvcf-v335). Formie now also allows 9.0.46 and later, where it’s fixed. Formie doesn’t use the affected function. ([#3222](https://github.com/verbb/formie/issues/3222))
 - Fixed element integrations, such as Entries, saving only the link when a Link custom field is mapped to a Craft Link field. The label and advanced settings such as the target now save too.
 - Fixed element integrations offering only a Table’s columns when mapping to a Craft Table field, where a column always failed. Pick **All rows** under the Table to save every row.
 - Fixed element integrations, such as Entries, creating a new element every time instead of updating the existing one when the section isn’t on the primary site. Existing elements are now looked for in the submission’s site, or the site mapped to **Site ID**.

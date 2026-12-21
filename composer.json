@@ -31,7 +31,7 @@
         "dompdf/dompdf": "^2.0.3 || ^3.0",
         "ezyang/htmlpurifier": "^4.13",
         "fakerphp/faker": "^1.9.1",
-        "giggsey/libphonenumber-for-php": "^8.12",
+        "giggsey/libphonenumber-for-php": "^8.12 || ^9.0.46",
         "html2text/html2text": "^4.3",
         "league/html-to-markdown": "^4.10 || ^5.0",
         "moneyphp/money": "^4.0",
