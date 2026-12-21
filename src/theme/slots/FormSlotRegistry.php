@@ -57,6 +57,7 @@ class FormSlotRegistry extends Component
             'submitButton' => $this->_submitButton($context),
             'saveButton' => $this->_saveButton($context),
             'backButton' => $this->_backButton($context),
+            'buttonLabel' => $this->_buttonLabel($context),
             'progressWrapper' => $this->_progressWrapper($context),
             'progress' => $this->_progress($context),
             'progressContainer' => $this->_progressContainer($context),
@@ -718,6 +719,19 @@ class FormSlotRegistry extends Component
                 ],
             ])
             ->instanceAttributes($page?->getPageSettings()?->getInputAttributes() ?? []);
+    }
+
+    private function _buttonLabel(RenderContext $context): SlotTag
+    {
+        return SlotTag::make('span')
+            ->core([
+                'data-formie-button-label' => true,
+            ])
+            ->theme([
+                'class' => [
+                    'formie-button-label',
+                ],
+            ]);
     }
 
     private function _progressWrapper(RenderContext $context): SlotTag

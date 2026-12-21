@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Added a `buttonLabel` theme tag around the text of the submit, back and save buttons, with the `formie-button-label` class, so the label can be styled separately from the button or an icon beside it. It’s a `<span>` by default, and theme config can change or remove it. See [Theme Tag Reference](https://verbb.io/craft-plugins/formie/docs/v4/reference/theme-tag-reference#form-tags). ([#3221](https://github.com/verbb/formie/issues/3221))
+
 ### Fixed
 - Fixed element integrations, such as Entries, saving only the link when a Link custom field is mapped to a Craft Link field. The label and advanced settings such as the target now save too.
 - Fixed element integrations offering only a Table’s columns when mapping to a Craft Table field, where a column always failed. Pick **All rows** under the Table to save every row.

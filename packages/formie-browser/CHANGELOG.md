@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Added `pointer-events: none` for `[data-formie-button-label]`, the new label element inside submit, back and save buttons, so clicks on the label still report the button as their target. ([#3221](https://github.com/verbb/formie/issues/3221))
+
 ## 4.6.0 - 2026-12-18
 
 ### Fixed
