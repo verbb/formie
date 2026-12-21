@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     MappingValueControl,
     getDefaultMappingMode,
+    getUnavailableMappingFields,
     normalizeMappingValue,
 } from './IntegrationFieldMappingField';
 
@@ -241,5 +242,32 @@ describe('default mapping mode', () => {
 
     it('shows a provider option in the picker', () => {
         expect(decide({ mappingKind: 'literal', mappingValue: '2', providerOptionValue: '{providerOption:2}' })).toBe('field');
+    });
+});
+
+describe('getUnavailableMappingFields', () => {
+    const integrationFields = [{ handle: 'title', name: 'Title' }];
+
+    it('lists mapped rows the destination no longer offers', () => {
+        const fields = getUnavailableMappingFields({
+            title: { kind: 'reference', value: '{field:headline}' },
+            plainText: { kind: 'reference', value: '{field:headline}' },
+            legacy: 'Static',
+        }, integrationFields);
+
+        expect(fields.map((field) => {return [field.handle, field.name, field.isUnavailable]})).toEqual([
+            ['plainText', 'plainText', true],
+            ['legacy', 'legacy', true],
+        ]);
+    });
+
+    it('drops a row once it is cleared', () => {
+        expect(getUnavailableMappingFields({
+            plainText: { kind: 'reference', value: '' },
+            email: '',
+            slug: { type: 'none', value: 'x' },
+        }, integrationFields)).toEqual([]);
+        expect(getUnavailableMappingFields([], integrationFields)).toEqual([]);
+        expect(getUnavailableMappingFields(null, integrationFields)).toEqual([]);
     });
 });

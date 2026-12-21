@@ -370,6 +370,7 @@ class EventsEvent extends Element
                 'if' => 'updateElement',
                 'integrationLabel' => Craft::t('formie', 'Element Field'),
                 'showRefreshButton' => false,
+                'showUnavailableFields' => true,
                 'valueLabel' => Craft::t('formie', 'Form Field / Static Value'),
                 'integrationFields' => $updateMappingSchema,
             ]);

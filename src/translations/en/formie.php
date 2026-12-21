@@ -3172,6 +3172,7 @@ It happened in {{ errorLocation }}{% if requestUrl %}, when submitting to {{ req
   'This field' => 'This field',
   'This field is locked. Open field settings and unlock it before deleting.' => 'This field is locked. Open field settings and unlock it before deleting.',
   'This field is locked. Unlock it before deleting.' => 'This field is locked. Unlock it before deleting.',
+  'This field is no longer available, so no existing elements will match. Choose “Don’t Include” to remove it.' => 'This field is no longer available, so no existing elements will match. Choose “Don’t Include” to remove it.',
   'This field still uses a legacy template-string preview. Replace it with `defineFormBuilderPreviewSchema()`.' => 'This field still uses a legacy template-string preview. Replace it with `defineFormBuilderPreviewSchema()`.',
   'This field still uses a legacy Vue preview template. Replace it with `defineFormBuilderPreviewSchema()`.' => 'This field still uses a legacy Vue preview template. Replace it with `defineFormBuilderPreviewSchema()`.',
   'This field type cannot be changed to the selected field type.' => 'This field type cannot be changed to the selected field type.',

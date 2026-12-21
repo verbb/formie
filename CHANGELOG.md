@@ -9,6 +9,7 @@
 - Fixed element integrations, such as Entries, saving only the link when a Link custom field is mapped to a Craft Link field. The label and advanced settings such as the target now save too.
 - Fixed element integrations offering only a Table’s columns when mapping to a Craft Table field, where a column always failed. Pick **All rows** under the Table to save every row.
 - Fixed element integrations, such as Entries, creating a new element every time instead of updating the existing one when the section isn’t on the primary site. Existing elements are now looked for in the submission’s site, or the site mapped to **Site ID**.
+- Fixed element integrations, such as Entries, creating a new element every time after **Entry Type** is changed, when **Update Element Mapping** still had a field from the old entry type mapped. The form builder hid that field. It’s now listed as no longer available, so you can remove it.
 
 ## 4.6.0 - 2026-12-19
 

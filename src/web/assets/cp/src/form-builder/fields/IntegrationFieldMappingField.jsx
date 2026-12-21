@@ -105,6 +105,19 @@ const normalizeIntegrationField = (integrationField, fallbackHandle) => {
     };
 };
 
+// Rows mapped for a destination that's since changed, such as another Entry Type. They have no name any more.
+export const getUnavailableMappingFields = (mapping, integrationFields) => {
+    if (!mapping || typeof mapping !== 'object' || Array.isArray(mapping)) {
+        return [];
+    }
+
+    const handles = new Set(integrationFields.map((integrationField) => { return integrationField.handle; }));
+
+    return Object.keys(mapping)
+        .filter((handle) => { return !handles.has(handle) && normalizeMappingValue(mapping[handle]) !== ''; })
+        .map((handle) => { return { ...normalizeIntegrationField({ handle }), isUnavailable: true }; });
+};
+
 const resolveRefreshDataKey = (field = {}) => {
     const explicitDataKey = String(field?.dataKey || '').trim();
     if (explicitDataKey) {
@@ -423,6 +436,11 @@ const MappingRow = memo(({
                         <Icon icon="asterisk" className="size-[9px] text-rose-600" title={Craft.t('formie', 'Required')} />
                     )}
                 </div>
+                {integrationField.isUnavailable && (
+                    <div className="text-xs text-rose-700">
+                        {Craft.t('formie', 'This field is no longer available, so no existing elements will match. Choose “Don’t Include” to remove it.')}
+                    </div>
+                )}
             </TableCell>
 
             <TableCell className="w-1/2 px-2 py-1">
@@ -549,6 +567,9 @@ const IntegrationFieldMappingField = ({ form, field }) => {
     const visibleIntegrationFields = useMemo(() => {
         return integrationFields.slice(0, visibleRowCount);
     }, [integrationFields, visibleRowCount]);
+    const unavailableFields = useMemo(() => {
+        return field.showUnavailableFields ? getUnavailableMappingFields(value, integrationFields) : [];
+    }, [field.showUnavailableFields, integrationFields, value]);
     const isRenderingRemainingRows = visibleRowCount < integrationFields.length;
 
     useEffect(() => {
@@ -757,7 +778,7 @@ const IntegrationFieldMappingField = ({ form, field }) => {
                         </TableHeader>
 
                         <TableBody>
-                            {visibleIntegrationFields.map((integrationField) => {
+                            {[...visibleIntegrationFields, ...unavailableFields].map((integrationField) => {
                                 const mappingValue = normalizeMappingValue(value?.[integrationField.handle]);
                                 const summaries = supportsMappingSummaries(integrationField);
                                 let variableCategories = summaries ? summaryVariableCategories : baseVariableCategories;

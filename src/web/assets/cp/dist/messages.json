@@ -805,6 +805,7 @@
     "This field",
     "This field is locked. Open field settings and unlock it before deleting.",
     "This field is locked. Unlock it before deleting.",
+    "This field is no longer available, so no existing elements will match. Choose “Don’t Include” to remove it.",
     "This form is not currently being used by any entries, users, or other elements.",
     "This handle is locked because the field is synced. Detach the field if you need an independent handle.",
     "This template is ready to insert as-is.",
