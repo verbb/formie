@@ -5,6 +5,9 @@
 ### Added
 - Added a `buttonLabel` theme tag around the text of the submit, back and save buttons, with the `formie-button-label` class, so the label can be styled separately from the button or an icon beside it. It’s a `<span>` by default, and theme config can change or remove it. See [Theme Tag Reference](https://verbb.io/craft-plugins/formie/docs/v4/reference/theme-tag-reference#form-tags). ([#3221](https://github.com/verbb/formie/issues/3221))
 
+### Changed
+- Changed the **GA4 — Generate Lead** client event template so mapping an email field is optional, as Google doesn’t allow email addresses in Analytics. Events already added to a form aren’t changed. See [Client Events](https://verbb.io/craft-plugins/formie/docs/v4/guides/frontend-headless/client-events-gtm-ga4-and-meta).
+
 ### Fixed
 - Fixed element integrations, such as Entries, saving only the link when a Link custom field is mapped to a Craft Link field. The label and advanced settings such as the target now save too.
 - Fixed element integrations offering only a Table’s columns when mapping to a Craft Table field, where a column always failed. Pick **All rows** under the Table to save every row.

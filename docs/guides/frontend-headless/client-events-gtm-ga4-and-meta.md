@@ -76,9 +76,9 @@ Publish the container and test with GTM Preview mode.
 
 Formie includes a **GA4 generate_lead** template. Add it from **Add event** on the final page of a multi-page form (or the only page of a single-page form).
 
-The template prompts you to map an email field, and optionally a field that holds the lead's value. It also adds the form's handle and name as `form_id` and `form_name`, and sets `currency` to `USD`, which you should change if you report in another currency.
+The template lets you map an email field and a field that holds the lead's value, and both are optional. Leave the email field unmapped if you're only sending the event to GA4. The template also adds the form's handle and name as `form_id` and `form_name`, and sets `currency` to `USD`, which you should change if you report in another currency.
 
-After insertion, the event is stored like any other client event and can be edited freely. The mapped email address is added to `dataLayer` as `email`, where other tags can use it. Remove that property from the event if you're only sending it to GA4.
+After insertion, the event is stored like any other client event and can be edited freely. If you map an email field, the address is added to `dataLayer` as `email`, where other tags can use it.
 
 In GTM, create a trigger for the configured event name (often `generate_lead`) and a GA4 tag with `event_name` set to `generate_lead`. Map `form_id`, `form_name`, `value` and `currency` to event parameters, and leave `email` out of the tag.
 
