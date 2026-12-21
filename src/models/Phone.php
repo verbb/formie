@@ -70,7 +70,7 @@ class Phone extends Model
         if ($this->hasCountryCode) {
             try {
                 $phoneUtil = PhoneNumberUtil::getInstance();
-                $numberProto = $phoneUtil->parse($this->number, $this->country);
+                $numberProto = $phoneUtil->parse((string)$this->number, $this->country);
 
                 return $phoneUtil->format($numberProto, PhoneNumberFormat::INTERNATIONAL);
             } catch (NumberParseException $e) {
@@ -98,7 +98,7 @@ class Phone extends Model
         if ($this->hasCountryCode) {
             try {
                 $phoneUtil = PhoneNumberUtil::getInstance();
-                $numberProto = $phoneUtil->parse($this->number, $this->country);
+                $numberProto = $phoneUtil->parse((string)$this->number, $this->country);
                 $countryCode = $numberProto->getCountryCode();
 
                 if ($countryCode) {
