@@ -14,7 +14,7 @@ These changes are required **only if your project uses the affected API or depen
 
 - **Custom fields and integrations:** update [field UI/templates](#custom-fields), [parent fields](#custom-parent-fields), [field traversal](#field-and-row-traversal), [integration settings](#custom-integrations) and [browser modules](#browser-module-declarations).
 - **Custom frontend code:** review [JavaScript event behaviour](#javascript-event-behaviour), [validators](#custom-front-end-validation), [GraphQL queries](#graphql), [submission clients and uploads](#continuity-and-upload-upgrade-actions), and [CSS selectors](#default-theme-classes).
-- **Templates and configuration:** review [draft contexts replacing `sessionKey`](#scoping-in-progress-submissions), [field values](#field-value-contracts), [references](#references-and-variable-picker), [Twig in saved settings](#twig-expressions-in-references), [redirects and overrides](#completion-and-setting-overrides), [plugin translations](#translation-strings) and [form content translations](#form-content-translations).
+- **Templates and configuration:** review [removed template hooks](#template-hooks), [draft contexts replacing `sessionKey`](#scoping-in-progress-submissions), [field values](#field-value-contracts), [references](#references-and-variable-picker), [Twig in saved settings](#twig-expressions-in-references), [redirects and overrides](#completion-and-setting-overrides), [plugin translations](#translation-strings) and [form content translations](#form-content-translations).
 - **Custom PHP and SQL:** update [submission hooks](#submission-workflow), [payment providers](#payment-and-subscription-boundary) and [literal status-table references](#submission-status-database-table).
 - **Spam protection and conditions:** configure [spam protection per installation](#local-spam-protection-settings), replace references to [removed captcha types](#removed-legacy-captchas) and test [conditions and validation](#conditions-and-validation) that depend on changed comparisons.
 
@@ -1312,6 +1312,54 @@ checkboxes: {
 For states that change in the browser, use the top-level [browser theme state keys](/reference/browser-theme-state) instead of render-time conditions. For example, move Bootstrap’s `active` class from a conditional `pageTabLink` class to `tabLinkCurrent.attributes.class`, `d-none` for hidden pages to `pageHidden.attributes.class`, and `border-danger` for invalid inputs to `fieldControlError.attributes.class`. This lets Formie update the classes during Ajax validation and page changes. The Formie 4 framework examples include these state configurations.
 
 Inspect each styled form, including validation errors, page navigation and nested fields, after rebuilding your site assets. See [Theme Config](/theming/theme-config) for the current theming approach. Update the [legacy custom tag fallback](#theme-config) before disabling compatibility mode.
+
+### Template Hooks
+
+Formie 4’s form templates no longer include Formie 3’s template hooks, so content added with `Craft::$app->getView()->hook('formie.buttons.start', …)` or any other `formie.form.*`, `formie.page.*`, `formie.buttons.*` or `formie.field.*` hook doesn’t appear. Compatibility mode doesn’t restore them. The `formie.cp.*` control panel hooks still work.
+
+To add content where a hook used to be, use [`prepend` and `append`](/theming/theme-config#prepend-and-append) in your theme config on the matching theme tag. They accept text, or markup through `html` when set from Twig or PHP.
+
+Formie 3 hook | Formie 4 theme tag
+--- | ---
+`formie.form.start`, `formie.form.end` | `form`
+`formie.page.start`, `formie.page.end` | `page`
+`formie.buttons.before`, `formie.buttons.after` | `pageFooter`, which also contains the captchas
+`formie.buttons.start`, `formie.buttons.end` | `pageButtons`
+`formie.buttons.submit-start`, `formie.buttons.submit-end` | `submitButton`
+`formie.buttons.prev-start`, `formie.buttons.prev-end` | `backButton`
+`formie.buttons.draft-start`, `formie.buttons.draft-end` | `saveButton`
+`formie.field.field-start`, `formie.field.field-end` | `field`
+`formie.field.input-before`, `formie.field.input-after` | `fieldLayout`
+`formie.field.input-start`, `formie.field.input-end` | `fieldControl`
+`formie.field.field-before`, `formie.field.field-after` | None. Override `field.html` instead.
+
+For example, this adds an icon after the submit button’s label:
+
+```twig
+{{ craft.formie.renderForm('contactForm', {
+    themeConfig: {
+        submitButton: {
+            append: {
+                tag: 'span',
+                attributes: { class: 'my-button-icon', 'aria-hidden': 'true' },
+                text: '→',
+            },
+        },
+    },
+}) }}
+```
+
+To wrap or change what’s already there, such as putting a `<span>` around a button’s label, override the template with a [custom form template](/theming/template-overrides). The submit button is in `page/submit-button.html`:
+
+```twig
+{% formtag 'submitButton' %}
+    <span>{{ page.settings.submitButtonLabel }}</span>
+{% endformtag %}
+```
+
+The back and save buttons are in `page/buttons.html`. You only need to add the files you change, and Formie uses its own templates for the rest.
+
+If you copied a Formie 3 custom form that outputs its captchas with `{% hook 'formie.buttons.before' %}`, use [`craft.formie.renderCaptchas()`](/theming/custom-rendering#captchas) instead.
 
 ### Submission Status Database Table
 
