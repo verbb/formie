@@ -112,3 +112,15 @@ it('stages cross-origin uploads without waiting, and passes the turn on when the
     pending[3](staged('d'));
     expect(await result).toBeInstanceOf(Error);
 });
+
+it.each([
+    ['an asset validation error', { success: false, errors: { tempFilePath: ['“cv.pdf” was refused by our malware check.'] } }, 200, '“cv.pdf” was refused by our malware check.'],
+    ['a refused request', { message: '“cv.exe” is not allowed in this field.' }, 400, '“cv.exe” is not allowed in this field.'],
+    ['no reason', { success: false }, 400, 'The file could not be staged. Please select it again.'],
+    ['a blank reason', { success: false, message: '', errors: { tempFilePath: [] } }, 400, 'The file could not be staged. Please select it again.'],
+    ['a page instead of JSON', '<!doctype html><title>Bad Gateway</title>', 502, 'The file could not be staged. Please select it again.'],
+])('explains why a file was refused, given %s', async(_label, body, status, message) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(typeof body === 'string' ? body : JSON.stringify(body), { status })));
+
+    await expect(stageTransportFiles(sessionDefinition, sessionState, { 'files-id': [textFile('cv.pdf')] }, {})).rejects.toThrow(message);
+});

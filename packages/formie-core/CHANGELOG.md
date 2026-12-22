@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- Fixed a file refused while it’s being staged always giving “The file could not be staged. Please select it again.” The error now has the reason the server gave, and an error page in place of a JSON response gives that message instead of a JSON parsing error.
+
 ## 4.6.0 - 2026-12-18
 
 ### Fixed

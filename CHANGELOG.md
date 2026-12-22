@@ -12,6 +12,7 @@
 - Fixed element integrations, such as Entries, creating a new element every time instead of updating the existing one when the section isn’t on the primary site. Existing elements are now looked for in the submission’s site, or the site mapped to **Site ID**.
 - Fixed element integrations, such as Entries, creating a new element every time after **Entry Type** is changed, when **Update Element Mapping** still had a field from the old entry type mapped. The form builder hid that field. It’s now listed as no longer available, so you can remove it.
 - Fixed the mapping tables for element integrations still listing the previous type’s fields after changing **Entry Type**, **Product Type**, **Event Type** or **Calendar**, until the form was saved and reopened. They now change as soon as you pick another type.
+- Fixed client-rendered forms showing “The file could not be staged. Please select it again.” whenever a file is refused. They now show the reason, such as the file type not being allowed or a message from your own asset validation rule, as server-rendered forms do.
 
 ## 4.6.0 - 2026-12-19
 

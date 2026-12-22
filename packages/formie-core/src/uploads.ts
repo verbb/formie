@@ -4,6 +4,12 @@ import type { ClientFormDefinition, ClientFormSession } from './types.js';
 
 const stagedFiles = new WeakMap<Blob, Map<string, Promise<{ uploadUid: string; attachToken: string }>>>();
 
+/** Asset validation answers with `errors`, and a refused request with `message`. Visitors need either to know what to change. */
+function refusalReason(payload: { message?: unknown; errors?: Record<string, unknown> } | null): string | undefined {
+    return [...Object.values(payload?.errors ?? {}).flat(), payload?.message]
+        .find((reason): reason is string => typeof reason === 'string' && reason.trim() !== '');
+}
+
 /** Files are staged before submission; final submits carry scoped attachment capabilities. */
 export async function stageTransportFiles(definition: ClientFormDefinition, session: ClientFormSession, values: Record<string, unknown>, options: BrowserRequestOptions): Promise<Record<string, unknown>> {
     const walk = async(value: unknown, path: string): Promise<unknown> => {
@@ -31,8 +37,9 @@ export async function stageTransportFiles(definition: ClientFormDefinition, sess
                 let succeeded = false;
                 try {
                     const response = await browserRequest(endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: data }, options);
-                    const uploaded = await response.json();
-                    if (!response.ok || !uploaded.success || !uploaded.uploadUid || !uploaded.attachToken) throw new Error('The file could not be staged. Please select it again.');
+                    // A proxy or server error can answer with a page instead of JSON.
+                    const uploaded = await response.json().catch(() => null);
+                    if (!response.ok || !uploaded?.success || !uploaded.uploadUid || !uploaded.attachToken) throw new Error(refusalReason(uploaded) ?? 'The file could not be staged. Please select it again.');
                     succeeded = true;
                     return { uploadUid: uploaded.uploadUid, attachToken: uploaded.attachToken };
                 } finally {
