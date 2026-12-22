@@ -33,8 +33,23 @@ The attribute mapping supports entry attributes like:
 - Date Created
 - Date Updated
 
-If you turn on **Update Entries**, you can also choose which attributes or unique fields should be used to find an existing entry before updating it.
+Each row takes either a form field or a **Custom Value**. Choosing a form field sends its value in the shape the entry field expects, so a Link field keeps its label and a Table field keeps its rows. A Custom Value is text, made from anything you type plus variables from the variable picker, which suits combining values, such as a title made from a business name and a town. If a Custom Value holds a single field and nothing else, choose **Switch to Field Value** instead. As text, a Link field's label is replaced by its URL, and a Table field can't accept it, so the entry isn't saved.
 
-To re-run this integration when a submission is edited, configure **When integrations re-run** under **Integrations → Settings** on the form.
+### Updating Existing Entries
+Turn on **Update Entries** to update an entry that already exists instead of creating a new one for every submission. Use **Update Element Mapping** to choose how Formie finds it. For example, a business directory form might map the entry's Title to its Business Name field, so a business that submits the form again updates its own listing.
 
-When a form submission is created successfully, a queue job will run to create the entry element after the users' submission.
+Formie looks for an entry in the selected section and entry type where every mapped attribute matches the submitted value. It checks entries of any status, including disabled ones, on the submission's site or the site mapped to **Site ID**. When it finds one, that entry is updated. When nothing matches, or a mapped field was left blank in the submission, a new entry is created. Drafts are never matched, which matters if you also turn on **Create a New Draft**.
+
+When an existing entry is updated, a mapped field that was left blank in the submission doesn't change the entry's content. Turn on **Overwrite Content** to save blank values too, so a field emptied in the form is also emptied on the entry.
+
+### Saving Entries as Drafts
+Turn on **Create a New Draft** to save submissions as drafts for someone to review and publish in the control panel. When no existing entry is found, Formie saves a new draft that hasn't been published. When **Update Entries** finds an existing entry, Formie saves the submitted content as a draft of that entry, and the entry stays as it was until the draft is applied.
+
+Because drafts are never matched, a draft made from one submission won't be found by the next. If the same business submits the form twice before anyone publishes the first draft, you'll have two separate drafts.
+
+To review new listings without a draft for each submission, leave **Create a New Draft** off and switch the **Enabled** row in **Entry Attribute Mapping** to **Custom Value** with a value of `0`. Each submission then creates or updates a disabled entry, which you enable once it's approved. The mapping applies on every submission, so a business that submits again disables its approved listing until you enable it again. Use drafts instead if listings should stay live while changes are reviewed.
+
+### When the Entry Is Saved
+By default, integrations run in a queue job after the submission is saved, so the entry appears shortly afterward. To save the entry before the visitor sees the submission result, for example to link to it from the success page, move the integration into the synchronous group under **Integrations → Settings** on the form. [Integration Dispatch and Policies](/guides/integrations/integration-dispatch-and-policies) explains the order integrations run in.
+
+To update the entry again when a submission is edited, configure **When integrations re-run** in the same place.
