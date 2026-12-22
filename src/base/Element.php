@@ -255,6 +255,21 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
             }
         }
 
+        // A Craft Table only takes rows. Text, such as a Custom Value, or a single column's cells can't become one,
+        // and Craft fails the whole save on them, so leave them out and keep the rest of the element.
+        if (is_a($fieldClass, CraftTable::class, true)) {
+            $values = is_array($event->value) ? $event->value : [$event->value];
+            $rows = array_filter($values, fn(mixed $row): bool => is_array($row));
+
+            if (array_filter($values, fn(mixed $row): bool => !is_array($row) && $row !== null && $row !== '')) {
+                Integration::warning($this, Craft::t('formie', 'The “{handle}” Table field needs a whole Table mapped, so its other values were left out.', [
+                    'handle' => $event->integrationField->handle,
+                ]));
+            }
+
+            $event->value = $rows;
+        }
+
         // For Table fields with Date/Time destination columns, convert to UTC from system time
         if ($event->field instanceof Table && is_array($event->value)) {
             $timezone = new DateTimeZone(Craft::$app->getTimeZone());

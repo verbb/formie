@@ -33,7 +33,7 @@ The attribute mapping supports entry attributes like:
 - Date Created
 - Date Updated
 
-Each row takes either a form field or a **Custom Value**. Choosing a form field sends its value in the shape the entry field expects, so a Link field keeps its label and a Table field keeps its rows. A Custom Value is text, made from anything you type plus variables from the variable picker, which suits combining values, such as a title made from a business name and a town. If a Custom Value holds a single field and nothing else, choose **Switch to Field Value** instead. As text, a Link field's label is replaced by its URL, and a Table field can't accept it, so the entry isn't saved.
+Each row takes either a form field or a **Custom Value**. Choosing a form field sends its value in the shape the entry field expects, so a Link field keeps its label and a Table field keeps its rows. A Custom Value is text, made from anything you type plus variables from the variable picker, which suits combining values, such as a title made from a business name and a town. If a Custom Value holds a single field and nothing else, choose **Switch to Field Value** instead. As text, a Link field's label is replaced by its URL, and a Table field is left out, since it only takes a whole Table.
 
 ### Updating Existing Entries
 Turn on **Update Entries** to update an entry that already exists instead of creating a new one for every submission. Use **Update Element Mapping** to choose how Formie finds it. For example, a business directory form might map the entry's Title to its Business Name field, so a business that submits the form again updates its own listing.

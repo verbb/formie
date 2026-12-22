@@ -156,3 +156,26 @@ it('tells the builder which destinations take a whole Table', function(): void {
 
     expect($accepts)->toBe([$table->handle => true, $text->handle => false, $link->handle => false]);
 });
+
+it('saves the entry when a Custom Value is mapped to a Craft Table field, which needs a whole Table', function(): void {
+    $this->linkTableFixtures[] = $fixture = linkTableDestination([
+        new CraftTable(['name' => 'Rows', 'handle' => 'rows', 'columns' => ['col1' => ['heading' => 'Name', 'handle' => 'name', 'type' => 'singleline']]]),
+        new PlainText(['name' => 'Note', 'handle' => 'note']),
+    ]);
+    [$table, $note] = $fixture[2];
+    $form = formie()->form()->singleLineTextField('headline')->singleLineTextField('story')->tableField('people', ['columns' => [
+        'col1' => ['heading' => 'Name', 'handle' => 'name', 'type' => 'singleline'],
+    ]])->create();
+    $people = References::field($form->getFieldByHandle('people')->reference);
+
+    $entry = linkTableDeliver($form, $fixture, [
+        $table->handle => ['kind' => 'text', 'value' => $people],
+        $note->handle => References::field($form->getFieldByHandle('story')->reference),
+    ], ['story' => 'Still saved', 'people' => [['col1' => 'Ada']]]);
+
+    // A new entry's Table starts with its default blank row, so look for any value in its cells.
+    $cells = array_filter(array_merge([], ...array_map(fn(array $row) => array_values($row), $entry?->getFieldValue($table->handle) ?? [])));
+
+    expect($entry?->getFieldValue($note->handle))->toBe('Still saved')
+        ->and($cells)->toBe([]);
+});

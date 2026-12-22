@@ -3331,6 +3331,7 @@ It happened in {{ errorLocation }}{% if requestUrl %}, when submitting to {{ req
   'Unable to save “{type}” element integration. Error: {error}.' => 'Unable to save “{type}” element integration. Error: {error}.',
   'Unable to send user activation email for “{type}” element integration. Error: {error}.' => 'Unable to send user activation email for “{type}” element integration. Error: {error}.',
   'Unable to validate “{type}” element integration. Error: {error}.' => 'Unable to validate “{type}” element integration. Error: {error}.',
+  'The “{handle}” Table field needs a whole Table mapped, so its other values were left out.' => 'The “{handle}” Table field needs a whole Table mapped, so its other values were left out.',
   'Unacceptable' => 'Unacceptable',
   'Unassigned' => 'Unassigned',
   'Unchecked' => 'Unchecked',
