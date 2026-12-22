@@ -69,7 +69,7 @@ class Phone extends Model implements FieldValueInterface, EncodableInterface
         if ($this->hasCountryCode) {
             try {
                 $phoneUtil = PhoneNumberUtil::getInstance();
-                $numberProto = $phoneUtil->parse($this->number, $this->country);
+                $numberProto = $phoneUtil->parse((string)$this->number, $this->country);
 
                 return $phoneUtil->format($numberProto, PhoneNumberFormat::INTERNATIONAL);
             } catch (NumberParseException $e) {
