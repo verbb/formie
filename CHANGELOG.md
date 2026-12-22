@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.6.1 - 2026-12-23
 
 ### Changed
 - Changed the **GA4 — Generate Lead** client event template so mapping an email field is optional, as Google doesn’t allow email addresses in Analytics. Events already added to a form aren’t changed. See [Client Events](https://verbb.io/craft-plugins/formie/docs/v4/guides/frontend-headless/client-events-gtm-ga4-and-meta).
