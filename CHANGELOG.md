@@ -4,6 +4,8 @@
 
 ### Changed
 - Changed the **GA4 — Generate Lead** client event template so mapping an email field is optional, as Google doesn’t allow email addresses in Analytics. Events already added to a form aren’t changed. See [Client Events](https://verbb.io/craft-plugins/formie/docs/v4/guides/frontend-headless/client-events-gtm-ga4-and-meta).
+- Changed element integration field mapping to explain, under a **Custom Value** made of a single field, that it sends the field as text, which loses a Link’s label and can’t be saved to a Table field. Choose **Switch to Field Value** to send the field’s full value.
+- Changed the **Create a New Draft** instructions on the Entries integration to explain that earlier drafts are never matched, so each submission creates a new draft. See [Entry](https://verbb.io/craft-plugins/formie/docs/v4/integrations/elements/entry).
 
 ### Fixed
 - Fixed Composer refusing to install or update Formie, as every 8.x release of `giggsey/libphonenumber-for-php` is covered by a [security advisory](https://github.com/giggsey/libphonenumber-for-php/security/advisories/GHSA-3cvc-gvcf-v335). Formie now also allows 9.0.46 and later, where it’s fixed. Formie doesn’t use the affected function. ([#3222](https://github.com/verbb/formie/issues/3222))

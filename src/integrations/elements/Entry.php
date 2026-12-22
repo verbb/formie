@@ -461,7 +461,7 @@ class Entry extends Element
         $schema[] = SchemaHelper::lightswitchField([
             'name' => 'createDraft',
             'label' => Craft::t('formie', 'Create a New Draft'),
-            'instructions' => Craft::t('formie', 'Whether to create a new draft entry. If an existing entry is found, a new draft will be created on the original entry, instead of updating the existing entry.'),
+            'instructions' => Craft::t('formie', 'Save each submission as a draft to review before it’s published, added to the existing entry when one is found. Earlier drafts are never matched, so every submission creates a new draft.'),
         ]);
         $schema[] = SchemaHelper::lightswitchField([
             'name' => 'updateElement',

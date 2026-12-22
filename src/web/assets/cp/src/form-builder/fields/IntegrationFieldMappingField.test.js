@@ -6,6 +6,7 @@ import {
     MappingValueControl,
     getDefaultMappingMode,
     getMappingIntegrationFields,
+    isSingleFieldCustomValue,
     getUnavailableMappingFields,
     normalizeMappingValue,
 } from './IntegrationFieldMappingField';
@@ -298,5 +299,21 @@ describe('getMappingIntegrationFields', () => {
         expect(handles(null)).toEqual(['summary']);
         expect(handles('3:5')).toEqual(['summary']);
         expect(getMappingIntegrationFields({ integrationFields: field.integrationFields }, 'section:pages')).toHaveLength(1);
+    });
+});
+
+describe('isSingleFieldCustomValue', () => {
+    const fieldOptionValues = new Set(['{field:phone}', '{field:people}']);
+
+    it('spots a Custom Value that is only one field', () => {
+        expect(isSingleFieldCustomValue('{field:phone}', fieldOptionValues)).toBe(true);
+        expect(isSingleFieldCustomValue(' {field:people} ', fieldOptionValues)).toBe(true);
+    });
+
+    it('leaves text, transforms and other variables alone', () => {
+        expect(isSingleFieldCustomValue('Call {field:phone}', fieldOptionValues)).toBe(false);
+        expect(isSingleFieldCustomValue('{field:phone;transform=upper}', fieldOptionValues)).toBe(false);
+        expect(isSingleFieldCustomValue('{form:handle}', fieldOptionValues)).toBe(false);
+        expect(isSingleFieldCustomValue('', fieldOptionValues)).toBe(false);
     });
 });

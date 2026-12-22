@@ -121,6 +121,13 @@ export const getMappingIntegrationFields = (field, selectedCollectionValue) => {
 };
 
 // Rows mapped for a destination that's since changed, such as another Entry Type. They have no name any more.
+// A Custom Value is sent as text, so one made of a single field loses what the field itself would send.
+export const isSingleFieldCustomValue = (mappingValue, fieldOptionValues) => {
+    const value = String(mappingValue ?? '').trim();
+
+    return value !== '' && fieldOptionValues.has(value);
+};
+
 export const getUnavailableMappingFields = (mapping, integrationFields) => {
     if (!mapping || typeof mapping !== 'object' || Array.isArray(mapping)) {
         return [];
@@ -422,6 +429,11 @@ export const MappingValueControl = ({
                     </>
                 )}
             </div>
+            {mode === MODE_CUSTOM && isSingleFieldCustomValue(mappingValue, fieldOptionValues) && (
+                <div className="text-xs text-gray-500">
+                    {Craft.t('formie', 'Custom Value sends this field as text. To send its full value, such as a link’s label or a table’s rows, choose “Switch to Field Value”.')}
+                </div>
+            )}
         </div>
     );
 };

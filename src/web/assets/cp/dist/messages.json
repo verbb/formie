@@ -197,6 +197,7 @@
     "Custom Label",
     "Custom Provider",
     "Custom Recipients",
+    "Custom Value sends this field as text. To send its full value, such as a link’s label or a table’s rows, choose “Switch to Field Value”.",
     "Custom adapter",
     "Custom rows",
     "Customize the default validation error messages used when a field has no message override. Leave fields empty to use Formie’s built-in copy.",
