@@ -1,8 +1,8 @@
-import { g as e, m as t } from "./dist-CCDxPM25.js";
+import { d as e, p as t } from "./dist-D-QCQSEE.js";
 import { n, r, t as i } from "./field-references.keys-58ZSTrCW.js";
 //#region src/js/utils/field-references.parser.ts
-function a(t) {
-	let n = String(t || "").trim(), i = e(n), a = n.startsWith("{"), o = i.isValid && i.target === "field";
+function a(e) {
+	let n = String(e || "").trim(), i = t(n), a = n.startsWith("{"), o = i.isValid && i.target === "field";
 	return {
 		raw: n,
 		target: o ? "field" : "",
@@ -55,7 +55,7 @@ function u(e, t) {
 	return e.get(r(t)) || null;
 }
 function d(n, r, i) {
-	let a = n.trim().startsWith("{") ? n : `{field:${encodeURIComponent(r)}}`, o = e(a), s = `field:${o.identifier}`, c = o.selector ? `${s}:${o.selector}` : s, l = t(a, {
+	let a = n.trim().startsWith("{") ? n : `{field:${encodeURIComponent(r)}}`, o = t(a), s = `field:${o.identifier}`, c = o.selector ? `${s}:${o.selector}` : s, l = e(a, {
 		definitions: { [s]: {
 			id: s,
 			selectors: o.selector ? [o.selector] : [],

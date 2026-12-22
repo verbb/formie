@@ -1,4 +1,4 @@
-import { f as e, h as t, u as n, v as r } from "./dist-CCDxPM25.js";
+import { g as e, m as t, u as n, v as r } from "./dist-D-QCQSEE.js";
 import { a as i } from "./event-names-BCI2FLD8.js";
 import { t as a } from "./debug-rhzqP1j2.js";
 import { n as o } from "./theme-classes-DAQuEqdP.js";
@@ -251,36 +251,36 @@ function Y(e, t = null) {
 	let r = Array.from(n.values()).flatMap((e) => ue(e, t?.selector || ""));
 	return (r.length === 0 || r.every((e) => e === "")) && t?.defaultValue ? [t.defaultValue] : r;
 }
-function X(t, n, r, i) {
+function X(e, n, r, i) {
 	if (n?.transformerParams.scope) {
 		let a = /* @__PURE__ */ new Map();
-		for (let e of t) {
-			let t = e.name.match(/\[([0-9]+)\]/)?.[1];
-			t != null && a.set(t, [...a.get(t) ?? [], e]);
+		for (let t of e) {
+			let e = t.name.match(/\[([0-9]+)\]/)?.[1];
+			e != null && a.set(e, [...a.get(e) ?? [], t]);
 		}
 		let o = [...a.values()].map((e) => X(e, {
 			...n,
 			transformerParams: {}
-		}, r === "collection" ? e.length > 1 ? "collection" : "text" : r)), s = e(o, n.transformerParams, i);
+		}, r === "collection" ? e.length > 1 ? "collection" : "text" : r)), s = t(o, n.transformerParams, i);
 		return s.diagnostic ? { conditionDiagnostic: s.diagnostic } : n.transformerParams.scope === "rows" && !Array.isArray(s.value) ? [s.value] : s.value;
 	}
 	if (r === "boolean") {
-		let e = t.find((e) => e instanceof HTMLInputElement && e.type === "checkbox");
-		if (e) return e.checked;
+		let t = e.find((e) => e instanceof HTMLInputElement && e.type === "checkbox");
+		if (t) return t.checked;
 	}
 	if ([
 		"date",
 		"time",
 		"datetime"
 	].includes(r)) {
-		let e = {};
-		for (let n of t) {
-			let t = n.name.match(/\[(year|month|day|hour|minute|second|ampm|timezone)\]$/)?.[1];
-			t && n.value !== "" && (e[t] = n.value);
+		let t = {};
+		for (let n of e) {
+			let e = n.name.match(/\[(year|month|day|hour|minute|second|ampm|timezone)\]$/)?.[1];
+			e && n.value !== "" && (t[e] = n.value);
 		}
-		if (Object.keys(e).length) return e;
+		if (Object.keys(t).length) return t;
 	}
-	let a = Y(t, n);
+	let a = Y(e, n);
 	return r === "collection" ? a.filter((e) => e !== "") : a[0] ?? null;
 }
 //#endregion
@@ -289,24 +289,24 @@ var de = "[data-formie-conditionally-hidden], [data-formie-conditionally-disable
 function Z(e) {
 	return !e.closest(de);
 }
-function fe(e, i, a = {}) {
-	let o = a.root, s = a.from || o, c = e.conditions.map((e) => {
-		let r = i(e), a = r.filter(Z), c = H(e), l = c?.target === "submission" && o && s ? se(o, c, s) : Y(a, c);
-		if (e.browserSafe === !1 || c?.transformerId || c?.isValid === !1 || !r.length && c?.target !== "submission") return {
+function fe(t, i, a = {}) {
+	let o = a.root, s = a.from || o, c = t.conditions.map((t) => {
+		let r = i(t), a = r.filter(Z), c = H(t), l = c?.target === "submission" && o && s ? se(o, c, s) : Y(a, c);
+		if (t.browserSafe === !1 || c?.transformerId || c?.isValid === !1 || !r.length && c?.target !== "submission") return {
 			value: null,
 			diagnostics: [{ code: "unresolvedReference" }]
 		};
 		if (c?.elementValues) {
-			let r = t(l, c.elementValues) ?? (c.defaultValue || null);
-			return n(e.condition, r, e.value, Array.isArray(r) ? "collection" : e.valueType ?? "text");
+			let r = e(l, c.elementValues) ?? (c.defaultValue || null);
+			return n(t.condition, r, t.value, Array.isArray(r) ? "collection" : t.valueType ?? "text");
 		}
-		let u = e.valueType ?? (l.length > 1 ? "collection" : "text"), d = c?.target === "submission" ? u === "collection" ? l : l[0] ?? null : X(a, c, u, Number(s?.querySelector("input,select,textarea")?.getAttribute("name")?.match(/\[([0-9]+)\]/)?.[1]));
+		let u = t.valueType ?? (l.length > 1 ? "collection" : "text"), d = c?.target === "submission" ? u === "collection" ? l : l[0] ?? null : X(a, c, u, Number(s?.querySelector("input,select,textarea")?.getAttribute("name")?.match(/\[([0-9]+)\]/)?.[1]));
 		return d && typeof d == "object" && "conditionDiagnostic" in d ? {
 			value: null,
 			diagnostics: [{ code: String(d.conditionDiagnostic) }]
-		} : n(e.condition, d, e.value, u);
+		} : n(t.condition, d, t.value, u);
 	});
-	return r(e, c);
+	return r(t, c);
 }
 //#endregion
 //#region src/js/modules/fields/conditions.ts
