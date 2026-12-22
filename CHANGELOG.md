@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.47 - 2026-12-23
 
 ### Changed
 - Formie now also allows `giggsey/libphonenumber-for-php` 9.0.46 and later on PHP 8.1 and later, as every 8.x release is covered by a [security advisory](https://github.com/giggsey/libphonenumber-for-php/security/advisories/GHSA-3cvc-gvcf-v335). Formie doesn’t use the affected function. ([#3222](https://github.com/verbb/formie/issues/3222))
