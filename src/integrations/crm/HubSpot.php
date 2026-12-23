@@ -467,6 +467,17 @@ class HubSpot extends Crm
     // =========================================================================
 
 
+    protected function resolveMappingSlot(mixed $fieldKey, Submission $submission, IntegrationField $integrationField): mixed
+    {
+        // Rich text properties are HTML, including in metadata cached before fields declared it.
+        if ($integrationField->sourceType === 'html') {
+            $integrationField = clone $integrationField;
+            $integrationField->acceptsHtml = true;
+        }
+
+        return parent::resolveMappingSlot($fieldKey, $submission, $integrationField);
+    }
+
     protected function modifyFieldMappingValue(ModifyFieldIntegrationValueEvent $event): void
     {
         // HubSpot-specific shaping: single place for all mapping value modifications.

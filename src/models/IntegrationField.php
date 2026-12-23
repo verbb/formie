@@ -47,7 +47,7 @@ class IntegrationField extends Model
     }
 
     /**
-     * Whether submission and Group/Repeater summaries can be mapped to this destination, as HTML when it
+     * Whether submission and Group, Repeater or Table summaries can be mapped to this destination, as HTML when it
      * accepts HTML or as plain text otherwise.
      */
     public function acceptsSummaries(): bool

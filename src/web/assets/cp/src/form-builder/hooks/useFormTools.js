@@ -799,14 +799,21 @@ const getTableColumnVariableSource = (column) => {
     };
 };
 
+const isBlockSource = (source) => {
+    return source?.shape === 'block';
+};
+
 const getFieldReferenceDeclaration = (field, fieldTypeConfig, config) => {
     if (!isTableFieldType(field, config)) {
         return getFieldTypeReferenceDeclaration(fieldTypeConfig);
     }
 
+    // The columns come from this field, as the field type only declares its default ones. The formatted summary is the whole Table.
+    const summaries = getFieldTypeReferenceDeclaration(fieldTypeConfig).selectors.filter(isBlockSource);
+
     return {
         primary: null,
-        selectors: getTableColumns(field).map(getTableColumnVariableSource),
+        selectors: [...summaries, ...getTableColumns(field).map(getTableColumnVariableSource)],
     };
 };
 
@@ -995,7 +1002,8 @@ const buildVariablePickerSecondaryOptions = (field, referenceDeclaration, config
 
                 nestedDeclaration.selectors
                     .filter((selector) => {
-                        return shouldIncludeSelector(selector, config.target, nestedField, config);
+                        // A formatted summary is the whole field, so it can't be picked for one row of a Repeater.
+                        return !isBlockSource(selector) && shouldIncludeSelector(selector, config.target, nestedField, config);
                     })
                     .forEach((selector) => {
                         if (!shouldIncludeVariableSource(selector, nestedField, config)) {
@@ -1162,7 +1170,7 @@ const buildFieldReferenceOptions = (field, config, visited = new Set()) => {
     if (config.includeSelectors !== false && !config.topLevelOnly && fieldReference) {
         referenceDeclaration.selectors
             .filter((selector) => {
-                return shouldIncludeSelector(selector, config.target, field, config);
+                return !(config.rowScope && isBlockSource(selector)) && shouldIncludeSelector(selector, config.target, field, config);
             })
             .forEach((selector) => {
                 const option = {

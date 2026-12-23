@@ -19,6 +19,8 @@ use verbb\formie\helpers\Variables;
 use verbb\formie\models\Notification;
 use verbb\formie\models\ReferenceExpression;
 
+use craft\helpers\Html;
+
 /** Resolves form-local identity and selectors through the owning fields. */
 final class FieldReferenceResolver
 {
@@ -49,7 +51,9 @@ final class FieldReferenceResolver
         }
 
         $projection = $selector === '' && !isset($params['scope']) ? 'value' : 'none';
-        $referenceValue = $this->_referenceValue($field, $selector);
+        // A Table column can have the handle `summary`, but a column always has a row scope.
+        $isSummary = $selector === 'summary' && ($field instanceof Group || $field instanceof Repeater || ($field instanceof Table && !$params));
+        $referenceValue = $this->_referenceValue($field, $selector, $isSummary);
 
         // A Table only offers its columns, but integration mappings saved before them send the whole table.
         if (!$referenceValue && $selector === '' && !isset($params['scope']) && $field instanceof Table && $context->usage === ReferenceUsage::Integration) {
@@ -60,7 +64,6 @@ final class FieldReferenceResolver
             throw new ReferenceException($selector === '' ? ReferenceDiagnostic::InvalidType : ReferenceDiagnostic::InvalidSelector);
         }
 
-        $isSummary = $selector === 'summary' && ($field instanceof Group || $field instanceof Repeater);
         $definition = new ReferenceDefinition(
             'field:' . $field->reference,
             $field->label,
@@ -79,7 +82,7 @@ final class FieldReferenceResolver
                 throw new ReferenceException(ReferenceDiagnostic::InvalidRowScope);
             }
 
-            return new ResolvedReference($expression, Variables::getFieldSummary($context->submission, $context->notification ?? new Notification(), $field), $definition, field: $field, fieldProjection: 'summary');
+            return new ResolvedReference($expression, $this->_summary($field, $entry['path'], $context), $definition, field: $field, fieldProjection: 'summary');
         }
 
         if ($this->_hasRowMarker($entry) && isset($params['scope'])) {
@@ -153,9 +156,34 @@ final class FieldReferenceResolver
         }
     }
 
-    private function _referenceValue(FieldInterface $field, string $selector): ?object
+    private function _summary(FieldInterface $field, string $path, ReferenceContext $context): string
+    {
+        $notification = $context->notification ?? new Notification();
+        $html = Variables::getFieldSummary($context->submission, $notification, $field);
+
+        if (!$field instanceof Table || $context->usage !== ReferenceUsage::Integration || trim($html) === '') {
+            return $html;
+        }
+
+        if ($context->summaryOutputContext === ReferenceOutputContext::PlainText) {
+            $rows = $field->getRowSummaryHtml($field->getValueForReferenceBlock($context->submission->getFieldValue($path), $notification, $context->submission));
+
+            // Without rows, the summary is the same placeholder other fields use.
+            return $rows === '' ? $html : Html::tag('p', Html::tag('strong', Html::encode($field->label))) . $rows;
+        }
+
+        // The template's indentation repeats for every cell, which counts towards a provider's length limit.
+        return trim(preg_replace('/\s+/', ' ', $html));
+    }
+
+    private function _referenceValue(FieldInterface $field, string $selector, bool $isSummary = false): ?object
     {
         foreach ($field->referenceValues() as $value) {
+            // A Table column can share the formatted summary's selector, but only the summary is a block.
+            if ($field instanceof Table && ($value->shape === ReferenceShape::Block) !== $isSummary) {
+                continue;
+            }
+
             if ($value->matchesSelector($selector)) {
                 return $value;
             }

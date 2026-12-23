@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+- Added **Formatted Summary** for Table fields to integration field mappings and email notifications, to send every row with its column headings. It’s sent as an HTML table where the provider’s field supports HTML, or as labelled lines for each row otherwise. See [HubSpot](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/hubspot#table-fields).
+
+### Changed
+- Changed HubSpot rich text properties to receive **Formatted Summary**, **All Form Fields**, **All Non Empty Fields** and **All Visible Fields** as HTML instead of plain text.
+
 ### Fixed
 - Fixed **Default if empty** not being used for a Table column or Repeater field set to **All rows** when every row is blank, such as in a HubSpot integration’s **Custom Value**. The value was sent blank, or as only commas.
 

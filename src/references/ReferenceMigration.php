@@ -442,10 +442,10 @@ final class ReferenceMigration
                 return null;
             }
 
-            // A path into a Group always meant a child. Its own selectors didn't exist in Formie 3.
+            // A path into a Group always meant a child. Its own selectors, and formatted summaries, didn't exist in Formie 3.
             if (!$field instanceof ContainerParentFieldInterface) {
                 foreach ($field->referenceValues() as $referenceValue) {
-                    if ($referenceValue->selector === $selector && $referenceValue->appliesTo($field)) {
+                    if ($referenceValue->shape !== ReferenceShape::Block && $referenceValue->selector === $selector && $referenceValue->appliesTo($field)) {
                         return [$field, $selector];
                     }
                 }
