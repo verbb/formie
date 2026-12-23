@@ -1590,6 +1590,11 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
                 'name' => 'defaultValue',
                 'type' => Type::string(),
                 'resolve' => function($field) {
+                    // Today isn't stored in settings, so resolve it for this request as rendering does
+                    if ($field->defaultOption === 'today') {
+                        return $field->getDefaultDate();
+                    }
+
                     if ($field->defaultValue instanceof DateTime) {
                         return $field->defaultValue->format('Y-m-d\TH:i:s');
                     }
