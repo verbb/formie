@@ -304,17 +304,20 @@ class PayPal extends Payment
         if (!$payment->reference || in_array($payment->status, [PaymentModel::STATUS_SUCCEEDED, PaymentModel::STATUS_FAILED], true)) {
             return;
         }
+
         $submission = $payment->getSubmission();
 
         if (!$submission || $payment->integrationId !== $this->id) {
             throw new Exception('Invalid PayPal payment context.');
         }
+
         $capture = $this->_requestApi('GET', 'v2/payments/captures/' . rawurlencode($payment->reference));
         $this->_applyCapture($payment, $capture, $submission);
 
         if (!Formie::$plugin->getPayments()->savePayment($payment)) {
             throw new DeliveryOutcomeUnknownException('Unable to save the PayPal payment status.');
         }
+
         Formie::$plugin->getSubmissionRequests()->replayPaymentIfSuccessful($payment);
     }
 
@@ -410,7 +413,9 @@ class PayPal extends Payment
                 throw new Exception('Unable to authenticate with PayPal.');
             }
         }
+
         $options['headers']['Authorization'] = 'Bearer ' . $this->_accessToken;
+
         return $this->request($method, $uri, $options);
     }
 
@@ -427,6 +432,7 @@ class PayPal extends Payment
     private function _paymentAmount(string|int|float $amount, string $currency): array
     {
         $digits = (new ISOCurrencies())->subunitFor(new Currency($currency));
+
         return ['value' => PaymentMoney::fromDecimal((string)$amount, $currency)->decimal(), 'currency_code' => $currency];
     }
 
@@ -437,23 +443,13 @@ class PayPal extends Payment
         if (($actual['currency_code'] ?? '') !== $expected['currency_code'] || !preg_match('/^\d+(?:\.\d+)?$/D', $value)) {
             throw new Exception('PayPal currency or amount does not match the submission.');
         }
+
         $parser = new DecimalMoneyParser(new ISOCurrencies());
         $currency = new Currency($expected['currency_code']);
 
         if (!$parser->parse($value, $currency)->equals($parser->parse($expected['value'], $currency))) {
             throw new Exception('PayPal amount does not match the submission.');
         }
-    }
-
-    private function _paymentRecord(Submission $submission, int $fieldId, string|int|float $amount, string $currency): PaymentModel
-    {
-        foreach (Formie::$plugin->getPayments()->getSubmissionPayments($submission) as $payment) {
-            if ($payment->integrationId === $this->id && $payment->fieldId === $fieldId) {
-                return $payment;
-            }
-        }
-        return new PaymentModel(['integrationId' => $this->id, 'submissionId' => $submission->id,
-            'fieldId' => $fieldId, 'amount' => $amount, 'currency' => $currency]);
     }
 
     private function _applyCapture(PaymentModel $payment, array $capture, Submission $submission): void
@@ -468,6 +464,7 @@ class PayPal extends Payment
         } catch (Throwable $e) {
             throw new DeliveryOutcomeUnknownException('Unable to verify the PayPal capture. Check the payment before retrying.', 0, $e);
         }
+
         $payment->reference = $capture['id'];
         $payment->response = $capture;
         $payment->status = match ($capture['status'] ?? '') {
@@ -514,6 +511,7 @@ class PayPal extends Payment
             if (!$submission->id || !$submission->uid || !$field?->id || !$this->id || $amount <= 0) {
                 throw new Exception('Save the submission and configure a valid payment amount before payment.');
             }
+
             $expected = $this->_paymentAmount($amount, $currency);
             $payload = $this->getPaymentFieldPayload($submission);
             $authId = trim($payload->string('paypalAuthId') ?? '');
@@ -527,6 +525,7 @@ class PayPal extends Payment
                 if (count($units) !== 1) {
                     throw new Exception('Expected one PayPal purchase unit.');
                 }
+
                 $this->_verifyAmount($units[0]['amount'] ?? [], $expected);
                 $orderAuthId = $this->_extractAuthorizationId($order);
 
@@ -546,6 +545,7 @@ class PayPal extends Payment
                 if (!$orderAuthId || ($authId !== '' && $authId !== $orderAuthId)) {
                     throw new Exception('PayPal authorization does not match the approved order.');
                 }
+
                 $authId = $orderAuthId;
             }
 
@@ -558,6 +558,7 @@ class PayPal extends Payment
             if (($authorization['id'] ?? '') !== $authId) {
                 throw new Exception('Invalid PayPal authorization response.');
             }
+
             $this->_verifyAmount($authorization['amount'] ?? [], $expected);
             DeliveryAttempt::claimResource((int)$submission->id, 'paypal:' . $account, $authId, (int)$field->id);
 
@@ -573,7 +574,7 @@ class PayPal extends Payment
                 fn(string $id) => $this->_requestApi('GET', 'v2/payments/captures/' . rawurlencode($id)),
             );
 
-            $payment = $this->_paymentRecord($submission, (int)$field->id, $amount, $currency);
+            $payment = Formie::$plugin->getPayments()->prepareAttempt($this, $submission);
             $this->_applyCapture($payment, $capture, $submission);
 
             if (!Formie::$plugin->getPayments()->savePayment($payment)) {
@@ -583,6 +584,7 @@ class PayPal extends Payment
             if ($payment->status === PaymentModel::STATUS_SUCCEEDED) {
                 return PaymentDecision::succeeded($this->handle);
             }
+
             return $payment->status === PaymentModel::STATUS_FAILED
                 ? PaymentDecision::failed('PayPal did not complete the payment.', $this->handle)
                 : PaymentDecision::pending('PayPal is still processing the payment.', $this->handle, $payment->reference);
@@ -593,7 +595,7 @@ class PayPal extends Payment
 
             if ($e instanceof DeliveryOutcomeUnknownException) {
                 if ($submission->id && $field?->id && $this->id) {
-                    $payment ??= $this->_paymentRecord($submission, (int)$field->id, $amount, $currency);
+                    $payment ??= Formie::$plugin->getPayments()->prepareAttempt($this, $submission);
                     $payment->status = PaymentModel::STATUS_UNKNOWN;
                     $payment->message = 'PayPal payment outcome requires confirmation.';
 
@@ -601,8 +603,10 @@ class PayPal extends Payment
                         throw $e;
                     }
                 }
+
                 return PaymentDecision::unknown($message, $this->handle, $payment?->reference);
             }
+
             return PaymentDecision::failed($message, $this->handle);
         }
     }
