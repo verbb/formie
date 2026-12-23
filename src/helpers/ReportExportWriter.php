@@ -98,17 +98,13 @@ class ReportExportWriter
         // can clean up sheet/ZIP parts as well as the final output file.
         $workspace = $path . '.parts';
         FileHelper::createDirectory($workspace);
-        $options = new Options();
-        $options->setTempFolder($workspace);
-        $options->SHOULD_USE_INLINE_STRINGS = false;
-        $writer = new Writer($options);
+        $writer = new Writer(self::_xlsxOptions($workspace));
 
         try {
             $writer->openToFile($path);
-            $style = (new Style())->setFontBold()->setFontColor('FFFFFF')->setBackgroundColor('000000');
 
             if ($headers) {
-                $writer->addRow(self::_xlsxRow($headers, $style));
+                $writer->addRow(self::_xlsxRow($headers, self::_xlsxHeaderStyle()));
             }
 
             foreach ($rows as $row) {
@@ -175,17 +171,49 @@ class ReportExportWriter
         }
     }
 
+    private static function _xlsxOptions(string $tempFolder): Options
+    {
+        // OpenSpout 5 only takes options and styles through their constructors. OpenSpout 4 only has setters,
+        // and is still needed for PHP 8.2 and 8.3.
+        if (!method_exists(Options::class, 'setTempFolder')) {
+            return new Options(tempFolder: $tempFolder, SHOULD_USE_INLINE_STRINGS: false);
+        }
+
+        $options = new Options();
+        $options->setTempFolder($tempFolder);
+        $options->SHOULD_USE_INLINE_STRINGS = false;
+
+        return $options;
+    }
+
+    private static function _xlsxHeaderStyle(): Style
+    {
+        if (!method_exists(Style::class, 'setFontBold')) {
+            // OpenSpout 5 doesn't merge a cell's style with the default one, so the font has to be included.
+            return new Style(
+                fontBold: true,
+                fontSize: Options::DEFAULT_FONT_SIZE,
+                fontColor: 'FFFFFF',
+                fontName: Options::DEFAULT_FONT_NAME,
+                backgroundColor: '000000',
+            );
+        }
+
+        return (new Style())->setFontBold()->setFontColor('FFFFFF')->setBackgroundColor('000000');
+    }
+
     private static function _xlsxRow(array $values, ?Style $style = null): Row
     {
         // Text cells preserve leading zeros and cannot become formulas. Values
         // already supplied as numbers or booleans retain their spreadsheet type.
-        return new Row(array_map(static function($value): Cell {
+        // The style is set on each cell, as OpenSpout 5 rows don't have one.
+        return new Row(array_map(static function($value) use ($style): Cell {
             if (is_int($value) || is_float($value) || is_bool($value) || $value === null) {
                 if (is_float($value) && !is_finite($value)) {
                     throw new RuntimeException('An export value is not a finite number.');
                 }
 
-                return Cell::fromValue($value);
+                return Cell::fromValue($value, $style);
             }
 
             $text = self::_text($value);
@@ -197,8 +225,8 @@ class ReportExportWriter
                 $text = mb_substr($text, 0, self::XLSX_MAX_CELL_CHARACTERS);
             }
 
-            return new StringCell($text, null);
-        }, $values), $style);
+            return new StringCell($text, $style);
+        }, $values));
     }
 
     private static function _text(mixed $value): string
