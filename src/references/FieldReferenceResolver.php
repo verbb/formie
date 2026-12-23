@@ -98,6 +98,11 @@ final class FieldReferenceResolver
 
         if (!$this->_hasRowMarker($entry) && ($field instanceof RepeatableParentFieldInterface || $field instanceof Table)) {
             if ($selector !== '' || isset($params['scope'])) {
+                // The form builder used to save a column of a Table inside a Group without a row, where it saves the first row for others.
+                if ($field instanceof Table && count($entry['parts']) > 1 && !array_intersect_key($params, array_flip(['scope', 'index', 'rows']))) {
+                    $params['scope'] = 'first';
+                }
+
                 $rowCount = is_array($value) ? count($value) : 0;
                 $value = $this->_collection($field, $value, $selector, $params, $context);
 

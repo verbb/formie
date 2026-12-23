@@ -77,7 +77,7 @@ describe('field reference options', () => {
     });
 });
 
-describe('Table formatted summary option', () => {
+describe('Table options', () => {
     const table = { _id: 'table-field', type: 'TableField', reference: 'table-reference', handle: 'parts', label: 'Parts', columns: { col1: { heading: 'Item', type: 'singleline' } } };
     const getFieldTypeByType = (type) => {
         return type === 'TableField' ? {
@@ -118,6 +118,15 @@ describe('Table formatted summary option', () => {
             expect(values(inside('RepeaterField'), options)).not.toContain('table-reference:summary');
             expect(values(inside('RepeaterField'), options)).toContain('table-reference:col1;scope=first');
         }
+    });
+
+    it('gives the columns of a Table inside a Group a row, like those of a Table on its own', () => {
+        const [option] = getOptions(inside('GroupField'), topLevel);
+
+        expect(option.children.map(({ label, value }) => { return [label, value]; })).toEqual([
+            ['Parent: Parts: Formatted Summary', '{field:table-reference:summary}'],
+            ['Parent: Parts: Item', '{field:table-reference:col1;scope=first}'],
+        ]);
     });
 
     it('is not offered for conditions', () => {

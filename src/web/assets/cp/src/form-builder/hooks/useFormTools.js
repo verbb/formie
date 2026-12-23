@@ -941,12 +941,12 @@ const buildVariablePickerSecondaryOptions = (field, referenceDeclaration, config
         return options;
     }
 
-    const buildToken = (source, selector = '') => {
+    const buildToken = (source, selector = '', reference = fieldReference) => {
         const scope = source?.meta?.rowScoped ? 'first' : '';
 
         return scope
-            ? buildRepeaterReferenceToken(fieldReference, selector, scope)
-            : `{field:${fieldReference}${selector ? `:${selector}` : ''}}`;
+            ? buildRepeaterReferenceToken(reference, selector, scope)
+            : `{field:${reference}${selector ? `:${selector}` : ''}}`;
     };
 
     if (shouldIncludeVariableSource(primarySource, field, config)) {
@@ -1037,7 +1037,7 @@ const buildVariablePickerSecondaryOptions = (field, referenceDeclaration, config
 
                         options.push(applyVariableSourceMetadata({
                             label: `${nestedLabel}: ${selector.label || selector.selector}`,
-                            value: `{field:${nestedReference}:${selector.selector}}`,
+                            value: buildToken(selector, selector.selector, nestedReference),
                         }, selector));
                     });
             }

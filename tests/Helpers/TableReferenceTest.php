@@ -10,6 +10,7 @@ use verbb\formie\helpers\TableReferenceHelper;
 use verbb\formie\integrations\crm\HubSpot;
 use verbb\formie\models\IntegrationField;
 use verbb\formie\models\RichText;
+use verbb\formie\references\ReferenceContext;
 
 it('parses table column scope metadata from reference tokens', function (): void {
     $form = formie()
@@ -172,3 +173,37 @@ it('uses the default for a table column whose rows are all blank', function (arr
     'a zero' => [[['col1' => 'Pump', 'col2' => '0']], 'scope=all', '0'],
     'row count' => [[['col1' => 'Pump', 'col2' => ''], ['col1' => 'Valve', 'col2' => '']], 'scope=count', '2'],
 ]);
+
+it('reads the first row for a column of a Table inside a Group saved without a row', function (array $rows, string $suffix, string $expected): void {
+    $form = formie()->form(['title' => 'Grouped Table Column'])->groupField('order', ['rows' => [['fields' => [
+        ['type' => Table::class, 'handle' => 'lines', 'label' => 'Lines', 'columns' => [
+            'col1' => ['heading' => 'Item', 'handle' => 'item', 'type' => 'singleline'],
+            'col2' => ['heading' => 'Size', 'handle' => 'size', 'type' => 'singleline'],
+        ]],
+    ]]]])->create();
+    $saved = formie()->submission($form)->with(['order' => ['lines' => $rows]])->save();
+    $submission = Submission::find()->id($saved->id)->status(null)->one();
+    $token = '{field:' . $form->getFieldByHandle('order')->getFieldByHandle('lines')->reference . ':col2' . $suffix . '}';
+    $destination = new IntegrationField(['handle' => 'details', 'type' => IntegrationField::TYPE_STRING]);
+
+    foreach (['reference', 'text'] as $kind) {
+        expect((string)(new HubSpot())->resolveMappedFieldValue(['kind' => $kind, 'value' => $token], $submission, $destination))->toBe($expected);
+    }
+
+    expect(References::parseContent($token, $submission))->toBe($expected);
+})->with([
+    'no row' => [[['col1' => 'Bolt', 'col2' => '5mm'], ['col1' => 'Nut', 'col2' => '6mm']], '', '5mm'],
+    'no row and no rows submitted' => [[], '', ''],
+    'no row and a default' => [[], '|None', 'None'],
+    'last row' => [[['col1' => 'Bolt', 'col2' => '5mm'], ['col1' => 'Nut', 'col2' => '6mm']], ';scope=last', '6mm'],
+]);
+
+it('still refuses a row setting that is not valid for a Table column', function (string $suffix): void {
+    $form = formie()->form()->groupField('order', ['rows' => [['fields' => [
+        ['type' => Table::class, 'handle' => 'lines', 'label' => 'Lines', 'columns' => ['col1' => ['heading' => 'Item', 'handle' => 'item', 'type' => 'singleline']]],
+    ]]]])->create();
+    $submission = formie()->submission($form)->with(['order' => ['lines' => [['col1' => 'Bolt']]]])->save();
+    $token = '{field:' . $form->getFieldByHandle('order')->getFieldByHandle('lines')->reference . ':' . $suffix . '}';
+
+    expect(References::resolveValue($token, ReferenceContext::forSubmission($submission))->diagnostic)->not->toBeNull();
+})->with(['col1;scope=other', 'col1;rows=1', 'col9']);
