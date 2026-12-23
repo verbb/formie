@@ -13,6 +13,7 @@
 - Fixed integrations failing to send anything when a column of a Table inside a Group is mapped. The form builder saved the column without a row. It now uses the first row, as it does for other Tables, and mappings already saved this way send the first row too.
 - Fixed forms failing to render with “Attribute name is invalid” on Yii 2.0.56, which Craft 5.12.7 requires, when a page has a **Container Attributes** or **Input Attributes** row with a value but no name, or a field or page has a name that HTML doesn’t allow, such as one with a space in it. Those rows are now left out. ([#3224](https://github.com/verbb/formie/issues/3224))
 - Fixed a Date field’s `defaultValue` being `null` in GraphQL when its **Default Value** is **Today’s Date/Time**. Its sub-fields now also return their part of the default, instead of `null` or the date from before the default was changed. ([#3225](https://github.com/verbb/formie/issues/3225))
+- Fixed the reCAPTCHA settings in **Spam Protection → CAPTCHAs** not showing the matching fields, such as **Minimum Score** or **Project ID**, after changing **reCAPTCHA Type** or **Enterprise Key Type**, until the settings were saved.
 
 ## 4.6.1 - 2026-12-23
 

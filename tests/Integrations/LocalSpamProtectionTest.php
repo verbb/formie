@@ -51,6 +51,34 @@ it('renders the separate rules and CAPTCHA screens without exposing stored secre
     });
 })->with([['rules', []], ['captchas', ['handle' => 'turnstile']]]);
 
+it('targets the rendered reCAPTCHA fields from the settings script', function(): void {
+    WebRequestTestHelper::withWebRequestContext(function($request): void {
+        $request->setIsCpRequest(true);
+        Craft::$app->getUser()->setIdentity(\craft\elements\User::find()->admin()->one());
+        Craft::$app->getView()->registerTwigExtension(new \verbb\base\web\twig\Extension());
+        $controller = new \verbb\formie\controllers\SpamProtectionController('spam-protection', Formie::$plugin);
+        $response = $controller->runAction('captchas', ['handle' => 'recaptcha']);
+        (new \craft\web\TemplateResponseFormatter())->format($response);
+
+        // Namespacing rewrites the fields but not the script, so every selector has to match a rendered field or section.
+        expect(preg_match('/const updateRecaptchaSettingsUi = .*?\nupdateRecaptchaSettingsUi\(\);/s', $response->content, $script))->toBe(1);
+        $html = str_replace($script[0], '', $response->content);
+        preg_match_all('/\[name="([^"]+)"\]/', $script[0], $names);
+        preg_match_all('/\$\(\'#([^\']+)\'\)/', $script[0], $ids);
+
+        expect(array_unique($names[1]))->toHaveCount(3)->and(array_unique($ids[1]))->toHaveCount(6);
+
+        foreach (array_unique($names[1]) as $name) {
+            // The secret key is an autosuggest field, which Vue renders from its JSON-encoded name.
+            expect(str_contains($html, 'name="' . $name . '"') || str_contains($html, Json::encode($name)))->toBeTrue("No field is named {$name}.");
+        }
+
+        foreach (array_unique($ids[1]) as $id) {
+            expect($html)->toContain('id="' . $id . '"');
+        }
+    });
+});
+
 it('rolls back a legacy batch without publishing partial project config or completed events', function(): void {
     $before = LocalSettings::record('captcha:turnstile');
     $beforeConfig = Craft::$app->getProjectConfig()->get('formie.captchaProviders.turnstile');
