@@ -36,6 +36,8 @@ final class ReferenceResolver
 
             $result = $expression->target === 'field' ? (new FieldReferenceResolver())->resolve($expression, $context) : (new ContextReferenceSource())->resolve($expression, $context);
             $value = $result->requireValue();
+            // Joining blank rows leaves only their separators, so check them first.
+            $isEmpty = $expression->transformerId === 'join' && $this->_isEmpty($value);
 
             if ($expression->transformerId !== '') {
                 if (!$result->definition->allowTransforms) {
@@ -50,7 +52,7 @@ final class ReferenceResolver
             }
 
             // A default replaces a resolved empty value; it never masks a deleted/forbidden source.
-            if (($value === null || $value === '' || $value === [] || ($value instanceof FieldValueInterface && $value->isEmpty())) && $expression->default !== '') {
+            if (($isEmpty || $this->_isEmpty($value)) && $expression->default !== '') {
                 $value = $expression->default;
             }
 
@@ -185,6 +187,16 @@ final class ReferenceResolver
 
     // Private Methods
     // =========================================================================
+
+    private function _isEmpty(mixed $value): bool
+    {
+        // All rows of a column are empty when every row is blank, as they are for conditions in the browser.
+        if (is_array($value) && array_is_list($value)) {
+            return array_filter($value, fn(mixed $item): bool => !$this->_isEmpty($item)) === [];
+        }
+
+        return $value === null || $value === '' || ($value instanceof FieldValueInterface && $value->isEmpty());
+    }
 
     private function _transform(mixed $value, ReferenceExpression $expression, ReferenceContext $context, ?FieldInterface $field): mixed
     {

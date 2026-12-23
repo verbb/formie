@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use verbb\formie\elements\Submission;
 use verbb\formie\fields\Table;
 use verbb\formie\helpers\References;
 use verbb\formie\helpers\RepeaterReferenceHelper;
 use verbb\formie\helpers\TableReferenceHelper;
+use verbb\formie\integrations\crm\HubSpot;
+use verbb\formie\models\IntegrationField;
 use verbb\formie\models\RichText;
 
 it('parses table column scope metadata from reference tokens', function (): void {
@@ -140,3 +143,32 @@ it('reuses repeater row expression parsing for table custom row scopes', functio
             ],
         ]), 'qty'))->toBe('col3');
 });
+
+it('uses the default for a table column whose rows are all blank', function (array $rows, string $metadata, string $expected): void {
+    $form = formie()
+        ->form(['title' => 'Table Column Default'])
+        ->tableField('parts', ['columns' => [
+            'col1' => ['heading' => 'Item', 'handle' => 'item', 'type' => 'singleline'],
+            'col2' => ['heading' => 'Size', 'handle' => 'size', 'type' => 'singleline'],
+        ]])
+        ->create();
+    $ref = (string)$form->getFieldByHandle('parts')->reference;
+    $saved = formie()->submission($form)->with(['parts' => $rows])->save();
+    $submission = Submission::find()->id($saved->id)->status(null)->one();
+    $token = '{field:' . $ref . ':col2;' . $metadata . '|None}';
+
+    // The Custom Value a HubSpot rich text property stores.
+    $value = (new HubSpot())->resolveMappedFieldValue(['kind' => 'text', 'value' => 'Size: ' . $token], $submission, new IntegrationField(['handle' => 'details', 'type' => IntegrationField::TYPE_STRING]));
+
+    expect($value)->toBe('Size: ' . $expected)
+        ->and(References::parseContent('Size: ' . $token, $submission))->toBe('Size: ' . $expected);
+})->with([
+    'one row' => [[['col1' => 'Pump', 'col2' => '']], 'scope=all', 'None'],
+    'several rows' => [[['col1' => 'Pump', 'col2' => ''], ['col1' => 'Valve', 'col2' => '']], 'scope=all', 'None'],
+    'selected rows' => [[['col1' => 'Pump', 'col2' => ''], ['col1' => 'Valve', 'col2' => '']], 'scope=rows;rows=1-2', 'None'],
+    'joined rows' => [[['col1' => 'Pump', 'col2' => ''], ['col1' => 'Valve', 'col2' => '']], 'transform=join;scope=all;separator=%20%2F%20', 'None'],
+    'no rows' => [[], 'scope=all', 'None'],
+    'some rows filled' => [[['col1' => 'Pump', 'col2' => ''], ['col1' => 'Valve', 'col2' => 'Large']], 'scope=all', ', Large'],
+    'a zero' => [[['col1' => 'Pump', 'col2' => '0']], 'scope=all', '0'],
+    'row count' => [[['col1' => 'Pump', 'col2' => ''], ['col1' => 'Valve', 'col2' => '']], 'scope=count', '2'],
+]);

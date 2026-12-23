@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed **Default if empty** not being used for a Table column or Repeater field set to **All rows** when every row is blank, such as in a HubSpot integration’s **Custom Value**. The value was sent blank, or as only commas.
+
 ## 4.6.1 - 2026-12-23
 
 ### Changed
