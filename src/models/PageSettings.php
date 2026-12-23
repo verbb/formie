@@ -1,6 +1,8 @@
 <?php
 namespace verbb\formie\models;
 
+use verbb\formie\helpers\Html;
+
 use Craft;
 use craft\base\Model;
 use craft\helpers\ArrayHelper;
@@ -31,7 +33,7 @@ class PageSettings extends Model
 
     // Public Methods
     // =========================================================================
-    
+
     public function init(): void
     {
         if (!$this->submitButtonLabel) {
@@ -49,20 +51,12 @@ class PageSettings extends Model
 
     public function getContainerAttributes(): array
     {
-        if (!$this->containerAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->containerAttributes, 'label', 'value');
+        return Html::getAttributesFromTable($this->containerAttributes);
     }
 
     public function getInputAttributes(): array
     {
-        if (!$this->inputAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->inputAttributes, 'label', 'value');
+        return Html::getAttributesFromTable($this->inputAttributes);
     }
 
     public function hasConditions(): bool

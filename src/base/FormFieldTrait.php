@@ -115,7 +115,7 @@ trait FormFieldTrait
     public ?array $conditions = null;
     public bool $enableContentEncryption = false;
     public ?string $visibility = null;
-    
+
     public ?int $formId = null;
     public ?int $rowId = null;
     public ?string $rowUid = null;
@@ -165,7 +165,7 @@ trait FormFieldTrait
         if ($this->enableContentEncryption) {
             return Schema::TYPE_TEXT;
         }
-        
+
         return parent::getContentColumnType();
     }
 
@@ -801,7 +801,7 @@ trait FormFieldTrait
             // The render options are stored on the form for efficiency, so they're only parsed once
             // even if passing in options via `craft.formie.renderField()`.
             $form = $context['form'] ?? $this->getForm();
-            
+
             // Find if there's a config option for this key, either in plugin config or template render options
             $templateConfig = $form->getThemeConfigItem($key);
 
@@ -993,20 +993,12 @@ trait FormFieldTrait
 
     public function getContainerAttributes(): array
     {
-        if (!$this->containerAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->containerAttributes, 'label', 'value');
+        return Html::getAttributesFromTable($this->containerAttributes);
     }
 
     public function getInputAttributes(): array
     {
-        if (!$this->inputAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->inputAttributes, 'label', 'value');
+        return Html::getAttributesFromTable($this->inputAttributes);
     }
 
     public function getNamespace(): string
@@ -1154,7 +1146,7 @@ trait FormFieldTrait
             $conditionSettings = $this->getConditions();
             $conditions = $conditionSettings['conditions'] ?? [];
 
-            // Ensure that any custom namespace provided in render options works. 
+            // Ensure that any custom namespace provided in render options works.
             // Note we can't use `this->_namespace` or any of the `namespace()` functions which will be incorrect
             // when referencing nested fields that use sibling conditions.
             $namespace = $this->_customNamespace ?? 'fields';
@@ -1301,8 +1293,8 @@ trait FormFieldTrait
         $types = [];
         $excludedProperties = [];
 
-        // Use reflections to grab most (if not all) properties and automate casting. To do this, we need to fetch 
-        // properties that are _just_ from the individual classes not any inherited or through traits. The only way 
+        // Use reflections to grab most (if not all) properties and automate casting. To do this, we need to fetch
+        // properties that are _just_ from the individual classes not any inherited or through traits. The only way
         // to handle this is to fetch all traits first, and diff them later on.
         $class = new ReflectionClass($this);
 
@@ -1349,7 +1341,7 @@ trait FormFieldTrait
                         'name' => $propertyName,
                         'type' => $gqlType,
                     ];
-                } else if ($propertyTypeName === 'array') {
+                } elseif ($propertyTypeName === 'array') {
                     $types[$propertyName] = [
                         'name' => $propertyName,
                         'type' => Type::string(),
@@ -1498,7 +1490,7 @@ trait FormFieldTrait
 
         return $rules;
     }
-    
+
     protected function setPrePopulatedValue($value)
     {
         return $value;
