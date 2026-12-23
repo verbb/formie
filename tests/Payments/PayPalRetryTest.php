@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use verbb\formie\elements\Submission;
@@ -18,8 +19,12 @@ class PayPalRetryFixture extends PayPal
 {
     public array $authorizations = [];
     public array $voided = [];
+    public array $statuses = [];
+    public array $lost = [];
+    public array $orders = [];
     public array $captures = [];
     public string $authorizationId = '';
+    public string $orderId = '';
 
     public function approve(string $id, string $amount): void
     {
@@ -39,6 +44,14 @@ class PayPalRetryFixture extends PayPal
             return $this->captures[$id];
         }
 
+        if (str_starts_with($uri, 'v2/checkout/orders/')) {
+            if ($method === 'POST') {
+                $this->orders[$id]['payments'] = ['authorizations' => [['id' => $this->orders[$id]['authorizationId']]]];
+            }
+
+            return ['id' => $id, 'purchase_units' => [$this->orders[$id]]];
+        }
+
         if ($method === 'GET') {
             return ['id' => $id, 'status' => 'CREATED', 'amount' => $this->authorizations[$id]];
         }
@@ -47,17 +60,23 @@ class PayPalRetryFixture extends PayPal
             throw new ClientException('AUTHORIZATION_VOIDED', new Request($method, $uri), new Response(422));
         }
 
-        return $this->captures['CAPTURE-' . $id] = [
+        $this->captures['CAPTURE-' . $id] = [
             'id' => 'CAPTURE-' . $id,
-            'status' => 'COMPLETED',
+            'status' => $this->statuses[$id] ?? 'COMPLETED',
             'amount' => $options['json']['amount'],
             'invoice_id' => $options['json']['invoice_id'],
         ];
+
+        if (in_array($id, $this->lost, true)) {
+            throw new ConnectException('Response lost', new Request($method, $uri));
+        }
+
+        return $this->captures['CAPTURE-' . $id];
     }
 
     protected function getPaymentFieldPayload(Submission $submission): PaymentFieldPayload
     {
-        return new PaymentFieldPayload($this->handle, 'payment', ['paypalAuthId' => $this->authorizationId]);
+        return new PaymentFieldPayload($this->handle, 'payment', ['paypalAuthId' => $this->authorizationId, 'paypalOrderId' => $this->orderId]);
     }
 }
 
@@ -129,3 +148,77 @@ it('uses the newest payment after several failures', function(): void {
             ['1.00', Payment::STATUS_SUCCEEDED, 'CAPTURE-AUTH-3'],
         ]);
 });
+
+it('allows another payment after PayPal declines a capture', function(string $status, int $retryTotal): void {
+    [$integration, $submission] = paypalRetryFixture();
+    $integration->statuses = ['AUTH-1' => $status, 'AUTH-2' => $status];
+
+    expect(paypalRetryPay($integration, $submission, 'AUTH-1', 300)->status)->toBe(PaymentDecision::STATUS_FAILED)
+        ->and(paypalRetryPay($integration, $submission, 'AUTH-2', $retryTotal)->status)->toBe(PaymentDecision::STATUS_FAILED)
+        ->and(paypalRetryPay($integration, $submission, 'AUTH-3', $retryTotal)->status)->toBe(PaymentDecision::STATUS_SUCCEEDED)
+        ->and(paypalRetryPayments($submission))->toBe([
+            ['300.00', Payment::STATUS_FAILED, 'CAPTURE-AUTH-1'],
+            [$retryTotal . '.00', Payment::STATUS_FAILED, 'CAPTURE-AUTH-2'],
+            [$retryTotal . '.00', Payment::STATUS_SUCCEEDED, 'CAPTURE-AUTH-3'],
+        ]);
+})->with(['DECLINED', 'FAILED'])->with(['another amount' => 1, 'the same amount' => 300]);
+
+it('allows another payment when a pending capture is declined later', function(): void {
+    [$integration, $submission] = paypalRetryFixture();
+    $integration->statuses = ['AUTH-1' => 'PENDING'];
+
+    expect(paypalRetryPay($integration, $submission, 'AUTH-1', 300)->status)->toBe(PaymentDecision::STATUS_PENDING);
+
+    $integration->captures['CAPTURE-AUTH-1']['status'] = 'DECLINED';
+    $integration->refreshPayment(Formie::$plugin->getPayments()->getSubmissionPayments($submission)[0]);
+
+    expect(paypalRetryPay($integration, $submission, 'AUTH-2', 300)->status)->toBe(PaymentDecision::STATUS_SUCCEEDED)
+        ->and(array_keys($integration->captures))->toBe(['CAPTURE-AUTH-1', 'CAPTURE-AUTH-2']);
+});
+
+it('allows another order after a declined capture when the order is authorized on the server', function(): void {
+    [$integration, $submission] = paypalRetryFixture();
+    $integration->statuses = ['AUTH-1' => 'DECLINED'];
+
+    foreach (['AUTH-1' => PaymentDecision::STATUS_FAILED, 'AUTH-2' => PaymentDecision::STATUS_SUCCEEDED] as $authorizationId => $status) {
+        $integration->approve($authorizationId, '300.00');
+        $integration->authorizationId = '';
+        $integration->orderId = 'ORDER-' . $authorizationId;
+        $integration->orders[$integration->orderId] = ['authorizationId' => $authorizationId, 'amount' => $integration->authorizations[$authorizationId]];
+
+        expect($integration->processPayment($submission)->status)->toBe($status);
+    }
+});
+
+it('never captures again while an earlier capture is unconfirmed', function(array $declined, string $lost): void {
+    [$integration, $submission] = paypalRetryFixture();
+    $integration->statuses = array_fill_keys($declined, 'DECLINED');
+    $integration->lost = [$lost];
+
+    foreach ([...$declined, $lost] as $authorizationId) {
+        paypalRetryPay($integration, $submission, $authorizationId, 300);
+    }
+
+    $captures = array_keys($integration->captures);
+
+    // The first retry marks the unconfirmed payment as failed, so the ones after it start from a new payment.
+    foreach (['AUTH-7', 'AUTH-8', 'AUTH-9'] as $authorizationId) {
+        expect(paypalRetryPay($integration, $submission, $authorizationId, 300)->status)->not->toBe(PaymentDecision::STATUS_SUCCEEDED);
+    }
+
+    expect($captures)->toHaveCount(count($declined) + 1)
+        ->and(array_keys($integration->captures))->toBe($captures);
+})->with([
+    'the first capture' => [[], 'AUTH-1'],
+    'a capture after a decline' => [['AUTH-1'], 'AUTH-2'],
+    'a capture after two declines' => [['AUTH-1', 'AUTH-2'], 'AUTH-3'],
+]);
+
+it('never captures again after a refund', function(string $status): void {
+    [$integration, $submission] = paypalRetryFixture();
+    $integration->statuses = ['AUTH-1' => $status];
+    paypalRetryPay($integration, $submission, 'AUTH-1', 300);
+
+    expect(paypalRetryPay($integration, $submission, 'AUTH-2', 300)->status)->toBe(PaymentDecision::STATUS_FAILED)
+        ->and(array_keys($integration->captures))->toBe(['CAPTURE-AUTH-1']);
+})->with(['REFUNDED', 'PARTIALLY_REFUNDED']);

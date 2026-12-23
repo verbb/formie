@@ -429,6 +429,23 @@ class PayPal extends Payment
         return 'formie-' . $submission->uid . '-' . $fieldId;
     }
 
+    private function _deliveryIdentity(Submission $submission, int $fieldId): string
+    {
+        $declined = null;
+
+        // PayPal has confirmed it took nothing for a declined capture, so the next payment can start a new one. A payment
+        // can also fail here while its capture is unconfirmed, so its status alone isn't enough to allow another.
+        foreach (Formie::$plugin->getPayments()->getSubmissionPayments($submission) as $payment) {
+            if ($payment->integrationId === $this->id && $payment->fieldId === $fieldId && $payment->reference
+                && $payment->status === PaymentModel::STATUS_FAILED && in_array($payment->response['status'] ?? null, ['DECLINED', 'FAILED'], true)
+                && $payment->id > ($declined->id ?? 0)) {
+                $declined = $payment;
+            }
+        }
+
+        return (string)($declined->uid ?? $submission->uid);
+    }
+
     private function _paymentAmount(string|int|float $amount, string $currency): array
     {
         $digits = (new ISOCurrencies())->subunitFor(new Currency($currency));
@@ -517,6 +534,7 @@ class PayPal extends Payment
             $authId = trim($payload->string('paypalAuthId') ?? '');
             $orderId = trim($payload->string('paypalOrderId') ?? '');
             $account = $this->_accountIdentity();
+            $identity = $this->_deliveryIdentity($submission, (int)$field->id);
 
             if ($orderId !== '') {
                 $order = $this->_requestApi('GET', 'v2/checkout/orders/' . rawurlencode($orderId));
@@ -530,7 +548,7 @@ class PayPal extends Payment
                 $orderAuthId = $this->_extractAuthorizationId($order);
 
                 if (!$orderAuthId && $authId === '') {
-                    $order = (new DeliveryAttempt((int)$submission->id, 'paypal.authorize:' . $field->id, (string)$submission->uid))->execute(
+                    $order = (new DeliveryAttempt((int)$submission->id, 'paypal.authorize:' . $field->id, $identity))->execute(
                         ['account' => $account, 'orderId' => $orderId, 'amount' => $expected],
                         fn(string $key) => $this->_requestApi('POST', 'v2/checkout/orders/' . rawurlencode($orderId) . '/authorize', [
                             'headers' => ['PayPal-Request-Id' => $key, 'Prefer' => 'return=representation'],
@@ -563,7 +581,7 @@ class PayPal extends Payment
             DeliveryAttempt::claimResource((int)$submission->id, 'paypal:' . $account, $authId, (int)$field->id);
 
             $body = ['amount' => $expected, 'invoice_id' => $this->_invoiceId($submission, (int)$field->id), 'final_capture' => true];
-            $capture = (new DeliveryAttempt((int)$submission->id, 'paypal.capture:' . $field->id, (string)$submission->uid))->execute(
+            $capture = (new DeliveryAttempt((int)$submission->id, 'paypal.capture:' . $field->id, $identity))->execute(
                 ['account' => $account, 'authorizationId' => $authId, 'body' => $body],
                 fn(string $key) => $this->_requestApi('POST', 'v2/payments/authorizations/' . rawurlencode($authId) . '/capture', [
                     'json' => $body,
