@@ -91,19 +91,7 @@ it('exports saved subfield selections with stable empty cells and custom orderin
             $values = fgetcsv($stream, null, $delimiter, '"', '');
             fclose($stream);
         } elseif ($format === 'xlsx') {
-            $reader = new \OpenSpout\Reader\XLSX\Reader();
-            $reader->open($result['path']);
-            $rows = [];
-            try {
-                foreach ($reader->getSheetIterator() as $sheet) {
-                    foreach ($sheet->getRowIterator() as $row) {
-                        $rows[] = $row->toArray();
-                    }
-                }
-            } finally {
-                $reader->close();
-            }
-            [$headers, $values] = $rows;
+            [$headers, $values] = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx')->load($result['path'])->getActiveSheet()->toArray(null, false, false);
         } elseif ($format === 'xml') {
             $xml = simplexml_load_file($result['path']);
             $headers = array_map(fn($column) => (string)$column['name'], $xml->xpath('/report/submission/column'));

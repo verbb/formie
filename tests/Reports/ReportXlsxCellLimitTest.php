@@ -1,7 +1,7 @@
 <?php
 
 use craft\elements\User;
-use OpenSpout\Reader\XLSX\Reader;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use verbb\formie\Formie;
 use verbb\formie\models\Report;
 use verbb\formie\models\ReportSettings;
@@ -44,19 +44,7 @@ it('exports values longer than an Excel cell holds to xlsx, keeping them whole i
     $json = Formie::$plugin->getReportExport()->export(report: $report, format: 'json', query: $query());
 
     try {
-        $reader = new Reader();
-        $reader->open($xlsx['path']);
-        $rows = [];
-
-        try {
-            foreach ($reader->getSheetIterator() as $sheet) {
-                foreach ($sheet->getRowIterator() as $row) {
-                    $rows[] = $row->toArray();
-                }
-            }
-        } finally {
-            $reader->close();
-        }
+        $rows = IOFactory::createReader('Xlsx')->load($xlsx['path'])->getActiveSheet()->toArray(null, false, false);
 
         expect($rows)->toHaveCount(2)
             ->and($rows[0])->toBe(['Full Name', 'Signature', 'Notes'])

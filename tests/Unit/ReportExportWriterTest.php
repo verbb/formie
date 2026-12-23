@@ -1,70 +1,118 @@
 <?php
 
 use craft\helpers\FileHelper;
-use OpenSpout\Reader\XLSX\Reader;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use verbb\formie\helpers\ReportExportWriter;
+use verbb\formie\helpers\XlsxWriter;
 
-it('writes a styled header and typed cells to xlsx on every supported OpenSpout version', function(): void {
-    $folder = sys_get_temp_dir() . '/formie-report-writer-' . uniqid();
-    FileHelper::createDirectory($folder);
-    $path = $folder . '/report.xlsx';
+function xlsxStyle(Worksheet $sheet, string $cell): array
+{
+    $style = $sheet->getStyle($cell);
 
-    try {
-        ReportExportWriter::write($path, 'xlsx', ['Name', 'Code', 'Formula', 'Total', 'Paid'], [
-            ['Name' => 'Ann', 'Code' => '00123', 'Formula' => '=SUM(A1:A2)', 'Total' => 42, 'Paid' => true],
-        ]);
+    return [
+        'font' => $style->getFont()->getName(),
+        'size' => $style->getFont()->getSize(),
+        'bold' => $style->getFont()->getBold(),
+        'color' => $style->getFont()->getColor()->getARGB(),
+        'fill' => $style->getFill()->getFillType() === Fill::FILL_SOLID ? $style->getFill()->getStartColor()->getARGB() : null,
+        'wrap' => $style->getAlignment()->getWrapText(),
+    ];
+}
 
-        $reader = new Reader();
-        $reader->open($path);
-        $rows = [];
+beforeEach(function(): void {
+    $this->folder = sys_get_temp_dir() . '/formie-report-writer-' . uniqid();
+    $this->path = $this->folder . '/report.xlsx';
+    FileHelper::createDirectory($this->folder);
+});
 
-        try {
-            foreach ($reader->getSheetIterator() as $sheet) {
-                foreach ($sheet->getRowIterator() as $row) {
-                    $rows[] = $row->toArray();
-                }
-            }
-        } finally {
-            $reader->close();
-        }
+afterEach(function(): void {
+    FileHelper::removeDirectory($this->folder);
+});
 
-        expect($rows)->toBe([
-            ['Name', 'Code', 'Formula', 'Total', 'Paid'],
-            ['Ann', '00123', '=SUM(A1:A2)', 42, true],
-        ]);
+it('writes a styled header and typed cells to xlsx', function(): void {
+    ReportExportWriter::write($this->path, 'xlsx', ['Name', 'Code', 'Formula', 'Total', 'Rate', 'Paid', 'Refunded', 'Notes'], [
+        ['Name' => 'Ann', 'Code' => '00123', 'Formula' => '=SUM(A1:A2)', 'Total' => 42, 'Rate' => -1.5, 'Paid' => true, 'Refunded' => false, 'Notes' => "One\nTwo"],
+    ]);
 
-        // The reader ignores styles, so follow each cell's style to its font and fill in the file itself.
-        $zip = new ZipArchive();
-        expect($zip->open($path))->toBeTrue();
-        $sheet = simplexml_load_string($zip->getFromName('xl/worksheets/sheet1.xml'));
-        $styles = simplexml_load_string($zip->getFromName('xl/styles.xml'));
-        $zip->close();
+    $sheet = IOFactory::createReader('Xlsx')->load($this->path)->getActiveSheet();
 
-        $describe = static function(SimpleXMLElement $cell) use ($styles): array {
-            $format = $styles->cellXfs->xf[(int)$cell['s']];
-            $font = $styles->fonts->font[(int)$format['fontId']];
-
-            return [
-                'font' => (string)$font->name['val'],
-                'size' => (int)$font->sz['val'],
-                'bold' => isset($font->b),
-                'color' => (string)$font->color['rgb'],
-                'filled' => (string)$styles->fills->fill[(int)$format['fillId']]->patternFill['patternType'] === 'solid',
-            ];
-        };
-
-        foreach ($sheet->sheetData->row[0]->c as $cell) {
-            expect($describe($cell))->toBe(['font' => 'Calibri', 'size' => 12, 'bold' => true, 'color' => 'FFFFFFFF', 'filled' => true]);
-        }
-
-        foreach ($sheet->sheetData->row[1]->c as $cell) {
-            expect($describe($cell))->toBe(['font' => 'Calibri', 'size' => 12, 'bold' => false, 'color' => 'FF000000', 'filled' => false]);
-        }
-
+    expect($sheet->getTitle())->toBe('Sheet1')
+        ->and($sheet->toArray(null, false, false))->toBe([
+            ['Name', 'Code', 'Formula', 'Total', 'Rate', 'Paid', 'Refunded', 'Notes'],
+            ['Ann', '00123', '=SUM(A1:A2)', 42, -1.5, true, false, "One\nTwo"],
+        ])
         // Text that looks like a formula has to stay text.
-        expect($sheet->xpath('//*[local-name()="f"]'))->toBe([])
-            ->and(is_dir($path . '.parts'))->toBeFalse();
-    } finally {
-        FileHelper::removeDirectory($folder);
+        ->and($sheet->getCell('C2')->getDataType())->toBe(DataType::TYPE_STRING);
+
+    $plain = ['font' => 'Calibri', 'size' => 12.0, 'bold' => false, 'color' => 'FF000000', 'fill' => null, 'wrap' => false];
+    $header = [...$plain, 'bold' => true, 'color' => 'FFFFFFFF', 'fill' => 'FF000000'];
+
+    foreach (range('A', 'H') as $column) {
+        expect(xlsxStyle($sheet, $column . '1'))->toEqual($header)
+            ->and(xlsxStyle($sheet, $column . '2'))->toEqual([...$plain, 'wrap' => $column === 'H']);
     }
+
+    expect(is_dir($this->path . '.parts'))->toBeFalse();
+});
+
+it('keeps text exactly as it was in xlsx', function(string $text): void {
+    ReportExportWriter::write($this->path, 'xlsx', ['Value'], [['Value' => $text]]);
+
+    expect(IOFactory::createReader('Xlsx')->load($this->path)->getActiveSheet()->getCell('A2')->getValue())->toBe($text);
+})->with([
+    'markup' => ['A & <B> "quoted" \'single\''],
+    'spaces' => ['  padded  '],
+    'unicode' => ['日本語 😀'],
+    'looks like a character code' => ['_x0041_x0042_ and _x000a_'],
+    'longest cell' => [str_repeat('é', XlsxWriter::MAX_CELL_CHARACTERS)],
+]);
+
+it('shortens text that is too long for an xlsx cell', function(): void {
+    ReportExportWriter::write($this->path, 'xlsx', ['Value'], [['Value' => str_repeat('é', XlsxWriter::MAX_CELL_CHARACTERS + 1)]]);
+
+    expect(IOFactory::createReader('Xlsx')->load($this->path)->getActiveSheet()->getCell('A2')->getValue())
+        ->toBe(str_repeat('é', XlsxWriter::MAX_CELL_CHARACTERS));
+});
+
+it('removes its working files when an xlsx export fails', function(): void {
+    $rows = (function() {
+        yield ['Value' => 'Ann'];
+
+        throw new RuntimeException('Rows stopped.');
+    })();
+
+    expect(fn() => ReportExportWriter::write($this->path, 'xlsx', ['Value'], $rows))->toThrow(RuntimeException::class, 'Rows stopped.')
+        ->and(is_dir($this->path . '.parts'))->toBeFalse();
+});
+
+it('names columns past Z', function(): void {
+    $headers = array_map(static fn($number) => 'Column ' . $number, range(1, 703));
+    ReportExportWriter::write($this->path, 'xlsx', $headers, []);
+    $sheet = IOFactory::createReader('Xlsx')->load($this->path)->getActiveSheet();
+
+    foreach (['Z' => 26, 'AA' => 27, 'AZ' => 52, 'BA' => 53, 'ZZ' => 702, 'AAA' => 703] as $column => $number) {
+        expect($sheet->getCell($column . '1')->getValue())->toBe('Column ' . $number);
+    }
+});
+
+it('continues on another sheet when one is full', function(): void {
+    $writer = new XlsxWriter($this->path, $this->folder, 2);
+    $writer->addRow(['Name'], true);
+
+    foreach (['Ann', 'Bob', 'Cat', 'Dee'] as $name) {
+        $writer->addRow([$name]);
+    }
+
+    $writer->save();
+    $writer->cleanUp();
+    $sheets = [];
+
+    foreach (IOFactory::createReader('Xlsx')->load($this->path)->getAllSheets() as $sheet) {
+        $sheets[$sheet->getTitle()] = array_merge(...$sheet->toArray(null, false, false));
+    }
+
+    expect($sheets)->toBe(['Sheet1' => ['Name', 'Ann'], 'Sheet2' => ['Bob', 'Cat'], 'Sheet3' => ['Dee']]);
 });

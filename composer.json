@@ -26,6 +26,7 @@
     ],
     "require": {
         "php": "^8.2",
+        "ext-xmlreader": "*",
         "commerceguys/addressing": "^2.1.1",
         "craftcms/cms": "^5.0.0",
         "dompdf/dompdf": "^2.0.3 || ^3.0",
@@ -36,7 +37,6 @@
         "league/html-to-markdown": "^4.10 || ^5.0",
         "moneyphp/money": "^4.0",
         "nystudio107/craft-plugin-vite": "^5.0.0",
-        "openspout/openspout": "^4.28.5 || ^5.16.1",
         "stripe/stripe-php": "^7.33 || ^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0 || ^14.0 || ^15.0 || ^16.0",
         "symfony/expression-language": "^6.2 || ^7.0",
         "verbb/auth": "^2.2.0",

@@ -29,11 +29,7 @@ it('preserves distinct export columns with repeated labels', function (string $f
             $row = fgetcsv($stream, null, $delimiter, '"', '');
             fclose($stream);
         } elseif ($format === 'xlsx') {
-            $reader = new \OpenSpout\Reader\XLSX\Reader();
-            $reader->open($result['path']);
-            $rows = [];
-            try { foreach ($reader->getSheetIterator() as $sheet) { foreach ($sheet->getRowIterator() as $item) { $rows[] = $item->toArray(); } } }
-            finally { $reader->close(); }
+            $rows = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx')->load($result['path'])->getActiveSheet()->toArray(null, false, false);
             $headers = $rows[0];
             $row = $rows[1];
         } elseif ($format === 'xml') {
