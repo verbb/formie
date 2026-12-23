@@ -65,6 +65,7 @@ use ReflectionUnionType;
 use Throwable;
 
 use yii\base\Arrayable;
+use yii\base\InvalidArgumentException;
 use yii\db\ExpressionInterface;
 use yii\db\Schema;
 
@@ -1206,20 +1207,12 @@ abstract class Field extends SavableComponent implements CraftFieldInterface, Fi
 
     public function getContainerAttributes(): array
     {
-        if (!$this->containerAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->containerAttributes, 'label', 'value');
+        return Html::getAttributesFromTable($this->containerAttributes);
     }
 
     public function getInputAttributes(): array
     {
-        if (!$this->inputAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->inputAttributes, 'label', 'value');
+        return Html::getAttributesFromTable($this->inputAttributes);
     }
 
     public function getNamespace(): string

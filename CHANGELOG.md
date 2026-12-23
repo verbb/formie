@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed forms failing to render with “Attribute name is invalid” on Yii 2.0.56, which Craft 5.12.7 requires, when a field or page has a **Container Attributes** or **Input Attributes** row with a blank name. Rows with a blank name, or one that HTML doesn’t allow, such as a name with a space in it, are now left out. ([#3224](https://github.com/verbb/formie/issues/3224))
+
 ## 3.3.5 - 2026-12-23
 
 ### Fixed

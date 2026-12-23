@@ -1,8 +1,8 @@
 <?php
 namespace verbb\formie\models;
 
-use verbb\formie\helpers\ArrayHelper;
 use verbb\formie\helpers\ConditionsHelper;
+use verbb\formie\helpers\Html;
 
 use Craft;
 use craft\base\Model;
@@ -40,7 +40,7 @@ class FieldLayoutPageSettings extends Model
 
         parent::__construct($config);
     }
-    
+
     public function init(): void
     {
         if (!$this->submitButtonLabel) {
@@ -60,20 +60,12 @@ class FieldLayoutPageSettings extends Model
 
     public function getContainerAttributes(): array
     {
-        if (!$this->containerAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->containerAttributes, 'label', 'value');
+        return Html::getAttributesFromTable($this->containerAttributes);
     }
 
     public function getInputAttributes(): array
     {
-        if (!$this->inputAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->inputAttributes, 'label', 'value');
+        return Html::getAttributesFromTable($this->inputAttributes);
     }
 
     public function hasConditions(): bool

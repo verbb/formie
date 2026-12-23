@@ -70,7 +70,7 @@ class Html extends CraftHtmlHelper
         $merged['aria'] = array_merge($aria, $extraAria);
 
         // Filter just `null` and `false` values
-        return ArrayHelper::filterNullFalse($merged); 
+        return ArrayHelper::filterNullFalse($merged);
     }
 
     public static function getFieldClassKey(object $class): string
@@ -129,7 +129,7 @@ class Html extends CraftHtmlHelper
             // If just a plain setting, that's easy
             if (!is_array($keyConfig) || !is_array($extraKeyConfig)) {
                 $mergedConfigs[$key] = $keyConfig ?? $extraKeyConfig;
-            } else if (in_array($key, self::getFieldClassHandles())) {
+            } elseif (in_array($key, self::getFieldClassHandles())) {
                 // Special case for field-class-specific fields, they're nested.
                 $mergedConfigs[$key] = self::mergeHtmlConfigs($keyConfig, $extraKeyConfig);
             } else {
@@ -172,6 +172,22 @@ class Html extends CraftHtmlHelper
         return $mergedConfigs;
     }
 
+    public static function getAttributesFromTable(?array $rows): array
+    {
+        $attributes = [];
+
+        foreach (ArrayHelper::map($rows ?? [], 'label', 'value') as $name => $value) {
+            $name = trim((string)$name);
+
+            // Saved rows can have a blank or invalid name, and Yii 2.0.56+ throws an error rendering those.
+            if (self::isValidAttributeName($name)) {
+                $attributes[$name] = $value;
+            }
+        }
+
+        return $attributes;
+    }
+
     public static function getTagAttributes(array $attributes): array
     {
         $tagAttributes = [];
@@ -190,6 +206,17 @@ class Html extends CraftHtmlHelper
 
     // Private Methods
     // =========================================================================
+
+    private static function isValidAttributeName(string $name): bool
+    {
+        // The same characters Yii refuses in `BaseHtml::validateAttributeName()`
+        if ($name === '' || preg_match('/[\x00-\x20\x7F"\'<>\/=]/', $name)) {
+            return false;
+        }
+
+        // Craft splits prefixes like `data-` from the rest of the name, which can't be blank either
+        return !in_array($name, array_map(fn(string $prefix) => "$prefix-", self::$dataAttributes), true);
+    }
 
     private static function normalizeNames($names)
     {
