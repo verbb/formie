@@ -2,7 +2,7 @@
     "name": "verbb/formie",
     "description": "The most user-friendly forms plugin for Craft.",
     "type": "craft-plugin",
-    "version": "2.2.47",
+    "version": "2.2.48",
     "keywords": [
         "craft",
         "cms",
