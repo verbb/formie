@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.6.2 - 2026-12-24
 
 ### Added
 - Added **Formatted Summary** for Table fields to integration field mappings and email notifications, to send every row with its column headings. It’s sent as an HTML table where the provider’s field supports HTML, or as labelled lines for each row otherwise. See [HubSpot](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/hubspot#table-fields).
