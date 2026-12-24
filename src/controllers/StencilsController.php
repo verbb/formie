@@ -9,6 +9,7 @@ use verbb\formie\models\Stencil;
 use verbb\formie\models\StencilData;
 
 use Craft;
+use craft\helpers\App;
 use craft\helpers\ArrayHelper;
 use craft\helpers\DateTimeHelper;
 use craft\helpers\Json;
@@ -116,6 +117,7 @@ class StencilsController extends AdminController
 
         $variables['maxFormHandleLength'] = HandleHelper::getMaxFormHandle();
         $variables['maxFieldHandleLength'] = HandleHelper::getMaxFieldHandle();
+        $variables['devMode'] = App::devMode();
 
         Plugin::registerAsset('src/js/formie-form.js');
 

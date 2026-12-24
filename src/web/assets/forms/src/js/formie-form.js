@@ -72,6 +72,7 @@ Craft.Formie.EditForm = Garnish.Base.extend({
         store.dispatch('formie/setMaxFormHandleLength', settings.maxFormHandleLength);
         store.dispatch('formie/setReservedHandles', settings.reservedHandles);
         store.dispatch('formie/setStatuses', settings.statuses);
+        store.dispatch('formie/setDevMode', settings.devMode);
 
         // Create some Vue instances for other elements on the page, outside of the form builder
         new Craft.Formie.PageTitle();

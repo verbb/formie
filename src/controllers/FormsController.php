@@ -12,6 +12,7 @@ use verbb\formie\models\StencilData;
 
 use Craft;
 use craft\db\Query;
+use craft\helpers\App;
 use craft\helpers\ArrayHelper;
 use craft\helpers\DateTimeHelper;
 use craft\helpers\Json;
@@ -574,6 +575,7 @@ class FormsController extends Controller
 
         $variables['maxFormHandleLength'] = HandleHelper::getMaxFormHandle();
         $variables['maxFieldHandleLength'] = HandleHelper::getMaxFieldHandle();
+        $variables['devMode'] = App::devMode();
     }
 
     private function _updateFormPermission($form): void

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The JavaScript stack trace for a failed request when refreshing an integration in the form builder is now only shown in Dev Mode.
+
 ## 2.2.48 - 2026-12-24
 
 ### Fixed

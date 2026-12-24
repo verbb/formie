@@ -1,36 +1,36 @@
 {
   "src/js/formie-integration-settings.js": {
-    "file": "assets/formie-integration-settings.ed3ad443.js",
+    "file": "assets/formie-integration-settings.6580656b.js",
     "src": "src/js/formie-integration-settings.js",
     "isEntry": true,
     "imports": [
-      "_config.79a2595f.js"
+      "_config.52d3f25d.js"
     ],
     "css": [
       "assets/formie-integration-settings.fb842a8a.css"
     ]
   },
   "src/js/formie-form-new.js": {
-    "file": "assets/formie-form-new.8292fbcd.js",
+    "file": "assets/formie-form-new.cae2fab5.js",
     "src": "src/js/formie-form-new.js",
     "isEntry": true,
     "imports": [
-      "_config.79a2595f.js"
+      "_config.52d3f25d.js"
     ]
   },
   "src/js/formie-form.js": {
-    "file": "assets/formie-form.4ad05a8f.js",
+    "file": "assets/formie-form.ee14a852.js",
     "src": "src/js/formie-form.js",
     "isEntry": true,
     "imports": [
-      "_config.79a2595f.js"
+      "_config.52d3f25d.js"
     ],
     "css": [
       "assets/formie-form.1e5d7022.css"
     ]
   },
-  "_config.79a2595f.js": {
-    "file": "assets/config.79a2595f.js",
+  "_config.52d3f25d.js": {
+    "file": "assets/config.52d3f25d.js",
     "css": [
       "assets/config.3a1f98af.css"
     ],

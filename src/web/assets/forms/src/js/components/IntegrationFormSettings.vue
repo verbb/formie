@@ -61,6 +61,10 @@ export default {
             return this.$store.state.form;
         },
 
+        devMode() {
+            return this.$store.state.formie.devMode;
+        },
+
         mappingFields() {
             return this.$store.state.integrationFieldSelectOptions;
         },
@@ -166,7 +170,7 @@ export default {
                 if (response.data.error) {
                     this.error = true;
 
-                    const info = getErrorMessage(response.data.error);
+                    const info = getErrorMessage(response.data.error, this.devMode);
                     this.errorMessage = `<strong>${info.heading}</strong><br><small>${info.text}<br>${info.trace}</small>`;
 
                     return;
@@ -178,7 +182,7 @@ export default {
                 this.loading = false;
                 this.error = true;
 
-                const info = getErrorMessage(error);
+                const info = getErrorMessage(error, this.devMode);
                 this.errorMessage = `<strong>${info.heading}</strong><br><small>${info.text}<br>${info.trace}</small>`;
             });
         },
