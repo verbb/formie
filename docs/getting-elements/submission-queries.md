@@ -528,7 +528,7 @@ $submission = \verbb\formie\elements\Submission::find()
 :::
 
 ### `user`
-Narrows the query by owner user object, username, or email.
+Narrows the query by owner user object, username, or email. Passing `null`, such as `currentUser` when nobody is logged in, applies no filter, so check that the visitor is logged in first.
 
 ::: code
 ```twig [Twig]

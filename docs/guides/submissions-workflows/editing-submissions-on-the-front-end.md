@@ -41,6 +41,8 @@ The token is bearer access for that rendered edit form. Unauthenticated edit flo
 ### Example: Logged-in Author Only
 
 ```twig
+{% requireLogin %}
+
 {% set submission = craft.formie.submissions()
     .user(currentUser)
     .id(craft.app.request.getParam('id'))
@@ -54,7 +56,7 @@ The token is bearer access for that rendered edit form. Unauthenticated edit flo
 {{ craft.formie.renderForm(submission.form) }}
 ```
 
-Querying by `user(currentUser)` ensures the submission belongs to the logged-in account.
+Querying by `user(currentUser)` ensures the submission belongs to the logged-in account. Keep `{% requireLogin %}` above the query, because `currentUser` is `null` for a visitor who isn’t logged in, and `user(null)` doesn’t filter the results at all.
 
 ### Example: Signed URL from a Module
 
