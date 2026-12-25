@@ -187,8 +187,8 @@ Narrows the query by the submissions’ creation dates.
 ```
 
 ```php [PHP]
-$start = new \DateTime('first day of last month')->format(\DateTime::ATOM);
-$end = new \DateTime('first day of this month')->format(\DateTime::ATOM);
+$start = (new \DateTime('first day of last month'))->format(\DateTime::ATOM);
+$end = (new \DateTime('first day of this month'))->format(\DateTime::ATOM);
 
 $submissions = \verbb\formie\elements\Submission::find()
     ->dateCreated(['and', ">= {$start}", "< {$end}"])
@@ -209,7 +209,7 @@ Narrows the query by the submissions’ last-updated dates.
 ```
 
 ```php [PHP]
-$lastWeek = new \DateTime('1 week ago')->format(\DateTime::ATOM);
+$lastWeek = (new \DateTime('1 week ago'))->format(\DateTime::ATOM);
 
 $submissions = \verbb\formie\elements\Submission::find()
     ->dateUpdated(">= {$lastWeek}")

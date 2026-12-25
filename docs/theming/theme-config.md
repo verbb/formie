@@ -11,7 +11,7 @@ For complete framework presets and larger examples, see [Formie theme configs](h
 > Read [Theming Overview](/theming/overview) first if you want to compare theme config with template overrides and custom rendering.
 
 ## Overview
-To gain a better understanding of what theme config is for, let's walk through the HTML output of a form. Take for example the default structure below (without every attribute shown):
+To gain a better understanding of what theme config is for, let's walk through the HTML output of a form. Take for example the default structure below (without every wrapper and attribute shown):
 
 ```html
 <form class="formie-form" data-formie-form>
@@ -20,24 +20,32 @@ To gain a better understanding of what theme config is for, let's walk through t
             <div class="formie-page-container">
                 <div class="formie-row">
                     <div class="formie-field">
-                        <div class="formie-field-container">
+                        <div class="formie-field-layout">
                             <label class="formie-label">My Example Field</label>
-                            <div class="formie-instructions">Some instructions</div>
 
-                            <div class="formie-field-control">
-                                <input type="text">
+                            <div class="formie-field-content">
+                                <div class="formie-instructions">Some instructions</div>
+
+                                <div class="formie-field-control">
+                                    <input type="text">
+                                </div>
+
+                                <div class="formie-field-errors">
+                                    <div class="formie-field-error">...</div>
+                                </div>
                             </div>
                         </div>
-
-                       <div class="formie-field-errors">
-                           <div class="formie-field-error">
-                        </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
 ```
 
-Here, we have outlined the full structure of a form, containing a single field which would be rendered by `craft.formie.renderForm()`. While there are many HTML elements, each serve a purpose with styling, semantic structure, accessibility and general organisation.
+Here, we have outlined the structure of a form, containing a single field which would be rendered by `craft.formie.renderForm()`. While there are many HTML elements, each serves a purpose with styling, semantic structure, accessibility and general organisation.
 
-Let's say you want to add a `my-form` ID attribute to the `<form>` element. You could use [Custom Rendering](/theming/custom-rendering) or [Template Overrides](/theming/template-overrides), but that is a heavier approach and gives you more template maintenance to keep up with.
+Let's say you want to add a `data-contact-form` attribute to the `<form>` element, so your own JavaScript can find it. You could use [Custom Rendering](/theming/custom-rendering) or [Template Overrides](/theming/template-overrides), but that is a heavier approach and gives you more template maintenance to keep up with.
 
 Instead, we can use theme config to manipulate the attributes for this form.
 
@@ -46,22 +54,24 @@ Instead, we can use theme config to manipulate the attributes for this form.
     themeConfig: {
         form: {
             attributes: {
-                id: 'my-form',
+                'data-contact-form': true,
             },
         },
     },
 }) }}
 
 {# Rendering #}
-<form id="my-form" class="formie-form" data-formie-form>
+<form data-contact-form class="formie-form" data-formie-form>
     <div class="formie-pages">
         <div class="formie-page">
             ...
 ```
 
+Theme config can't change the form's `id`. Formie generates one for each rendered form, so its JavaScript can tell forms on the same page apart. To use it in your template, call `form.getRenderId()` after `craft.formie.renderForm(form)`.
+
 Here is a more involved example:
 
-- Remove all of Formie's classes on the `<form>` element and add `id="my-form"`
+- Remove all of Formie's classes on the `<form>` element and add `data-contact-form`
 - Change one wrapper to a `<fieldset>`
 - Add padding to the field wrapper
 - Add a red border to the `<input>` element for all fields (Tailwind)
@@ -72,7 +82,7 @@ Here is a more involved example:
         form: {
             resetClass: true,
             attributes: {
-                id: 'my-form',
+                'data-contact-form': true,
             },
         },
 
@@ -95,25 +105,33 @@ Here is a more involved example:
 }) }}
 
 {# Rendering #}
-<form id="my-form">
+<form data-contact-form data-formie-form>
     <fieldset class="formie-pages">
         <div class="formie-page">
             <div class="formie-page-container">
                 <div class="formie-row">
                     <div class="formie-field p-4 w-full mb-4">
-                        <div class="formie-field-container">
+                        <div class="formie-field-layout">
                             <label class="formie-label">My Example Field</label>
-                            <div class="formie-instructions">Some instructions</div>
 
-                            <div class="formie-field-control">
-                                <input type="text" class="border border-red-500">
+                            <div class="formie-field-content">
+                                <div class="formie-instructions">Some instructions</div>
+
+                                <div class="formie-field-control">
+                                    <input type="text" class="border border-red-500">
+                                </div>
+
+                                <div class="formie-field-errors">
+                                    <div class="formie-field-error">...</div>
+                                </div>
                             </div>
                         </div>
-
-                       <div class="formie-field-errors">
-                           <div class="formie-field-error">
-                        </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </fieldset>
+</form>
 ```
 
 <span id="theme-tags"></span>
@@ -175,7 +193,6 @@ These keys use the field class' `camelCase` name. Available field type keys incl
 - `emailAddress`
 - `entries`
 - `fileUpload`
-- `forms`
 - `group`
 - `heading`
 - `hiddenField`
@@ -193,7 +210,6 @@ These keys use the field class' `camelCase` name. Available field type keys incl
 - `section`
 - `signature`
 - `singleLineText`
-- `submissions`
 - `summary`
 - `surveyLikert`
 - `surveyRank`

@@ -10,8 +10,7 @@ On a multi-page form, place a Summary field on the final review page. Enter test
 
 ## Key Settings
 
-- **Included fields** - Choose which submitted values should appear in the review.
-- **Display options** - Control how field labels and values are shown.
+- **Description** - Add text above the answers, such as a reminder to check them before sending.
 - **Page placement** - Place the summary near the end of a multi-page form when the user can still go back and edit values.
 
 ## Submitted Value
@@ -33,9 +32,9 @@ See [Summary Field theme config](/reference/theme-tag-reference#summary-field) f
                     class: 'my-summary-container',
                 },
             },
-            fieldSummaryItem: {
+            fieldSummaryBlock: {
                 attributes: {
-                    class: 'my-summary-item',
+                    class: 'my-summary-block',
                 },
             },
         },
@@ -43,7 +42,7 @@ See [Summary Field theme config](/reference/theme-tag-reference#summary-field) f
 }) }}
 ```
 
-Use theme config for class and attribute changes. Use a template override only when the summary layout needs to change.
+`fieldSummaryContainer` wraps the whole summary, and `fieldSummaryBlock` wraps each answer with its label. Use theme config for class and attribute changes. Use a template override only when the summary layout needs to change.
 
 For full Tailwind, Bootstrap and other framework examples, see [Formie theme configs](https://github.com/verbb/formie-theme-configs).
 

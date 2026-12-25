@@ -42,7 +42,7 @@ For GraphQL mutations, Address fields use a generated input object for the field
 
 Address auto-complete is configured in two places:
 
-1. Create and configure an address provider in **Formie** → **Settings** → **Address Providers**.
+1. Create and configure an address provider in **Formie → Integrations → Address Providers**.
 2. Edit the Address field, enable the **Auto-Complete** sub-field, then choose the provider for **Auto-Complete Integration**.
 
 Provider setup is documented on the address provider integration pages:
@@ -94,17 +94,33 @@ See [Address Field theme config](/reference/theme-tag-reference#address-field) f
                     class: 'my-address-rows',
                 },
             },
+        },
+    },
+}) }}
+```
+
+The `address` key covers the rows around the address parts. Each part is a field of its own, so target its input with its own key, which is `address1`, `address2`, `address3`, `addressCity`, `addressState`, `addressZip`, `addressCountry` or `addressAutoComplete`.
+
+```twig
+{{ craft.formie.renderForm('contactForm', {
+    themeConfig: {
+        address1: {
             fieldInput: {
                 attributes: {
-                    class: 'my-address-input',
+                    class: 'my-street-input',
+                },
+            },
+        },
+        addressCity: {
+            fieldInput: {
+                attributes: {
+                    class: 'my-city-input',
                 },
             },
         },
     },
 }) }}
 ```
-
-Some address sub-fields can also be targeted by theme config, such as `address1`, `address2`, `addressCity`, `addressState`, `addressZip`, `addressCountry` and `addressAutoComplete`.
 
 For full Tailwind, Bootstrap and other framework examples, see [Formie theme configs](https://github.com/verbb/formie-theme-configs).
 

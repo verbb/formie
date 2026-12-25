@@ -2017,7 +2017,7 @@ Formie 3 | Formie 4
 `{attribute} must match {value}.` | `{label} must match {value}.`
 `{attribute} must be no less than {min}.` | `{label} must be no less than {min}.`
 `{attribute} must be no greater than {max}.` | `{label} must be no greater than {max}.`
-`{attribute} has an invalid value.` | `{label} has an invalid value.`
+`{attribute} has an invalid value.` | `{label} is invalid.`
 `{attribute} must select no less than {min}.` | `{label} should contain at least {min, number} {min, plural, one{option} other{options}}.`
 `{attribute} must select no greater than {max}.` | `{label} should contain at most {max, number} {max, plural, one{option} other{options}}.`
 

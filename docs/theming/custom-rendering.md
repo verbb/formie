@@ -76,7 +76,7 @@ This guide serves as a starter. There are several aspects of templating that sho
         {{ craft.formie.renderField(form, field) }}
     {% endfor %}
     
-    <button type="submit" data-submit-action="submit">Submit</button>
+    <button type="submit" data-formie-action="submit">Submit</button>
 </form>
 ```
 
@@ -115,7 +115,7 @@ Next, let's add some error-handling for good UX.
 ...
 ```
 
-Here, we've added flash messages for form-wide errors and success. We'll add some more shortly.
+Here, we've added flash messages for form-wide errors and success. Formie stores them against the form's render ID, so add this after the `attributes` object, which calls `form.getRenderId()`. We'll add some more shortly.
 
 Then, we want to add information about the submission. This is important if the form is submitted, but validation fails. You'll want to retain the submission information on the form, rather than getting the user to fill in their details from scratch. This partial example replaces the form block above:
 
@@ -148,7 +148,7 @@ Then, we want to add information about the submission. This is important if the 
         {{ craft.formie.renderField(form, field) }}
     {% endfor %}
     
-    <button type="submit" data-submit-action="submit">Submit</button>
+    <button type="submit" data-formie-action="submit">Submit</button>
 </form>
 ```
 
@@ -265,26 +265,7 @@ Here is the template combined, with the spam-protection inputs included only whe
 {# Ensure the CSS/JS is rendered, according to the Form Template location #}
 {{ craft.formie.formAssets(form) }}
 
-{# Fetch the current submission - if there is one #}
-{% set submission = form.getCurrentSubmission() %}
-{% set submitted = craft.formie.plugin.service.getFlash(form.getFlashNamespace(), 'submitted') %}
-
-{# Show any error or success messages for the submission #}
-{% set flashNotice = craft.formie.plugin.service.getFlash(form.getFlashNamespace(), 'notice') %}
-{% set flashError = craft.formie.plugin.service.getFlash(form.getFlashNamespace(), 'error') %}
-
-{% if flashNotice %}
-    <div role="alert">
-        {{ flashNotice | raw }}
-    </div>
-{% endif %}
-
-{% if flashError %}
-    <div role="alert">
-        {{ flashError | raw }}
-    </div>
-{% endif %}
-
+{# Set the form attributes first, because the messages below are stored against the render ID #}
 {% set attributes = {
     id: form.getRenderId(),
     method: 'post',
@@ -308,6 +289,26 @@ Here is the template combined, with the spam-protection inputs included only whe
     'data-formie-validation-on-submit': form.settings.validationOnSubmit ? 'true' : 'false',
     'data-formie-scroll-to-top': form.settings.scrollToTop ? 'true' : 'false',
 } %}
+
+{# Fetch the current submission - if there is one #}
+{% set submission = form.getCurrentSubmission() %}
+{% set submitted = craft.formie.plugin.service.getFlash(form.getFlashNamespace(), 'submitted') %}
+
+{# Show any error or success messages for the submission #}
+{% set flashNotice = craft.formie.plugin.service.getFlash(form.getFlashNamespace(), 'notice') %}
+{% set flashError = craft.formie.plugin.service.getFlash(form.getFlashNamespace(), 'error') %}
+
+{% if flashNotice %}
+    <div role="alert">
+        {{ flashNotice | raw }}
+    </div>
+{% endif %}
+
+{% if flashError %}
+    <div role="alert">
+        {{ flashError | raw }}
+    </div>
+{% endif %}
 
 <form {{ attr(attributes) }}>
     {{ csrfInput({ autocomplete: 'off' }) }}
@@ -354,7 +355,7 @@ Here is the template combined, with the spam-protection inputs included only whe
 
     {{ craft.formie.renderCaptchas(form, form.getCurrentPage()) }}
     
-    <button type="submit" data-submit-action="submit">Submit</button>
+    <button type="submit" data-formie-action="submit">Submit</button>
 </form>
 ```
 

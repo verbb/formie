@@ -139,4 +139,6 @@ Mutation | Purpose
 
 Forms with Payment fields should use `submitFormieClientForm` in headless front-ends. See [Headless Payments](/graphql/headless-payments).
 
+On a multi-page form, the result of `submitFormieClientForm` also says where the visitor is. `currentPageId` is the page to show, `previousPageId` is the page before it, or `null` on the first page. Use `previousPageId` for your back button.
+
 Submit and page mutations return expected domain failures in result data. Inspect `success`, `outcome`, `httpStatus` and `errors`; keep the current page on a rejected transition. `errors.fields` retains exact keys such as `123.1.email`, with a form-field instance ID at the root. Messages are plain text. See [Validation](/developers/validation#submission-errors-and-messages).

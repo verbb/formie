@@ -11,7 +11,7 @@ They are useful when “new submission” is not enough detail for your team’s
 Typical examples are:
 
 - `new`
-- `in-progress`
+- `inProgress`
 - `approved`
 - `closed`
 

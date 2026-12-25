@@ -132,7 +132,6 @@ Class Name | Template
 `Email` | `email.html`
 `Entries` | `entries.html`
 `FileUpload` | `file-upload.html`
-`Forms` | `forms.html`
 `Group` | `group/index.html`
 `Heading` | `heading.html`
 `Hidden` | `hidden.html`
@@ -150,7 +149,6 @@ Class Name | Template
 `Section` | `section.html`
 `Signature` | `signature.html`
 `SingleLineText` | `single-line-text.html`
-`Submissions` | `submissions.html`
 `Summary` | `summary.html`
 `Table` | `table/index.html`
 `Tags` | `tags.html`
@@ -170,7 +168,8 @@ For complex fields that have multiple templates, we've used folders to organise 
 For example, the Date field, has the following templates in a folder:
 
 - `fields/date/_calendar.html`
-- `fields/date/_datepicker.html`
+- `fields/date/_datePicker.html`
+- `fields/date/_datePickerRange.html`
 - `fields/date/_dropdowns.html`
 - `fields/date/_inputs.html`
 - `fields/date/index.html`
@@ -203,13 +202,36 @@ The difference is how the partial path is resolved. A regular `{% include %}` is
 For example, if you only want to change how field errors are rendered, create `field/errors.html` in your template directory:
 
 ```twig
-{% if field.getErrors(element) %}
-    <ul class="my-field-errors">
-        {% for error in field.getErrors(element) %}
-            <li>{{ error }}</li>
-        {% endfor %}
-    </ul>
+{% set errorMessagePosition = errorMessagePosition ?? craft.formie.getErrorMessagePosition(field, form) %}
+
+{% if errorMessagePosition.shouldDisplay(position) %}
+    {% fieldtag 'fieldErrors' %}
+        {% if errors %}
+            <ul class="my-field-errors">
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endfieldtag %}
 {% endif %}
 ```
 
 That will override just the error partial, while leaving the rest of the field template structure in place.
+
+`errors` holds the field's validation messages from the last submission. Formie includes this partial both above and below the input, so the `shouldDisplay()` check outputs the errors only in the position chosen for the field. Keep the `fieldErrors` tag even when there are no errors, because Formie's JavaScript shows its own validation messages inside it.
+
+### Including Formie's Original Template
+Sometimes you only want to add something next to Formie's own markup. Use `formiePluginInclude()` in an override to include Formie's version of a template, so you don't need to copy it and keep it up to date.
+
+For example, this `field/label.html` override keeps the default label and adds a note after it for a field with the handle `phone`:
+
+```twig
+{{ formiePluginInclude('field/label') }}
+
+{% if field.handle == 'phone' and position == 'above' %}
+    <p class="my-label-note">We'll only call about your order.</p>
+{% endif %}
+```
+
+The path is relative to Formie's default form templates. The included template can use every variable available to your override, and you can pass more as the second argument, as with `formieInclude()`. Don't use `formieInclude('field/label')` here, because it finds your override first and would keep including it in an endless loop.

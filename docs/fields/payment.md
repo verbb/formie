@@ -30,7 +30,7 @@ When querying or saving submissions through GraphQL, payment behaviour depends o
 
 Payment providers are configured in two places:
 
-1. Create and configure a payment integration in **Formie** → **Settings** → **Payments**.
+1. Create and configure a payment integration in **Formie → Integrations → Payments**.
 2. Edit the Payment field, then choose the provider for **Payment Integration**.
 
 Provider setup is documented on the payment integration pages:

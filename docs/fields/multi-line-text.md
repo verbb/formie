@@ -8,9 +8,10 @@ Use it for comments, messages, longer explanations, and notes. If the answer sho
 
 - **Placeholder** - Show example text before the user enters a value.
 - **Default value** - Pre-fill the field for new submissions.
-- **Rows** - Control the visible height of the textarea.
 - **Character or word limits** - Enforce minimum and maximum response length.
 - **Rich text** - Allow formatted content instead of plain text.
+- **Paste as Plain Text** - With rich text enabled, remove the formatting from anything a visitor pastes in, such as text copied from Word or a website.
+- **Input Attributes** - Add HTML attributes to the textarea. To change its height, add an attribute named `rows` with the number of lines to show, such as `6`.
 
 ## Submitted Value
 

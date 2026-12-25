@@ -31,7 +31,7 @@ Because Formie's startup is handled for you by default, you can hook into it for
 For example, you might want to listen for a page change or a completed final submit:
 
 ```js
-const form = document.querySelector('#formie-form');
+const form = document.querySelector('[data-formie-form]');
 
 form?.addEventListener('formie:page:navigate:after', (event) => {
   console.log('Page changed:', event.detail);
@@ -41,6 +41,8 @@ form?.addEventListener('formie:submit:final:after', (event) => {
   console.log('Final submit finished:', event.detail);
 });
 ```
+
+This finds the first Formie form on the page. When a page has several forms, find one by its handle instead, such as `[data-formie-handle="contactForm"]`.
 
 For custom validation rules and browser registration, see [Validation](/developers/validation). For a complete field implementation and testing walkthrough, follow [Adding a Custom Validation Rule](/guides/developers/adding-a-custom-validation-rule).
 

@@ -50,6 +50,9 @@ Param | Description
 [`pageCount`](#pagecount) | Narrows the query by the number of pages in the form.
 [`template`](#template) | Narrows the query by form template handle or template object.
 [`templateId`](#templateid) | Narrows the query by form template ID.
+[`group`](#group) | Narrows the query by form group handle, UID or group object.
+[`groupId`](#groupid) | Narrows the query by form group ID.
+[`formStatusId`](#formstatusid) | Narrows the query by form status ID.
 [`asArray`](#asarray) | Returns arrays instead of Form objects.
 [`dateCreated`](#datecreated) | Narrows the query by creation date.
 [`dateUpdated`](#dateupdated) | Narrows the query by last-updated date.
@@ -148,6 +151,59 @@ $forms = \verbb\formie\elements\Form::find()
 ```
 :::
 
+### `group`
+Narrows the query by a single [form group](/forms/form-groups), using its handle, its UID or a form group object.
+
+::: code
+```twig [Twig]
+{% set forms = craft.formie.forms()
+    .group('marketing')
+    .all() %}
+```
+
+```php [PHP]
+$forms = \verbb\formie\elements\Form::find()
+    ->group('marketing')
+    ->all();
+```
+:::
+
+A handle or UID that doesn't match a group is ignored, so the query returns forms from every group.
+
+### `groupId`
+Narrows the query by form group ID. Pass `':empty:'` to fetch the forms that aren't in a group.
+
+::: code
+```twig [Twig]
+{% set ungroupedForms = craft.formie.forms()
+    .groupId(':empty:')
+    .all() %}
+```
+
+```php [PHP]
+$ungroupedForms = \verbb\formie\elements\Form::find()
+    ->groupId(':empty:')
+    ->all();
+```
+:::
+
+### `formStatusId`
+Narrows the query by the ID of a [form status](/forms/form-statuses).
+
+::: code
+```twig [Twig]
+{% set forms = craft.formie.forms()
+    .formStatusId(2)
+    .all() %}
+```
+
+```php [PHP]
+$forms = \verbb\formie\elements\Form::find()
+    ->formStatusId(2)
+    ->all();
+```
+:::
+
 ### `asArray`
 Returns arrays of data instead of [Form](/reference/form) objects.
 
@@ -179,8 +235,8 @@ Narrows the query by the forms’ creation dates.
 ```
 
 ```php [PHP]
-$start = new \DateTime('first day of last month')->format(\DateTime::ATOM);
-$end = new \DateTime('first day of this month')->format(\DateTime::ATOM);
+$start = (new \DateTime('first day of last month'))->format(\DateTime::ATOM);
+$end = (new \DateTime('first day of this month'))->format(\DateTime::ATOM);
 
 $forms = \verbb\formie\elements\Form::find()
     ->dateCreated(['and', ">= {$start}", "< {$end}"])
@@ -201,7 +257,7 @@ Narrows the query by the forms’ last-updated dates.
 ```
 
 ```php [PHP]
-$lastWeek = new \DateTime('1 week ago')->format(\DateTime::ATOM);
+$lastWeek = (new \DateTime('1 week ago'))->format(\DateTime::ATOM);
 
 $forms = \verbb\formie\elements\Form::find()
     ->dateUpdated(">= {$lastWeek}")

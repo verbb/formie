@@ -36,7 +36,7 @@ Open the **Field Palette** tab and enable **Use custom field palette**. Forms in
 
 [Submission limits](/forms/submission-limits) are configured **per form**, not at the group level. A form group does not enforce a shared entry cap across all of its forms.
 
-If your group often uses per-user or per-IP limits, preset **Collect User** or **Collect IP** on the group **Form Defaults** tab so new forms inherit the privacy settings those limits rely on.
+If your group often uses per-user or per-IP limits, preset **Collect User** or **Collect IP Addresses** on the group **Form Defaults** tab so new forms inherit the privacy settings those limits rely on.
 
 Global abuse throttling lives under **Spam Protection** and applies site-wide — it is separate from form submission limits.
 
@@ -84,7 +84,7 @@ New forms created from a group source are pre-assigned to that group. You can ch
 
 Assign a group per form in the form builder **Settings** tab. The setting is hidden when no groups exist or when editing a stencil.
 
-On the forms index, use the **Move to group** bulk action to move one or more forms into a group or back to **Ungrouped**.
+On the forms index, use the **Move form** bulk action to move one or more forms into a group or back to **Ungrouped**.
 
 ## Submissions Index
 

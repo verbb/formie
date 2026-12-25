@@ -68,6 +68,7 @@ Field | Type | Description
 `scrollToTop` | `Boolean` | Whether the form should scroll to the top after submission.
 `defaultLabelPosition` | `String` | The default field label position.
 `defaultInstructionsPosition` | `String` | The default field instructions position.
+`defaultErrorMessagePosition` | `String` | The default position of each field’s validation messages, as a `verbb\formie\positions` class name.
 `requiredIndicator` | `String` | How required or optional fields are marked: `asterisk`, `optional` or `required`.
 `submitMethod` | `String` | The submit method, such as `page-reload` or `ajax`.
 `completionBehavior` | `String` | The completion behavior: `message`, `redirect`, `reload` or `reset`.
@@ -83,6 +84,7 @@ Field | Type | Description
 `loadingIndicatorText` | `String` | The loading indicator text.
 `validationOnSubmit` | `Boolean` | Whether to validate on submit.
 `validationOnFocus` | `Boolean` | Whether to validate on focus.
+`disableSubmitButtonUntilValid` | `Boolean` | Whether the submit button stays disabled until the current page passes validation.
 `errorMessageHtml` | `String` | The submit error message HTML.
 `errorMessageJson` | `Json` | The submit error message as stored rich-text JSON (`type: doc`).
 `errorMessagePosition` | `String` | The error message position.
@@ -129,6 +131,7 @@ Field | Type | Description
 `saveButtonLabel` | `String` | The save button label.
 `showSaveButton` | `Boolean` | Whether the save button is shown.
 `buttonsPosition` | `String` | The page button position.
+`submitButtonPlacement` | `String` | Where the submit button appears: `page-footer` or `end-of-last-row`.
 `cssClasses` | `String` | CSS classes for the page buttons.
 `containerAttributes` | `[FieldAttribute]` | Button container attributes.
 `inputAttributes` | `[FieldAttribute]` | Button input attributes.
@@ -137,7 +140,7 @@ Field | Type | Description
 `enableNextButtonConditions` | `Boolean` | Whether next button conditions are enabled.
 `nextButtonConditions` | `Json` | Next button conditions.
 `enableClientEvents` | `Boolean` | Whether client event payloads are enabled for the page submit.
-`clientEventFields` | `Json` | Key/value rows for the client event payload.
+`clientEvents` | `Json` | The analytics events set up for the page.
 
 ## Field Interface
 
@@ -165,6 +168,7 @@ Field | Type | Description
 `errorMessage` | `String` | The field’s error message.
 `labelPosition` | `String` | The label position.
 `instructionsPosition` | `String` | The instructions position.
+`errorMessagePosition` | `String` | The position of the field’s validation messages, as a `verbb\formie\positions` class name.
 `cssClasses` | `String` | Field CSS classes.
 `containerAttributes` | `[FieldAttribute]` | Field container attributes.
 `inputAttributes` | `[FieldAttribute]` | Field input attributes.
@@ -281,6 +285,7 @@ Field | Type | Description
 `optionLimit` | `String` | The selectable item limit.
 `displayType` | `String` | The front-end display type.
 `useSearchable` | `Boolean` | Whether the front-end dropdown is filterable when `displayType` is `dropdown`.
+`searchableOptionLimit` | `Int` | How many matching options a filterable dropdown shows at once. `null` shows them all.
 `labelSource` | `String` | Where option labels should come from.
 `orderBy` | `String` | The element query sort order.
 `multi` | `Boolean` | Whether multiple values can be selected.
@@ -315,6 +320,7 @@ Field | Type | Description
 `defaultDate` | `DateTime` | The default date value.
 `minDate` | `DateTime` | The minimum allowed date.
 `maxDate` | `DateTime` | The maximum allowed date.
+`availableDaysOfWeek` | `[String]` | The days a visitor can choose, as day names in the current language.
 `datePickerOptions` | `[FieldAttribute]` | Date picker options.
 
 Date range fields expose a form-specific GraphQL content type with `start` and `end` datetime values. Query `inputTypeName` on the field to discover the generated type name.
@@ -328,6 +334,7 @@ Field | Type | Description
 `multi` | `Boolean` | Whether multiple values can be selected.
 `layout` | `String` | The option layout.
 `useSearchable` | `Boolean` | Whether the front-end dropdown is filterable.
+`searchableOptionLimit` | `Int` | How many matching options a filterable dropdown shows at once. `null` shows them all.
 `options` | `[FieldOption]` | The field options.
 
 ### Email Address
@@ -335,6 +342,7 @@ Field | Type | Description
 Field | Type | Description
 --- | --- | ---
 `blockedDomains` | `[String]` | Domains that cannot be submitted.
+`uniqueUserEmail` | `Boolean` | Whether the email address must not belong to an existing user account.
 
 ### Entries
 
@@ -347,6 +355,7 @@ Field | Type | Description
 `optionLimit` | `String` | The selectable item limit.
 `displayType` | `String` | The front-end display type.
 `useSearchable` | `Boolean` | Whether the front-end dropdown is filterable when `displayType` is `dropdown`.
+`searchableOptionLimit` | `Int` | How many matching options a filterable dropdown shows at once. `null` shows them all.
 `labelSource` | `String` | Where option labels should come from.
 `orderBy` | `String` | The element query sort order.
 `multi` | `Boolean` | Whether multiple values can be selected.
@@ -391,7 +400,7 @@ Field | Type | Description
 
 Field | Type | Description
 --- | --- | ---
-`defaultOption` | `String` | The selected default value option.
+`valueSource` | `String` | Where the default value comes from, such as `custom`, `query` or `cookie`.
 `queryParameter` | `String` | The query-string parameter to read from.
 `cookieName` | `String` | The cookie name to read from.
 
@@ -413,6 +422,7 @@ Field | Type | Description
 `useRichText` | `Boolean` | Whether the field uses rich text.
 `richTextButtons` | `[String]` | The enabled rich text buttons.
 `uniqueValue` | `Boolean` | Whether the value must be unique.
+`autocomplete` | `String` | The input’s HTML `autocomplete` value.
 
 ### Name
 
@@ -422,6 +432,15 @@ Field | Type | Description
 `fields` | `[FieldInterface]` | The field’s nested fields.
 `subFieldLabelPosition` | `String` | The label position for the sub-fields.
 `useMultipleFields` | `Boolean` | Whether the Name field uses multiple sub-fields.
+
+### Note
+
+Notes are only shown to people editing the form.
+
+Field | Type | Description
+--- | --- | ---
+`noteText` | `String` | The note’s text.
+`noteStyle` | `String` | The note’s style: `tip`, `warning`, `info` or `error`.
 
 ### Number
 
@@ -462,6 +481,7 @@ Field | Type | Description
 `optionLimit` | `String` | The selectable item limit.
 `displayType` | `String` | The front-end display type.
 `useSearchable` | `Boolean` | Whether the front-end dropdown is filterable when `displayType` is `dropdown`.
+`searchableOptionLimit` | `Int` | How many matching options a filterable dropdown shows at once. `null` shows them all.
 `labelSource` | `String` | Where option labels should come from.
 `orderBy` | `String` | The element query sort order.
 `multi` | `Boolean` | Whether multiple values can be selected.
@@ -479,6 +499,8 @@ Field | Type | Description
 `multi` | `Boolean` | Whether multiple values can be selected.
 `layout` | `String` | The option layout.
 `options` | `[FieldOption]` | The field options.
+`enableOtherOption` | `Boolean` | Whether visitors can enter their own answer with an “Other” option.
+`otherOptionLabel` | `String` | The label of the “Other” option.
 
 ### Recipients
 
@@ -486,6 +508,7 @@ Field | Type | Description
 --- | --- | ---
 `displayType` | `String` | The front-end display type.
 `useSearchable` | `Boolean` | Whether the front-end dropdown is filterable when `displayType` is `dropdown`.
+`searchableOptionLimit` | `Int` | How many matching options a filterable dropdown shows at once. `null` shows them all.
 `options` | `[FieldOption]` | The recipient options.
 
 Through a public schema, the `value` of each option and the field’s `defaultValue` are recipient tokens instead of email addresses, the same as the rendered form uses. Submission values for the field are returned as tokens too, with several selections separated by commas. A private schema with an access token returns the email addresses.
@@ -526,6 +549,7 @@ Field | Type | Description
 `max` | `Int` | The maximum length.
 `maxType` | `String` | Whether the maximum is counted as characters or words.
 `uniqueValue` | `Boolean` | Whether the value must be unique.
+`autocomplete` | `String` | The input’s HTML `autocomplete` value.
 
 ### Summary
 
@@ -548,6 +572,7 @@ Field | Type | Description
 `optionLimit` | `String` | The selectable item limit.
 `displayType` | `String` | The front-end display type.
 `useSearchable` | `Boolean` | Whether the front-end dropdown is filterable when `displayType` is `dropdown`.
+`searchableOptionLimit` | `Int` | How many matching options a filterable dropdown shows at once. `null` shows them all.
 `labelSource` | `String` | Where option labels should come from.
 `orderBy` | `String` | The element query sort order.
 `multi` | `Boolean` | Whether multiple values can be selected.
@@ -567,6 +592,7 @@ Field | Type | Description
 `optionLimit` | `String` | The selectable item limit.
 `displayType` | `String` | The front-end display type.
 `useSearchable` | `Boolean` | Whether the front-end dropdown is filterable when `displayType` is `dropdown`.
+`searchableOptionLimit` | `Int` | How many matching options a filterable dropdown shows at once. `null` shows them all.
 `labelSource` | `String` | Where option labels should come from.
 `orderBy` | `String` | The element query sort order.
 `multi` | `Boolean` | Whether multiple values can be selected.
@@ -586,6 +612,7 @@ Field | Type | Description
 `optionLimit` | `String` | The selectable item limit.
 `displayType` | `String` | The front-end display type.
 `useSearchable` | `Boolean` | Whether the front-end dropdown is filterable when `displayType` is `dropdown`.
+`searchableOptionLimit` | `Int` | How many matching options a filterable dropdown shows at once. `null` shows them all.
 `labelSource` | `String` | Where option labels should come from.
 `orderBy` | `String` | The element query sort order.
 `multi` | `Boolean` | Whether multiple values can be selected.
@@ -646,6 +673,6 @@ Column type | GraphQL value type
 --- | ---
 `date` | `DateTime`
 `time` | `DateTime`
-`number` | `Number`
+`number` | `FormieDecimal`, a decimal number returned as text
 `lightswitch` | `Boolean`
 Other column types | `String`

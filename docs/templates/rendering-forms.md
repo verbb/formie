@@ -30,7 +30,6 @@ You can pass render options as the second argument.
 
 ```twig
 {{ craft.formie.renderForm('contactForm', {
-    fieldNamespace: 'myFields',
     themeConfig: {
         form: {
             attributes: {

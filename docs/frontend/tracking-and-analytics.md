@@ -55,7 +55,7 @@ Each event also supports optional **conditions**, so you can limit when a config
 
 ### Form Defaults
 
-Use **Behaviour → Client Event Defaults** to define events once for the whole form. Pages that enable client events but do not define their own events will inherit these defaults. Use **Apply defaults to all pages** to copy the default set onto every page’s Tracking settings.
+Use **Settings → Client Event Defaults** to define events once for the whole form. Pages that enable client events but do not define their own events will inherit these defaults. Use **Apply defaults to all pages** to copy the default set onto every page’s Tracking settings.
 
 ## Ajax Submit Response
 
@@ -114,9 +114,10 @@ For page reload forms, you can check Formie's submitted flash value after the fo
 
 ```twig
 {% set form = craft.formie.forms({ handle: 'contactForm' }).one() %}
-{% set submitted = craft.formie.plugin.service.getFlash(form.getFlashNamespace(), 'submitted') %}
 
 {{ craft.formie.renderForm(form) }}
+
+{% set submitted = craft.formie.plugin.service.getFlash(form.getFlashNamespace(), 'submitted') %}
 
 {% if submitted %}
     {% js %}
@@ -129,6 +130,8 @@ For page reload forms, you can check Formie's submitted flash value after the fo
     {% endjs %}
 {% endif %}
 ```
+
+Check the value after `renderForm()`, as shown here. Formie stores it against the form's render ID, which is only set once the form is rendered.
 
 If the form redirects to a thank-you page, put the analytics code on the redirected page instead. In that case, the thank-you page itself is the completion signal.
 
