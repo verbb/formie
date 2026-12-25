@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed the HubSpot integration not showing **Map to Ticket** in the form builder.
+- Fixed the `--batch-size` option for the `formie/migrate/freeform4` and `formie/migrate/freeform5` console commands not being recognised.
 
 ## 4.6.2 - 2026-12-24
 

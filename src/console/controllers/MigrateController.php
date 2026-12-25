@@ -23,6 +23,7 @@ class MigrateController extends Controller
 
     public ?string $formHandle = null;
     public ?int $submissionBatchSize = null;
+    public ?int $batchSize = null;
     public int $submissionOffset = 0;
     public ?int $submissionLimit = null;
     public bool $skipSubmissions = false;
@@ -41,6 +42,7 @@ class MigrateController extends Controller
 
         if (in_array($actionID, ['freeform4', 'freeform5'], true)) {
             $options[] = 'submissionBatchSize';
+            $options[] = 'batchSize';
             $options[] = 'submissionOffset';
             $options[] = 'submissionLimit';
             $options[] = 'skipSubmissions';
@@ -54,7 +56,6 @@ class MigrateController extends Controller
     public function optionAliases(): array
     {
         return array_merge(parent::optionAliases(), [
-            'batch-size' => 'submissionBatchSize',
             'submission-offset' => 'submissionOffset',
             'submission-limit' => 'submissionLimit',
             'skip-submissions' => 'skipSubmissions',
@@ -151,8 +152,11 @@ class MigrateController extends Controller
     {
         $config = ['formId' => $formId];
 
-        if ($this->submissionBatchSize !== null) {
-            $config['submissionBatchSize'] = max(1, $this->submissionBatchSize);
+        // `--batch-size` is the short form of `--submission-batch-size`.
+        $batchSize = $this->submissionBatchSize ?? $this->batchSize;
+
+        if ($batchSize !== null) {
+            $config['submissionBatchSize'] = max(1, $batchSize);
         }
 
         if ($this->submissionOffset > 0) {
