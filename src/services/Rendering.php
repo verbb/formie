@@ -70,6 +70,8 @@ class Rendering extends Component
 
     public function renderForm(Form|string|null $form, array $renderOptions = [], bool $fullRender = true): ?Markup
     {
+        $originalForm = $form;
+
         // Allow an empty form to fail silently
         if (!($form = $this->_getFormFromTemplate($form))) {
             return null;
@@ -79,6 +81,11 @@ class Rendering extends Component
         // renders of the same state identity on one page.
         if ($fullRender) {
             $form->setRenderId($form->getRenderId(false));
+
+            // Sites other than the form's own render a localized copy, so keep `form.getRenderId()` the same in templates.
+            if ($originalForm instanceof Form && $originalForm !== $form) {
+                $originalForm->setRenderId($form->getRenderId());
+            }
         }
 
         // Fire a 'modifyFormRenderOptions' event

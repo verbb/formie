@@ -73,3 +73,23 @@ it('preserves render-time theme overrides through localized page and nested fiel
     'secondary with translations' => [1, true],
     'other secondary with translations' => [2, true],
 ])->with(['handle', 'form', 'page', 'field']);
+
+it('gives templates the render ID of the rendered form on every site', function (int $siteIndex): void {
+    if (!Craft::$app->getIsMultiSite()) {
+        test()->markTestSkipped('Requires the default multisite runtime.');
+    }
+
+    $form = formie()->form(['title' => 'Multisite render ID'])->singleLineTextField('message')->create();
+    $site = Craft::$app->getSites()->getAllSites()[$siteIndex];
+
+    [$renderId, $html] = WebRequestTestHelper::withWebRequestContext(function () use ($form, $site): array {
+        Craft::$app->getSites()->setCurrentSite($site);
+        Formie::$plugin->getForms()->invalidateFormCaches();
+        $stored = Form::find()->id($form->id)->siteId($site->id)->one();
+        $html = (string)Formie::$plugin->getRendering()->renderForm($stored, ['renderCss' => false, 'renderJs' => false]);
+
+        return [$stored->getRenderId(), $html];
+    });
+
+    expect($html)->toContain($renderId);
+})->with(['primary' => 0, 'secondary' => 1]);
