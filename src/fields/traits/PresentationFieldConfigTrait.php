@@ -1,6 +1,7 @@
 <?php
 namespace verbb\formie\fields\traits;
 
+use verbb\formie\base\Field;
 use verbb\formie\base\FieldInterface;
 use verbb\formie\fields\Checkboxes;
 use verbb\formie\fields\Dropdown;
@@ -27,7 +28,13 @@ trait PresentationFieldConfigTrait
 
     protected function createPresentationField(string $fieldClass, array $config): FieldInterface
     {
-        return new $fieldClass($this->filterPresentationFieldConfig($fieldClass, $config));
+        $field = new $fieldClass($this->filterPresentationFieldConfig($fieldClass, $config));
+
+        if ($field instanceof Field && $this instanceof FieldInterface) {
+            $field->setPresentedField($this);
+        }
+
+        return $field;
     }
 
     protected function definePresentationFieldClassMap(): array

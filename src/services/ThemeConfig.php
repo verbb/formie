@@ -2,6 +2,7 @@
 namespace verbb\formie\services;
 
 use verbb\formie\Formie;
+use verbb\formie\base\Field;
 use verbb\formie\base\FieldInterface;
 use verbb\formie\compatibility\theme\LegacyThemeClasses;
 use verbb\formie\elements\Form;
@@ -124,6 +125,18 @@ class ThemeConfig extends Component
         $templateConfig = $this->_normalizePublicSlotConfig($theme->getConfigItem($key));
         $fieldTypeConfig = $this->_normalizePublicSlotConfig($theme->getConfigItem($field->themeConfigKey() . '.' . $key));
         $config = $this->mergeSlotConfig($templateConfig, $fieldTypeConfig);
+
+        // An Entries field shown as a dropdown can be themed with `entries` as well as `dropdown`.
+        $presentedField = $field instanceof Field ? $field->getPresentedField() : null;
+
+        if ($presentedField && $presentedField->themeConfigKey() !== $field->themeConfigKey()) {
+            $presentedConfig = $this->_normalizePublicSlotConfig($theme->getConfigItem($presentedField->themeConfigKey() . '.' . $key));
+
+            if ($presentedConfig !== []) {
+                $config = $this->mergeSlotConfig($config, $presentedConfig);
+            }
+        }
+
         $unstyled = $theme->isNone() || (bool)($theme->config['resetClasses'] ?? false);
 
         return $this->_applyConfigToTag($tag, $config, $context, $unstyled, $theme->allowsRawHtml);
@@ -143,16 +156,19 @@ class ThemeConfig extends Component
 
             if (is_array($value) && !array_key_exists($key, $merged)) {
                 $merged[$key] = $value;
+
                 continue;
             }
 
             if (is_array($value) && is_array($baseValue) && $this->_isSlotConfig($value)) {
                 $merged[$key] = $this->mergeSlotConfig($baseValue, $value);
+
                 continue;
             }
 
             if (is_array($value) && is_array($baseValue) && !$this->_isSlotConfig($value)) {
                 $merged[$key] = $this->mergeConfigLayers($baseValue, $value);
+
                 continue;
             }
 
@@ -464,6 +480,7 @@ class ThemeConfig extends Component
         foreach ($attributes as $key => $value) {
             if (is_array($value) && !$this->_isConditionalValue($value)) {
                 $resolved[$key] = $this->_resolveAttributeMap($value, $context);
+
                 continue;
             }
 
@@ -626,6 +643,7 @@ class ThemeConfig extends Component
         foreach ($segments as $segment) {
             if (is_array($value) && array_key_exists($segment, $value)) {
                 $value = $value[$segment];
+
                 continue;
             }
 
@@ -644,6 +662,7 @@ class ThemeConfig extends Component
 
             if (is_array($value) && is_array($baseValue)) {
                 $merged[$key] = $this->_mergeAttributeMaps($baseValue, $value);
+
                 continue;
             }
 
@@ -691,6 +710,7 @@ class ThemeConfig extends Component
                 preg_match('/(?:^|[^a-z0-9_-])(?:[a-z_][a-z0-9_]*\.)+[a-z_][a-z0-9_]*\s*\(/i', $value)
             ) {
                 Craft::warning("Rejected executable theme expression at {$path}.", 'formie');
+
                 throw new InvalidArgumentException("Executable Twig or method expressions are not supported at `{$path}`.");
             }
 
@@ -706,6 +726,7 @@ class ThemeConfig extends Component
 
             if ($unknownKeys !== []) {
                 $unknownKey = reset($unknownKeys);
+
                 throw new InvalidArgumentException("Unknown conditional theme property `{$unknownKey}` at `{$path}`.");
             }
 
@@ -755,6 +776,7 @@ class ThemeConfig extends Component
             if ($key === 'class') {
                 $resolved = $this->_validateConfigNode($item, $itemPath, $depth + 1, $nodes, $transported);
                 $normalized[$key] = is_string($resolved) ? $this->_normalizeClassList($resolved) : $resolved;
+
                 continue;
             }
 
@@ -783,6 +805,7 @@ class ThemeConfig extends Component
 
         if ($unknownKeys !== []) {
             $unknownKey = reset($unknownKeys);
+
             throw new InvalidArgumentException("Unknown theme condition property `{$unknownKey}` at `{$path}`.");
         }
 
@@ -932,6 +955,7 @@ class ThemeConfig extends Component
 
             if (is_array($value)) {
                 $normalized[] = $value;
+
                 continue;
             }
 

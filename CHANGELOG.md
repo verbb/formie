@@ -8,6 +8,7 @@
 - Fixed the HubSpot integration not showing **Map to Ticket** in the form builder.
 - Fixed client event templates, such as **GA4 — Generate Lead**, not offering any of the form’s fields to map.
 - Fixed the **Price** and **SKU** references for a Products field always being empty. They now use the product’s default variant. **Quantity** is no longer offered, as a product doesn’t have one.
+- Fixed `themeConfig` under a field’s own key, such as `entries.fieldInput` or `recipients.fieldInput`, not being applied to the input of element and Recipients fields.
 - Fixed an error when an email or PDF template is saved or deleted while an event handler is listening, as `EmailTemplateEvent` and `PdfTemplateEvent` didn’t accept the template.
 - Fixed the `--batch-size` option for the `formie/migrate/freeform4` and `formie/migrate/freeform5` console commands not being recognised.
 
