@@ -91,6 +91,13 @@ export function getPageIndexFromFieldName(fieldName) {
     return match ? Number(match[1]) : null;
 }
 
+// Fields hold their PHP class, while templates list the field types they accept by handle, such as `single-line-text`.
+function getFieldTypeHandle(type) {
+    return type.split('\\').pop()
+        .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+        .toLowerCase();
+}
+
 export function collectMappableFields(pages = [], fieldTypes = []) {
     const allowedTypes = new Set(Array.isArray(fieldTypes) ? fieldTypes : []);
     const fields = [];
@@ -109,7 +116,7 @@ export function collectMappableFields(pages = [], fieldTypes = []) {
             return;
         }
 
-        if (allowedTypes.size > 0 && !allowedTypes.has(type)) {
+        if (allowedTypes.size > 0 && !allowedTypes.has(type) && !allowedTypes.has(getFieldTypeHandle(type))) {
             return;
         }
 
