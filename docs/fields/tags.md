@@ -7,12 +7,13 @@ Use Tags when the answer should become or relate to Craft tags. If the options s
 ## Key Settings
 
 - **Tag group** - Choose which tag group the field should use.
-- **New tag creation** - Decide whether the field can create new tags or only select existing tags.
 - **Display type** - Choose how tag choices appear on the front end.
 - **Placeholder** - Set the initial empty option text where the selected display type supports it.
-- **Selection limit** - Control how many tags can be selected where supported.
+- **Limit** - Saved with the field, but doesn’t stop visitors selecting more tags than that.
 
 ## Submitted Value
+
+Formie creates a tag in the chosen group for any submitted name that doesn’t exist there yet. There’s no setting to accept only existing tags.
 
 Tags stores references to Craft tag elements. Templates, exports and integrations can use the related tag data instead of relying on copied text.
 

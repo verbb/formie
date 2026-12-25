@@ -2,13 +2,13 @@
 
 You can customise Formie’s settings using a PHP configuration file. This is optional: each setting has a default, so you only need to include the values you want to change.
 
-To override a setting, create `formie.php` in your Craft project’s `/config` directory and return an array of setting names and values. For example, the following will set the Ajax request timeout to 30 seconds:
+To override a setting, create `formie.php` in your Craft project’s `/config` directory and return an array of setting names and values. For example, the following will keep incomplete submissions for 60 days:
 
 ```php
 <?php
 
 return [
-    'ajaxTimeout' => 30,
+    'maxIncompleteSubmissionAge' => 60,
 ];
 ```
 
@@ -176,9 +176,6 @@ Sets structured defaults applied to new forms and stencils, including default su
 :::
 
 
-
-
-
 ::: reference
 #### `notificationDefaults`
 
@@ -194,6 +191,15 @@ Sets defaults applied when a new email notification is created. Leave a value em
 **Type:** `array` · **Default:** `[]`
 
 Controls default captcha integration states for new forms and stencils. Use `captchas[handle]` with `null` to inherit each integration’s global enabled state, or `true`/`false` to force enable or disable.
+:::
+
+
+::: reference
+#### `validationMessageDefaults`
+
+**Type:** `array` · **Default:** `[]`
+
+Sets the default text of validation messages, keyed by message type, such as `['required' => 'Please fill in {label}.']`. A message set on a field takes priority.
 :::
 
 
@@ -238,7 +244,7 @@ Controls whether forms can contain multiple pages in the form builder. When disa
 
 **Type:** `int` · **Default:** `10`
 
-Sets the timeout in seconds for Ajax requests made by Formie’s front-end JavaScript.
+This setting has no effect. Formie’s front-end JavaScript doesn’t set a timeout for its requests, so they follow the browser’s own limits.
 :::
 
 
@@ -247,7 +253,7 @@ Sets the timeout in seconds for Ajax requests made by Formie’s front-end JavaS
 
 **Type:** `bool` · **Default:** `true`
 
-Filters field-mapping options shown in integrations to fields that are usually suitable for the target setting.
+This setting has no effect. Integration mappings always offer the same field options.
 :::
 
 
@@ -274,7 +280,7 @@ Includes revision elements when Formie checks where a form is used.
 
 **Type:** `bool` · **Default:** `true`
 
-Controls whether Formie’s front-end JavaScript can output console messages.
+This setting has no effect. Formie’s front-end JavaScript logs warnings and errors to the browser console whatever its value.
 :::
 
 ::: reference
@@ -333,6 +339,15 @@ Sets the default instruction position for new forms and fields.
 :::
 
 
+::: reference
+#### `defaultErrorMessagePosition`
+
+**Type:** `string` · **Default:** `BelowInput::class`
+
+Sets where each field’s validation messages appear for new forms, as a `verbb\formie\positions` class name.
+:::
+
+
 ### Fields
 
 ::: reference
@@ -349,7 +364,7 @@ Sets per-field-type defaults applied when new fields are added to a form. Keys a
 
 **Type:** `bool` · **Default:** `true`
 
-Allows File Upload fields to use public asset volumes, and controls whether “Public URL” is available as an email summary value. Configure in **Settings → Field Types and Restrictions**.
+Whether File Upload fields can choose asset volumes with public URLs, and whether “Public URL” is available as an email summary value. Turning it off doesn’t change fields that already use a public volume. Configure in **Settings → Field Types and Restrictions**.
 :::
 
 
@@ -410,7 +425,7 @@ These four controls are site-wide policies, not defaults for new fields. Sites u
 
 **Type:** `bool` · **Default:** `false`
 
-Stores field content in large-text database columns for projects that expect very large submission payloads.
+This setting has no effect. Formie stores each submission’s content in a single JSON column whatever its value.
 :::
 
 
@@ -575,7 +590,16 @@ Limits multi-page form payloads to the current page when processing a page reque
 
 **Type:** `string|array` · **Default:** `'all'`
 
-Controls which submissions are saved. The default is `all`.
+Sets which submissions the submissions index shows by default. Use `all`, `complete`, `incomplete` or `spam`. It doesn’t affect which submissions are saved.
+:::
+
+
+::: reference
+#### `defaultCpSubmissionFieldConditions`
+
+**Type:** `string` · **Default:** `'follow'`
+
+Sets how the control panel shows fields that a submission’s conditions hide. Use `follow` to hide them, `muted` to show them collapsed, or `show-all` to show every field. Each form can choose its own.
 :::
 
 
@@ -660,6 +684,35 @@ Optionally sends failed submission alerts to every user in a Craft user group, b
 :::
 
 
+### Integrations
+
+::: reference
+#### `sendIntegrationAlerts`
+
+**Type:** `bool` · **Default:** `false`
+
+Sends an alert email when an integration fails to run.
+:::
+
+
+::: reference
+#### `integrationAlertEmails`
+
+**Type:** `array|null` · **Default:** `null`
+
+Sets additional email addresses that should receive failed integration alerts. Each entry should be an array with an `email` key. Environment variables are supported.
+:::
+
+
+::: reference
+#### `integrationAlertEmailsUserGroup`
+
+**Type:** `string|null` · **Default:** `null`
+
+Optionally sends failed integration alerts to every user in a Craft user group, by its UID. Additional `integrationAlertEmails` are still sent when configured. At least one of `integrationAlertEmails` or `integrationAlertEmailsUserGroup` is required when `sendIntegrationAlerts` is enabled.
+:::
+
+
 ### Sent Notifications
 
 ::: reference
@@ -711,6 +764,15 @@ Sets additional email addresses that should receive alert emails. Each entry sho
 **Type:** `string|null` · **Default:** `null`
 
 Optionally sends alert emails to every user in a Craft user group. Additional `alertEmails` are still sent when configured. At least one of `alertEmails` or `alertEmailsUserGroup` is required when `sendEmailAlerts` is enabled.
+:::
+
+
+::: reference
+#### `maxEmailAttachmentSizeMb`
+
+**Type:** `int` · **Default:** `15`
+
+Sets the largest file, in megabytes, that Formie attaches to an email. A scheduled report over the limit is sent as a download link instead. Set to `0` for no limit.
 :::
 
 
@@ -809,6 +871,42 @@ For sites upgrading from Formie 3, Formie reads this setting once to move CAPTCH
 **Type:** `string` · **Default:** `'@storage/formie-export'`
 
 Sets the default folder used by form export console commands.
+:::
+
+
+::: reference
+#### `reportAsyncExportRowThreshold`
+
+**Type:** `int` · **Default:** `1000`
+
+Sets how many rows a report export can have before Formie creates it in the queue instead of straight away.
+:::
+
+
+::: reference
+#### `reportInteractiveExportExpiryHours`
+
+**Type:** `int` · **Default:** `72`
+
+Sets how many hours an export created from a report in the control panel can be downloaded for.
+:::
+
+
+::: reference
+#### `reportScheduledExportExpiryHours`
+
+**Type:** `int` · **Default:** `48`
+
+Sets how many hours the download link in a scheduled report email works for.
+:::
+
+
+::: reference
+#### `reportExportSingleUseDownload`
+
+**Type:** `bool` · **Default:** `true`
+
+Makes each emailed download link work only once. Downloads from the control panel aren’t affected.
 :::
 
 ## Alerts Configuration

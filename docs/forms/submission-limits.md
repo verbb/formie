@@ -2,9 +2,9 @@
 
 Submission limits control how many entries a form accepts. They are a **business rule** — for contests, registrations, surveys with quotas, and similar cases where you need a hard cap.
 
-Configure them per form under **Formie → Forms → {form} → Settings → Behaviour → Submission Limits**.
+Configure them per form under **Formie → Forms → {form} → Behaviour → Submission Limits**.
 
-Submission limits are separate from [Spam Protection](/forms/spam-protection) throttling, which marks rapid or flood submissions as spam. They are also separate from **Availability** settings on the same Behaviour tab, which control whether the form is shown at all.
+Submission limits are separate from [Spam Protection](/forms/spam-protection) throttling, which rejects rapid or flood submissions without saving them. They are also separate from **Availability** settings on the same Behaviour tab, which control whether the form is shown at all.
 
 ## How Limits Work
 
@@ -30,7 +30,7 @@ Anonymous visitors are not counted toward a per-user limit.
 
 ### Per IP Address Limits
 
-Per-IP limits work best when **Collect IP** is enabled under **Settings → Privacy**, so Formie can reliably attribute submissions. If IP collection is off, behaviour may be less predictable depending on your setup.
+Per-IP limits need **Collect IP Addresses** turned on under **Settings → Privacy** on the form. Formie won’t save the form without it.
 
 ## Availability vs Submission Limits vs Throttling
 
@@ -38,9 +38,9 @@ Formie splits “who can submit and how often” across three layers:
 
 | Layer | Where | Purpose | Typical outcome |
 | --- | --- | --- | --- |
-| **Availability** | Form → Settings → Behaviour | Schedule, manual disable, require login | Form hidden or unavailable message |
-| **Submission limits** | Form → Settings → Behaviour | Entry caps by form, IP, or user | Form closes (form scope) or validation error (IP/user scope) |
-| **Submission throttling** | **Spam Protection** | Abuse and flood protection | Submission marked as spam |
+| **Availability** | Form → Behaviour | Schedule, require login | Form hidden or unavailable message |
+| **Submission limits** | Form → Behaviour | Entry caps by form, IP, or user | Form closes (form scope) or validation error (IP/user scope) |
+| **Submission throttling** | **Spam Protection** | Abuse and flood protection | Request rejected with an HTTP 429 error, and nothing is saved |
 
 Use **Availability** when the form should not be shown yet, or only to certain audiences.
 
@@ -52,7 +52,7 @@ Use **Submission throttling** when you need sitewide or rapid-repeat protection 
 
 These sound similar but behave differently:
 
-- **IP submission throttling** (Spam Protection) — minimum **wait time** between two submissions from the same IP on the same form. Failed checks are treated as spam.
+- **IP submission throttling** (Spam Protection) — minimum **wait time** between two submissions from the same IP on the same form. The form needs **Collect IP Addresses** turned on. Failed checks are rejected and nothing is saved.
 - **Per IP address** submission limits (form settings) — maximum **count** of submissions from an IP over a period. Failed checks show your limit message as a normal validation error.
 
 You can use both on the same form when it makes sense: throttling slows bots; count limits enforce your entry policy.
@@ -64,7 +64,7 @@ You can use both on the same form when it makes sense: throttling slows bots; co
 Groups can still help teams that rely on limits:
 
 - **Allowed submission statuses** (group **General** tab) restricts which statuses forms in the group may use.
-- **Form Defaults** can preset **Collect User** or **Collect IP** so new forms in the group are ready for per-user or per-IP limits.
+- **Form Defaults** can preset **Collect User** or **Collect IP Addresses** so new forms in the group are ready for per-user or per-IP limits.
 
 ## Editing Existing Submissions
 

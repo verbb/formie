@@ -117,7 +117,7 @@ These tokens are available on every form. In the control panel, open the variabl
 
 ### Current User
 
-Values reflect the logged-in user when the submission is made, or the submission's linked user when applicable.
+Values come from the user saved on the submission. Turn on **Collect User** under **Settings → Privacy** on the form to save the logged-in user, or these tokens are empty for the submission. `{user:ip}` needs **Collect IP Addresses** in the same place.
 
 | Label | Token | Twig |
 | --- | --- | --- |

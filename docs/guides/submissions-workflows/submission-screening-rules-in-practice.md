@@ -102,7 +102,7 @@ Under **Spam Protection → Spam handling**, choose:
 | Captcha | reCAPTCHA v3 or Turnstile on high-traffic forms only |
 | Email rules | Block free providers off; blocked domains for known throwaways |
 | Keywords | `[match: viagra OR cialis]` plus project-specific terms |
-| Throttling | IP Submission Throttling on with a minimum wait time of 1 minute, which applies to every form. Global Submission Throttling off unless under attack |
+| Throttling | IP Submission Throttling on with a minimum wait time of 1 minute, which applies to every form that has **Collect IP Addresses** turned on. Global Submission Throttling off unless under attack |
 
 ## Test Your Form
 
