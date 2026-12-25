@@ -50,7 +50,7 @@ Open **Results** to see per-question breakdowns. Likert and Rank fields use weig
 
 For Likert presentations with **static columns**:
 
-1. Enable **Weighted score** on the Columns table.
+1. Turn on **Enable Scoring** above the Columns table.
 2. Assign a numeric score to each column.
 
 Scoring requires static options — dynamic or integration-driven sources disable it automatically.

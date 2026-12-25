@@ -44,7 +44,7 @@ Each named part — `form`, `field`, `fieldLabel`, `fieldInput`, `submitButton`,
 
 ## Start with a Shared Config Object
 
-Centralise theme config in a Twig variable or PHP array your templates include:
+Keep the theme config in one template that also renders the form:
 
 ```twig
 {# templates/_forms/_theme-config.twig #}
@@ -76,17 +76,21 @@ Centralise theme config in a Twig variable or PHP array your templates include:
         },
     },
 } %}
-```
 
-Use it when rendering any form:
-
-```twig
-{% include '_forms/theme-config' %}
-
-{{ craft.formie.renderForm('contactForm', {
+{{ craft.formie.renderForm(formHandle, {
     themeConfig: formieThemeConfig,
 }) }}
 ```
+
+Include that template wherever you need a form, and pass the form’s handle:
+
+```twig
+{% include '_forms/_theme-config' with {
+    formHandle: 'contactForm',
+} %}
+```
+
+The shared template has to call `renderForm()` itself, because Twig doesn’t pass variables set in an included template back to the page that includes it.
 
 ## Register Globally Through Plugin Config
 
@@ -127,7 +131,6 @@ When your design system should not inherit `formie-*` classes, use `reset: true`
     form: {
         reset: true,
         attributes: {
-            id: 'contact-form',
             class: 'my-form',
         },
     },

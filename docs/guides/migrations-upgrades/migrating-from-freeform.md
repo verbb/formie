@@ -10,7 +10,6 @@ If your Craft site runs [Solspace Freeform](https://docs.solspace.com/craft/free
 
 ## Supported Freeform Versions
 
-- Freeform 3.x
 - Freeform 4.x
 - Freeform 5.x
 
@@ -24,7 +23,7 @@ If your Craft site runs [Solspace Freeform](https://docs.solspace.com/craft/free
 
 ## Run the Migration
 
-1. Navigate to **Formie → Settings → Migrations → Freeform**
+1. Go to **Formie → Settings** and choose **Freeform 4** or **Freeform 5** under **Migrations**, to match your installed version
 2. Select the Freeform forms to migrate
 3. Click **Migrate Forms**
 4. Review the results screen — forms, notifications, and submissions copied, plus any errors
@@ -46,8 +45,8 @@ The following Freeform field types are **not** migrated and require manual recre
 | Payments (Pro) | Rebuild with Formie [Payment](/fields/payment) + [Stripe](/integrations/payments/stripe) |
 | Opinion Scale (Pro) | Use Radio, Dropdown, or custom field |
 | Rating (Pro) | Use custom field or third-party |
-| Regex (Pro) | Use validation rules on Single-Line Text |
-| Rich Text (Pro) | Use Multi-Line Text with rich text enabled |
+| Regex (Pro) | Use Single-Line Text, and add the rule with [custom validation](/developers/validation) |
+| Rich Text (Pro, Freeform 4 only) | Add a [Rich Text](/fields/rich-text) field and copy the content into it. Freeform 5 Rich Text fields are migrated for you |
 | Dynamic Recipient | Use Recipients field or notification conditions |
 | Mailing List | Use email marketing integration |
 | Recaptcha | Enable Turnstile/reCAPTCHA under **Spam Protection** |

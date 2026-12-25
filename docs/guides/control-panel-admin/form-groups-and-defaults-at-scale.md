@@ -84,13 +84,13 @@ When at least one group exists, the sidebar shows:
 - **Groups** — one source per group
 - **Ungrouped** — forms with no group
 
-Creating a form from a group source pre-assigns that group. Use **Move to group** bulk actions to reorganise later.
+Creating a form from a group source pre-assigns that group. To reorganise later, select forms in the index and use the **Move form** bulk action.
 
 The submissions index groups forms under the same headings when groups exist.
 
 ## Step 7 — Layer Config File Defaults
 
-For developer-controlled defaults that apply before the control panel, use `config/formie.php`:
+To keep defaults in code, use `config/formie.php`. Each setting in this file overrides the value saved in **Settings → Form Builder Defaults**:
 
 ```php
 return [
@@ -107,12 +107,14 @@ return [
 ];
 ```
 
-Precedence in practice:
+A setting in the file replaces the whole saved setting, so list every default you need. With the `formDefaults` array above, any other form default saved in the control panel goes back to Formie's built-in value.
 
-1. **Global config** (`formie.php`) — baseline for all environments
-2. **Global CP defaults** — **Settings → Form Builder Defaults**
-3. **Group defaults** — override global where set
-4. **Individual form** — final authority once saved
+Each of these layers overrides the ones before it:
+
+1. Global defaults saved in **Settings → Form Builder Defaults**
+2. Settings in `config/formie.php`
+3. Form group defaults, where they're set
+4. The individual form, once it's saved
 
 Document which layer owns which setting so editors know where to look.
 

@@ -44,7 +44,7 @@ Adapter settings include address defaults, map visibility, latitude/longitude di
 
 Bridges the [Google Maps](https://plugins.craftcms.com/google-maps?craft5) plugin's Address field when the plugin is installed. Appears in the Custom Field Type picker only when that plugin is active.
 
-Both map adapters implement structured value methods together — `normalizeValue()`, `serializeValue()`, `getValueAsString()`, GraphQL types, and client input metadata — so front-end submissions, exports, and integrations stay aligned.
+Both map adapters implement structured value methods together — `normalizeValue()`, `serializeValueForDb()`, `getValueAsString()`, GraphQL types, and client input metadata — so front-end submissions, exports, and integrations stay aligned.
 
 ## Register an Adapter from Your Module
 
@@ -138,8 +138,10 @@ Start with the methods your Craft field actually needs:
 | Concern | Methods |
 | --- | --- |
 | Form builder settings | `getFormBuilderSettingsSchema()`, `getFormBuilderPreviewSchema()` |
-| Front-end rendering | `getInputTemplatePath()` or `renderInput()` if templates are not enough |
-| Value normalisation | `normalizeValue()`, `serializeValue()`, `isValueEmpty()` |
+| Front-end rendering | `getInputHtml()` |
+| Control panel rendering | `getCpInputHtml()`, `getPreviewHtml()` |
+| Value normalisation | `normalizeValue()`, `serializeValueForDb()`, `isValueEmpty()` |
+| Validation | `validateValue()` |
 | Output contexts | `getValueAsString()`, `getValueAsData()`, `getValueForExport()`, `getValueForIntegration()` |
 | GraphQL | `getContentGqlType()`, `getContentGqlMutationArgumentType()` |
 | Client-rendered forms | `getClientRenderedInput()`, `getBrowserModules()` |

@@ -110,10 +110,10 @@ export function ContactForm() {
             endpoint="https://your-craft-site.test/api"
             formHandle="contactForm"
             components={{
-                Field({ field, children, errors }) {
+                Field({ field, inputId, children, errors }) {
                     return (
                         <div className="field">
-                            <label htmlFor={field.id}>{field.label}</label>
+                            <label htmlFor={inputId}>{field.label}</label>
                             {children}
                             {errors.map((error) => (
                                 <p key={error} className="error">{error}</p>
@@ -121,18 +121,13 @@ export function ContactForm() {
                         </div>
                     );
                 },
-                SubmitButton({ label, disabled }) {
-                    return (
-                        <button type="submit" disabled={disabled}>
-                            {label}
-                        </button>
-                    );
-                },
             }}
         />
     );
 }
 ```
+
+`inputId` is the ID Formie gives the field's input, so the label is linked to it. The `components` prop also accepts `Form`, `Page` and `ErrorSummary`. Formie outputs the page buttons itself, using the labels from the form builder, so style them with CSS through the `formie-page-actions` element around them.
 
 Use `useFormie`, `useFormieField`, and `useFormiePage` from `@verbb/formie-react` when you need finer control over layout — for example, a custom multi-column grid or inline validation display.
 
@@ -172,14 +167,16 @@ Also enable `staticCacheRefreshOnLoad` in `config/formie.php` when Blitz is not 
 
 Three common approaches, from lightest to heaviest:
 
-1. **CSS variables** — override Formie tokens on a wrapper:
+1. **CSS variables** — add `className="contact-form"` to `<FormieForm />`, then override Formie tokens on the form inside it:
 
 ```css
-.contact-form {
+.contact-form .formie-form {
   --formie-color-primary: #0f766e;
   --formie-button-primary-background: var(--formie-color-primary);
 }
 ```
+
+Formie sets these variables on the `.formie-form` element itself, so setting them only on `.contact-form` has no effect.
 
 2. **Theme config** — pass overrides at mount time:
 
@@ -198,10 +195,12 @@ Three common approaches, from lightest to heaviest:
 
 ## Step 8 — Analytics
 
-If you configured client events in the form builder, resolved events are returned in the submit response. Push them to your analytics layer in `onSubmitSuccess`:
+If you configured client events in the form builder, `<FormieForm />` pushes them to `window.dataLayer` for you after each successful submit. Pushing them again in a callback would count each conversion twice.
+
+`<FormieClientForm />` leaves this to your app. The resolved events are in the submit response, so push them to your analytics layer in `onSubmitSuccess`:
 
 ```tsx
-<FormieForm
+<FormieClientForm
     formHandle="contactForm"
     transport="rest"
     endpoint="https://your-craft-site.test"
@@ -233,4 +232,5 @@ The [React starter](https://formie-starters.verbb.io/react) and [Next.js starter
 
 **Validation errors on submit**
 
-- GraphQL returns field errors in `extensions.errors`. REST returns them in the submit response body. Both map to field handles configured in the form builder.
+- With GraphQL, look in `data.submitFormieClientForm.errors`, where `success` is `false`. With REST, look in the submit response body. Both list messages for the whole form under `form`, and messages for each field under `fields`, keyed by field handle.
+- Only the typed `save_<handle>_Submission` mutations return validation errors in `extensions.errors`, and Formie React doesn't use them.

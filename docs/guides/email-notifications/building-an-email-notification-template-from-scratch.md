@@ -25,7 +25,7 @@ You can also write plain HTML — the structure below still applies.
 {% set lineHeight = '24px' %}
 {% set fontFamily = '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif' %}
 
-{%- filter mjmlCli -%}
+{%- apply mjmlCli -%}
 <mjml>
     <mj-head>
         <mj-title>{{ emailSubject ?? siteName }}</mj-title>
@@ -58,7 +58,7 @@ You can also write plain HTML — the structure below still applies.
         </mj-section>
     </mj-body>
 </mjml>
-{%- endfilter -%}
+{%- endapply -%}
 ```
 
 The `{% block content %}` is extended by per-email templates — same pattern as site Twig layouts.
@@ -104,13 +104,12 @@ When you use **All Fields** in a notification, Formie renders each field with sm
 Example — `/templates/_forms/email-template/fields/email.html`:
 
 ```twig
-<p>
-    <strong>{{ field.name | t('formie') }}</strong><br>
-    {% if value %}
-        <a href="mailto:{{ value }}">{{ value }}</a>
-    {% endif %}
-</p>
+{% if value %}
+    <a href="mailto:{{ value }}">{{ value }}</a>
+{% endif %}
 ```
+
+This partial only outputs the value. Formie adds the label around it from `field.html`, so override that file, which uses `{{ field.label }}`, to change how labels look.
 
 Element fields such as Entries, Categories, Tags, Products and Variants show each element with `field.getElementDisplayLabel(element)`, which follows the field's **Label Source** setting. Use it in your own partials to match.
 

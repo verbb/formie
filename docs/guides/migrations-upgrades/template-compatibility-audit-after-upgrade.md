@@ -12,14 +12,12 @@ After a major upgrade, most regressions show up in Twig templates and front-end 
 
 With `compatibilityMode` enabled (the default), Formie keeps legacy Twig helpers, render options, and submission value methods working — but Craft logs a deprecation warning each time one is used.
 
-1. On staging, clear the baseline: **Craft → Utilities → Deprecations → Clear All Deprecation Warnings**, or run `./craft clear-deprecations` from the terminal.
+1. On staging, clear the baseline: **Utilities → Deprecation Warnings → Clear all**, or run `./craft clear-deprecations` from the terminal.
 2. Browse the site and submit forms on every template that renders Formie output — page reload, Ajax, and multi-page at minimum.
-3. Open **Craft → Utilities → Deprecations** and search for `formie` or `verbb\formie`.
+3. Open **Utilities → Deprecation Warnings** and search for `formie` or `verbb\formie`.
 4. Each entry shows the deprecated call, its replacement, and the file and line that triggered it. Work through that list as your fix queue.
 
-If a template is not hit during manual testing, its deprecation will not appear yet. Use the [manual page verification](#step-10-—-manual-page-verification) checklist to make sure you exercise every form template, then re-check the Deprecations utility.
-
-The same warnings are written to `storage/logs/web.log` if you prefer tailing logs — the Utilities screen is usually faster to scan.
+If a template is not hit during manual testing, its deprecation will not appear yet. Use the [manual page verification](#step-10-—-manual-page-verification) checklist to make sure you exercise every form template, then check the Deprecation Warnings utility again.
 
 The sections below are a reference for the most common template and front-end changes you will see in that list.
 
@@ -186,9 +184,9 @@ Test one **page-reload** form and one **Ajax** form at minimum.
 
 After fixing everything flagged in Step 1:
 
-1. Clear deprecations again: **Utilities → Deprecations → Clear All Deprecation Warnings**, or `./craft clear-deprecations`.
+1. Clear deprecations again: **Utilities → Deprecation Warnings → Clear all**, or `./craft clear-deprecations`.
 2. Re-run the manual page verification checklist above.
-3. **Utilities → Deprecations** should show no Formie entries.
+3. **Utilities → Deprecation Warnings** should show no Formie entries.
 4. Disable `compatibilityMode` only when that list stays empty after realistic staging traffic. If you turned on `legacyThemeClasses`, also check that your stylesheets no longer use `.fui-` classes or `--fui-` variables.
 
-Optional proactive pass: if you want to search the codebase before exercising every page, look in `templates/` and front-end `src/` for `renderFormAssets`, `getFormId`, `getValueAsString`, and `onAfterFormieSubmit`. The Deprecations utility remains the authoritative checklist once your templates are actually rendered.
+Optional proactive pass: if you want to search the codebase before exercising every page, look in `templates/` and front-end `src/` for `renderFormAssets`, `getFormId`, `getValueAsString`, and `onAfterFormieSubmit`. The Deprecation Warnings utility remains the authoritative checklist once your templates are actually rendered.

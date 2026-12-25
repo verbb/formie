@@ -80,6 +80,14 @@ Here `envelope` is the returned `data.formieClientForm` object. The complete exa
 Create `templates/contact-client.twig` in the Craft project. This complete example uses the public schema configured above and the same-origin `/api` endpoint. It deliberately uses browser text output rather than inserting returned messages as HTML.
 
 ```twig
+<!DOCTYPE html>
+<html lang="{{ craft.app.language }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contact</title>
+</head>
+<body>
 <form id="contact-client" novalidate>
     <label for="contact-name">Your Name</label>
     <input id="contact-name" name="yourName" autocomplete="name">
@@ -89,7 +97,7 @@ Create `templates/contact-client.twig` in the Craft project. This complete examp
     <p role="status" aria-live="polite"></p>
 </form>
 
-{% js %}
+<script>
 const contactElement = document.querySelector('#contact-client');
 const contactButton = contactElement.querySelector('button');
 const contactStatus = contactElement.querySelector('[role="status"]');
@@ -158,7 +166,11 @@ contactElement.addEventListener('submit', async (event) => {
         if (!result) throw new Error('No submission response was returned.');
         if (result.session) contactSession = result.session;
         if (!result.success) {
-            contactStatus.textContent = Object.values(result.errors || {}).flat().join(' ')
+            const messages = [
+                ...(result.errors?.form || []),
+                ...Object.values(result.errors?.fields || {}).flat(),
+            ];
+            contactStatus.textContent = messages.join(' ')
                 || 'Please check your answers and try again.';
             contactButton.disabled = false;
             return;
@@ -176,14 +188,16 @@ contactElement.addEventListener('submit', async (event) => {
 loadContact().catch((error) => {
     contactStatus.textContent = error.message;
 });
-{% endjs %}
+</script>
+</body>
+</html>
 ```
 
 Open `/contact-client`. The button becomes available after bootstrap succeeds. An empty email should produce a field-validation message; entering a valid email should show the confirmation. The button stays disabled after success to avoid another deliberate submission of the completed form.
 
 ## Distinguish Validation from Request Errors
 
-For `submitFormieClientForm`, field validation is returned in `data.submitFormieClientForm.errors` with `success: false`. Display these messages beside the affected inputs in a production UI and move focus to the first invalid field or an error summary. The small example combines them in a live status region.
+For `submitFormieClientForm`, field validation is returned in `data.submitFormieClientForm.errors` with `success: false`. Messages for the whole form are in its `form` list, and messages for each field are in its `fields` object, keyed by field handle. Display these messages beside the affected inputs in a production UI and move focus to the first invalid field or an error summary. The small example combines them in a live status region.
 
 GraphQL syntax, permission and transport failures are separate from field validation. Check the top-level `errors` array and HTTP status as well. The typed `save_<handle>_Submission` mutations return validation errors in a different format; see [Create Submissions](/graphql/create-submissions). Handle client mutation errors using the format shown on this page.
 
@@ -218,7 +232,7 @@ async function refreshContact() {
 }
 ```
 
-Add this function inside the existing `{% js %}` block if your UI needs an explicit refresh action. A refresh returns the session directly, not an envelope containing another `session` property. Do not automatically retry a submission after a network timeout: the server may already have saved it. Preserve the session and investigate the result before sending again.
+Add this function inside the existing `<script>` element if your UI needs an explicit refresh action. A refresh returns the session directly, not an envelope containing another `session` property. Do not automatically retry a submission after a network timeout: the server may already have saved it. Preserve the session and investigate the result before sending again.
 
 ## Add Multiple Pages
 

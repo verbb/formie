@@ -1,50 +1,60 @@
 # How to Manually Set the Page for a Form
 
-Multi-page forms usually progress in order, but sometimes you want to land users on a specific page — for example, skipping introductory questions when they arrive from a campaign link, or offering a "commercial enquiry" entry point alongside a residential one.
+Visitors complete a multi-page form in order, so you can’t open a new form partway through. When different visitors need different pages, such as residential and commercial customers, you can send each of them down the right path with page conditions and a link that answers the first question for them.
 
 ## Prerequisites
 
 - A multi-page Formie form
 - [Rendering Forms](/templates/rendering-forms) or [Rendering Pages](/templates/rendering-pages) on the front end
+- [Conditions](/forms/conditions)
 
-## Set the Page from the URL
+## Why You Can’t Skip Ahead
 
-Suppose you have a four-page enquiry form. Pages 1–2 apply to residential customers, page 3 to commercial, and page 4 to both. You could use [page conditions](/forms/conditions), but if you already know the audience from the URL, setting the starting page in Twig is simpler.
+Formie records the page each visitor is up to, and rejects a submission from any later page with “The requested page is unavailable.” This stops anyone from skipping the required questions on earlier pages.
 
-```twig
-{% set form = craft.formie.forms.handle('enquiry').one() %}
-{% set isCommercial = craft.app.request.getParam('commercial') %}
+`form.setCurrentPage()` only changes which page is displayed. It doesn’t change the page the visitor is up to, so a new visitor who is shown page 3 can’t submit it. Formie’s `formie/submissions/set-page` action follows the same rule. It can move a visitor back to any earlier page or on to the next one, but it can’t jump over a page.
 
-{% if isCommercial %}
-    {% set pages = form.getPages() %}
-    {% do form.setCurrentPage(pages[2]) %}
-{% endif %}
+## Choose the Path from the First Page
 
-{{ craft.formie.renderForm(form) }}
-```
+Suppose you have an enquiry form where some pages apply to residential customers and others to commercial customers. Ask which one they are on the first page, then show only the pages that apply.
 
-Send residential users to `/enquiry` and commercial users to `/enquiry?commercial=1`. The form opens on page 3 (zero-indexed as `pages[2]`) for commercial visitors.
+1. On the first page, add a required Radio field named **Customer Type** with the option values `residential` and `commercial`.
+2. In the field’s settings, set **Prefill Query Parameter** to `customerType`.
+3. On each residential page, add a [page condition](/forms/conditions) that shows the page when **Customer Type** **is** `residential`.
+4. On each commercial page, add a condition that shows the page when **Customer Type** **is** `commercial`.
+5. Leave pages that apply to everyone without conditions.
 
-## Set the Page with a Button
-
-You might prefer explicit buttons — "I'm a residential customer" and "I'm a commercial customer" — that jump to the right page when clicked. Post to Formie's `set-page` action with the target page ID:
+Render the form as usual:
 
 ```twig
-{% set form = craft.formie.forms.handle('enquiry').one() %}
-{% set pages = form.getPages() %}
-
-<form method="post">
-    {{ actionInput('formie/submissions/set-page') }}
-    {{ hiddenInput('handle', form.handle) }}
-    {{ hiddenInput('pageId', pages[2].id) }}
-    {{ csrfInput() }}
-
-    <button type="submit">Skip to commercial enquiry</button>
-</form>
+{{ craft.formie.renderForm('enquiry') }}
 ```
 
-This stores the page navigation state server-side and redirects back to the form. The difference from `setCurrentPage()` in Twig is that this works after a POST, which can be useful when the choice happens on a page that is separate from the form itself.
+Visitors who choose **Commercial** go straight from the first page to the first commercial page.
 
-## When to Use Page Conditions Instead
+## Answer the First Question from a Link
 
-Manual page selection suits fixed entry points — campaign URLs, audience-specific landing pages, or explicit skip buttons. When the starting page should depend on an answer the user gives on the form, [page conditions](/forms/conditions) are usually clearer because the logic lives in the form builder.
+With **Prefill Query Parameter** set, a link can choose the customer type before the visitor starts. Use this for campaign links, or for buttons on another page of your site:
+
+```twig
+<a href="{{ url('enquiry', { customerType: 'residential' }) }}">I’m a residential customer</a>
+<a href="{{ url('enquiry', { customerType: 'commercial' }) }}">I’m a commercial customer</a>
+```
+
+The form still opens on its first page, with the matching option selected. The visitor can change it, so don’t use the value to control access to anything.
+
+## Use Separate Forms for Different Audiences
+
+If the two audiences share few questions, create a form for each and choose between them in the template:
+
+```twig
+{% set isCommercial = craft.app.request.getParam('customerType') == 'commercial' %}
+
+{{ craft.formie.renderForm(isCommercial ? 'commercialEnquiry' : 'residentialEnquiry') }}
+```
+
+Each form opens on its own first page, so no one has to go through questions meant for someone else.
+
+## Let Visitors Go Back
+
+You don’t need custom code to return to an earlier page. Turn on **Show Back Button** in a page’s settings, or **Display Page Tabs** on the form’s **Appearance** tab, and visitors can go back to earlier pages.

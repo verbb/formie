@@ -69,7 +69,7 @@ Pick the helper that matches your output context — full examples live on [Subm
 
 Submission-wide equivalents: `getValuesAsString()`, `getValuesAsData()`, `getValuesForSummary()`, `getValuesForExport()`.
 
-Use dot notation for nested paths (`billingAddress.postalCode`, `attendees.0.email`) — see [Work with nested field paths](/developers/submission-content#work-with-nested-field-paths).
+Use dot notation for nested paths (`billingAddress.zip`, `attendees.0.email`) — see [Work with nested field paths](/developers/submission-content#work-with-nested-field-paths).
 
 ## Loop All Fields
 
@@ -80,7 +80,7 @@ When you do not know handles ahead of time, iterate the submission's fields:
     {% set value = submission.getFieldValueAsString(field.handle) %}
 
     {% if value %}
-        <p><strong>{{ field.name }}:</strong> {{ value }}</p>
+        <p><strong>{{ field.label }}:</strong> {{ value }}</p>
     {% endif %}
 {% endfor %}
 ```
@@ -101,7 +101,7 @@ Prefer `getFieldValueAsData()` or dot notation. String output collapses to a sin
 
 {# Parts #}
 {% set address = submission.getFieldValueAsData('billingAddress') %}
-{{ address.address1 }}, {{ address.locality }}
+{{ address.address1 }}, {{ address.city }}
 ```
 
 ### Repeater, Group, and Table
@@ -176,7 +176,7 @@ Read methods are the same — you are still working with a `Submission` element.
 {% set name = submission.getFieldValueAsData('fullName') %}
 
 {# Nested path #}
-{{ submission.getFieldValue('billingAddress.postalCode') }}
+{{ submission.getFieldValue('billingAddress.zip') }}
 
 {# Display HTML #}
 {{ submission.getFieldValueForSummary('signature')|raw }}

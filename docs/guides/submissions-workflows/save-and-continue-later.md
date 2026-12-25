@@ -32,7 +32,7 @@ Ensure **Enable Multi-Page Forms** is on globally unless you intentionally run s
 
 ## Step 2 — Automatic Submission State
 
-On the form **Settings** tab, enable **Restore In-Progress Submissions Automatically** when visitors should resume an in-progress submission if they return to the same form URL in the same browser session (without a resume link).
+On the form’s **Behaviour** tab, enable **Restore In-Progress Submissions Automatically** when visitors should resume an in-progress submission if they return to the same form URL in the same browser session (without a resume link).
 
 - **Enabled** — Formie restores the incomplete submission on return
 - **Disabled** — Form starts fresh unless the user opens a resume link

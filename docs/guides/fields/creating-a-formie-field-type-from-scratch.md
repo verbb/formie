@@ -196,10 +196,11 @@ class UrlField extends Field
 
     protected function defineSubmissionHtml(mixed $value, ?ElementInterface $element, bool $inline): string
     {
-        return Craft::$app->getView()->renderTemplate('formie-url-field/input', [
+        return Craft::$app->getView()->renderTemplate('_includes/forms/text', [
+            'type' => 'url',
+            'id' => $this->handle,
             'name' => $this->handle,
             'value' => $value,
-            'field' => $this,
         ]);
     }
 
@@ -251,6 +252,8 @@ The preview palette uses `defineFormBuilderPreviewSchema()` with helpers like `p
 
 Point `getInputTemplatePath()` at a lean Twig partial that calls `fieldtag()`. Formie handles labels, errors, and instructions around your input.
 
+That partial needs a rendered form, so it can't be used when someone edits a submission in the control panel. `defineSubmissionHtml()` returns the input for that screen, and this example uses Craft's own text input template with `type` set to `url`.
+
 For Theme Config overrides, implement `defineSlotTag()` and return a `SlotTag` for `fieldInput` — that is how design systems attach classes without forking templates.
 
 ### Validation
@@ -278,15 +281,10 @@ With the field class in place, add the templates Formie loads when rendering the
 
 ```twig
 {# modules/formieurlfield/src/templates/reference-block.html #}
-<p>
-    <strong>{{ field.name | t('formie') }}</strong><br>
-    {% if value %}
-        {{ value }}
-    {% else %}
-        {{ 'No response.' | t('formie') }}
-    {% endif %}
-</p>
+{{ value }}
 ```
+
+Formie adds the field's label above this partial, and shows its own placeholder when the field was left empty.
 
 Add an SVG icon at `templates/icon.svg` for the form builder palette.
 

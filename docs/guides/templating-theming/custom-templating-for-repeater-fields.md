@@ -42,7 +42,7 @@ When you override Repeater templates, you must preserve the data attributes the 
 - `data-formie-repeater-container` on the live row container
 - `data-formie-repeater-item` on each row
 - `data-formie-repeater-add` and `data-formie-repeater-remove` on the buttons
-- A `<script type="text/x-template">` with `data-formie-repeater-template` and `__ROW__` placeholders for new rows
+- A `<script type="text/x-template">` for new rows, with `__ROW__` placeholders and a `data-formie-template-id` that matches the one on the add button
 
 ## Set Up Your Override Directory
 
@@ -105,7 +105,7 @@ Each row loops nested fields and renders them with `craft.formie.renderField()`:
 {% fieldtag 'nestedField' %}
     {% fieldtag 'nestedFieldWrapper' %}
         {% fieldtag 'nestedFieldRows' %}
-            {% for row in field.getRows(true, index) %}
+            {% for row in field.getRows(index) %}
                 {% fieldtag 'nestedFieldRow' %}
                     {% for field in row.getFields() %}
                         {{ craft.formie.renderField(form, field) }}

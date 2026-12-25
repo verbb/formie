@@ -39,7 +39,7 @@ Example payload:
 | Property | Value (from variable picker) |
 | --- | --- |
 | `formHandle` | `{form:handle}` |
-| `formTitle` | `{form:title}` |
+| `formTitle` | `{form:name}` |
 | `email` | `{field:…}` *(pick your Email field)* |
 
 That produces a `dataLayer.push()` equivalent to:
@@ -55,7 +55,7 @@ window.dataLayer.push({
 
 ### Form-Wide Defaults
 
-For events that should fire on every page, define them once under **Behaviour → Client Event Defaults**, then use **Apply defaults to all pages**. Pages with client events enabled but no page-specific events inherit the defaults.
+For events that should fire on every page, define them once under **Settings → Client Event Defaults**, then use **Apply defaults to all pages**. Pages with client events enabled but no page-specific events inherit the defaults.
 
 ## Step 3 — Configure GTM
 
@@ -136,10 +136,10 @@ Builder-configured events are resolved server-side and returned in the submit re
 }
 ```
 
-Push them in your framework callback:
+`<FormieForm />` in React and Vue pushes them to `dataLayer` for you, the same as a form rendered with Twig. `<FormieClientForm />` doesn't, so push them in its callback:
 
 ```tsx
-<FormieForm
+<FormieClientForm
     formHandle="contactForm"
     transport="rest"
     endpoint="https://your-craft-site.test"
@@ -151,7 +151,7 @@ Push them in your framework callback:
 />
 ```
 
-For server-rendered Twig forms, Formie pushes to `dataLayer` automatically — you do not need the callback unless you want additional logic.
+Don't add this callback to `<FormieForm />` or a Twig form, because each event would be sent twice.
 
 ## Listen for Builder Events in Custom JS
 

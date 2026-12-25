@@ -33,7 +33,7 @@ Sometimes the thank-you destination should depend on what the user submitted —
 
 ## [How to Manually Set the Page for a Form](/guides/templating-theming/how-to-manually-set-the-page-for-a-form)
 
-Multi-page forms usually progress in order, but sometimes you want to land users on a specific page — for example, skipping introductory questions when they arrive from a campaign link, or offering a "commercial enquiry" entry point alongside a residential one.
+Visitors complete a multi-page form in order, so you can’t open a new form partway through. When different visitors need different pages, such as residential and commercial customers, you can send each of them down the right path with page conditions and a link that answers the first question for them.
 
 ## [The Complete Guide to Rendering Submission Content](/guides/templating-theming/the-complete-guide-to-rendering-submission-content)
 

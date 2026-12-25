@@ -205,7 +205,15 @@ Define the form builder UI in `defineFormSettingsSchema()`. Start with `parent::
 
 Mark the URL as required when saving form settings using `Integration::SCENARIO_FORM` in `defineRules()`.
 
-URLs can use Craft environment variables. The `Automation` base class resolves them through `getEndpointUrl()` — pass `$MY_AUTOMATION_URL` in the control panel and read the resolved value at send time with `App::parseEnv()` if you build custom URL logic.
+A URL can come from an environment variable. Enter `$MY_AUTOMATION_URL` in the form's **URL** setting, and `getEndpointUrl()` in the `Automation` base class resolves it when the submission is sent. The variable must also be listed in [`referenceEnvironmentAllowlist`](/get-started/configuration), or the request fails:
+
+```php [config/formie.php]
+return [
+    '*' => [
+        'referenceEnvironmentAllowlist' => ['MY_AUTOMATION_URL'],
+    ],
+];
+```
 
 Per-form integration UI is declared as schema nodes — see [Everything you need to know about Formie schemas](/guides/developers/everything-you-need-to-know-about-formie-schemas) for helper details.
 
@@ -230,7 +238,7 @@ Formie checks form-integration permissions and CSRF protection before creating t
 
 Log failures with `Integration::error()` for detail in logs, and `Integration::apiError()` so the submission's integration run shows failed in the control panel.
 
-Return `false` on failure so Formie records the integration run correctly.
+Return `$this->resultForPayload(false)` on failure so Formie records the integration run correctly.
 
 ## Extending an Existing Integration
 

@@ -55,7 +55,7 @@ Create a template file, for example `templates/_pdf/application-summary.html`:
     {% for field in submission.getFields() %}
         {% set value = submission.getFieldValueAsString(field.handle) %}
         {% if value %}
-            <p><strong>{{ field.name }}:</strong> {{ value }}</p>
+            <p><strong>{{ field.label }}:</strong> {{ value }}</p>
         {% endif %}
     {% endfor %}
 </body>
@@ -78,7 +78,7 @@ Available variables:
 3. Set **HTML Template** to your Twig path (`_pdf/application-summary` or folder)
 4. Save
 
-Configure paper size and orientation in the template settings or rely on global `pdfPaperSize` / `pdfPaperOrientation` in `config/formie.php` (`letter` / `portrait` by default).
+Every PDF template uses the same paper size and orientation, set with [`pdfPaperSize` and `pdfPaperOrientation`](/get-started/configuration) in `config/formie.php`. The defaults are `letter` and `portrait`.
 
 ## Step 3 — Enable Attachment on the Notification
 
