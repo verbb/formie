@@ -7,7 +7,6 @@ For a form, you can configure [Verbb Events](https://plugins.craftcms.com/events
 You'll need to configure:
 
 - Event Type
-- Default Event Author
 - Event Attribute Mapping
 - Event Field Mapping
 - Overwrite Content
@@ -22,7 +21,6 @@ The attribute mapping supports values like:
 - Title
 - Site ID
 - Slug
-- Author
 - Start Date
 - End Date
 - All Day

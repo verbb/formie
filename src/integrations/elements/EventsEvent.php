@@ -95,11 +95,6 @@ class EventsEvent extends Element
                 'handle' => 'slug',
             ]),
             new IntegrationField([
-                'name' => Craft::t('app', 'Author'),
-                'handle' => 'author',
-                'type' => IntegrationField::TYPE_ARRAY,
-            ]),
-            new IntegrationField([
                 'name' => Craft::t('app', 'Start Date'),
                 'handle' => 'startDate',
                 'type' => IntegrationField::TYPE_DATECLASS,
@@ -209,14 +204,11 @@ class EventsEvent extends Element
                 $attributeValues = $this->withoutEmptyMappedValues($attributeValues);
             }
 
+            // Events have no author. Saved mappings can still have one.
+            unset($attributeValues['author']);
+
             foreach ($attributeValues as $eventFieldHandle => $fieldValue) {
-                if ($eventFieldHandle === 'author') {
-                    if (isset($fieldValue[0])) {
-                        $event->authorId = $fieldValue[0] ?? null;
-                    }
-                } else {
-                    $event->{$eventFieldHandle} = $fieldValue;
-                }
+                $event->{$eventFieldHandle} = $fieldValue;
             }
 
             $fields = $this->_getEventTypeSettings()->fields ?? [];
@@ -283,7 +275,8 @@ class EventsEvent extends Element
         $rules = parent::defineRules();
 
         // Validate the following when saving form settings
-        $rules[] = [['eventTypeId', 'defaultAuthorId'], 'required', 'on' => [Integration::SCENARIO_FORM]];
+        $rules[] = [['eventTypeId'], 'required', 'on' => [Integration::SCENARIO_FORM]];
+        $rules[] = [['defaultAuthorId'], 'safe', 'on' => [Integration::SCENARIO_FORM]];
 
         $fields = $this->_getEventTypeSettings()->fields ?? [];
 
@@ -310,18 +303,6 @@ class EventsEvent extends Element
             'required' => true,
             'placeholder' => Craft::t('formie', 'Select an option'),
             'options' => $this->_getEventTypeOptions(),
-        ]);
-        $schema[] = SchemaHelper::elementSelectField([
-            'name' => 'defaultAuthorId',
-            'label' => Craft::t('formie', 'Default Event Author'),
-            'instructions' => Craft::t('formie', 'Select a user to be the default author for the created event. An event must always have an author.'),
-            'required' => true,
-            'selectionLabel' => Craft::t('formie', 'Choose a User'),
-            'config' => [
-                'jsClass' => 'Craft.ElementSelectInput',
-                'elementType' => User::class,
-                'limit' => 1,
-            ],
         ]);
         $schema[] = SchemaHelper::integrationFieldMappingField([
             'name' => 'attributeMapping',

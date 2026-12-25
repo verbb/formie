@@ -2,10 +2,15 @@
 
 ## Unreleased
 
+### Changed
+- Changed the Commerce Product and Verbb Events integrations to no longer ask for a **Default Author** or offer **Author** in their mapping, as neither element has an author. Mappings that already have one still work, and the author is left out.
+
 ### Fixed
 - Fixed the Front, Help Scout, Intercom and LiveChat integrations not being able to be saved on a form, as they require a **Message** that the form builder didn’t show.
 - Fixed help desk integrations not showing the **Opt-In Field** setting in the form builder.
 - Fixed the HubSpot integration not showing **Map to Ticket** in the form builder.
+- Fixed the Commerce Product integration failing when **Stock** is mapped. It now sets the variant’s inventory level and turns on inventory tracking, which needs Commerce 5.3 or later.
+- Fixed the Commerce Product and Verbb Events integrations failing when **Author** is mapped.
 - Fixed Global Set references in **Spam Keywords**, such as `{forms.spamKeywords}`, not being replaced with the field’s keywords.
 - Fixed `NOT` in a **Spam Keywords** `[match:]` rule being treated as part of the keyword. A rule such as `[match: NOT client]` now marks submissions without “client” as spam, so check any rules that use it. `NOT` must be in capitals.
 - Fixed the blocked and free email domain rules in **Spam Protection** not checking Email fields inside a Group or Repeater.

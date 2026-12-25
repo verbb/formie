@@ -7,7 +7,6 @@ For a form, you can configure [Craft Commerce](https://plugins.craftcms.com/comm
 You'll need to configure:
 
 - Product Type
-- Default Author
 - Attribute Mapping
 - Field Mapping
 - Overwrite Content
@@ -22,7 +21,6 @@ The attribute mapping supports product values like:
 - Title
 - Site ID
 - Slug
-- Author
 - Post Date
 - Expiry Date
 - Enabled
@@ -33,7 +31,7 @@ It also supports the default variant fields:
 
 - SKU
 - Price
-- Stock
+- Stock (needs Commerce 5.3 or later)
 - Unlimited Stock
 - Minimum allowed quantity
 - Maximum allowed quantity
