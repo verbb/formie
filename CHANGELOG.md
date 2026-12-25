@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed the HubSpot integration not showing **Map to Ticket** in the form builder.
+
 ## 4.6.2 - 2026-12-24
 
 ### Added

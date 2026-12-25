@@ -274,7 +274,7 @@ class HubSpot extends Crm
                 }
 
                 // Get Tickets fields
-                if ($this->mapToTicket) {
+                if ($this->mapToTicket && $this->settingsContext->dataKey === 'ticket') {
                     $response = $this->request('GET', 'crm/v3/properties/tickets');
                     $fields = $response['results'] ?? [];
 
@@ -941,6 +941,17 @@ class HubSpot extends Crm
             'if' => 'mapToCompany',
             'dataLabel' => 'Company',
             'dataKey' => 'company',
+        ]);
+        $schema[] = SchemaHelper::lightswitchField([
+            'name' => 'mapToTicket',
+            'label' => Craft::t('formie', 'Map to {name}', ['name' => 'Ticket']),
+            'instructions' => Craft::t('formie', 'Whether to map form data to {name} {label}.', ['name' => $this->displayName(), 'label' => 'Tickets']),
+        ]);
+        $schema[] = $this->createFieldMappingField([
+            'name' => 'ticketFieldMapping',
+            'if' => 'mapToTicket',
+            'dataLabel' => 'Ticket',
+            'dataKey' => 'ticket',
         ]);
         $schema[] = SchemaHelper::lightswitchField([
             'name' => 'mapToForm',
