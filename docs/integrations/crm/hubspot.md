@@ -2,7 +2,7 @@
 Connect HubSpot to send enquiries to the records your team manages. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click the **New Integration** button.
 1. Select HubSpot as the **Integration Provider**.
 
@@ -22,6 +22,7 @@ Connect HubSpot to send enquiries to the records your team manages. You need acc
     - `crm.schemas.custom.read`
     - `tickets`
     - `forms`
+    - `files` (only needed if you map File Upload fields to a HubSpot form and their volume doesn’t have public URLs, as Formie then uploads the files to HubSpot)
 1. Click the **Create App** button in the top right.
 1. In the dialog box, review the info about your app's access token, then click **Continue creating**.
 1. Copy the **Access Token** from HubSpot and paste in the **Access Token** field in Formie.
@@ -34,7 +35,7 @@ Connect HubSpot to send enquiries to the records your team manages. You need acc
 
 ### Step 4. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar.
+1. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 5. Form Setting
 

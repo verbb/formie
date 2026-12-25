@@ -341,7 +341,7 @@ php craft formie/gc/run --only=incomplete-submissions,sent-notifications
 ::: reference
 ### `formie/gc/prune-incomplete-submissions`
 
-Permanently deletes incomplete submissions that haven’t been updated within [`maxIncompleteSubmissionAge`](../get-started/configuration.md#maxincompletesubmissionage) days. When [Spam Protection](/forms/spam-protection) saves spam submissions, it also permanently deletes the oldest ones beyond the spam limit. It does nothing when `maxIncompleteSubmissionAge` is `0`.
+Permanently deletes incomplete submissions that haven’t been updated within [`maxIncompleteSubmissionAge`](../get-started/configuration.md#maxincompletesubmissionage) days, or keeps them all when that setting is `0`. When [Spam Protection](/forms/spam-protection) saves spam submissions, it also permanently deletes the oldest ones beyond the spam limit, whatever `maxIncompleteSubmissionAge` is set to.
 
 ```shell
 php craft formie/gc/prune-incomplete-submissions
@@ -381,7 +381,7 @@ php craft formie/gc/prune-file-upload-asset-retention
 ::: reference
 ### `formie/gc/prune-stale-pending-uploads`
 
-Deletes File Upload assets that were uploaded for a submission that was never finished, once they pass the maximum incomplete submission age.
+Deletes File Upload assets that were uploaded for a submission that was never finished, once they expire. An upload expires after [`maxIncompleteSubmissionAge`](../get-started/configuration.md#maxincompletesubmissionage) days, or after 30 days when that setting is `0` or higher than 30.
 
 ```shell
 php craft formie/gc/prune-stale-pending-uploads

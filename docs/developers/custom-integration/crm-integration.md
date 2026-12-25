@@ -9,6 +9,7 @@ For a full walkthrough, see [Building a CRM Integration from Scratch](/guides/in
 Use `fetchConfig()` to fetch the CRM fields Formie can map to. A CRM often has multiple objects, such as contacts, deals, leads, accounts or opportunities.
 
 ```php
+use Craft;
 use verbb\formie\models\IntegrationField;
 use verbb\formie\models\IntegrationConfig;
 
@@ -45,13 +46,13 @@ public function fetchConfig(): IntegrationConfig
 CRM integrations commonly expose a lightswitch for each object they can map to, followed by a field-mapping schema for that object.
 
 ```php
+use Craft;
 use verbb\formie\base\FormInterface;
 use verbb\formie\helpers\SchemaHelper;
 
 protected function defineFormSettingsSchema(FormInterface $form): array
 {
     $schema = parent::defineFormSettingsSchema($form);
-    $schema[] = $this->getOptInFieldSchema();
 
     $schema[] = SchemaHelper::lightswitchField([
         'name' => 'mapToContact',

@@ -24,6 +24,9 @@ use verbb\formie\models\BrowserModuleContext;
 
 class ExampleAddressProvider extends AddressProvider
 {
+    public ?string $apiKey = null;
+    public ?string $countryCode = null;
+
     public static function displayName(): string
     {
         return Craft::t('formie', 'Example Address Provider');

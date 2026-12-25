@@ -2,7 +2,7 @@
 Connect Zendesk to send support enquiries to your help-desk account. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Help Desk**.
+1. Navigate to **Formie** → **Integrations** → **Help Desk**.
 1. Click the **New Integration** button.
 1. Select **Zendesk** as the **Integration Provider**.
 
@@ -19,7 +19,7 @@ Connect Zendesk to send support enquiries to your help-desk account. You need ac
 
 ### Step 3. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar to verify the connection.
+1. Click on the **Connect** button in the right-hand sidebar to verify the connection.
 
 ### Step 4. Form Settings
 

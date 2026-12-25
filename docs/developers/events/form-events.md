@@ -257,3 +257,151 @@ Event::on(FormTemplates::class, FormTemplates::EVENT_AFTER_DELETE_FORM_TEMPLATE,
     // ...
 });
 ```
+
+## Form Status Events
+
+### The `beforeSaveFormStatus` Event
+The event that is triggered before a form status is saved.
+
+```php
+use verbb\formie\events\FormStatusEvent;
+use verbb\formie\services\FormStatuses;
+use yii\base\Event;
+
+Event::on(FormStatuses::class, FormStatuses::EVENT_BEFORE_SAVE_STATUS, function(FormStatusEvent $event) {
+    $status = $event->status;
+    $isNew = $event->isNew;
+    // ...
+});
+```
+
+### The `afterSaveFormStatus` Event
+The event that is triggered after a form status is saved.
+
+```php
+use verbb\formie\events\FormStatusEvent;
+use verbb\formie\services\FormStatuses;
+use yii\base\Event;
+
+Event::on(FormStatuses::class, FormStatuses::EVENT_AFTER_SAVE_STATUS, function(FormStatusEvent $event) {
+    $status = $event->status;
+    $isNew = $event->isNew;
+    // ...
+});
+```
+
+### The `beforeDeleteFormStatus` Event
+The event that is triggered before a form status is deleted.
+
+```php
+use verbb\formie\events\FormStatusEvent;
+use verbb\formie\services\FormStatuses;
+use yii\base\Event;
+
+Event::on(FormStatuses::class, FormStatuses::EVENT_BEFORE_DELETE_STATUS, function(FormStatusEvent $event) {
+    $status = $event->status;
+    // ...
+});
+```
+
+### The `beforeApplyFormStatusDelete` Event
+The event that is triggered before the deletion of a form status is applied to the database.
+
+```php
+use verbb\formie\events\FormStatusEvent;
+use verbb\formie\services\FormStatuses;
+use yii\base\Event;
+
+Event::on(FormStatuses::class, FormStatuses::EVENT_BEFORE_APPLY_STATUS_DELETE, function(FormStatusEvent $event) {
+    $status = $event->status;
+    // ...
+});
+```
+
+### The `afterDeleteFormStatus` Event
+The event that is triggered after a form status is deleted.
+
+```php
+use verbb\formie\events\FormStatusEvent;
+use verbb\formie\services\FormStatuses;
+use yii\base\Event;
+
+Event::on(FormStatuses::class, FormStatuses::EVENT_AFTER_DELETE_STATUS, function(FormStatusEvent $event) {
+    $status = $event->status;
+    // ...
+});
+```
+
+## Form Group Events
+
+### The `beforeSaveFormGroup` Event
+The event that is triggered before a form group is saved.
+
+```php
+use verbb\formie\events\FormGroupEvent;
+use verbb\formie\services\FormGroups;
+use yii\base\Event;
+
+Event::on(FormGroups::class, FormGroups::EVENT_BEFORE_SAVE_FORM_GROUP, function(FormGroupEvent $event) {
+    $formGroup = $event->formGroup;
+    $isNew = $event->isNew;
+    // ...
+});
+```
+
+### The `afterSaveFormGroup` Event
+The event that is triggered after a form group is saved.
+
+```php
+use verbb\formie\events\FormGroupEvent;
+use verbb\formie\services\FormGroups;
+use yii\base\Event;
+
+Event::on(FormGroups::class, FormGroups::EVENT_AFTER_SAVE_FORM_GROUP, function(FormGroupEvent $event) {
+    $formGroup = $event->formGroup;
+    $isNew = $event->isNew;
+    // ...
+});
+```
+
+### The `beforeDeleteFormGroup` Event
+The event that is triggered before a form group is deleted.
+
+```php
+use verbb\formie\events\FormGroupEvent;
+use verbb\formie\services\FormGroups;
+use yii\base\Event;
+
+Event::on(FormGroups::class, FormGroups::EVENT_BEFORE_DELETE_FORM_GROUP, function(FormGroupEvent $event) {
+    $formGroup = $event->formGroup;
+    // ...
+});
+```
+
+### The `beforeApplyFormGroupDelete` Event
+The event that is triggered before the deletion of a form group is applied to the database.
+
+```php
+use verbb\formie\events\FormGroupEvent;
+use verbb\formie\services\FormGroups;
+use yii\base\Event;
+
+Event::on(FormGroups::class, FormGroups::EVENT_BEFORE_APPLY_FORM_GROUP_DELETE, function(FormGroupEvent $event) {
+    $formGroup = $event->formGroup;
+    // ...
+});
+```
+
+### The `afterDeleteFormGroup` Event
+The event that is triggered after a form group is deleted.
+
+```php
+use verbb\formie\events\FormGroupEvent;
+use verbb\formie\services\FormGroups;
+use yii\base\Event;
+
+Event::on(FormGroups::class, FormGroups::EVENT_AFTER_DELETE_FORM_GROUP, function(FormGroupEvent $event) {
+    $formGroup = $event->formGroup;
+    // ...
+});
+```

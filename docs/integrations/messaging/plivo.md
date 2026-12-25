@@ -2,7 +2,7 @@
 Connect Plivo to send a message when a visitor completes your form. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Messaging**.
+1. Navigate to **Formie** → **Integrations** → **Messaging**.
 1. Click the **New Integration** button.
 1. Select **Plivo** as the **Integration Provider**.
 
@@ -16,7 +16,7 @@ Connect Plivo to send a message when a visitor completes your form. You need acc
 
 ### Step 3. Test the Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar to verify the connection.
+1. Click on the **Connect** button in the right-hand sidebar to verify the connection.
 
 ### Step 4. Form Settings
 

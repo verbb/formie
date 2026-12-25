@@ -35,11 +35,13 @@ protected function executePayload(Submission $submission): \verbb\formie\models\
 {
     $this->beginPayloadDelivery($submission);
     $payload = $this->generatePayloadValues($submission);
-    $response = $this->deliverPayload($submission, $this->endpoint, $payload);
+    $response = $this->deliverPayloadToPublicEndpoint($submission, $this->endpoint, $payload);
 
     return $this->resultForPayload($response !== false);
 }
 ```
+
+Use `deliverPayloadToPublicEndpoint()` when the URL comes from a form setting, as it does here. `deliverPayload()` only sends to the host set as the `base_uri` in `defineClient()`, so use it for the provider’s own API.
 
 If the provider has a clearer shape, prefer the more specific base class. Use `Miscellaneous` when a provider really does not fit CRM, email marketing, messaging, help desk, element, automation or another defined integration type.
 

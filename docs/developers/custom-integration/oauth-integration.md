@@ -29,7 +29,9 @@ class ExampleCrm extends Crm implements OAuthProviderInterface
 Formie uses Verbb Auth under the hood. The provider class is responsible for the provider-specific OAuth behaviour, while the integration owns Formie-specific settings and API calls.
 
 ## Provider Config
-Most OAuth integrations expose `clientId`, `clientSecret` and provider-specific settings as plugin-level integration settings. The OAuth trait reads `clientId`, `clientSecret`, `redirectUri`, `scopes`, `scopeSeparator` and `config` from the integration.
+Most OAuth integrations expose `clientId`, `clientSecret` and provider-specific settings as plugin-level integration settings. The OAuth trait reads `clientId`, `clientSecret` and `config` from the integration.
+
+The redirect URL comes from the plugin’s `redirectUri` setting, or Formie’s default callback URL when that’s empty. A `scopes` property on the integration only applies when `getGrant()` returns `client_credentials`. For integrations where someone signs in to connect, set the scopes in [Authorisation Options](#authorization-options).
 
 Override `getOAuthProviderConfig()` when the provider needs extra configuration.
 

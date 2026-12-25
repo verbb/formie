@@ -250,34 +250,30 @@ The event that is triggered to modify the allowed items in the Twig Sandbox used
 Formie uses a Twig Sandbox with a limited set of allowed Tags, Filter and Functions. This also extends to the allowed Methods and Properties. This is a security measure to prevent Twig injections into the fields that support Twig.
 
 ```php
+use craft\models\Site;
+use craft\models\SiteGroup;
 use verbb\formie\Formie;
 use verbb\formie\events\ModifyTwigEnvironmentEvent;
 use yii\base\Event;
 
 Event::on(Formie::class, Formie::EVENT_MODIFY_TWIG_ENVIRONMENT, function(ModifyTwigEnvironmentEvent $event) {
     // Add allowed Twig Tags
-    $event->allowedTags[] = [
-        'tag',
-    ];
+    $event->allowedTags[] = 'with';
 
     // Add allowed Twig Filters
-    $event->allowedFilters[] = [
-        'format',
-        'format_number',
-    ];
+    array_push($event->allowedFilters, 'url_encode', 'json_encode');
 
     // Add allowed Twig Functions
-    $event->allowedFunctions[] = [
-        'alias',
-    ];
+    $event->allowedFunctions[] = 'random';
 
     // Add allowed methods
-    // i.e. to allow `craft.entries.one()`
-    $event->allowedMethods[\craft\web\twig\variables\CraftVariable::class] = 'entries';
-    $event->allowedMethods[\craft\elements\db\ElementQuery::class] = 'one';
+    // i.e. to allow `{{ currentSite.getGroup().getName() }}`
+    $event->allowedMethods[Site::class] = ['getGroup'];
+    $event->allowedMethods[SiteGroup::class] = ['getName'];
 
     // Add allowed properties
-    $event->allowedProperties[\craft\base\Element::class] = 'title';
+    // i.e. to allow `{{ currentSite.primary }}`
+    $event->allowedProperties[Site::class] = ['primary'];
 });
 ```
 

@@ -2,7 +2,7 @@
 Connect Scoro to send enquiries to the records your team manages. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click the **New Integration** button.
 1. Select Scoro as the **Integration Provider**.
 
@@ -12,10 +12,11 @@ Connect Scoro to send enquiries to the records your team manages. You need acces
 1. Click on **Site Settings** → **Integrations**.
 1. Under the **General** heading, click on **Scoro API**.
 1. Copy the **API Key** from Scoro and paste in the **API Key** field in Formie.
+1. Enter the full domain (including `https://`) for your Scoro account in the **Domain** field in Formie, such as `https://example.scoro.com`.
 
 ### Step 3. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar.
+1. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 4. Form Setting
 

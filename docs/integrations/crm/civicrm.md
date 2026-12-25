@@ -2,7 +2,7 @@
 Connect CiviCRM to send enquiries to the records your team manages. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click the **New Integration** button.
 1. Select CiviCRM as the **Integration Provider**.
 
@@ -19,7 +19,7 @@ Connect CiviCRM to send enquiries to the records your team manages. You need acc
 
 ### Step 3. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar.
+1. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 4. Form Setting
 

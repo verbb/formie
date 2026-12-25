@@ -51,7 +51,7 @@ Supported usages: `options` for Dropdown/Radio/Checkboxes, `recipients` for Reci
 :::
 
 ::: reference
-### `getBuilderConfig(array $params): array`
+### `getBuilderConfig(array $params = []): array`
 
 **Purpose:** Builder UI config (`paramFields`, `defaults`, optional `warning`).
 

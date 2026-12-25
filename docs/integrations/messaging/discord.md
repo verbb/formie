@@ -2,7 +2,7 @@
 Connect Discord to send a message when a visitor completes your form. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Messaging**.
+1. Navigate to **Formie** → **Integrations** → **Messaging**.
 1. Click the **New Integration** button.
 1. Select **Discord** as the **Integration Provider**.
 
@@ -18,8 +18,8 @@ Connect Discord to send a message when a visitor completes your form. You need a
 1. Go to the form you want to enable this integration on.
 1. Click the **Integrations** tab.
 1. In the left-hand sidebar, select the name you gave the integration.
-1. Set the recipient or channel supported by the integration.
-1. Use the variable picker to include the submitted values your team needs in the message.
+1. Paste the URL you copied from Discord into the **Webhook URL** field. Messages go to the channel you selected for that webhook.
+1. Enter the **Message** to send, using the variable picker to include the submitted values your team needs.
 1. Enable the integration.
 1. Click **Save** to save the form.
 

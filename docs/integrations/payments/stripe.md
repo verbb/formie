@@ -2,7 +2,7 @@
 Connect Stripe to take payments through the provider configured for your form. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Payments**.
+1. Navigate to **Formie** → **Integrations** → **Payments**.
 1. Click the **New Integration** button.
 1. Select **Stripe** as the **Integration Provider**.
 
@@ -15,7 +15,7 @@ Connect Stripe to take payments through the provider configured for your form. Y
 
 ### Step 3. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar.
+1. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 4. Configure Webhooks (for Subscriptions)
 1. In order for subscriptions to work, you must populate some settings for webhooks.

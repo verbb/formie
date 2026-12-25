@@ -2,7 +2,7 @@
 Connect Moneris to take payments through the provider configured for your form. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Payments**.
+1. Navigate to **Formie** → **Integrations** → **Payments**.
 1. Click the **New Integration** button.
 1. Select **Moneris** as the **Integration Provider**.
 
@@ -15,10 +15,11 @@ Connect Moneris to take payments through the provider configured for your form. 
 1. Enter the domain for your site.
 1. Click the **Create Profile** button.
 1. Copy the **Profile ID** from Moneris and paste in the **Profile ID** field in Formie.
+1. To test with Moneris sandbox credentials, turn on **Use Sandbox**. Turn it off again when you enter your live credentials.
 
 ### Step 3. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar.
+1. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 4. Field Setting
 1. Go to the form you want to enable this integration on.

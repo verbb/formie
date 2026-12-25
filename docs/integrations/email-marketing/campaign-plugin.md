@@ -2,7 +2,7 @@
 The [Campaign Plugin](https://plugins.craftcms.com/campaign) requires no setup or settings, other than having the plugin installed and active.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Email Marketing**.
+1. Navigate to **Formie** → **Integrations** → **Email Marketing**.
 1. Click the **New Integration** button.
 1. Select Campaign as the **Integration Provider**.
 

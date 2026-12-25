@@ -50,6 +50,23 @@ Event::on(Fields::class, Fields::EVENT_REGISTER_INSTRUCTIONS_POSITIONS, function
 });
 ```
 
+### The `registerErrorMessagePositions` Event
+The event that is triggered for registration of additional error message positions.
+
+```php
+use verbb\formie\events\RegisterFieldOptionsEvent;
+use verbb\formie\services\Fields;
+use yii\base\Event;
+
+Event::on(Fields::class, Fields::EVENT_REGISTER_ERROR_MESSAGE_POSITIONS, function(RegisterFieldOptionsEvent $event) {
+    // The field the positions are for, or `null` when listing positions for every field.
+    $field = $event->field;
+
+    $event->options[] = MyPosition::class;
+    // ...
+});
+```
+
 ### The `modifyExistingFields` Event
 The event that is triggered to allow modifying of available existing fields to select from.
 
@@ -108,7 +125,7 @@ Event::on(SingleLineText::class, SingleLineText::EVENT_BEFORE_ELEMENT_SAVE, func
     $field = $event->sender;
     $element = $event->element;
 
-    // Prevent the field value from saving.
+    // Prevent the submission from saving.
     // $event->isValid = false;
 });
 ```
@@ -155,7 +172,7 @@ Event::on(FileUpload::class, FileUpload::EVENT_BEFORE_ELEMENT_DELETE, function(F
     $field = $event->sender;
     $element = $event->element;
 
-    // Prevent the field value from being deleted.
+    // Prevent the submission from being deleted.
     // $event->isValid = false;
 });
 ```
@@ -250,7 +267,7 @@ Event::on(SingleLineText::class, SingleLineText::EVENT_MODIFY_SLOT_TAG, function
     }
 
     // For the inner field wrapper, don't render the element
-    if ($event->key === 'fieldContainer') {
+    if ($event->key === 'fieldLayout') {
         $event->tag = null;
     }
 

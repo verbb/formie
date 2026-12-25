@@ -2,7 +2,7 @@
 Connect Customer.io to send newsletter sign-ups to your chosen mailing list. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Email Marketing**.
+1. Navigate to **Formie** → **Integrations** → **Email Marketing**.
 1. Click the **New Integration** button.
 1. Select Customer.io as the **Integration Provider**.
 
@@ -12,10 +12,11 @@ Connect Customer.io to send newsletter sign-ups to your chosen mailing list. You
 1. Click on the **Custom.io API** button.
 1. Copy the **Site ID** from Customer.io and paste in the **Site ID** field in Formie.
 1. Copy the **API Key** from Customer.io and paste in the **API Key** field in Formie.
+1. Select the **Data Center** for your Customer.io account in Formie, either **US** or **EU**.
 
 ### Step 3. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar.
+1. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 4. Form Setting
 

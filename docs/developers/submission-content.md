@@ -147,7 +147,7 @@ foreach ($summaryItems as $item) {
 {% set summaryItems = submission.getValuesForSummary() %}
 
 {% for item in summaryItems %}
-    <h3>{{ item.field.name }}</h3>
+    <h3>{{ item.field.label }}</h3>
 
     {% if item.html %}
         {{ item.html }}
@@ -167,13 +167,13 @@ You can access nested values with dot notation. This is useful for Group fields,
 ::: code-group
 ```php [PHP]
 $street = $submission->getFieldValue('billingAddress.address1');
-$city = $submission->getFieldValue('billingAddress.locality');
+$city = $submission->getFieldValue('billingAddress.city');
 $firstRepeaterEmail = $submission->getFieldValue('attendees.0.email');
 ```
 
 ```twig [Twig]
 {{ submission.getFieldValue('billingAddress.address1') }}
-{{ submission.getFieldValue('billingAddress.locality') }}
+{{ submission.getFieldValue('billingAddress.city') }}
 {{ submission.getFieldValue('attendees.0.email') }}
 ```
 :::

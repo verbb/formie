@@ -2,7 +2,7 @@
 Connect SharpSpring to send enquiries to the records your team manages. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click the **New Integration** button.
 1. Select SharpSpring as the **Integration Provider**.
 
@@ -19,13 +19,14 @@ Connect SharpSpring to send enquiries to the records your team manages. You need
 1. Click **Marketing** > **Content** > **Forms** in SharpSpring's top toolbar.
 1. Click the **Create Form** button.
 1. Enter a name for the form and select the **Native Form** radio button. Click the **Continue** button.
-1. On the next screen, you'll be presented with embed instructions. We want to extract two bits of information.
-1. Seach for the line `__ss_noform.push(['baseURI', 'https://app-xxxx.marketingautomation.services/webforms/receivePostback/xxxx/']);`
-1. Copy the _just_ the **URL** value from the embed code (between the single quotes) and paste in the **Form URL** field below.
+1. On the next screen, you'll be presented with embed instructions. You need two values from the embed code, the base URL and the endpoint ID.
+1. Search for the line `__ss_noform.push(['baseURI', 'https://app-xxxx.marketingautomation.services/webforms/receivePostback/xxxx/']);`
+1. Copy just the URL from that line (between the single quotes) and paste in the **Form Base URL** field in Formie.
+1. Copy the endpoint ID from the `endpoint` line of the embed code and keep it for later. You’ll enter it when you set up the form.
 
 ### Step 4. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar.
+1. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 5. Form Setting
 
@@ -33,6 +34,7 @@ Connect SharpSpring to send enquiries to the records your team manages. You need
 1. Click the **Integrations** tab.
 1. In the left-hand sidebar, select the name you gave the integration.
 1. Choose the data objects (record types) you want to use, and enable their mapping options where available.
+1. If you turn on **Map to Form**, enter the endpoint ID from the embed code in the **Endpoint** field.
 1. Map the required destination fields using the variable picker. Follow the requirements shown for each selected record type.
 1. Enable the integration.
 1. Click **Save** to save the form.
