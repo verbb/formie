@@ -6,6 +6,9 @@
 - Fixed the Front, Help Scout, Intercom and LiveChat integrations not being able to be saved on a form, as they require a **Message** that the form builder didn’t show.
 - Fixed help desk integrations not showing the **Opt-In Field** setting in the form builder.
 - Fixed the HubSpot integration not showing **Map to Ticket** in the form builder.
+- Fixed Global Set references in **Spam Keywords**, such as `{forms.spamKeywords}`, not being replaced with the field’s keywords.
+- Fixed `NOT` in a **Spam Keywords** `[match:]` rule being treated as part of the keyword. A rule such as `[match: NOT client]` now marks submissions without “client” as spam, so check any rules that use it. `NOT` must be in capitals.
+- Fixed the blocked and free email domain rules in **Spam Protection** not checking Email fields inside a Group or Repeater.
 - Fixed client event templates, such as **GA4 — Generate Lead**, not offering any of the form’s fields to map.
 - Fixed the **Price** and **SKU** references for a Products field always being empty. They now use the product’s default variant. **Quantity** is no longer offered, as a product doesn’t have one.
 - Fixed `themeConfig` under a field’s own key, such as `entries.fieldInput` or `recipients.fieldInput`, not being applied to the input of element and Recipients fields.

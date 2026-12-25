@@ -8,7 +8,9 @@ use verbb\formie\models\Settings;
 
 use Craft;
 
+use Stringable;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
+use Twig\Markup;
 
 class SpamHelper
 {
@@ -81,8 +83,12 @@ class SpamHelper
         $resolved = [];
 
         foreach ($lines as $line) {
-            if ($submission && str_contains($line, '{')) {
-                $parsed = References::parseContent($line, $submission);
+            if (str_contains($line, '{')) {
+                $parsed = self::_replaceGlobalSetTokens($line, $submission);
+
+                if ($submission) {
+                    $parsed = References::parseContent($parsed, $submission);
+                }
 
                 foreach (self::_getArrayFromMultiline($parsed) as $resolvedLine) {
                     $resolved[] = $resolvedLine;
@@ -179,12 +185,9 @@ class SpamHelper
             return $emails;
         }
 
-        foreach ($form->getFields() as $field) {
-            if (!$field instanceof EmailField) {
-                continue;
-            }
-
-            $value = trim($submission->getFieldValueAsString($field->handle));
+        // The keys are field paths, so this covers Email fields in a Group and in each row of a Repeater.
+        foreach (array_keys($submission->getFieldValuesForField(EmailField::class)) as $fieldKey) {
+            $value = trim((string)$submission->getFieldValueAsString($fieldKey));
 
             if ($value !== '') {
                 $emails[] = $value;
@@ -342,6 +345,33 @@ class SpamHelper
         return false;
     }
 
+    private static function _replaceGlobalSetTokens(string $line, ?Submission $submission): string
+    {
+        return preg_replace_callback('/\{([a-zA-Z]\w*)\.([a-zA-Z]\w*)\}/', function(array $match) use ($submission): string {
+            // Tokens such as `{submission.title}` are references, which are resolved separately.
+            if (References::parseReferenceExpression($match[0])->isValid) {
+                return $match[0];
+            }
+
+            $globalSet = Craft::$app->getGlobals()->getSetByHandle($match[1], $submission?->siteId);
+
+            if (!$globalSet?->getFieldLayout()?->getFieldByHandle($match[2])) {
+                return $match[0];
+            }
+
+            $value = $globalSet->getFieldValue($match[2]);
+
+            // Rich text has a keyword per paragraph or line break.
+            if ($value instanceof Markup) {
+                $value = preg_replace('/<br\s*\/?>|<\/(?:p|li|div|h[1-6])>/i', PHP_EOL, (string)$value);
+
+                return html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5);
+            }
+
+            return is_scalar($value) || $value instanceof Stringable ? (string)$value : '';
+        }, $line);
+    }
+
     private static function _requestUserIp(): string
     {
         $request = Craft::$app->getRequest();
@@ -407,6 +437,7 @@ class SpamHelper
         // Detect if it's [ip: ...]
         if (preg_match('/^\[ip:\s*(.*?)\]$/i', $line, $m)) {
             $ip = trim($m[1]);
+
             // Return expression "ipMatches(userIp, 'someIp')"
             return sprintf("ipMatches(userIp, '%s')", addslashes($ip));
         }
@@ -423,13 +454,26 @@ class SpamHelper
 
         $parts = [];
 
-        foreach ($tokens as $tok) {
+        foreach ($tokens as $index => $tok) {
             $tokTrim = trim($tok);
 
             // If it's an operator or parentheses, we pass it as-is, in lower case for ExpressionLanguage
             if (preg_match('/^(AND|OR|\(|\))$/i', $tokTrim)) {
                 $parts[] = strtolower($tokTrim);
+
                 continue;
+            }
+
+            // `NOT` applies to the keyword or group after it. Only in capitals, so phrases like "not interested" stay keywords.
+            if ($tokTrim === 'NOT' && trim($tokens[$index + 1] ?? '') === '(') {
+                $parts[] = 'not';
+
+                continue;
+            }
+
+            if (preg_match('/^NOT\s+(.+)$/', $tokTrim, $m)) {
+                $parts[] = 'not';
+                $tokTrim = $m[1];
             }
 
             // Otherwise, it's a keyword, wrap in "formieContains(content, 'keyword')"
@@ -462,6 +506,7 @@ class SpamHelper
         foreach ($values as $value) {
             if (is_scalar($value)) {
                 $parts[] = (string)$value;
+
                 continue;
             }
 
