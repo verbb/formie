@@ -6,6 +6,7 @@
 - Changed the Commerce Product and Verbb Events integrations to no longer ask for a **Default Author** or offer **Author** in their mapping, as neither element has an author. Mappings that already have one still work, and the author is left out.
 
 ### Fixed
+- Fixed a high-severity cross-site scripting vulnerability affecting sites running Craft 5.12.5 or earlier.
 - Fixed the Front, Help Scout, Intercom and LiveChat integrations not being able to be saved on a form, as they require a **Message** that the form builder didn’t show.
 - Fixed help desk integrations not showing the **Opt-In Field** setting in the form builder.
 - Fixed the HubSpot integration not showing **Map to Ticket** in the form builder.

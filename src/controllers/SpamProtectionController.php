@@ -35,6 +35,7 @@ class SpamProtectionController extends Controller
         }
 
         SpamProtectionSettings::requireManager('captcha:all');
+
         return $this->redirect('formie/spam-protection/captchas');
     }
 
@@ -44,7 +45,7 @@ class SpamProtectionController extends Controller
         $settings = clone Formie::$plugin->getSettings();
         $settings->setAttributes(Formie::$plugin->getSpamProtection()->getSettingsValues(), false);
 
-        return $this->renderTemplate('formie/spam-protection/rules', [
+        return $this->renderTemplate('formie/spam-protection/_rules', [
             ...$this->_variables(SpamProtectionSettings::RULES),
             'settings' => $settings,
         ]);
@@ -63,6 +64,7 @@ class SpamProtectionController extends Controller
         if ($provider && $provider->getEnabled() && (!$provider->hasValidSettings() || SpamProtectionEditor::hasMissingEnvironmentVariable($provider))) {
             $warning = SpamProtectionEditor::availability($provider);
         }
+
         $secrets = $provider ? SpamProtectionEditor::mask($provider) : [];
         $variables = $this->_variables('captcha:' . $handle);
         $items = $variables['providers'];
@@ -71,7 +73,7 @@ class SpamProtectionController extends Controller
             throw new BadRequestHttpException('Unknown CAPTCHA provider.');
         }
 
-        return $this->renderTemplate('formie/spam-protection/captchas', [
+        return $this->renderTemplate('formie/spam-protection/_captchas', [
             ...$variables,
             'provider' => $provider,
             'providerName' => $items[$handle]['name'],
@@ -84,6 +86,7 @@ class SpamProtectionController extends Controller
     public function actionSaveRules(): Response
     {
         $this->requirePostRequest();
+
         SpamProtectionSettings::requireManager(SpamProtectionSettings::RULES);
         $values = $this->request->getRequiredBodyParam('settings');
 
@@ -107,12 +110,14 @@ class SpamProtectionController extends Controller
         });
 
         $this->setSuccessFlash(Craft::t('formie', 'Spam rules saved.'));
+
         return $this->redirect('formie/spam-protection/rules');
     }
 
     public function actionSaveCaptcha(): Response
     {
         $this->requirePostRequest();
+
         $handle = (string)$this->request->getRequiredBodyParam('handle');
         SpamProtectionSettings::requireManager('captcha:' . $handle);
         $config = $this->request->getRequiredBodyParam('provider');
@@ -131,6 +136,7 @@ class SpamProtectionController extends Controller
         });
 
         $this->setSuccessFlash(Craft::t('formie', 'CAPTCHA settings saved.'));
+
         return $this->redirect('formie/spam-protection/captchas/' . $handle);
     }
 

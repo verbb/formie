@@ -190,7 +190,7 @@ class ImportExportController extends SettingsAccessController
         $variables = compact('filename', 'summary', 'json', 'existingForm', 'plan');
         $variables = array_merge($variables, Craft::$app->getUrlManager()->getRouteParams());
 
-        return $this->renderTemplate('formie/settings/import-export/import-configure', $variables);
+        return $this->renderTemplate('formie/settings/import-export/_import-configure', $variables);
     }
 
     public function actionImportComplete(): ?Response
