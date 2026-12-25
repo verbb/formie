@@ -11,6 +11,7 @@
 - Fixed the HubSpot integration not showing **Map to Ticket** in the form builder.
 - Fixed the Commerce Product integration failing when **Stock** is mapped. It now sets the variant’s inventory level and turns on inventory tracking, which needs Commerce 5.3 or later.
 - Fixed the Commerce Product and Verbb Events integrations failing when **Author** is mapped.
+- Fixed the Solspace Calendar integration not using the **Default Event Author** for new events.
 - Fixed Global Set references in **Spam Keywords**, such as `{forms.spamKeywords}`, not being replaced with the field’s keywords.
 - Fixed `NOT` in a **Spam Keywords** `[match:]` rule being treated as part of the keyword. A rule such as `[match: NOT client]` now marks submissions without “client” as spam, so check any rules that use it. `NOT` must be in capitals.
 - Fixed the blocked and free email domain rules in **Spam Protection** not checking Email fields inside a Group or Repeater.

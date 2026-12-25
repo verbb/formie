@@ -218,7 +218,7 @@ class CalendarEvent extends Element
 
     public function getAuthor($form): array
     {
-        $defaultAuthorId = $this->defaultAuthorId;
+        $defaultAuthorId = $this->_getDefaultAuthorId();
 
         if ($defaultAuthorId) {
             return User::find()->id($defaultAuthorId)->all();
@@ -260,6 +260,11 @@ class CalendarEvent extends Element
 
             $event->siteId = $submission->siteId;
             $event->calendarId = $calendar->id;
+
+            // An existing event keeps its author, unless one is mapped.
+            if (!$event->id && ($defaultAuthorId = $this->_getDefaultAuthorId())) {
+                $event->authorId = $defaultAuthorId;
+            }
 
             $attributeValues = $this->getFieldMappingValues($submission, $this->attributeMapping, $this->getElementAttributes());
 
@@ -447,6 +452,22 @@ class CalendarEvent extends Element
 
     // Private Methods
     // =========================================================================
+
+    private function _getDefaultAuthorId(): ?int
+    {
+        // The builder saves `[{id, siteId}]`, while forms from Formie 3 keep a list of IDs such as `["10"]`.
+        $value = $this->defaultAuthorId;
+
+        if (is_array($value)) {
+            $value = reset($value);
+
+            if (is_array($value)) {
+                $value = $value['id'] ?? null;
+            }
+        }
+
+        return is_numeric($value) ? (int)$value : null;
+    }
 
     /**
      * Calendar expects dates as Carbon objects, not DateTime. A blank optional date stays null, so it's left out of
