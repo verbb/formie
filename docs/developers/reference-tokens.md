@@ -200,6 +200,7 @@ Some element types offer more:
 | Categories | `slug` and `group` |
 | Tags | `group` |
 | Users | `name` and `username` |
+| Products | `price` and `sku` (from the default variant) |
 
 Other properties of the picked elements, such as a user’s email address, aren’t available as tokens. Use a [custom email template](/guides/email-notifications/building-an-email-notification-template-from-scratch) or a [custom variable](#custom-variables) for those.
 
