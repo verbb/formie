@@ -159,3 +159,29 @@ it('renders the file input without a value attribute', function (): void {
         ->and($fileInput->hasAttribute('value'))->toBeFalse()
         ->and($textInput?->getAttribute('value'))->toBe('Jane');
 });
+
+it('leaves public volumes out of the upload locations when they are not allowed', function (): void {
+    $volume = \Tests\Support\UploadTestHelper::ensureUploadVolume();
+    $settings = Formie::$plugin->getSettings();
+    $original = $settings->allowPublicVolumes;
+    $sources = static fn(): array => array_column((new FileUpload())->getSourceOptions(), 'value');
+    $fs = $volume->getFs();
+    $hasUrls = $fs->hasUrls;
+
+    try {
+        $fs->hasUrls = true;
+        $settings->allowPublicVolumes = true;
+        expect($sources())->toContain('volume:' . $volume->uid);
+
+        $settings->allowPublicVolumes = false;
+        $default = Formie::$plugin->getFormDefaults()->resolveFieldTypeDefaults(FileUpload::class)['uploadLocationSource'] ?? null;
+        expect($default)->not->toBeNull();
+        expect((new FileUpload(['uploadLocationSource' => 'volume:other']))->getSourceOptions())->not->toContain(['label' => $volume->name, 'value' => 'volume:' . $volume->uid]);
+
+        $fs->hasUrls = false;
+        expect((new FileUpload(['uploadLocationSource' => 'volume:other']))->getSourceOptions())->toContain(['label' => $volume->name, 'value' => 'volume:' . $volume->uid]);
+    } finally {
+        $fs->hasUrls = $hasUrls;
+        $settings->allowPublicVolumes = $original;
+    }
+});

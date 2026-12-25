@@ -312,6 +312,11 @@ class FileUpload extends ElementField
                 continue;
             }
 
+            // Fields already using a public volume keep uploading to it. This only stops one being chosen.
+            if (!FieldBuilderPolicy::allowPublicVolumes() && $source['key'] !== $this->uploadLocationSource && $this->_isPublicSource($source['key'])) {
+                continue;
+            }
+
             $options[] = [
                 'label' => $source['label'],
                 'value' => $source['key'],
@@ -1550,6 +1555,13 @@ class FileUpload extends ElementField
         }
 
         return null;
+    }
+
+    private function _isPublicSource(string $sourceKey): bool
+    {
+        [$type, $uid] = array_pad(explode(':', $sourceKey, 2), 2, '');
+
+        return $type === 'volume' && Craft::$app->getVolumes()->getVolumeByUid($uid)?->getFs()->hasUrls;
     }
 
     private function _invalidUploadLocationMessage(): string

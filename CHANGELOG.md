@@ -15,6 +15,7 @@
 - Fixed Global Set references in **Spam Keywords**, such as `{forms.spamKeywords}`, not being replaced with the field’s keywords.
 - Fixed `NOT` in a **Spam Keywords** `[match:]` rule being treated as part of the keyword. A rule such as `[match: NOT client]` now marks submissions without “client” as spam, so check any rules that use it. `NOT` must be in capitals.
 - Fixed the blocked and free email domain rules in **Spam Protection** not checking Email fields inside a Group or Repeater.
+- Fixed File Upload fields still offering volumes with public URLs when **Allow Public Asset Volumes** is off. Fields that already use one aren’t changed.
 - Fixed client event templates, such as **GA4 — Generate Lead**, not offering any of the form’s fields to map.
 - Fixed the **Price** and **SKU** references for a Products field always being empty. They now use the product’s default variant. **Quantity** is no longer offered, as a product doesn’t have one.
 - Fixed `themeConfig` under a field’s own key, such as `entries.fieldInput` or `recipients.fieldInput`, not being applied to the input of element and Recipients fields.
