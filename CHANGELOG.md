@@ -11,6 +11,7 @@
 - Fixed `themeConfig` under a field’s own key, such as `entries.fieldInput` or `recipients.fieldInput`, not being applied to the input of element and Recipients fields.
 - Fixed `form.getRenderId()` not matching the rendered form on sites other than the form’s own.
 - Fixed Payment fields having an input type as their output type in GraphQL, which caused an error when reading one from a submission.
+- Fixed payment steps such as 3D Secure not starting in client-rendered forms that submit through GraphQL.
 - Fixed an error when an email or PDF template is saved or deleted while an event handler is listening, as `EmailTemplateEvent` and `PdfTemplateEvent` didn’t accept the template.
 - Fixed the `--batch-size` option for the `formie/migrate/freeform4` and `formie/migrate/freeform5` console commands not being recognised.
 

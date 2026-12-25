@@ -5026,7 +5026,11 @@ function Fn(e) {
 				values: o
 			} });
 			if (!s.submitFormieClientForm) throw Error("No client submit result was returned.");
-			return s.submitFormieClientForm;
+			let { payment: c, ...l } = s.submitFormieClientForm;
+			return {
+				...l,
+				payment: typeof c == "string" ? JSON.parse(c) : c
+			};
 		},
 		async refreshSession({ session: t }) {
 			let n = await Nn(e, `
