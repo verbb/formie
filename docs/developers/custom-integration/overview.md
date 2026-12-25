@@ -77,7 +77,7 @@ Method | Use
 `getSettingsHtml()` renders plugin-level integration settings in Formie’s settings area. Use `defineFormSettingsSchema()` for the settings shown on each form.
 
 ## Form Settings Schema
-Integrations use schema for the form builder UI. Start with `parent::defineFormSettingsSchema($form)` so the standard `enabled` setting is included, then append your own fields.
+Integrations use schema for the form builder UI. Start with `parent::defineFormSettingsSchema($form)` so the standard `enabled` setting is included, then append your own fields. Integrations that send submissions also get the **Opt-In Field** setting from their base class.
 
 ```php
 use verbb\formie\base\FormInterface;
@@ -120,7 +120,6 @@ Many integrations also use field mapping. The helper expects provider fields tha
 protected function defineFormSettingsSchema(FormInterface $form): array
 {
     $schema = parent::defineFormSettingsSchema($form);
-    $schema[] = $this->getOptInFieldSchema();
 
     $schema[] = $this->createFieldMappingField([
         'name' => 'contactFieldMapping',

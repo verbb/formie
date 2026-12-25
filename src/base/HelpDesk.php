@@ -61,4 +61,16 @@ abstract class HelpDesk extends Integration implements DispatchableIntegrationIn
         // Resolve a cached metadata key when the caller supplies a collection name.
         return parent::getFieldMappingValues($submission, $fieldMapping, $this->getCachedMappingFields($fieldSettings));
     }
+
+
+    // Protected Methods
+    // =========================================================================
+
+    protected function defineFormSettingsSchema(FormInterface $form): array
+    {
+        $schema = parent::defineFormSettingsSchema($form);
+        $schema[] = $this->getOptInFieldSchema();
+
+        return $schema;
+    }
 }

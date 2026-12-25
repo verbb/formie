@@ -6,7 +6,10 @@ Help desk providers vary a lot in their object model, so these integrations tend
 ## Form Settings
 The `HelpDesk` base class includes the common integration form settings and opt-in handling. Add provider-specific fields with `defineFormSettingsSchema()`.
 
+This example expects `fetchConfig()` to return a `mailboxes` list, where each mailbox has an `id` and `name`.
+
 ```php
+use Craft;
 use verbb\formie\base\FormInterface;
 use verbb\formie\helpers\SchemaHelper;
 
@@ -14,12 +17,21 @@ protected function defineFormSettingsSchema(FormInterface $form): array
 {
     $schema = parent::defineFormSettingsSchema($form);
 
+    $mailboxOptions = [];
+
+    foreach ((array)$this->getConfigValue('mailboxes') as $mailbox) {
+        $mailboxOptions[] = [
+            'label' => $mailbox['name'],
+            'value' => (string)$mailbox['id'],
+        ];
+    }
+
     $schema[] = SchemaHelper::selectField([
         'label' => Craft::t('formie', 'Mailbox'),
         'instructions' => Craft::t('formie', 'Select the mailbox where new conversations should be created.'),
         'name' => 'mailboxId',
         'required' => true,
-        'options' => $this->getCollectionOptions('mailboxes'),
+        'options' => $mailboxOptions,
     ]);
 
     $schema[] = $this->createFieldMappingField([
