@@ -25,6 +25,7 @@
 - Fixed an error when an email or PDF template is saved or deleted while an event handler is listening, as `EmailTemplateEvent` and `PdfTemplateEvent` didn’t accept the template.
 - Fixed the `--batch-size` option for the `formie/migrate/freeform4` and `formie/migrate/freeform5` console commands not being recognised.
 - Fixed SharpSpring form submissions being sent to a URL with a double slash when the form URL ends with a slash.
+- Fixed the Salesmate **Domain** setting showing another provider’s domain as its example.
 
 ## 4.6.2 - 2026-12-24
 
