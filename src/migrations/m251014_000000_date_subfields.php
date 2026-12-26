@@ -26,6 +26,23 @@ class m251014_000000_date_subfields extends Migration
             ->from([Table::FORMIE_FIELDS])
             ->all();
 
+        // The rest of Formie reads fields through a table that a later migration adds, so an older site's are updated directly.
+        if ($this->db->columnExists(Table::FORMIE_FIELDS, 'layoutId')) {
+            foreach ($fields as $field) {
+                $settings = $field['type'] === Date::class ? Json::decode($field['settings']) : [];
+
+                if (empty($settings['nestedLayoutId']) || !in_array($settings['displayType'] ?? 'calendar', ['calendar', 'datePicker'], true)) {
+                    continue;
+                }
+
+                foreach (['date' => DateDate::class, 'time' => DateTime::class] as $handle => $type) {
+                    $this->update(Table::FORMIE_FIELDS, ['type' => $type], ['layoutId' => $settings['nestedLayoutId'], 'handle' => $handle, 'type' => SingleLineText::class], [], false);
+                }
+            }
+
+            return true;
+        }
+
         foreach ($fields as $field) {
             $updatedFields = false;
             $fieldLayout = null;
