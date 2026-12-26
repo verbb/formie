@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Added OAuth to the Zendesk integration, as Zendesk turns off API tokens on April 30, 2027. Existing integrations keep using their API token until you change the new **Authentication** setting to **OAuth**. See [Zendesk](https://verbb.io/craft-plugins/formie/docs/v4/integrations/help-desk/zendesk).
+
 ### Changed
 - Changed the Commerce Product and Verbb Events integrations to no longer ask for a **Default Author** or offer **Author** in their mapping, as neither element has an author. Mappings that already have one still work, and the author is left out.
 

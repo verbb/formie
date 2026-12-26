@@ -16,26 +16,70 @@
     errors: integration.getErrors('domain'),
 }) }}
 
-{{ macros.proxyField(fieldVariables, 'autosuggestField', {
-    label: 'Username' | t('formie'),
-    instructions: 'Enter your {name} {label} here.' | t('formie'),
-    name: 'username',
+{% set authType = integration.getAuthType() %}
+
+{{ macros.proxyField(fieldVariables, 'selectField', {
+    label: 'Authentication' | t('formie'),
+    instructions: 'How Formie connects to Zendesk. API tokens stop working on April 30, 2027, so switch to OAuth before then.' | t('formie'),
+    name: 'authType',
     required: true,
-    suggestEnvVars: true,
-    value: integration.settings.username ?? '',
-    warning: macros.configWarning('username', 'formie'),
-    errors: integration.getErrors('username'),
+    value: authType,
+    options: [
+        { label: 'OAuth' | t('formie'), value: 'oauth' },
+        { label: 'API token' | t('formie'), value: 'apiToken' },
+    ],
+    toggle: true,
+    targetPrefix: '.zendesk-auth-settings-',
+    warning: macros.configWarning('authType', 'formie'),
+    errors: integration.getErrors('authType'),
 }) }}
 
-{{ macros.proxyField(fieldVariables, 'autosuggestField', {
-    label: 'API Key' | t('formie'),
-    instructions: 'Enter your {name} {label} here.' | t('formie'),
-    name: 'apiKey',
-    required: true,
-    suggestEnvVars: true,
-    value: integration.settings.apiKey ?? '',
-    warning: macros.configWarning('apiKey', 'formie'),
-    errors: integration.getErrors('apiKey'),
-}) }}
+<div class="zendesk-auth-settings-oauth {{ authType != 'oauth' ? 'hidden' }}">
+    {{ macros.proxyField(fieldVariables, 'autosuggestField', {
+        label: 'Client ID' | t('formie'),
+        instructions: 'Enter your {name} {label} here.' | t('formie'),
+        name: 'clientId',
+        required: true,
+        suggestEnvVars: true,
+        value: integration.settings.clientId ?? '',
+        warning: macros.configWarning('clientId', 'formie'),
+        errors: integration.getErrors('clientId'),
+    }) }}
+
+    {{ macros.proxyField(fieldVariables, 'autosuggestField', {
+        label: 'Client Secret' | t('formie'),
+        instructions: 'Enter your {name} {label} here.' | t('formie'),
+        name: 'clientSecret',
+        required: true,
+        suggestEnvVars: true,
+        value: integration.settings.clientSecret ?? '',
+        warning: macros.configWarning('clientSecret', 'formie'),
+        errors: integration.getErrors('clientSecret'),
+    }) }}
+</div>
+
+<div class="zendesk-auth-settings-apiToken {{ authType != 'apiToken' ? 'hidden' }}">
+    {{ macros.proxyField(fieldVariables, 'autosuggestField', {
+        label: 'Username' | t('formie'),
+        instructions: 'Enter your {name} {label} here.' | t('formie'),
+        name: 'username',
+        required: true,
+        suggestEnvVars: true,
+        value: integration.settings.username ?? '',
+        warning: macros.configWarning('username', 'formie'),
+        errors: integration.getErrors('username'),
+    }) }}
+
+    {{ macros.proxyField(fieldVariables, 'autosuggestField', {
+        label: 'API Key' | t('formie'),
+        instructions: 'Enter your {name} {label} here.' | t('formie'),
+        name: 'apiKey',
+        required: true,
+        suggestEnvVars: true,
+        value: integration.settings.apiKey ?? '',
+        warning: macros.configWarning('apiKey', 'formie'),
+        errors: integration.getErrors('apiKey'),
+    }) }}
+</div>
 
 {% endblock %}
