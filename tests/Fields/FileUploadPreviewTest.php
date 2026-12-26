@@ -24,7 +24,7 @@ it('serves upload bytes through a purpose-bound private preview response', funct
         $token = UploadAccess::issueToken((int)$asset->id, (int)$form->id, $form->getFieldByHandle('document')->uid);
         $url = UploadAccess::viewUrl($token);
         parse_str(parse_url($url, PHP_URL_QUERY), $query);
-        expect($url)->toContain('formie/file-upload/view')->and($query['token'])->toBe($token);
+        expect($url)->toContain('formie/file-upload/view')->and($query['uploadToken'])->toBe($token);
         $request->setQueryParams($query);
         $response = (new FileUploadController('file-upload', Craft::$app))->actionView();
         [$stream] = $response->stream;
@@ -59,7 +59,7 @@ it('requires a currently valid view capability to preview a file', function (str
         if ($expired) {
             Craft::$app->getDb()->createCommand()->update(Table::FORMIE_PENDING_UPLOADS, ['expiresAt' => time() - 1], ['assetId' => $asset->id])->execute();
         }
-        $request->setQueryParams(['token' => $token]);
+        $request->setQueryParams(['uploadToken' => $token]);
         expect(fn() => (new FileUploadController('file-upload', Craft::$app))->actionView())->toThrow(NotFoundHttpException::class);
     });
 })->with([['attach', false], ['delete', false], ['view', true]]);

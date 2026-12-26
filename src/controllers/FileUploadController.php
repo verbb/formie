@@ -222,7 +222,7 @@ class FileUploadController extends Controller
             throw new MethodNotAllowedHttpException('Upload previews require GET or HEAD.');
         }
 
-        $upload = UploadAccess::resolveToken((string)$this->request->getQueryParam('token', ''), 'view');
+        $upload = UploadAccess::resolveToken((string)$this->request->getQueryParam('uploadToken', ''), 'view');
         $asset = $upload ? Asset::find()->id((int)$upload['assetId'])->status(null)->one() : null;
 
         if (!$asset) {

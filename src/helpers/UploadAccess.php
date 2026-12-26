@@ -20,7 +20,8 @@ final class UploadAccess
 
     public static function viewUrl(?string $token): ?string
     {
-        return $token ? UrlHelper::actionUrl('formie/file-upload/view', ['token' => $token]) : null;
+        // Craft keeps `token` for itself, and refuses a request with one it didn't make
+        return $token ? UrlHelper::actionUrl('formie/file-upload/view', ['uploadToken' => $token]) : null;
     }
 
     public static function issueCreateToken(Form $form): ?string

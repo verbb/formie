@@ -298,7 +298,8 @@ class Subscription extends Model
 
         return UrlHelper::actionUrl('formie/payment-subscriptions/cancel', [
             'id' => $this->id,
-            'token' => $token,
+            // Craft keeps `token` for itself, and refuses a request with one it didn't make
+            'cancelToken' => $token,
             'mode' => $mode->value,
         ]);
     }
