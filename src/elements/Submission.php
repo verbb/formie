@@ -671,6 +671,12 @@ class Submission extends Element
         return $this->_contentState ??= new SubmissionContentState();
     }
 
+    public function safeAttributes(): array
+    {
+        // The form decides who can view and save a submission, so a request can't move it to another one.
+        return array_values(array_diff(parent::safeAttributes(), ['formId']));
+    }
+
     public function canView(User $user): bool
     {
         if (parent::canView($user)) {

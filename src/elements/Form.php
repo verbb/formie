@@ -555,6 +555,23 @@ class Form extends Element implements FormInterface
         return Formie::$plugin->getPermissions()->canManageForm($user, $this);
     }
 
+    public function safeAttributes(): array
+    {
+        // The form builder checks permissions for these itself, which Craft's own actions don't.
+        return array_values(array_diff(parent::safeAttributes(), [
+            'templateId',
+            'groupId',
+            'formStatusId',
+            'sourceSiteId',
+            'redirectEntryId',
+            'redirectEntrySiteId',
+            'defaultStatusId',
+            'formLayout',
+            'settings',
+            'notifications',
+        ]));
+    }
+
     public function canView(User $user): bool
     {
         if (parent::canView($user)) {
