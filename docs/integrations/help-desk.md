@@ -205,15 +205,21 @@ Follow the below steps to connect to the Zendesk API.
 1. Select **Zendesk** as the **Integration Provider**.
 
 ### Step 2. Connect to the Zendesk API
-1. Go to <a href="https://www.zendesk.com" target="_blank">Zendesk</a> and log in to your account.
-1. In the left-hand sidebar, click the **Settings** icon.
-1. Click the **Go to Admin Center** link.
-1. In the left-hand sidebar select **Apps and Integrations** → **Zendesk API**.
-1. Ensure that **Token Access** is enabled.
-1. Click the **Add API Token** button.
-1. Copy the **API Key** from Zendesk and paste in the **API Key** field in Formie.
-1. Enter the full domain (including `https://`) for your Zendesk account in the **Domain** field in Formie.
-1. Enter your Zendesk **login email** (the same one used to generate the token) in the **Username** field in Formie.
+Formie connects with an OAuth client that belongs to your own Zendesk account. Requests act as the Zendesk admin who creates the client, so use an account that will keep its admin access.
+
+1. Go to <a href="https://www.zendesk.com" target="_blank">Zendesk</a> and log in as an admin.
+1. Open **Admin Center** and select **Apps and integrations** → **APIs** → **OAuth clients**.
+1. Add an OAuth client and give it a name and an identifier.
+1. Set the **Client kind** to **Confidential**. If you limit the client’s scopes, allow both `read` and `write`.
+1. Save the client and copy its secret straight away, as Zendesk only shows it once.
+1. In Formie, enter the full domain for your Zendesk account in the **Domain** field, such as `https://example.zendesk.com`.
+1. Set **Authentication** to **OAuth**.
+1. Enter the client’s identifier in the **Client ID** field, and its secret in the **Client Secret** field.
+
+#### API Token
+If you already have an active Zendesk API token, you can set **Authentication** to **API token** and enter your Zendesk login email in the **Username** field and the token in the **API Key** field. Zendesk doesn’t issue new API tokens, deactivates any that go unused for 30 days, and turns off the rest on April 30, 2027.
+
+To move an existing integration to OAuth, follow the steps above and click **Refresh** to check the connection. Your form mappings stay as they are.
 
 ### Step 3. Test Connection
 1. Save this integration.
