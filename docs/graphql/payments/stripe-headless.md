@@ -33,7 +33,7 @@ query FormieClientForm($handle: String!) {
 }
 ```
 
-Find the Payment field module in `definition.fields` (or nested pages). The Stripe module config includes:
+Find the Payment field under `definition.pages[].rows[].fields[]`, then match its `moduleRefs` to the `key` of an entry in `definition.modules.entries`. That entry’s `config` includes:
 
 - `publishableKey` — pass to `loadStripe()`
 - `paymentType` — `single` or `subscription`
@@ -78,8 +78,10 @@ mutation SubmitFormieClientForm($input: FormieClientSubmitInput!) {
         payment
         session {
             id
-            continuation
+            version
+            currentPageId
             tokens
+            continuation
         }
         messages
         errors
@@ -87,7 +89,7 @@ mutation SubmitFormieClientForm($input: FormieClientSubmitInput!) {
 }
 ```
 
-Example variables (use the Payment field’s builder ID as the value key):
+Example variables (use the Payment field’s handle as the value key):
 
 ```json
 {
@@ -96,11 +98,12 @@ Example variables (use the Payment field’s builder ID as the value key):
         "action": "submit",
         "session": {
             "id": "formie-checkoutForm-abc123",
+            "version": 0,
             "currentPageId": "page-final",
             "tokens": { "...": "..." }
         },
         "values": {
-            "field-payment-1": {
+            "payment": {
                 "stripePaymentIntentId": "pi_3Example",
                 "stripePaymentId": "pm_1Example"
             }
@@ -111,7 +114,7 @@ Example variables (use the Payment field’s builder ID as the value key):
 
 ## 4. Handle 3DS / Action Required
 
-When additional authentication is needed, Formie responds with:
+When additional authentication is needed, Formie responds with a `payment` that asks for it. GraphQL returns `payment` as a JSON string, so pass it to `JSON.parse()` first. Decoded, the result looks like this:
 
 ```json
 {
@@ -134,7 +137,7 @@ In your app:
 
 1. Show `payment.message` as a neutral notice (not a form validation error).
 2. Call `stripe.confirmPayment()` with the `clientSecret` from `payment.action.payload`.
-3. Resubmit **the same form session** with the same (or updated) `stripePaymentIntentId`.
+3. Resubmit with the `session` returned in this response, including its `version`, and the same (or updated) `stripePaymentIntentId`. Formie rejects an old `version` with a `staleVersion` conflict.
 
 Formie uses `paymentReplay` internally so the second submit continues the original submission instead of creating a duplicate.
 
@@ -144,15 +147,21 @@ For subscription payment fields, also pass `stripeSubscriptionId` when available
 
 Subscription setup fees and payment limits configured in the form builder are applied server-side — no extra GraphQL fields are required.
 
-## Typed Mutation Input
+## Form-Specific Mutations
 
-When using form-specific mutations, Stripe payment fields expose a typed input:
+In a form-specific mutation, the Payment field’s argument is a `String` that holds the payment values as JSON:
 
 ```graphql
-mutation SaveCheckout($payment: checkoutForm_payment_FormiePaymentInput) {
+mutation SaveCheckout($payment: String) {
     save_checkoutForm_Submission(payment: $payment) {
         id
     }
+}
+```
+
+```json
+{
+    "payment": "{\"stripePaymentIntentId\":\"pi_3Example\",\"stripePaymentId\":\"pm_1Example\"}"
 }
 ```
 

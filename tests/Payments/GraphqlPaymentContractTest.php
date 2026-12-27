@@ -10,8 +10,14 @@ use verbb\formie\models\PaymentDecision;
 use verbb\formie\models\SubmissionResponse;
 use verbb\formie\services\SubmissionRequests;
 use verbb\formie\fields\Payment as PaymentField;
+use verbb\formie\elements\Submission;
+
+use craft\errors\GqlException;
+use craft\helpers\StringHelper;
+use craft\models\GqlSchema;
 
 use GraphQL\Type\Definition\InputObjectType;
+use GraphQL\Type\Definition\Type;
 
 function createStripeGraphqlPaymentFixture(): array
 {
@@ -101,3 +107,35 @@ it('preserves unknown and cancellation payment detail in shared transport result
     ]));
     expect($fields['payment']['status'])->toBe($status)->and($fields)->not->toHaveKey('keepSubmitLoading');
 })->with([['unknown', true], ['cancelled', false]]);
+
+it('gives a payment field an output type in the GraphQL schema', function(): void {
+    [$form] = createStripeGraphqlPaymentFixture();
+
+    expect(Type::isOutputType($form->getFieldByHandle('payment')->getContentGqlType()))->toBeTrue();
+});
+
+it('reads a payment field through GraphQL', function(): void {
+    [$form] = createStripeGraphqlPaymentFixture();
+    $submission = formie()->submission($form)->save();
+    $gql = Craft::$app->getGql();
+    $previous = null;
+
+    try {
+        $previous = $gql->getActiveSchema();
+    } catch (GqlException) {
+    }
+
+    $schema = new GqlSchema(['name' => 'Payment output', 'uid' => StringHelper::UUID(), 'scope' => ['sites.all:read', 'formieForms.all:read', 'formieSubmissions.all:read']]);
+    $gql->flushCaches();
+    $gql->setActiveSchema($schema);
+
+    try {
+        $result = $gql->executeQuery($schema, '{ formieSubmissions(id: ' . $submission->id . ') { id ... on ' . Submission::gqlTypeNameByContext($form) . ' { payment } } }');
+    } finally {
+        $gql->flushCaches();
+        $gql->setActiveSchema($previous);
+    }
+
+    expect($result['errors'] ?? [])->toBe([])
+        ->and($result['data']['formieSubmissions'][0])->toHaveKey('payment');
+});

@@ -2,8 +2,8 @@
 namespace verbb\formie\models;
 
 use verbb\formie\base\TranslatablePropertiesInterface;
-use verbb\formie\helpers\ArrayHelper;
 use verbb\formie\helpers\ClientEventsHelper;
+use verbb\formie\helpers\FieldAttributesHelper;
 
 use Craft;
 use craft\base\Model;
@@ -96,20 +96,12 @@ class FieldLayoutPageSettings extends Model implements TranslatablePropertiesInt
 
     public function getContainerAttributes(): array
     {
-        if (!$this->containerAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->containerAttributes, 'label', 'value');
+        return FieldAttributesHelper::tableToMap($this->containerAttributes);
     }
 
     public function getInputAttributes(): array
     {
-        if (!$this->inputAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->inputAttributes, 'label', 'value');
+        return FieldAttributesHelper::tableToMap($this->inputAttributes);
     }
 
     public function shouldRenderSubmitOnLastRow(bool $hasRows): bool

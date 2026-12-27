@@ -12,19 +12,19 @@ This walkthrough connects Stripe to a Formie form end to end: [Stripe integratio
 
 Stripe setup happens in two places:
 
-1. **Formie → Settings → Payments** — create and connect the Stripe integration.
+1. **Formie → Integrations → Payments** — create and connect the Stripe integration.
 2. **Form builder** — add a Payment field and choose Stripe as the provider.
 
 Payment runs through Formie's [submission workflow](/guides/submissions-workflows/submission-workflow-and-stages-explained): the submission is validated and screened, payment is authorised or captured during the **save** stage, and notifications and integrations dispatch only after payment succeeds (for charge-at-submit flows).
 
 ## Step 1: Create the Stripe Integration
 
-1. Go to **Formie → Settings → Payments**.
+1. Go to **Formie → Integrations → Payments**.
 2. Click **New Integration**.
 3. Select **Stripe** as the provider.
 4. In the [Stripe Dashboard → API Keys](https://dashboard.stripe.com/apikeys), copy the **Publishable Key** and **Secret Key**.
 5. Paste them into Formie. Store keys in `.env` variables and reference them in the integration settings — do not commit secrets to project config.
-6. Save and click **Refresh** in the sidebar to test the connection.
+6. Save, then click **Connect** in the sidebar to test the connection.
 
 Use Stripe **Test Mode** keys while developing; switch to live keys before production.
 
@@ -54,7 +54,7 @@ Webhooks are required for subscription payments and recommended for reliable sta
 1. Edit your form.
 2. Set **Submission Method** to **Ajax (Client-side)**. Stripe tokenisation requires Formie's client submission flow.
 3. Add a **Payment** field.
-4. Select your Stripe integration for **Payment Integration**.
+4. Select your Stripe integration for **Payment Provider**.
 5. Configure **Amount** — fixed value, dynamic value from another field, or use [Calculations](/fields/calculations) to derive the amount.
 6. Map **Billing details** — name, email, address fields — to Stripe's expected customer data.
 

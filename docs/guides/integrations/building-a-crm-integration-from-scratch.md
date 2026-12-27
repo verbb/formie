@@ -28,13 +28,14 @@ my-project/
 
 You will add `ExampleCrm.php` in the next section. The `_plugin-settings.html` template is for global integration credentials (API keys and similar) — we will come back to that once the integration class exists.
 
-Register the module in your project config, then wire it up to Formie in `FormieIntegration.php`:
+Register the module in `config/app.php`, then wire it up to Formie in `FormieIntegration.php`:
 
 ```php [modules/formieintegration/src/FormieIntegration.php]
 <?php
 namespace modules\formieintegration;
 
-use Craft;
+use craft\events\RegisterTemplateRootsEvent;
+use craft\web\View;
 use modules\formieintegration\integrations\ExampleCrm;
 use verbb\formie\events\RegisterIntegrationsEvent;
 use verbb\formie\services\Integrations;
@@ -47,7 +48,9 @@ class FormieIntegration extends Module
     {
         parent::init();
 
-        Craft::setAlias('@formie-integration', __DIR__);
+        Event::on(View::class, View::EVENT_REGISTER_CP_TEMPLATE_ROOTS, function(RegisterTemplateRootsEvent $event) {
+            $event->roots[$this->id] = __DIR__ . '/templates';
+        });
 
         Event::on(Integrations::class, Integrations::EVENT_REGISTER_INTEGRATIONS, function(RegisterIntegrationsEvent $event) {
             $event->crm[] = ExampleCrm::class;
@@ -56,7 +59,7 @@ class FormieIntegration extends Module
 }
 ```
 
-The module file stays deliberately small. You tell Formie which integration class to load by pushing it onto `$event->crm[]`. The alias `@formie-integration` points at your module's `src/` folder so Craft can resolve template paths like `formie-integration/example-integration/_plugin-settings`.
+The module file stays deliberately small. You tell Formie which integration class to load by pushing it onto `$event->crm[]`. The template root makes the module's `templates` folder available in the control panel under the module ID, so the ID must be `formie-integration` for Craft to find `formie-integration/example-integration/_plugin-settings`.
 
 The bulk of the work lives in `ExampleCrm.php`.
 
@@ -309,7 +312,7 @@ $response = $this->getClient()->request($method, $url, $params);
 $json = Json::decode((string) $response->getBody());
 ```
 
-Use `fetchConnection()` for a lightweight test request when an editor clicks **Test connection** in the control panel. Any exception should flow through `Integration::apiError()` so the message appears in the UI and in logs.
+Use `fetchConnection()` for a lightweight test request when an editor clicks **Connect** in the control panel. The button changes to **Refresh** once the integration is connected. Any exception should flow through `Integration::apiError()` so the message appears in the UI and in logs.
 
 ### Fetching Integration Config
 
@@ -383,9 +386,9 @@ Global credentials and setup instructions are still rendered with Twig. `getSett
 1. Open **Settings → API** and copy your **API Key**.
 1. Paste the key into the field below.
 
-### Step 2. Test connection
+### Step 2. Connect
 1. Save this integration.
-1. Click **Test connection** in the sidebar.
+1. Click **Connect** in the sidebar.
 {% endset %}
 
 <div class="fui-settings-block">
@@ -426,7 +429,7 @@ For each enabled object:
 
 Check each object's enable flag before sending — `$this->mapToContact` and `$this->mapToDeal` in the example — so you do not POST empty payloads for objects the editor turned off.
 
-Return `false` on failure so Formie records the integration run as failed. Exceptions should go through `Integration::apiError()` for consistent logging.
+Return `$this->resultForPayload(false)` on failure so Formie records the integration run as failed. Exceptions should go through `Integration::apiError()` for consistent logging.
 
 ### Picklists and Option Sources
 
@@ -489,12 +492,25 @@ class SalesforceCustom extends Salesforce
 
     protected function executePayload(Submission $submission): \verbb\formie\models\IntegrationResult
     {
+        $result = parent::executePayload($submission);
+
+        // Stop here if Salesforce rejected the submission, or there's no pipeline to send.
+        if (!$result->isSuccessful() || !$this->mapToPipeline) {
+            return $result;
+        }
+
         $this->beginPayloadDelivery($submission);
         try {
-            parent::executePayload($submission);
+            $pipelineValues = $this->getFieldMappingValues($submission, $this->pipelineFieldMapping, 'pipeline');
 
-            if ($this->mapToPipeline) {
-                // Custom pipeline handling…
+            // Replace `Pipeline__c` and its fields with the names used in your Salesforce account.
+            $response = $this->deliverPayload($submission, 'sobjects/Pipeline__c', [
+                'Name' => $pipelineValues['name'] ?? null,
+                'Value__c' => $pipelineValues['value'] ?? null,
+            ]);
+
+            if ($response === false) {
+                return $this->resultForPayload(false);
             }
         } catch (Throwable $e) {
             Integration::apiError($this, $e);
@@ -507,6 +523,8 @@ class SalesforceCustom extends Salesforce
 }
 ```
 
+`parent::executePayload()` returns an `IntegrationResult` that says whether Salesforce accepted the submission. A rejected record doesn't throw an exception, so return that result when it isn't successful. Otherwise, Formie records a failed delivery as sent.
+
 Register `SalesforceCustom::class` on `$event->crm[]` instead of `ExampleCrm::class`. Add matching lightswitch and field-mapping nodes in `defineFormSettingsSchema()` for the new `pipeline` object.
 
 You keep the provider's OAuth flow, connection handling, and existing objects — and layer your extra object on top.
@@ -515,7 +533,7 @@ You keep the provider's OAuth flow, connection handling, and existing objects �
 
 With the module in place:
 
-1. Go to **Formie → Integrations → CRM** and create a new **Example CRM Integration** instance. Enter credentials and run **Test connection**.
+1. Go to **Formie → Integrations → CRM** and create a new **Example CRM Integration** instance. Enter credentials, save, then click **Connect** in the sidebar.
 2. Edit a form, open the **Integrations** tab, and attach the integration. Enable **Map to Contact** or **Map to Deal**, then map form fields to CRM fields.
 3. Submit the form on the front end and confirm records appear in the provider (or in your API logs while developing).
 

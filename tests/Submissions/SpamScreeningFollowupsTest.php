@@ -217,3 +217,21 @@ it('persists email allowlist settings in the spam protection store', function ()
         ->and($settings->allowedEmailDomains)->toContain('company.com')
         ->and($settings->allowedEmailDomains)->toContain('user@example.com');
 });
+
+it('checks Email fields inside Group and Repeater fields', function (): void {
+    $email = ['type' => EmailField::class, 'handle' => 'email', 'label' => 'Email'];
+    $form = formie()->form()
+        ->emailField('email')
+        ->groupField('details', ['rows' => [['fields' => [$email]]]])
+        ->repeaterField('guests', ['rows' => [['fields' => [$email]]]])
+        ->create();
+    $submission = formie()->submission($form)->with([
+        'email' => 'top@example.com',
+        'details' => ['email' => 'group@example.com'],
+        'guests' => [['email' => 'first@example.com'], ['email' => 'second@example.com']],
+    ])->save();
+
+    expect(SpamHelper::collectSubmissionEmailAddresses($submission))->toBe([
+        'top@example.com', 'group@example.com', 'first@example.com', 'second@example.com',
+    ]);
+});

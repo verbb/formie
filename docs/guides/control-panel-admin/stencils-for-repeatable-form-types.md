@@ -6,7 +6,7 @@ Stencils are reusable starter forms — layout, notifications, integrations, and
 
 - [Stencils](/forms/stencils)
 - [Synced Fields](/forms/synced-fields) (optional but recommended)
-- **Access stencils** permission for authors who should manage stencils
+- **Manage stencils** permission for authors who should manage stencils
 
 ## Stencils vs Live Forms
 

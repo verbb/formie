@@ -846,6 +846,12 @@ abstract class ElementField extends Field implements DisplayTypeFieldInterface, 
         return StringHelper::sanitizeUrlAttribute(is_string($url) ? $url : null);
     }
 
+    /** The text an element shows as, following the field's Label Source setting. */
+    public function getElementDisplayLabel(ElementInterface $element): string
+    {
+        return $this->getElementLabel($element);
+    }
+
     /**
      * Resolve a variable-picker property against one related element.
      *

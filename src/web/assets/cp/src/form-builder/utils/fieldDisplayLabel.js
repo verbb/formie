@@ -38,6 +38,20 @@ export const shouldShowFieldDisplayLabel = (field, fieldType) => {
     return false;
 };
 
+const HIDDEN_LABEL_POSITION = 'verbb\\formie\\positions\\Hidden';
+
+// Matches the front end, where an empty field position falls back to the form's default. Types without a
+// Label Position setting (such as Hidden) never show a label, so they aren't marked.
+export const isFieldLabelHidden = (field, fieldType, defaultLabelPosition) => {
+    const entries = fieldType?.schemaIndex?.fieldEntries;
+
+    if (!Array.isArray(entries) || !entries.some((entry) => { return entry?.path === 'labelPosition'; })) {
+        return false;
+    }
+
+    return (field?.labelPosition || defaultLabelPosition) === HIDDEN_LABEL_POSITION;
+};
+
 export const hasQuestionFieldLabelContent = (field, fieldType) => {
     return usesQuestionFieldLabel(fieldType) && hasRichTextValue(field?.question);
 };

@@ -29,7 +29,7 @@ class SettingsController extends SettingsAccessController
         'forms' => ['enableUnloadWarning', 'errorAriaLive', 'enableBackSubmission', 'enableMultiPageForms', 'ajaxTimeout', 'includeDraftElementUsage', 'includeRevisionElementUsage'],
         'notifications' => ['useQueueForNotifications', 'emptyValuePlaceholder', 'maxEmailAttachmentSizeMb', 'sendEmailAlerts', 'alertEmailsUserGroup', 'alertEmails'],
         'sent-notifications' => ['sentNotifications', 'maxSentNotificationsAge'],
-        'submissions' => ['maxIncompleteSubmissionAge', 'enableCsrfValidationForGuests', 'submissionsBehaviour', 'submissionSidebarFormOrder', 'defaultCpSubmissionFieldConditions', 'reportTablePageSize', 'reportAsyncExportRowThreshold', 'reportInteractiveExportExpiryHours', 'reportScheduledExportExpiryHours', 'reportExportSingleUseDownload'],
+        'submissions' => ['maxIncompleteSubmissionAge', 'enableCsrfValidationForGuests', 'submissionsBehaviour', 'submissionSidebarFormOrder', 'defaultCpSubmissionFieldConditions', 'reportTablePageSize', 'reportAsyncExportRowThreshold', 'reportInteractiveExportExpiryHours', 'reportScheduledExportExpiryHours', 'reportExportSingleUseDownload', 'sendSubmissionAlerts', 'submissionAlertEmailsUserGroup', 'submissionAlertEmails'],
         'integrations-settings' => ['useQueueForIntegrations', 'queuePriority', 'redirectUri', 'sendIntegrationAlerts', 'integrationAlertEmailsUserGroup', 'integrationAlertEmails'],
         'spam-protection' => SpamProtection::SETTING_KEYS,
     ];

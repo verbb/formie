@@ -6,6 +6,7 @@ use verbb\formie\fields\Address;
 use verbb\formie\fields\SingleLineText;
 use verbb\formie\fields\traits\SearchableDropdownLimitFieldTrait;
 use verbb\formie\helpers\SchemaHelper;
+use verbb\formie\helpers\UrlHelper as FormieUrlHelper;
 use verbb\formie\helpers\Variables;
 use verbb\formie\models\BrowserModule;
 use verbb\formie\models\SlotTag;
@@ -280,7 +281,7 @@ class AddressState extends SingleLineText implements ChildFieldInterface
             'optionLabel' => $this->optionLabel,
             'optionValue' => $this->optionValue,
             // Client-rendered forms load the selected country's subdivisions from here, as the server-rendered module does.
-            'subdivisionsUrl' => $this->_usesDynamicSubdivisions() ? UrlHelper::actionUrl('formie/address/subdivisions') : null,
+            'subdivisionsUrl' => $this->_usesDynamicSubdivisions() ? FormieUrlHelper::onRequestedSiteOrigin(UrlHelper::actionUrl('formie/address/subdivisions')) : null,
         ]);
     }
 
@@ -318,7 +319,7 @@ class AddressState extends SingleLineText implements ChildFieldInterface
                 'optionValue' => $this->optionValue,
                 'countryOptionValue' => $countryOptionValue,
                 'placeholder' => $this->placeholder ?: null,
-                'subdivisionsAction' => UrlHelper::actionUrl('formie/address/subdivisions'),
+                'subdivisionsAction' => FormieUrlHelper::onRequestedSiteOrigin(UrlHelper::actionUrl('formie/address/subdivisions')),
             ],
         ]);
 

@@ -152,6 +152,28 @@ test('visitor edits still warn and reverting the edit restores the clean state',
     expect(warnings).toEqual(['beforeunload']);
 });
 
+test('a solved ALTCHA payload from another plugin does not mark the form as edited', async ({
+    page,
+}) => {
+    const states = await page.evaluate(() => {
+        const form = document.querySelector('form')!;
+        const guard = (window as any).guard;
+        // The ALTCHA widget adds its hidden input after load and fills it once the challenge is solved.
+        const altcha = document.createElement('input');
+        altcha.type = 'hidden';
+        altcha.name = 'altcha';
+        form.append(altcha);
+        const added = guard.refreshDirtyState();
+        altcha.value = 'eyJhbGdvcml0aG0iOiJTSEEtMjU2In0=';
+        const solved = guard.refreshDirtyState();
+        form.querySelector<HTMLInputElement>(
+            '[name="fields[message]"]',
+        )!.value = 'Visitor text';
+        return [added, solved, guard.refreshDirtyState()];
+    });
+    expect(states).toEqual([false, false, true]);
+});
+
 test('ordinary hidden field values remain tracked and destroying the guard removes the warning', async ({
     page,
 }) => {

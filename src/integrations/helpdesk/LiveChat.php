@@ -187,6 +187,12 @@ class LiveChat extends HelpDesk implements OAuthProviderInterface
             'dataLabel' => 'Ticket',
             'dataKey' => 'ticket',
         ]);
+        $schema[] = SchemaHelper::richTextField([
+            'label' => Craft::t('formie', 'Message'),
+            'instructions' => Craft::t('formie', 'This text will be sent to {name}.', ['name' => $this->displayName()]),
+            'name' => 'message',
+            'required' => true,
+        ]);
 
         return $schema;
     }

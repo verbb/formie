@@ -86,7 +86,7 @@ class ClientEventTemplates extends Component
                         'kind' => 'field',
                         'fieldTypes' => ['email'],
                         'mappingLabel' => Craft::t('formie', 'Email field'),
-                        'required' => true,
+                        'required' => false,
                     ],
                     [
                         'key' => 'value',

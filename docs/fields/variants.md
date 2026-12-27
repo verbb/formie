@@ -7,7 +7,7 @@ Use Variants when the selected value should identify the exact purchasable or pr
 ## Key Settings
 
 - **Variant sources** - Choose which Commerce variant sources are available.
-- **Selection limit** - Control how many variants can be selected.
+- **Limit Options** - Limit how many variants are offered as choices. The separate **Limit** setting is saved with the field, but doesn’t stop visitors selecting more variants than that.
 - **Display type** - Choose how variant choices appear on the front end.
 - **Use searchable dropdown** - When **Display type** is **Dropdown**, allow users to filter options by typing. See [Dropdown → Searchable dropdown](/fields/dropdown#searchable-dropdown).
 - **Placeholder** - Set the initial empty option text where the selected display type supports it.

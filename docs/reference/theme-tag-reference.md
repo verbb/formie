@@ -112,6 +112,7 @@ The available tags are grouped below.
 - `fieldLayout`
 - `fieldLabel`
 - `fieldRequired`
+- `fieldRequiredText`
 - `fieldOptional`
 - `fieldInstructions`
 - `fieldContent`
@@ -126,7 +127,8 @@ The available tags are grouped below.
 ### Address Field
 - `subFieldRows`
 - `subFieldRow`
-- `fieldInput`
+
+Each address part is a field of its own, so its input is styled with `fieldInput` under that part's key, such as `address1` or `addressCity`. See [Targeting a Field Type](/theming/theme-config#targeting-a-field-type) for the full list of keys.
 
 ### Agree Field
 - `fieldOptions`
@@ -280,12 +282,10 @@ Rating presentation styling is controlled through CSS custom properties on `fiel
 - `fieldLimit`
 
 ### Summary Field
-- `fieldSummary`
-- `fieldSummaryBlocks`
-- `fieldSummaryBlock`
 - `fieldSummaryContainer`
 - `fieldSummaryHeading`
-- `fieldSummaryItem`
+- `fieldSummaryBlocks`
+- `fieldSummaryBlock`
 - `fieldSummaryLabel`
 - `fieldSummaryValue`
 

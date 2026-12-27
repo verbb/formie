@@ -2,7 +2,7 @@
 Connect ConvertKit to send newsletter sign-ups to your chosen mailing list. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Email Marketing**.
+1. Navigate to **Formie** → **Integrations** → **Email Marketing**.
 1. Click the **New Integration** button.
 1. Select ConvertKit as the **Integration Provider**.
 
@@ -10,10 +10,11 @@ Connect ConvertKit to send newsletter sign-ups to your chosen mailing list. You 
 1. Go to <a href="https://convertkit.com/" target="_blank">ConvertKit</a> and login to your account.
 1. Click on your profile dropdown on the top-right of the screen, and select **Account Settings**.
 1. Copy the **API Key** from ConvertKit and paste in the **API Key** field in Formie.
+1. Copy the **API Secret** from ConvertKit and paste in the **API Secret** field in Formie.
 
 ### Step 3. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar.
+1. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 4. Form Setting
 

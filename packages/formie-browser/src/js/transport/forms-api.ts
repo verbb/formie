@@ -203,6 +203,7 @@ export async function requestRefreshTokens(endpoint: string, handle: string, ren
 export async function requestSetPage(url: string, form?: HTMLFormElement, pageId?: string): Promise<{
     success?: boolean;
     pageId?: string | number;
+    submissionUid?: string | null;
     errors?: Record<string, string[]>;
 }> {
     const requestUrl = new URL(url, window.location.origin);
@@ -215,7 +216,8 @@ export async function requestSetPage(url: string, form?: HTMLFormElement, pageId
     if (form) {
         // Page changes must carry the same continuity identifiers the submit flow
         // uses so the backend can persist draft/session state for multipage forms.
-        const inputNames = ['handle', 'renderId', 'draftContextToken', 'draftContext', 'progressId', 'requestToken', 'expectedVersion'];
+        // With automatic restore off, only submissionUid says which submission to continue.
+        const inputNames = ['handle', 'siteId', 'renderId', 'draftContextToken', 'draftContext', 'progressId', 'submissionUid', 'requestToken', 'expectedVersion'];
 
         inputNames.forEach((name) => {
             const input = form.querySelector(`input[name="${name}"]`) as HTMLInputElement | null;
@@ -242,6 +244,7 @@ export async function requestSetPage(url: string, form?: HTMLFormElement, pageId
     const result = await response.json() as {
         success?: boolean;
         pageId?: string | number;
+        submissionUid?: string | null;
         errors?: Record<string, string[]>;
         session?: { version: number; tokens?: { request?: string } };
     };

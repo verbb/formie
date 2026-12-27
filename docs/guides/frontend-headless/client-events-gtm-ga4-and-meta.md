@@ -39,7 +39,7 @@ Example payload:
 | Property | Value (from variable picker) |
 | --- | --- |
 | `formHandle` | `{form:handle}` |
-| `formTitle` | `{form:title}` |
+| `formTitle` | `{form:name}` |
 | `email` | `{field:…}` *(pick your Email field)* |
 
 That produces a `dataLayer.push()` equivalent to:
@@ -55,16 +55,20 @@ window.dataLayer.push({
 
 ### Form-Wide Defaults
 
-For events that should fire on every page, define them once under **Behaviour → Client Event Defaults**, then use **Apply defaults to all pages**. Pages with client events enabled but no page-specific events inherit the defaults.
+For events that should fire on every page, define them once under **Settings → Client Event Defaults**, then use **Apply defaults to all pages**. Pages with client events enabled but no page-specific events inherit the defaults.
 
 ## Step 3 — Configure GTM
 
 In Google Tag Manager:
 
 1. Create a **Custom Event** trigger named `Form Page Submission` with event name `formPageSubmission` (or whatever event name you configured).
-2. Create **Data Layer Variables** for each payload key (`formHandle`, `email`, and so on).
+2. Create **Data Layer Variables** for the payload keys your tags need, such as `formHandle` and `formTitle`.
 3. Create a **Google Analytics: GA4 Event** tag (or your preferred tag type) bound to that trigger.
-4. Map Data Layer variables to tag parameters.
+4. Map those Data Layer Variables to tag parameters.
+
+::: warning
+Don't send email addresses, names or phone numbers to GA4, as event parameters or user properties. [Google's policies](https://support.google.com/analytics/answer/6366371) don't allow personally identifiable information in Analytics. The `email` value in the example payload is for other tags that accept it, so leave it out of your GA4 tags, and remove it from the event if nothing else uses it.
+:::
 
 Publish the container and test with GTM Preview mode.
 
@@ -72,13 +76,11 @@ Publish the container and test with GTM Preview mode.
 
 Formie includes a **GA4 generate_lead** template. Add it from **Add event** on the final page of a multi-page form (or the only page of a single-page form).
 
-The template prompts you to map:
+The template lets you map an email field and a field that holds the lead's value, and both are optional. Leave the email field unmapped if you're only sending the event to GA4. The template also adds the form's handle and name as `form_id` and `form_name`, and sets `currency` to `USD`, which you should change if you report in another currency.
 
-- Email field
-- Phone field (optional)
-- Value/currency fields (optional, for lead value)
+After insertion, the event is stored like any other client event and can be edited freely. If you map an email field, the address is added to `dataLayer` as `email`, where other tags can use it.
 
-After insertion, the event is stored like any other client event and can be edited freely. In GTM, create a trigger for the configured event name (often `generate_lead`) and a GA4 tag with `event_name` set to `generate_lead` and user properties mapped from Data Layer variables.
+In GTM, create a trigger for the configured event name (often `generate_lead`) and a GA4 tag with `event_name` set to `generate_lead`. Map `form_id`, `form_name`, `value` and `currency` to event parameters, and leave `email` out of the tag.
 
 ## Step 5 — Meta Lead Event
 
@@ -134,10 +136,10 @@ Builder-configured events are resolved server-side and returned in the submit re
 }
 ```
 
-Push them in your framework callback:
+`<FormieForm />` in React and Vue pushes them to `dataLayer` for you, the same as a form rendered with Twig. `<FormieClientForm />` doesn't, so push them in its callback:
 
 ```tsx
-<FormieForm
+<FormieClientForm
     formHandle="contactForm"
     transport="rest"
     endpoint="https://your-craft-site.test"
@@ -149,7 +151,7 @@ Push them in your framework callback:
 />
 ```
 
-For server-rendered Twig forms, Formie pushes to `dataLayer` automatically — you do not need the callback unless you want additional logic.
+Don't add this callback to `<FormieForm />` or a Twig form, because each event would be sent twice.
 
 ## Listen for Builder Events in Custom JS
 

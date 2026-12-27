@@ -70,6 +70,8 @@ class Rendering extends Component
 
     public function renderForm(Form|string|null $form, array $renderOptions = [], bool $fullRender = true): ?Markup
     {
+        $originalForm = $form;
+
         // Allow an empty form to fail silently
         if (!($form = $this->_getFormFromTemplate($form))) {
             return null;
@@ -79,6 +81,11 @@ class Rendering extends Component
         // renders of the same state identity on one page.
         if ($fullRender) {
             $form->setRenderId($form->getRenderId(false));
+
+            // Sites other than the form's own render a localized copy, so keep `form.getRenderId()` the same in templates.
+            if ($originalForm instanceof Form && $originalForm !== $form) {
+                $originalForm->setRenderId($form->getRenderId());
+            }
         }
 
         // Fire a 'modifyFormRenderOptions' event
@@ -619,12 +626,11 @@ class Rendering extends Component
     {
         // Stamp a stable marker so front-end JS can find the CSRF input when
         // sites customise Craft's csrfTokenName away from CRAFT_CSRF_TOKEN.
-        // Force sync CSRF by default: Craft's async <craft-csrf-input> omits
-        // attribute options, so data-formie-csrf would never land on the field.
+        // Leave `async` unset so Craft's asyncCsrfInputs setting applies. Async inputs
+        // lose the marker, and JS finds those by the form's data-formie-csrf-param.
         $defaults = [
             'autocomplete' => 'off',
             'data-formie-csrf' => true,
-            'async' => false,
         ];
 
         if (!array_key_exists('csrfInput', $renderOptions)) {

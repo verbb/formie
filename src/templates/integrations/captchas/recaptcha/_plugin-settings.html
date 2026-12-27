@@ -228,10 +228,15 @@
 {% set secretKey = 'reCAPTCHA Secret Key' | t('formie') %}
 {% set secretKeyAlt = 'Google Cloud API Key' | t('formie') %}
 
+{# Craft namespaces the rendered fields but not strings in this script, so namespace the selectors to match. #}
+{% set typeSelector = '[name="' ~ ('type' | namespaceInputName) ~ '"]' %}
+{% set enterpriseTypeSelector = '[name="' ~ ('enterpriseType' | namespaceInputName) ~ '"]' %}
+{% set secretKeySelector = '[name="' ~ ('secretKey' | namespaceInputName) ~ '"]' %}
+
 const updateRecaptchaSettingsUi = function() {
-    const type = $('[name="integrations[recaptcha][settings][type]"]').val();
-    const enterpriseType = $('[name="integrations[recaptcha][settings][enterpriseType]"]').val();
-    const $input = $('[name="integrations[recaptcha][settings][secretKey]"]');
+    const type = $('{{ typeSelector | raw }}').val();
+    const enterpriseType = $('{{ enterpriseTypeSelector | raw }}').val();
+    const $input = $('{{ secretKeySelector | raw }}');
     const $field = $input.parents('.field');
     const $label = $field.find('label');
     const required = '<span class="visually-hidden">{{ 'Required' | t('app') | e('js') }}</span><span class="required" aria-hidden="true"></span>';
@@ -241,12 +246,12 @@ const updateRecaptchaSettingsUi = function() {
     const showScore = type === 'v3' || (showEnterprise && enterpriseType === 'score');
     const showBadge = type === 'v2_invisible' || type === 'v3' || (showEnterprise && (enterpriseType === 'score' || enterpriseType === 'policy'));
 
-    $('#settings-enterprise').toggleClass('hidden', !showEnterprise);
-    $('#settings-enterprise-action').toggleClass('hidden', !showEnterpriseAction);
-    $('#settings-recaptcha-checkbox').toggleClass('hidden', !showCheckbox);
-    $('#settings-recaptcha-score').toggleClass('hidden', !showScore);
-    $('#settings-recaptcha-badge').toggleClass('hidden', !showBadge);
-    $('#settings-enterprise-policy-note').toggleClass('hidden', !(showEnterprise && enterpriseType === 'policy'));
+    $('#{{ 'settings-enterprise' | namespaceInputId }}').toggleClass('hidden', !showEnterprise);
+    $('#{{ 'settings-enterprise-action' | namespaceInputId }}').toggleClass('hidden', !showEnterpriseAction);
+    $('#{{ 'settings-recaptcha-checkbox' | namespaceInputId }}').toggleClass('hidden', !showCheckbox);
+    $('#{{ 'settings-recaptcha-score' | namespaceInputId }}').toggleClass('hidden', !showScore);
+    $('#{{ 'settings-recaptcha-badge' | namespaceInputId }}').toggleClass('hidden', !showBadge);
+    $('#{{ 'settings-enterprise-policy-note' | namespaceInputId }}').toggleClass('hidden', !(showEnterprise && enterpriseType === 'policy'));
 
     if (type === 'enterprise') {
         $label.html('{{ secretKeyAlt }}' + required);
@@ -255,7 +260,7 @@ const updateRecaptchaSettingsUi = function() {
     }
 };
 
-$('[name="integrations[recaptcha][settings][type]"], [name="integrations[recaptcha][settings][enterpriseType]"]').on('change', updateRecaptchaSettingsUi);
+$('{{ typeSelector | raw }}, {{ enterpriseTypeSelector | raw }}').on('change', updateRecaptchaSettingsUi);
 updateRecaptchaSettingsUi();
 
 {% endjs %}

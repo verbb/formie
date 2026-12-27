@@ -2,7 +2,7 @@
 Connect Opayo to take payments through the provider configured for your form. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Payments**.
+1. Navigate to **Formie** → **Integrations** → **Payments**.
 1. Click the **New Integration** button.
 1. Select **Opayo** as the **Integration Provider**.
 
@@ -13,6 +13,7 @@ Connect Opayo to take payments through the provider configured for your form. Yo
 1. Copy the **Integration Key** from Opayo and paste in the **Integration Key** field in Formie.
 1. Copy the **Integration Password** from Opayo and paste in the **Integration Password** field in Formie.
 1. Enter your **Vendor Name**  in the **Vendor Name** field in Formie.
+1. To test with Opayo sandbox credentials, turn on **Use Sandbox**. Turn it off again when you enter your live credentials.
 
 ### Step 3. Choose a Checkout Mode
 1. Select **Checkout Mode** for the integration:
@@ -21,7 +22,7 @@ Connect Opayo to take payments through the provider configured for your form. Yo
 
 ### Step 4. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar.
+1. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 5. Field Setting
 1. Go to the form you want to enable this integration on.

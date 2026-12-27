@@ -8,6 +8,8 @@ use verbb\formie\web\FieldRenderCallContext;
 
 use craft\base\ElementInterface;
 
+use GraphQL\Type\Definition\Type;
+
 trait DateSubFieldValueTrait
 {
     // Public Methods
@@ -67,9 +69,40 @@ trait DateSubFieldValueTrait
         return $defaultValue ?? '';
     }
 
+    public function getSettingGqlTypes(): array
+    {
+        return array_merge(parent::getSettingGqlTypes(), [
+            'defaultValue' => [
+                'name' => 'defaultValue',
+                'type' => Type::string(),
+                'resolve' => fn(self $field): ?string => $field->_getGqlDefaultValue(),
+            ],
+        ]);
+    }
+
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * The default belongs to the Date field. The value saved with a sub-field is only the builder's copy from when its
+     * row was made, so it's missing for "today" and out of date once the Date field's default changes.
+     */
+    private function _getGqlDefaultValue(): ?string
+    {
+        $parent = $this->getParentField();
+        $value = $parent instanceof Date ? $parent->getDefaultValue() : $this->defaultValue;
+
+        if ($this->_isMissingDateSubFieldValue($value)) {
+            return null;
+        }
+
+        if ($parent instanceof Date) {
+            $value = $parent->getSubFieldPartValue($value, $this->handle);
+        }
+
+        return is_scalar($value) && $value !== '' ? (string)$value : null;
+    }
 
     private function _resolveDateSubFieldDisplayValue(Date $parent, mixed $value): mixed
     {

@@ -1,4 +1,4 @@
-import { browserRequestHeaders, type BrowserRequestOptions } from '@verbb/formie-core';
+import { browserRequestHeaders, waitForUploadSession, type BrowserRequestOptions } from '@verbb/formie-core';
 import Uppy from '@uppy/core';
 import XHRUpload from '@uppy/xhr-upload';
 import uploadManagerCss from '#theme-css/fields/_upload-manager.css?inline';
@@ -22,6 +22,7 @@ const FILE_LIST_SELECTOR = '[data-formie-upload-manager-list]';
 const SORT_CONTROLS_SELECTOR = '[data-formie-upload-manager-sort-controls]';
 const SORT_UP_SELECTOR = '[data-formie-upload-manager-sort="up"]';
 const SORT_DOWN_SELECTOR = '[data-formie-upload-manager-sort="down"]';
+const REMOVE_SELECTOR = '[data-formie-upload-manager-remove]';
 const HIDDEN_INPUT_ANCHOR_ATTR = 'data-formie-file-upload-anchor';
 const HIDDEN_INPUT_VALUE_ATTR = 'data-formie-file-upload-asset-id';
 const HIDDEN_INPUT_TOKEN_ATTR = 'data-formie-file-upload-token';
@@ -529,15 +530,17 @@ function markUploadFailed(listItem: HTMLElement): void {
     }
 }
 
-function createSortButton(direction: 'up' | 'down'): HTMLButtonElement {
+// Every row has the same buttons, so their accessible names include the file to tell them apart for screen readers.
+function createSortButton(direction: 'up' | 'down', filename: string): HTMLButtonElement {
     const label = direction === 'up' ? translateMessage('Move file up') : translateMessage('Move file down');
+    const name = direction === 'up' ? translateMessage('Move {name} up', { name: filename }) : translateMessage('Move {name} down', { name: filename });
     const button = document.createElement('button');
 
     button.type = 'button';
     button.className = 'formie-upload-manager-sort-button';
     button.setAttribute('data-formie-upload-manager-sort', direction);
     button.setAttribute('data-formie-icon', direction === 'up' ? 'arrow-up' : 'arrow-down');
-    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-label', name);
     button.setAttribute('title', label);
     button.textContent = label;
 
@@ -590,8 +593,8 @@ function createListItem(field: HTMLElement, filename: string): {
     sortControls.setAttribute('data-formie-upload-manager-sort-controls', 'true');
     sortControls.hidden = true;
 
-    const sortUpButton = createSortButton('up');
-    const sortDownButton = createSortButton('down');
+    const sortUpButton = createSortButton('up', filename);
+    const sortDownButton = createSortButton('down', filename);
     sortControls.append(sortUpButton, sortDownButton);
 
     const actionsRoot = document.createElement('div');
@@ -602,7 +605,7 @@ function createListItem(field: HTMLElement, filename: string): {
     removeButton.type = 'button';
     removeButton.className = 'formie-upload-manager-action-button formie-upload-manager-remove-button';
     removeButton.setAttribute('data-formie-upload-manager-remove', 'true');
-    removeButton.setAttribute('aria-label', translateMessage('Remove file'));
+    removeButton.setAttribute('aria-label', translateMessage('Remove {name}', { name: filename }));
     removeButton.setAttribute('title', translateMessage('Remove file'));
     removeButton.setAttribute('data-formie-icon', 'close');
     removeButton.textContent = translateMessage('Remove');
@@ -872,6 +875,7 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
     const strings: Record<string, string> = {
         failedToUpload: translateMessage('Failed to upload {file}', { file: '%{file}' }),
         youCanOnlyUploadFileTypes: translateMessage('You can only upload: {types}', { types: '%{types}' }),
+        noDuplicates: translateMessage('“{file}” has already been added.', { file: '%{fileName}' }),
     };
 
     if (maxFiles) {
@@ -893,9 +897,30 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
         restrictions.allowedFileTypes = allowedFileTypes;
     }
 
+    // Names of the files in the current selection that didn't fit under the field's limit.
+    let filesOverLimit: string[] = [];
+
+    // Uppy refuses a whole selection that takes the field over its limit, so each file is checked against the places left
+    // and only the ones past it are left out. Files already on the field from an earlier render aren't in Uppy's state.
+    const onBeforeFileAdded = (file: { id: string; name?: string }, files: Record<string, { isGhost?: boolean }>): boolean => {
+        // Uppy's own duplicate check only runs when this returns false.
+        if (Object.prototype.hasOwnProperty.call(files, file.id)) {
+            return false;
+        }
+
+        if (maxFiles && countListedFiles(files) >= maxFiles) {
+            filesOverLimit.push(file.name || 'Upload');
+
+            return false;
+        }
+
+        return true;
+    };
+
     const uppy = new Uppy({
         autoProceed: true,
         restrictions,
+        onBeforeFileAdded,
         // Uppy's types require a pluralize rule with any locale, so this repeats its English one.
         locale: { strings, pluralize: (count: number) => (count === 1 ? 0 : 1) },
     });
@@ -956,8 +981,24 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
                 return {};
             }
         },
-        onBeforeRequest(xhr, _retryCount, files) {
-            browserRequestHeaders(uploadEndpoint, { profile: resolvedForm?.dataset.formieRequestProfile as BrowserRequestOptions['profile'] }).forEach((value, name) => xhr.setRequestHeader(name, value));
+        async onBeforeRequest(xhr, _retryCount, files) {
+            const profile = resolvedForm?.dataset.formieRequestProfile as BrowserRequestOptions['profile'];
+
+            // Uppy sends a batch of files at once. Hold this one until the visitor has a session, or each upload starts its
+            // own and the submit refuses the files staged under the sessions the browser didn't keep.
+            const finished = await waitForUploadSession({ profile });
+
+            // Removing a file while it waited aborts its request, but a request aborted before it was sent stays open, and Uppy
+            // still sends it after this returns. Its send is replaced, so the removed file isn't uploaded, and it gives up its turn.
+            if (files.some((file) => !uppy.getFile(file.id))) {
+                xhr.send = () => {};
+                finished(false);
+
+                return;
+            }
+
+            xhr.addEventListener('loadend', () => finished(xhr.status >= 200 && xhr.status < 300), { once: true });
+            browserRequestHeaders(uploadEndpoint, { profile }).forEach((value, name) => xhr.setRequestHeader(name, value));
             // Header works regardless of csrfTokenName / allowedMetaFields.
             const csrf = getFormCsrfToken(resolvedForm);
 
@@ -1011,6 +1052,33 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
     const listeners = new AbortController();
     let hydrationToken = 0;
 
+    const countListedFiles = (uppyFiles: Record<string, { isGhost?: boolean }>): number => {
+        const hydratedCount = state.files.filter((managedFile) => managedFile.uppyFileId === null).length;
+
+        return Object.values(uppyFiles).filter((uppyFile) => !uppyFile.isGhost).length + hydratedCount;
+    };
+
+    const isFull = (): boolean => {
+        return !!maxFiles && countListedFiles(uppy.getState().files) >= maxFiles;
+    };
+
+    // A full field can't take another file, so Browse is marked unavailable rather than opening the file chooser. It stays
+    // focusable (aria-disabled, not disabled), because focus is often on it when the last file fills the field.
+    const syncBrowseButton = () => {
+        const full = isFull();
+        dropzone.classList.toggle('formie-upload-manager-dropzone-full', full);
+
+        if (!(browseButton instanceof HTMLElement)) {
+            return;
+        }
+
+        if (full) {
+            browseButton.setAttribute('aria-disabled', 'true');
+        } else {
+            browseButton.removeAttribute('aria-disabled');
+        }
+    };
+
     const remainingUploadCapacity = (): number | null => {
         if (!maxFiles) {
             return null;
@@ -1051,6 +1119,9 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
                 sortDownButton.disabled = !canSort || index >= state.files.length - 1;
             }
         });
+
+        // Every change to the list comes through here.
+        syncBrowseButton();
     };
 
     const moveManagedFile = (managedFile: ManagedFile, direction: -1 | 1) => {
@@ -1065,6 +1136,9 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
         state.files[index] = targetFile;
         state.files[targetIndex] = managedFile;
 
+        // Moving a row takes focus with it, so a keyboard user's focus is put back on the moved file's button.
+        const focused = managedFile.listItem.contains(document.activeElement) ? document.activeElement : null;
+
         // Keep the visible rows in the same order as the controls and submitted assets.
         if (direction === -1) {
             targetFile.listItem.before(managedFile.listItem);
@@ -1074,6 +1148,12 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
 
         syncUploadedAssetsEvent(state);
         syncSortControls();
+
+        if (focused instanceof HTMLButtonElement) {
+            // At the top or bottom of the list that button is now disabled, so focus goes to the other direction's.
+            const other = managedFile.listItem.querySelector(direction === -1 ? SORT_DOWN_SELECTOR : SORT_UP_SELECTOR);
+            (focused.disabled && other instanceof HTMLElement ? other : focused).focus();
+        }
 
         dispatchFieldEvent(state.field, 'file-upload', 'uploaded-assets-reordered', {
             assets: state.files.filter((file) => {
@@ -1136,12 +1216,25 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
             }
         }
 
+        // Removing a row takes focus with it, so a keyboard user carries on from the next file, the previous one or Browse.
+        const index = state.files.indexOf(managedFile);
+        const hadFocus = managedFile.listItem.contains(document.activeElement);
+
         managedFile.listItem.remove();
         state.files = state.files.filter((file) => {
             return file !== managedFile;
         });
         syncUploadedAssetsEvent(state);
         syncSortControls();
+
+        if (hadFocus) {
+            const neighbour = state.files[index] ?? state.files[index - 1];
+            const target = neighbour?.listItem.querySelector(REMOVE_SELECTOR) ?? browseButton;
+
+            if (target instanceof HTMLElement) {
+                target.focus();
+            }
+        }
     };
 
     const addManagedFileFromAsset = (
@@ -1357,7 +1450,45 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
         syncSortControls();
     });
 
+    const addSelectedFiles = (files: File[]) => {
+        clearSelectionError();
+        filesOverLimit = [];
+        const wasFull = maxFiles ? countListedFiles(uppy.getState().files) >= maxFiles : false;
+
+        try {
+            uppy.addFiles(files.map((file) => {
+                return {
+                    name: file.name,
+                    type: file.type,
+                    data: file,
+                };
+            }));
+        } catch (error) {
+            if (error instanceof Error) {
+                uppy.info(error.message, 'error', 3000);
+            }
+        }
+
+        if (wasFull) {
+            uppy.info(translateMessage('File limit reached.'), 'error', 3000);
+        } else if (filesOverLimit.length) {
+            uppy.info(translateMessage('You can only upload {count, plural, one{# file} other{# files}}, so {files} {skipped, plural, one{wasn’t} other{weren’t}} added.', {
+                count: maxFiles ?? 0,
+                files: filesOverLimit.join(', '),
+                skipped: filesOverLimit.length,
+            }), 'error', 3000);
+        }
+    };
+
     const openBrowseDialog = () => {
+        if (isFull()) {
+            // Cleared first, so a screen reader announces the message again.
+            clearSelectionError();
+            uppy.info(translateMessage('File limit reached.'), 'error', 3000);
+
+            return;
+        }
+
         browseInput.click();
     };
 
@@ -1375,7 +1506,12 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
         openBrowseDialog();
     }, { signal: listeners.signal });
 
+    // The dropzone is only focusable when a custom template makes it so. Keys pressed on Browse go through its own click.
     dropzone.addEventListener('keydown', (event) => {
+        if (event.target !== dropzone) {
+            return;
+        }
+
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
             openBrowseDialog();
@@ -1389,21 +1525,7 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
 
         const files = Array.from(browseInput.files);
         browseInput.value = '';
-        clearSelectionError();
-
-        try {
-            uppy.addFiles(files.map((file) => {
-                return {
-                    name: file.name,
-                    type: file.type,
-                    data: file,
-                };
-            }));
-        } catch (error) {
-            if (error instanceof Error) {
-                uppy.info(error.message, 'error', 3000);
-            }
-        }
+        addSelectedFiles(files);
     }, { signal: listeners.signal });
 
     ['dragenter', 'dragover'].forEach((eventName) => {
@@ -1429,22 +1551,7 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
             return;
         }
 
-        const files = Array.from(transfer.files);
-        clearSelectionError();
-
-        try {
-            uppy.addFiles(files.map((file) => {
-                return {
-                    name: file.name,
-                    type: file.type,
-                    data: file,
-                };
-            }));
-        } catch (error) {
-            if (error instanceof Error) {
-                uppy.info(error.message, 'error', 3000);
-            }
-        }
+        addSelectedFiles(Array.from(transfer.files));
     }, { signal: listeners.signal });
 
     const resetHandler = () => {
@@ -1456,6 +1563,7 @@ function bindUploadManagerField(field: HTMLElement, form: HTMLFormElement | null
         state.files = [];
         uppy.cancelAll();
         syncUploadedAssetsEvent(state);
+        syncSortControls();
     };
 
     resolvedForm?.addEventListener(FORM_RESET_EVENT, resetHandler);

@@ -47,7 +47,7 @@ document.addEventListener('formie:field:calculations:after-evaluate', (event) =>
 });
 ```
 
-Once both Number fields have values, the field shows the result as currency, such as `$6.00` for `1` and `5`. While either field is blank the result isn't a number, so the example leaves it unformatted.
+The field shows the result as currency, such as `$6.00` for `1` and `5`. A blank Number field counts as `0` in the formula, so the field shows `$0.00` until someone enters a value. To leave it blank instead, set `event.detail.result` to an empty string when `result` is `0`.
 
 ## Round Numeric Results
 

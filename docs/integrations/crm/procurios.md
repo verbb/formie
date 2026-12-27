@@ -2,7 +2,7 @@
 Connect Procurios to send enquiries to the records your team manages. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click the **New Integration** button.
 1. Select Procurios as the **Integration Provider**.
 

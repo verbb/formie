@@ -102,19 +102,7 @@ class Payment extends Field
 
     public function getContentGqlType(): Type|array
     {
-        $integration = $this->getPaymentIntegration();
-
-        if (!$integration instanceof PaymentIntegration) {
-            return GqlJson::getType();
-        }
-
-        $keys = $integration->getGqlPaymentInputFieldKeys($this);
-
-        if (!$keys) {
-            return GqlJson::getType();
-        }
-
-        return PaymentInputType::getType($this);
+        return GqlJson::getType();
     }
 
     public function serializeValueForClientInput(mixed $value, ?ElementInterface $element = null): mixed

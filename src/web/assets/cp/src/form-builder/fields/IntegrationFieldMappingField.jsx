@@ -29,6 +29,8 @@ import {
     MAPPING_VARIABLE_CONFIG,
     SUMMARY_MAPPING_VARIABLE_CONFIG,
     supportsMappingSummaries,
+    supportsMappingTableRows,
+    withWholeTableOptions,
 } from './utils/integrationMappingVariables';
 
 export { MAPPING_VARIABLE_CONFIG } from './utils/integrationMappingVariables';
@@ -99,7 +101,43 @@ const normalizeIntegrationField = (integrationField, fallbackHandle) => {
         required: Boolean(integrationField?.required),
         options: normalizeIntegrationOptions(integrationField?.options),
         acceptsSummaries: integrationField?.acceptsSummaries === true,
+        acceptsTableRows: integrationField?.acceptsTableRows === true,
     };
+};
+
+// The fields of the selected destination, such as an Entry Type, or the saved ones when the selection isn't listed.
+export const getMappingIntegrationFields = (field, selectedCollectionValue) => {
+    const collections = Array.isArray(field.integrationFieldCollections) ? field.integrationFieldCollections : [];
+    const selectedCollection = field.selectedCollectionField && collections.find((collection) => {
+        return String(collection?.id ?? '') === String(selectedCollectionValue ?? '');
+    });
+    const sourceFields = selectedCollection ? selectedCollection.fields : field.integrationFields;
+
+    return (Array.isArray(sourceFields) ? sourceFields : [])
+        .map((integrationField, index) => {
+            return normalizeIntegrationField(integrationField, `field${index + 1}`);
+        })
+        .filter(Boolean);
+};
+
+// Rows mapped for a destination that's since changed, such as another Entry Type. They have no name any more.
+// A Custom Value is sent as text, so one made of a single field loses what the field itself would send.
+export const isSingleFieldCustomValue = (mappingValue, fieldOptionValues) => {
+    const value = String(mappingValue ?? '').trim();
+
+    return value !== '' && fieldOptionValues.has(value);
+};
+
+export const getUnavailableMappingFields = (mapping, integrationFields) => {
+    if (!mapping || typeof mapping !== 'object' || Array.isArray(mapping)) {
+        return [];
+    }
+
+    const handles = new Set(integrationFields.map((integrationField) => { return integrationField.handle; }));
+
+    return Object.keys(mapping)
+        .filter((handle) => { return !handles.has(handle) && normalizeMappingValue(mapping[handle]) !== ''; })
+        .map((handle) => { return { ...normalizeIntegrationField({ handle }), isUnavailable: true }; });
 };
 
 const resolveRefreshDataKey = (field = {}) => {
@@ -391,6 +429,11 @@ export const MappingValueControl = ({
                     </>
                 )}
             </div>
+            {mode === MODE_CUSTOM && isSingleFieldCustomValue(mappingValue, fieldOptionValues) && (
+                <div className="text-xs text-gray-500">
+                    {Craft.t('formie', 'Custom Value sends this field as text. To send its full value, such as a link’s label or a table’s rows, choose “Switch to Field Value”.')}
+                </div>
+            )}
         </div>
     );
 };
@@ -420,6 +463,11 @@ const MappingRow = memo(({
                         <Icon icon="asterisk" className="size-[9px] text-rose-600" title={Craft.t('formie', 'Required')} />
                     )}
                 </div>
+                {integrationField.isUnavailable && (
+                    <div className="text-xs text-rose-700">
+                        {Craft.t('formie', 'This field is no longer available, so no existing elements will match. Choose “Don’t Include” to remove it.')}
+                    </div>
+                )}
             </TableCell>
 
             <TableCell className="w-1/2 px-2 py-1">
@@ -469,6 +517,9 @@ const IntegrationFieldMappingField = ({ form, field }) => {
     const baseFieldOptionValues = useMemo(() => {
         return collectSelectableValues(baseVariableCategories);
     }, [baseVariableCategories]);
+    const tableRowsVariableCategories = useMemo(() => {
+        return withWholeTableOptions(baseVariableCategories);
+    }, [baseVariableCategories]);
     const summaryVariableCategories = useVariableCategories(SUMMARY_MAPPING_VARIABLE_CONFIG, { form });
     const summaryVariableOptionIndex = useMemo(() => {
         return buildVariableOptionIndex(summaryVariableCategories, { includeParentLabel: true });
@@ -512,30 +563,11 @@ const IntegrationFieldMappingField = ({ form, field }) => {
     }, [field.name, getIntegrationSettingsPath, getLiveIntegrationSettings, parentForm]);
 
     const integrationFields = useMemo(() => {
-        const fallbackFields = Array.isArray(field.integrationFields) ? field.integrationFields : [];
-        const collections = Array.isArray(field.integrationFieldCollections) ? field.integrationFieldCollections : [];
-
-        if (!field.selectedCollectionField || !collections.length) {
-            return fallbackFields
-                .map((integrationField, index) => {
-                    return normalizeIntegrationField(integrationField, `field${index + 1}`);
-                })
-                .filter(Boolean);
-        }
-
-        const selectedId = selectedCollectionValue == null ? '' : String(selectedCollectionValue);
-        const selectedCollection = collections.find((collection) => {
-            return String(collection?.id ?? '') === selectedId;
-        });
-
-        const selectedFields = Array.isArray(selectedCollection?.fields) ? selectedCollection.fields : [];
-        const sourceFields = selectedFields.length ? selectedFields : fallbackFields;
-
-        return sourceFields
-            .map((integrationField, index) => {
-                return normalizeIntegrationField(integrationField, `field${index + 1}`);
-            })
-            .filter(Boolean);
+        return getMappingIntegrationFields({
+            integrationFields: field.integrationFields,
+            integrationFieldCollections: field.integrationFieldCollections,
+            selectedCollectionField: field.selectedCollectionField,
+        }, selectedCollectionValue);
     }, [field.integrationFields, field.integrationFieldCollections, field.selectedCollectionField, selectedCollectionValue]);
     const [visibleRowCount, setVisibleRowCount] = useState(() => {
         return Math.min(INITIAL_VISIBLE_MAPPING_ROWS, integrationFields.length);
@@ -543,6 +575,9 @@ const IntegrationFieldMappingField = ({ form, field }) => {
     const visibleIntegrationFields = useMemo(() => {
         return integrationFields.slice(0, visibleRowCount);
     }, [integrationFields, visibleRowCount]);
+    const unavailableFields = useMemo(() => {
+        return field.showUnavailableFields ? getUnavailableMappingFields(value, integrationFields) : [];
+    }, [field.showUnavailableFields, integrationFields, value]);
     const isRenderingRemainingRows = visibleRowCount < integrationFields.length;
 
     useEffect(() => {
@@ -751,9 +786,15 @@ const IntegrationFieldMappingField = ({ form, field }) => {
                         </TableHeader>
 
                         <TableBody>
-                            {visibleIntegrationFields.map((integrationField) => {
+                            {[...visibleIntegrationFields, ...unavailableFields].map((integrationField) => {
                                 const mappingValue = normalizeMappingValue(value?.[integrationField.handle]);
                                 const summaries = supportsMappingSummaries(integrationField);
+                                let variableCategories = summaries ? summaryVariableCategories : baseVariableCategories;
+
+                                if (supportsMappingTableRows(integrationField)) {
+                                    variableCategories = tableRowsVariableCategories;
+                                }
+
                                 return (
                                     <MappingRow
                                         key={integrationField.handle}
@@ -761,7 +802,7 @@ const IntegrationFieldMappingField = ({ form, field }) => {
                                         mappingValue={mappingValue}
                                         mappingKind={value?.[integrationField.handle]?.kind}
                                         onMappingValueChange={updateMappingValue}
-                                        variableCategories={summaries ? summaryVariableCategories : baseVariableCategories}
+                                        variableCategories={variableCategories}
                                         baseVariableOptionIndex={summaries ? summaryVariableOptionIndex : baseVariableOptionIndex}
                                         baseFieldOptionValues={summaries ? summaryFieldOptionValues : baseFieldOptionValues}
                                         variableTransformerRegistry={variableTransformerRegistry}

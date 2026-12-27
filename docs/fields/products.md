@@ -7,7 +7,7 @@ Use Products when the selected value should be a product relation. If the form o
 ## Key Settings
 
 - **Product sources** - Choose which Commerce product sources are available.
-- **Selection limit** - Control how many products can be selected.
+- **Limit Options** - Limit how many products are offered as choices. The separate **Limit** setting is saved with the field, but doesn’t stop visitors selecting more products than that.
 - **Display type** - Choose how product choices appear on the front end.
 - **Use searchable dropdown** - When **Display type** is **Dropdown**, allow users to filter options by typing. See [Dropdown → Searchable dropdown](/fields/dropdown#searchable-dropdown).
 - **Placeholder** - Set the initial empty option text where the selected display type supports it.

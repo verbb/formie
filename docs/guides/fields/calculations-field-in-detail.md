@@ -77,7 +77,7 @@ Calculations use [Symfony Expression Syntax](https://symfony.com/doc/current/ref
 {field:a1b2c3} > 10 and {field:d4e5f6} < 100
 ```
 
-Also supported: strict comparisons (`===`, `!==`), regex `matches`, `in` / `not in`, ranges with `..`, and bitwise operators.
+Also supported: strict comparisons (`===`, `!==`), `contains`, `starts with` and `ends with` for text, such as `{field:a1b2c3} contains "vip"`, regex `matches`, `in` / `not in`, ranges with `..`, and bitwise operators.
 
 ### Ternary and Concatenation
 
@@ -93,8 +93,7 @@ Formie registers these functions in addition to Symfony's defaults:
 
 | Function | Example | Purpose |
 | --- | --- | --- |
-| `contains(subject, pattern)` | `contains({field:a1b2c3}, "vip")` | True if text contains pattern, or array contains value |
-| `notContains(subject, pattern)` | `notContains({field:a1b2c3}, "test")` | Inverse of `contains` |
+| `notContains(subject, pattern)` | `notContains({field:a1b2c3}, "test")` | True if text doesn't contain pattern, or array doesn't contain value |
 | `startsWith(subject, pattern)` | `startsWith({field:a1b2c3}, "http")` | True if text starts with pattern |
 | `endsWith(subject, pattern)` | `endsWith({field:a1b2c3}, ".com")` | True if text ends with pattern |
 | `empty(subject)` | `empty({field:a1b2c3})` | True for null, blank strings, empty arrays |
@@ -104,8 +103,10 @@ Formie registers these functions in addition to Symfony's defaults:
 Combine functions with ternary logic:
 
 ```text
-notEmpty({field:a1b2c3}) ? {field:a1b2c3} * 1.1 : 0
+notEmpty({field:a1b2c3}) ? 10 : 0
 ```
+
+A blank Number field counts as `0`, so `empty()` is never true for one. Use `{field:a1b2c3} > 0` to check that a number was entered.
 
 ## How Values Are Coerced
 

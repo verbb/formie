@@ -6,6 +6,7 @@ namespace Tests\Support;
 
 use Craft;
 use craft\console\Application as ConsoleApplication;
+use craft\errors\GqlException;
 use craft\i18n\PhpMessageSource;
 use craft\helpers\ArrayHelper;
 use craft\services\Config;
@@ -134,6 +135,11 @@ final class WebRequestTestHelper
             }
 
             Craft::$app = $originalApp;
+
+            if (isset($app) && $app->has('gql', true) && $originalApp->has('gql', true)) {
+                self::resetGraphqlTypes($originalApp);
+            }
+
             // GC in the simulated app can delete empty folders still cached by
             // the original app, which survives across the remaining test cases.
             if ($gcRan && $originalApp->has('assets', true)) {
@@ -184,6 +190,24 @@ final class WebRequestTestHelper
                 $_SERVER['REMOTE_ADDR'] = $originalRemoteAddr;
             }
         }
+    }
+
+    /**
+     * GraphQL types are registered for the whole process, but each app keeps its own definitions built from them.
+     * A request that flushes the types leaves the original app mixing its old definitions with new types.
+     */
+    private static function resetGraphqlTypes(ConsoleApplication $app): void
+    {
+        $gql = $app->getGql();
+
+        try {
+            $schema = $gql->getActiveSchema();
+        } catch (GqlException) {
+            $schema = null;
+        }
+
+        $gql->flushCaches();
+        $gql->setActiveSchema($schema);
     }
 
     private static function createWebApplication(ConsoleApplication $originalApp): Application

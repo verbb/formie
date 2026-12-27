@@ -24,7 +24,7 @@ import {
 } from '#core/validation-focus';
 import { clearSubmitFeedback, executeAjaxSubmitFlow, shouldKeepSubmitLoading } from '#core/submit-flow';
 import { applySubmitResultUi, renderFieldErrors, renderFormErrors } from '#core/submit-result-ui';
-import { applyPageState, clearSubmitLoading, scrollToFormTop, setSubmitLoading } from '#core/submit-result-state';
+import { applyPageState, clearSubmitLoading, scrollToFormTop, setHiddenInputValue, setSubmitLoading } from '#core/submit-result-state';
 import { handleRevisePageAction, handleRevisePageTab, isReviseForm, showRevisePageWithErrors } from '#core/revise-pages';
 import { EventBus } from '#events/event-bus';
 import { ModuleRegistry } from '#modules/registry';
@@ -705,6 +705,8 @@ function bindFormEvents(
                     return;
                 }
 
+                // A tab can be what starts the submission, so later clicks and submits need to continue it.
+                if (response.submissionUid) setHiddenInputValue(form, 'submissionUid', response.submissionUid);
                 clearSubmitFeedback(form);
                 scrollToFormTop(form);
                 dispatchFormieDomEvent(target, 'formie:page:navigate:after', {
@@ -925,13 +927,18 @@ async function refreshTokensIfNeeded(target: Element, options: FormMountOptions,
 
 
     const formHandle = options.formHandle || (target as HTMLElement).dataset.formieHandle;
-    const endpoint = resolveRefreshTokensEndpoint(options, target);
-    const renderIdInput = form?.querySelector('input[name="renderId"]') as HTMLInputElement | null;
-    const renderId = renderIdInput?.value || undefined;
 
     if (!formHandle) {
         return;
     }
+
+    await refreshFormTokens(target, options, form, formHandle);
+}
+
+async function refreshFormTokens(target: Element, options: FormMountOptions, form: HTMLFormElement | null, formHandle: string): Promise<void> {
+    const endpoint = resolveRefreshTokensEndpoint(options, target);
+    const renderIdInput = form?.querySelector('input[name="renderId"]') as HTMLInputElement | null;
+    const renderId = renderIdInput?.value || undefined;
 
     // Refresh-tokens-before-ready is the cache-safe path: forms can render from SSR/cache
     // and still receive fresh transport tokens before the user submits anything.
@@ -1538,9 +1545,6 @@ export function createFormieClient(): FormieClient {
         }
 
         const formHandle = options.formHandle || (target as HTMLElement).dataset.formieHandle || form.dataset.formieHandle;
-        const endpoint = resolveRefreshTokensEndpoint(options, target);
-        const renderIdInput = form.querySelector('input[name="renderId"]') as HTMLInputElement | null;
-        const renderId = renderIdInput?.value || undefined;
 
         if (!formHandle) {
             debug.warn('refreshForCache found no form handle for target.', {
@@ -1550,18 +1554,7 @@ export function createFormieClient(): FormieClient {
             return;
         }
 
-        const refreshTokens = await requestRefreshTokens(
-            endpoint, formHandle, renderId, options,
-            form.querySelector<HTMLInputElement>('input[name="requestToken"]')?.value,
-            form.querySelector<HTMLInputElement>('input[name="siteId"]')?.value || options.siteId,
-        );
-
-        if (!refreshTokens) {
-            return;
-        }
-
-        applyRefreshTokensToForm(form, refreshTokens);
-        dispatchFormieDomEvent(target, 'formie:refresh-tokens:after', refreshTokens);
+        await refreshFormTokens(target, options, form, formHandle);
     };
 
     const registerModule = (

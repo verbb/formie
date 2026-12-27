@@ -4,7 +4,7 @@
             {{ fieldtag('fieldInput') }}
 
             {% fieldtag 'fieldOptionLabel' %}
-                {{- field.toggleCheckboxLabel | purify | md(inlineOnly=true) | raw -}}
+                {{- field.toggleCheckboxLabel | formiePurify | md(inlineOnly=true) | raw -}}
             {% endfieldtag %}
         {% endfieldtag %}
     {% endwith %}
@@ -32,7 +32,7 @@
             }) }}
 
             {% fieldtag 'fieldOptionLabel' %}
-                {{- option.label | purify | md(inlineOnly=true) | raw -}}
+                {{- option.label | formiePurify | md(inlineOnly=true) | raw -}}
             {% endfieldtag %}
         {% endfieldtag %}
     {% endfor %}

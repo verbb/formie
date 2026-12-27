@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Tests\Support\WebRequestTestHelper;
 use verbb\formie\controllers\PaymentStatusController;
+use verbb\formie\controllers\server\SubmissionsController as ServerSubmissionsController;
 use verbb\formie\controllers\SubmissionsController;
 use verbb\formie\elements\Form;
 use verbb\formie\elements\Submission;
@@ -22,7 +23,7 @@ class PaymentFailureFlashMollie extends Mollie
     }
 }
 
-it('shows the payment failure message on the form page the visitor returns to', function(string $status, string $message): void {
+it('shows the payment failure message on the form page the visitor returns to', function(string $controller, string $status, string $message): void {
     $integration = new PaymentFailureFlashMollie(['enabled' => true, 'name' => 'Failure flash', 'handle' => 'failureFlash' . bin2hex(random_bytes(5)), 'apiKey' => 'test-flash']);
     Formie::$plugin->getIntegrations()->saveIntegration($integration, false);
 
@@ -36,7 +37,7 @@ it('shows the payment failure message on the form page the visitor returns to', 
         ])
         ->create();
 
-    WebRequestTestHelper::withWebRequestContext(function($request) use ($form, $status, $message): void {
+    WebRequestTestHelper::withWebRequestContext(function($request) use ($form, $controller, $status, $message): void {
         Craft::$app->getUser()->setIdentity(null);
         $formPageUrl = UrlHelper::siteUrl('checkout-form');
         $request->setPathInfo('checkout-form');
@@ -52,7 +53,7 @@ it('shows the payment failure message on the form page the visitor returns to', 
 
         $request->getHeaders()->set('Referer', $formPageUrl);
         $request->setBodyParams(array_merge($body, ['formStartedAt' => (string)((int)(microtime(true) * 1000) - 60000), 'formieHoneypot' => '', 'fields' => ['fullName' => 'Payment visitor']]));
-        (new SubmissionsController('submissions', Formie::$plugin))->runAction('submit');
+        (new $controller('submissions', Formie::$plugin))->runAction('submit');
 
         $submission = Submission::find()->formId($form->id)->isIncomplete(true)->status(null)->one();
         $payment = Formie::$plugin->getPayments()->getSubmissionPayments($submission)[0] ?? null;
@@ -82,6 +83,9 @@ it('shows the payment failure message on the form page the visitor returns to', 
         expect($html)->toContain($message);
     }, ['method' => 'POST', 'headers' => ['Accept' => 'application/json'], 'requestUri' => '/checkout-form']);
 })->with([
+    'submit endpoint' => [SubmissionsController::class],
+    'server HTML submit endpoint' => [ServerSubmissionsController::class],
+])->with([
     'failed' => [PaymentModel::STATUS_FAILED, 'Card declined by the bank.'],
     'cancelled' => [PaymentModel::STATUS_CANCELLED, 'Payment cancelled by the visitor.'],
 ]);

@@ -97,11 +97,6 @@ class Product extends Element
                 'handle' => 'slug',
             ]),
             new IntegrationField([
-                'name' => Craft::t('app', 'Author'),
-                'handle' => 'author',
-                'type' => IntegrationField::TYPE_ARRAY,
-            ]),
-            new IntegrationField([
                 'name' => Craft::t('app', 'Post Date'),
                 'handle' => 'postDate',
                 'type' => IntegrationField::TYPE_DATECLASS,
@@ -270,14 +265,24 @@ class Product extends Element
                 $attributeValues['variants.new1.basePrice'] = $attributeValues['variants.new1.price'];
             }
 
+            // Stock is held as an inventory level, which can only be set once the variant exists. Needs Commerce 5.3.
+            $stock = $attributeValues['variants.new1.stock'] ?? null;
+            unset($attributeValues['variants.new1.stock']);
+
+            $inventory = Commerce::getInstance()->getInventory();
+            $updateStock = is_numeric($stock)
+                && empty($attributeValues['variants.new1.hasUnlimitedStock'])
+                && method_exists($inventory, 'updatePurchasableInventoryLevel');
+
+            if ($updateStock) {
+                $attributeValues['variants.new1.inventoryTracked'] = true;
+            }
+
+            // Products have no author. Saved mappings can still have one.
+            unset($attributeValues['author']);
+
             foreach (ArrayHelper::expand($attributeValues) as $productFieldHandle => $fieldValue) {
-                if ($productFieldHandle === 'author') {
-                    if (isset($fieldValue[0])) {
-                        $product->authorId = $fieldValue[0] ?? null;
-                    }
-                } else {
-                    $product->{$productFieldHandle} = $fieldValue;
-                }
+                $product->{$productFieldHandle} = $fieldValue;
             }
 
             // Commerce only saves a product's variants when they're marked as changed.
@@ -320,6 +325,10 @@ class Product extends Element
                 return $this->resultForPayload(false);
             }
 
+            if ($updateStock && ($variant = $product->getDefaultVariant(true))) {
+                $inventory->updatePurchasableInventoryLevel($variant, (int)$stock);
+            }
+
             $this->recordDispatchElement($product);
 
             // Allow events to say the response is invalid
@@ -347,7 +356,8 @@ class Product extends Element
         $rules = parent::defineRules();
 
         // Validate the following when saving form settings
-        $rules[] = [['productTypeId', 'defaultAuthorId'], 'required', 'on' => [Integration::SCENARIO_FORM]];
+        $rules[] = [['productTypeId'], 'required', 'on' => [Integration::SCENARIO_FORM]];
+        $rules[] = [['defaultAuthorId'], 'safe', 'on' => [Integration::SCENARIO_FORM]];
 
         $fields = $this->_getProductTypeSettings()->fields ?? [];
 
@@ -375,18 +385,6 @@ class Product extends Element
             'placeholder' => Craft::t('formie', 'Select an option'),
             'options' => $this->_getProductTypeOptions(),
         ]);
-        $schema[] = SchemaHelper::elementSelectField([
-            'name' => 'defaultAuthorId',
-            'label' => Craft::t('formie', 'Default Author'),
-            'instructions' => Craft::t('formie', 'Select a user to be the default author for the created product.'),
-            'required' => true,
-            'selectionLabel' => Craft::t('formie', 'Choose a User'),
-            'config' => [
-                'jsClass' => 'Craft.ElementSelectInput',
-                'elementType' => User::class,
-                'limit' => 1,
-            ],
-        ]);
         $schema[] = SchemaHelper::integrationFieldMappingField([
             'name' => 'attributeMapping',
             'label' => Craft::t('formie', 'Attribute Mapping'),
@@ -399,8 +397,9 @@ class Product extends Element
 
         $productTypeSettings = $this->_getProductTypeSettings();
         $fieldMappingSchema = $this->convertIntegrationFieldsToSchema(is_object($productTypeSettings) ? ($productTypeSettings->fields ?? []) : []);
+        $fieldCollections = $this->getElementFieldCollections();
 
-        if ($fieldMappingSchema) {
+        if (array_filter($fieldCollections)) {
             $schema[] = SchemaHelper::integrationFieldMappingField([
                 'name' => 'fieldMapping',
                 'label' => Craft::t('formie', 'Field Mapping'),
@@ -408,6 +407,8 @@ class Product extends Element
                 'integrationLabel' => Craft::t('formie', 'Element Field'),
                 'showRefreshButton' => false,
                 'valueLabel' => Craft::t('formie', 'Form Field / Static Value'),
+                'selectedCollectionField' => 'productTypeId',
+                'integrationFieldCollections' => $this->convertFieldCollectionsToSchema($fieldCollections),
                 'integrationFields' => $fieldMappingSchema,
             ]);
         }
@@ -426,7 +427,7 @@ class Product extends Element
         $updateAttributes = $this->getUpdateAttributes();
         $updateMappingSchema = $this->convertIntegrationFieldsToSchema($updateAttributes[$selectedProductTypeId] ?? []);
 
-        if ($updateMappingSchema) {
+        if ($updateAttributes) {
             $schema[] = SchemaHelper::integrationFieldMappingField([
                 'name' => 'updateElementMapping',
                 'label' => Craft::t('formie', 'Update Element Mapping'),
@@ -434,7 +435,10 @@ class Product extends Element
                 'if' => 'updateElement',
                 'integrationLabel' => Craft::t('formie', 'Element Field'),
                 'showRefreshButton' => false,
+                'showUnavailableFields' => true,
                 'valueLabel' => Craft::t('formie', 'Form Field / Static Value'),
+                'selectedCollectionField' => 'productTypeId',
+                'integrationFieldCollections' => $this->convertFieldCollectionsToSchema($updateAttributes),
                 'integrationFields' => $updateMappingSchema,
             ]);
         }

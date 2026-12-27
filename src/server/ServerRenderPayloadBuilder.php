@@ -16,6 +16,11 @@ class ServerRenderPayloadBuilder extends Component
         $form->setActionUrl('formie/server/submissions/submit');
         $renderOptions['_transportedThemeConfig'] = true;
 
+        // Only the form's HTML is returned, without the script Craft adds to the page to fill in async CSRF inputs.
+        if (($csrfInput = $renderOptions['csrfInput'] ?? true) !== false) {
+            $renderOptions['csrfInput'] = array_merge(is_array($csrfInput) ? $csrfInput : [], ['async' => false]);
+        }
+
         if ($populateFormValues) {
             Formie::$plugin->getRendering()->populateFormValues($form, $populateFormValues);
         }

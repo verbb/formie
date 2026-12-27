@@ -2,7 +2,7 @@
 Connect SuiteCRM to send enquiries to the records your team manages. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click the **New Integration** button.
 1. Select SuiteCRM as the **Integration Provider**.
 
@@ -13,6 +13,7 @@ Connect SuiteCRM to send enquiries to the records your team manages. You need ac
 1. In the **Redirect URI** field, enter the value from the **Redirect URI** field in Formie.
 1. Copy the **Client ID** from SuiteCRM and paste in the **Client ID** field in Formie.
 1. Copy the **Client Secret** from SuiteCRM and paste in the **Client Secret** field in Formie.
+1. Enter the full domain (including `https://`) for your SuiteCRM instance in the **Domain** field in Formie, such as `https://example.suitecrm.com`.
 
 ### Step 3. Test Connection
 1. Save this integration.

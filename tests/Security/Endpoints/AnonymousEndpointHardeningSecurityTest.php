@@ -604,6 +604,48 @@ it('rate limits anonymous file upload attempts by form field and client', functi
     ]);
 })->group('security');
 
+it('shares one upload rate limit between every posted path to the same field', function (): void {
+    $form = formie()
+        ->form(['title' => 'Anonymous Upload Rate Limit Paths'])
+        ->fileUploadField('documents')
+        ->fileUploadField('photos')
+        ->create();
+
+    WebRequestTestHelper::withWebRequestContext(function ($request) use ($form): void {
+        $controller = new FileUploadController('formie-file-upload-security', Craft::$app);
+        $upload = function (string $fieldHandle) use ($request, $controller, $form): void {
+            $request->setBodyParams([
+                'handle' => (string)$form->handle,
+                'fieldHandle' => $fieldHandle,
+            ]);
+
+            $controller->actionUpload();
+        };
+
+        for ($i = 0; $i < 30; $i++) {
+            expect(fn() => $upload($i ? "{$i}.documents" : 'documents'))->toThrow(BadRequestHttpException::class, 'No file was uploaded.');
+        }
+
+        expect(fn() => $upload('30.documents'))->toThrow(TooManyRequestsHttpException::class)
+            ->and(fn() => $upload('documents'))->toThrow(TooManyRequestsHttpException::class)
+            // Another field on the form keeps its own allowance.
+            ->and(fn() => $upload('photos'))->toThrow(BadRequestHttpException::class, 'No file was uploaded.');
+
+        // Paths that match no field are limited together, so guessing handles isn't free either.
+        for ($i = 0; $i < 30; $i++) {
+            expect(fn() => $upload("missing{$i}"))->toThrow(BadRequestHttpException::class, 'Invalid file upload field.');
+        }
+
+        expect(fn() => $upload('missing30'))->toThrow(TooManyRequestsHttpException::class);
+    }, [
+        'method' => 'POST',
+        'remoteAddr' => '198.51.100.58',
+        'headers' => [
+            'Accept' => 'application/json',
+        ],
+    ]);
+})->group('security');
+
 it('requires a valid gocardless webhook signature before processing webhook payloads', function (): void {
     $integration = new class([
         'name' => 'Security GoCardless',

@@ -39,6 +39,8 @@ use yii\web\BadRequestHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\web\HttpException;
 
+use Throwable;
+
 class SubmissionRequests extends Component
 {
     // Public Methods
@@ -310,9 +312,29 @@ class SubmissionRequests extends Component
         Form $form,
         ?ProgressState $progressState = null,
         array $continuation = [],
-        ?bool $isIncomplete = true
+        ?bool $isIncomplete = true,
+        bool $exchangeGrant = true,
     ): ?Submission {
-        return $this->_resolveSessionContinuationSubmission($form, $progressState, $continuation, $isIncomplete, true);
+        return $this->_resolveSessionContinuationSubmission($form, $progressState, $continuation, $isIncomplete, $exchangeGrant);
+    }
+
+    /**
+     * Gives a form the submission its session continues. With automatic restore off a form never loads saved progress
+     * itself, so a session built from it would start again at version 0 on the first page. Returns whether the browser's
+     * saved progress is for that submission.
+     */
+    public function continueSessionSubmission(Form $form, Submission $submission): bool
+    {
+        $progress = $this->resolveProgressState($form);
+        $hasProgress = $progress?->submissionId === (int)$submission->id;
+
+        // Once the workflow has run, the form already has this submission and the page it chose.
+        if ($form->getCurrentSubmission() !== $submission) {
+            $form->setCurrentSubmission($submission);
+            $form->setCurrentPage($hasProgress ? $this->_resolvePageById($form, $progress->currentPageId) : null);
+        }
+
+        return $hasProgress;
     }
 
     public function getRequiredSessionMutationScope(Form $form, array $session, string $action = 'submit'): string
@@ -401,6 +423,16 @@ class SubmissionRequests extends Component
 
     private function _resolveSessionContinuationSubmission(Form $form, ?ProgressState $progressState, array $continuation, ?bool $isIncomplete, bool $exchangeGrant): ?Submission
     {
+        $submissionUid = $continuation['submissionUid'] ?? null;
+
+        // A server-rendered form names the submission it's filling in, as its Next button does. The UID is only a
+        // reference, so it counts for nothing unless the browser already has access.
+        if (is_string($submissionUid) && trim($submissionUid) !== '') {
+            $submission = $this->_findSubmissionByUid($submissionUid, $isIncomplete, (int)$form->id);
+
+            return $submission && Formie::$plugin->getSubmissionGrants()->bound($form, SubmissionGrants::CONTINUE, (int)$submission->id) ? $submission : null;
+        }
+
         $continuationSubmissionId = $this->_resolveSubmissionIdFromGrant($form, $continuation, $exchangeGrant);
 
         // Prefer an explicit session continuation token. When automatic restore is
@@ -488,6 +520,12 @@ class SubmissionRequests extends Component
                     throw new ForbiddenHttpException('Submission is unavailable.');
                 }
             }
+        }
+
+        // A version means the form was showing a saved submission. When the browser can't continue the one it names,
+        // refuse rather than save the answers as a new submission.
+        if (!$submission && !empty($input->session['continuation']['submissionUid']) && (int)($input->session['version'] ?? 0) > 0) {
+            throw new ForbiddenHttpException('Submission is unavailable.');
         }
 
         $submission ??= new Submission();
@@ -650,20 +688,26 @@ class SubmissionRequests extends Component
             ]);
         }
 
-        $outcome = $guardReason === null
-            ? Formie::$plugin->getSubmissionProcessor()->executeCommand($command, $populate)
-            : $operations->execute($command, static function() use ($form, $submission): SubmissionOutcome {
-                $fakeSuccess = Formie::$plugin->getSettings()->spamBehaviour === Settings::SPAM_BEHAVIOUR_SUCCESS;
-                $data = ['fakeSuccess' => $fakeSuccess];
+        try {
+            $outcome = $guardReason === null
+                ? Formie::$plugin->getSubmissionProcessor()->executeCommand($command, $populate)
+                : $operations->execute($command, static function() use ($form, $submission): SubmissionOutcome {
+                    $fakeSuccess = Formie::$plugin->getSettings()->spamBehaviour === Settings::SPAM_BEHAVIOUR_SUCCESS;
+                    $data = ['fakeSuccess' => $fakeSuccess];
 
-                if ($fakeSuccess) {
-                    $completion = (new CompletionResolver())->resolve($form, $submission, raiseEvents: false);
-                    $data['completion'] = $completion->toArray();
-                    $data['redirect'] = $completion->url ? ['url' => $completion->url, 'target' => $completion->target->value] : null;
-                }
+                    if ($fakeSuccess) {
+                        $completion = (new CompletionResolver())->resolve($form, $submission, raiseEvents: false);
+                        $data['completion'] = $completion->toArray();
+                        $data['redirect'] = $completion->url ? ['url' => $completion->url, 'target' => $completion->target->value] : null;
+                    }
 
-                return new SubmissionOutcome(SubmissionOutcomeType::REJECTED, data: $data);
-            });
+                    return new SubmissionOutcome(SubmissionOutcomeType::REJECTED, data: $data);
+                });
+        } catch (Throwable $e) {
+            $this->_alertServerFailure($form, $submission, $authorityType, $e);
+
+            throw $e;
+        }
 
         // A lost-response retry may resolve a new in-memory element. Restore the durable identity for adapters.
         if ($outcome->submissionId && (int)$submission->id !== $outcome->submissionId) {
@@ -683,6 +727,19 @@ class SubmissionRequests extends Component
         }
 
         return new SubmissionExecutionResult(['command' => $command, 'response' => $response]);
+    }
+
+    private function _alertServerFailure(Form $form, Submission $submission, SubmissionAuthorityType $authorityType, Throwable $exception): void
+    {
+        // Someone saving in the control panel sees the error themselves. Client errors, such as a refused or expired
+        // request, a version conflict or a continuation that no longer applies, come from the request, not the server.
+        if ($authorityType === SubmissionAuthorityType::CONTROL_PANEL
+            || ($exception instanceof HttpException && $exception->statusCode < 500)
+            || $exception instanceof SubmissionUnavailableException) {
+            return;
+        }
+
+        Formie::$plugin->getEmails()->sendSubmissionFailAlertEmail($form, $submission, $exception);
     }
 
     private function _sessionScope(): string
@@ -867,6 +924,12 @@ class SubmissionRequests extends Component
             return;
         }
 
+        // An incomplete submission shown with setSubmission() posts its continue grant as the edit token. Saved progress
+        // belongs to the page it was started on, so this is the only thing that lets the edit page continue it.
+        if ($request->submissionEditToken && $this->_validateSubmissionEditToken($form, $submission, $request->submissionEditToken)) {
+            return;
+        }
+
         throw new ForbiddenHttpException('User is not permitted to perform this action');
     }
 
@@ -880,16 +943,20 @@ class SubmissionRequests extends Component
         $rawErrors = ['form' => $canonicalErrors['form']];
         $fieldErrors = $canonicalErrors['fields'];
 
+        // A refused request still belongs to its submission, so the corrected one has to continue it.
+        $continuesProgress = !$response->success && $submission->id && $submission->isIncomplete
+            && $this->continueSessionSubmission($form, $submission);
+
         $currentPage = $this->_resolvePageById($form, $domainErrors->firstPageId()) ?: $response->nextPage ?: $form->getCurrentPage();
         $previousPage = $currentPage ? $form->getPreviousPage($currentPage, $submission) : null;
         $nextPageId = $response->nextPage?->id ? (string)$response->nextPage->id : null;
         $currentPageId = $currentPage?->id ? (string)$currentPage->id : null;
 
-        // After a successful in-progress submit, always attach progress continuation
-        // so the next page can continue even when automatic restore is disabled.
-        $includeProgressContinuation = $response->success
+        // While a submission is in progress, always attach progress continuation so
+        // the next request can continue even when automatic restore is disabled.
+        $includeProgressContinuation = $continuesProgress || ($response->success
             && (bool)$submission->id
-            && ($response->nextPage || $submitAction === 'save');
+            && ($response->nextPage || $submitAction === 'save'));
 
         $session = Formie::$plugin->getFormSessions()->issueInitialSession(
             $form,

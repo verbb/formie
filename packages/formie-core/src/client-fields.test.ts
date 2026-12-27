@@ -202,6 +202,22 @@ describe('client calculations', () => {
         expect(deriveCalculationValues({ ...current, values: { ...current.values, 2: false } } as ClientFormState).values[3]).toBe(14);
     });
 
+    it('reads an untouched grouped Number as zero and preserves empty row collections', () => {
+        const total = (source: string, value: unknown) => {
+            const current = state({ 1: value });
+            current.definition.pages[0].rows[0].fields[0] = field(source, {}, { id: '1', handle: 'source' });
+            current.definition.modules.entries[0].config = {
+                formula: { expression: '15 + units + 2', variables: { units: { sourceKey: 'source.units', type: 'verbb\\formie\\fields\\Number' } } },
+            };
+            return deriveCalculationValues(current).values[2];
+        };
+
+        expect(total('group', {})).toBe(17);
+        expect(total('group', { units: null })).toBe(17);
+        expect(total('group', { units: '3' })).toBe(20);
+        expect(total('repeater', [])).toBe('152');
+    });
+
     it('leaves a hidden Calculations field cleared', () => {
         const current = { ...state({ 1: '7', 2: null }), fieldStates: { 2: { hidden: true, disabled: false } } } as ClientFormState;
 

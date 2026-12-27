@@ -15,6 +15,7 @@ use verbb\formie\helpers\SiteHelper;
 use verbb\formie\helpers\StringHelper;
 use verbb\formie\models\HtmlSubmissionRequest;
 use verbb\formie\models\PageTransitionRequest;
+use verbb\formie\models\PaymentDecision;
 use verbb\formie\models\SubmissionCommand;
 use verbb\formie\models\SubmissionErrors;
 use verbb\formie\models\SubmissionResponse;
@@ -119,6 +120,10 @@ class SubmissionsController extends Controller
         $submission = $response->submission;
         $saveResumePayload = [];
 
+        if ($submission && ($response->payment['status'] ?? null) === PaymentDecision::STATUS_ACTION_REQUIRED->value) {
+            Formie::$plugin->getPayments()->rememberFlashNamespace($submission, $form);
+        }
+
         if ($response->success && $response->submitAction === 'save') {
             $saveResumePayload = $this->_createSaveResumePayload($form, $submission);
         }
@@ -167,6 +172,7 @@ class SubmissionsController extends Controller
                     'draftContext' => $this->_nullableStringParam('draftContext'),
                     'draftContextToken' => $this->_nullableStringParam('draftContextToken'),
                     'progressId' => $this->_nullableStringParam('progressId'),
+                    'submissionUid' => $this->_nullableStringParam('submissionUid'),
                 ], static function($value) {
                     return $value !== null && $value !== '';
                 }),
@@ -178,6 +184,7 @@ class SubmissionsController extends Controller
         return $this->asJson([
             'success' => $result->success,
             'pageId' => $result->currentPageId,
+            'submissionUid' => $result->submissionUid,
             'errors' => SubmissionErrors::fromClient($result->errors, Formie::$plugin->getForms()->getFormByHandle($handle))->toValuePathMap(),
             'session' => $result->session?->toArrayRecursive(),
         ]);

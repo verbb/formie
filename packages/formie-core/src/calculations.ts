@@ -27,6 +27,7 @@ export type CalculationOptions = {
 export type CalculationVariableEntry = [string, CalculationVariable];
 
 type ExpressionLanguageInstance = {
+    register(name: string, compiler: () => string, evaluator: (variables: unknown, ...args: unknown[]) => unknown): void;
     evaluate(expression: string, values?: Record<string, unknown>): unknown;
 };
 
@@ -53,8 +54,45 @@ function resolveExpressionLanguageConstructor(): ExpressionLanguageConstructor {
     return ExpressionLanguage as ExpressionLanguageConstructor;
 }
 
+function isNumeric(value: unknown): boolean {
+    return typeof value === 'number' ? !Number.isNaN(value) : typeof value === 'string' && value.trim() !== '' && !Number.isNaN(Number(value));
+}
+
+function toText(value: unknown): string {
+    return value == null ? '' : String(value);
+}
+
+function isEmptyValue(value: unknown): boolean {
+    if (typeof value === 'string') {
+        return value.trim() === '';
+    }
+
+    return value == null || (typeof value === 'object' && Object.keys(value).length === 0);
+}
+
+// The functions the formula tester accepts. `contains` is an operator, so it isn't one of them. Keep these in step with `CalculationExpression::_callFunction()`.
+const formulaFunctions: Record<string, (...args: unknown[]) => unknown> = {
+    notContains: (subject, pattern) => Array.isArray(subject)
+        ? !subject.some((item) => toText(item) === toText(pattern))
+        : !toText(subject).includes(toText(pattern)),
+    startsWith: (subject, pattern) => toText(subject).startsWith(toText(pattern)),
+    endsWith: (subject, pattern) => toText(subject).endsWith(toText(pattern)),
+    empty: (subject) => isEmptyValue(subject),
+    notEmpty: (subject) => !isEmptyValue(subject),
+    sum: (value) => (Array.isArray(value) ? value : [value]).reduce<number>((total, item) => total + (isNumeric(item) ? Number(item) : 0), 0),
+};
+
 function getExpressionLanguage(): ExpressionLanguageInstance {
-    expressionLanguage ??= new (resolveExpressionLanguageConstructor())();
+    if (!expressionLanguage) {
+        const language = new (resolveExpressionLanguageConstructor())();
+
+        Object.entries(formulaFunctions).forEach(([name, evaluate]) => {
+            // Formulas are only evaluated, so the compiler isn't used.
+            language.register(name, () => '', (_variables, ...args) => evaluate(...args));
+        });
+
+        expressionLanguage = language;
+    }
 
     return expressionLanguage;
 }

@@ -41,6 +41,8 @@ The token is bearer access for that rendered edit form. Unauthenticated edit flo
 ### Example: Logged-in Author Only
 
 ```twig
+{% requireLogin %}
+
 {% set submission = craft.formie.submissions()
     .user(currentUser)
     .id(craft.app.request.getParam('id'))
@@ -54,7 +56,7 @@ The token is bearer access for that rendered edit form. Unauthenticated edit flo
 {{ craft.formie.renderForm(submission.form) }}
 ```
 
-Querying by `user(currentUser)` ensures the submission belongs to the logged-in account.
+Querying by `user(currentUser)` ensures the submission belongs to the logged-in account. Keep `{% requireLogin %}` above the query, because `currentUser` is `null` for a visitor who isn’t logged in, and `user(null)` doesn’t filter the results at all.
 
 ### Example: Signed URL from a Module
 
@@ -62,14 +64,36 @@ For email links without login, generate a time-limited signed URL in a controlle
 
 ## What Happens on Save
 
-Edit requests use the `editExisting` workflow mode:
+Saving changes to a completed submission runs the submission workflow with the `SubmissionOperation::REVISE` operation:
 
 - Field validation runs.
 - The submission element is saved.
 - Notifications and spam screening are **skipped** (same as CP edits).
 - Integrations may re-run depending on **Integrations → Settings → When integrations re-run** and per-integration settings.
 
-If you need notifications on front-end edits, trigger them from `Submission::EVENT_AFTER_SAVE` in a module when `$submission->isEditable()` context applies.
+If you need notifications on front-end edits, send them from a module when the workflow’s `persist` stage finishes. The checks below skip new submissions, control panel edits and edits that failed to save:
+
+```php
+use verbb\formie\enums\SubmissionOperation;
+use verbb\formie\enums\workflow\Stage;
+use verbb\formie\events\SubmissionWorkflowStageEvent;
+use verbb\formie\services\SubmissionWorkflow;
+use yii\base\Event;
+
+Event::on(SubmissionWorkflow::class, SubmissionWorkflow::EVENT_AFTER_STAGE, function(SubmissionWorkflowStageEvent $event) {
+    if ($event->stage !== Stage::PERSIST->value || $event->result->outcome) {
+        return;
+    }
+
+    if ($event->command->operation !== SubmissionOperation::REVISE || !$event->command->isInteractive()) {
+        return;
+    }
+
+    $submission = $event->command->submission;
+
+    // Send your notification here.
+});
+```
 
 ## Multi-Page Forms
 

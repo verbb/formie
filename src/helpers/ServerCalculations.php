@@ -6,6 +6,7 @@ use verbb\formie\base\ParentFieldInterface;
 use verbb\formie\base\RepeatableParentFieldInterface;
 use verbb\formie\elements\Submission;
 use verbb\formie\fields\Calculations;
+use verbb\formie\fields\Number;
 use verbb\formie\fields\Table;
 
 use InvalidArgumentException;
@@ -274,7 +275,7 @@ final class ServerCalculations
             };
         }
 
-        return self::_readSourcePath($value, $parts);
+        return self::_readSourcePath($value, $parts, ($variable['type'] ?? null) === Number::class);
     }
 
     private static function _rowsValue(array $cells, string $rows): string|array
@@ -288,7 +289,7 @@ final class ServerCalculations
         return $indices ? self::_flattenCells(array_map(static fn(int $index) => $cells[$index], $indices)) : '';
     }
 
-    private static function _readSourcePath(mixed $value, array $path): string|array
+    private static function _readSourcePath(mixed $value, array $path, bool $numberSource): string|array
     {
         $values = [$value];
 
@@ -312,7 +313,10 @@ final class ServerCalculations
 
         foreach ($values as $item) {
             foreach (self::_isList($item) ? $item : [$item] as $scalar) {
-                if (is_scalar($scalar)) {
+                if ($numberSource && $scalar === null) {
+                    // A blank Number in an existing Group or row still contributes one input.
+                    $strings[] = '';
+                } elseif (is_scalar($scalar)) {
                     $strings[] = CalculationExpression::toJsString($scalar);
                 }
             }
@@ -341,6 +345,14 @@ final class ServerCalculations
             };
 
             return is_array($value) ? array_map($readNumber, $value) : $readNumber($value);
+        }
+
+        if (($variable['type'] ?? null) === Number::class) {
+            if (is_array($value)) {
+                return $value ? array_map(CalculationExpression::toNumber(...), $value) : '';
+            }
+
+            return CalculationExpression::toNumber($value);
         }
 
         if (is_array($value)) {

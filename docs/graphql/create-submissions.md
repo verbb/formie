@@ -122,8 +122,17 @@ mutation SaveSubmission(
         title
 
         ... on contactForm_Submission {
-            yourName
-            yourAddress
+            yourName {
+                firstName
+                lastName
+            }
+            yourAddress {
+                address1
+                city
+                state
+                zip
+                country
+            }
         }
     }
 }
@@ -144,6 +153,8 @@ mutation SaveSubmission(
     }
 }
 ```
+
+A Name field only works this way when **Use Multiple Name Fields** is on. Otherwise it takes a `String`, and you select `yourName` on its own in the response. Address fields always use sub-fields.
 
 ## File Upload Fields
 

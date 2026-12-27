@@ -106,6 +106,49 @@ When you query submissions without field-handle filters, Formie can infer the fo
 }
 ```
 
+### Option Labels
+
+Dropdown, Radio, Checkboxes and other option fields return the value of the selected option. Pass `label: true` to get its label instead:
+
+```graphql
+{
+    formieSubmission(id: 123) {
+        ... on contactForm_Submission {
+            topicValue: topic
+            topicLabel: topic(label: true)
+        }
+    }
+}
+```
+
+### Name and Address Fields
+
+Address fields return an object, and so do Name fields with **Use Multiple Name Fields** on. Select the parts you need, or use `fullName` and `fullAddress` to get everything as one string:
+
+```graphql
+{
+    formieSubmission(id: 123) {
+        ... on contactForm_Submission {
+            yourName {
+                fullName
+                firstName
+                lastName
+            }
+            yourAddress {
+                fullAddress
+                address1
+                city
+                state
+                zip
+                country
+            }
+        }
+    }
+}
+```
+
+Names also have `prefix` and `middleName`, and addresses have `address2` and `address3`. A Name field that uses a single input returns a `String`, so select `yourName` on its own.
+
 ## Nested Field Content
 
 Group and Repeater fields return structured content. The exact field names depend on your nested fields.

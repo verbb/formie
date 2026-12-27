@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use verbb\formie\Formie;
+use verbb\formie\fields\Entries;
+use verbb\formie\fields\Recipients;
+use verbb\formie\fields\Users;
 use verbb\formie\models\SlotTag;
 use verbb\formie\theme\context\RenderContext;
 
@@ -98,3 +101,32 @@ it('resolves field theme config conditions using field layout in context', funct
     expect($tag?->attributes['class'] ?? [])->toContain('inline-block', 'mr-4')
         ->and($tag?->attributes['class'] ?? [])->not->toContain('items-start', 'mb-2');
 });
+
+it('applies a field type key to the input of a field drawn as another field type', function (string $type, string $key, string $displayType, string $inputKey, array $settings = []): void {
+    $form = formie()->form(['title' => 'Theme Display Type'])
+        ->addField($type, 'choice', ['displayType' => $displayType] + $settings)
+        ->create();
+    $field = $form->getFieldByHandle('choice')->getDisplayTypeField();
+    $apply = function(array $themeConfig) use ($form, $field, $inputKey): array {
+        Formie::$plugin->getRendering()->pushRenderFrame($form, ['themeConfig' => $themeConfig]);
+
+        try {
+            $tag = Formie::$plugin->getThemeConfigService()->applyFieldTagConfig($field, $form, 'fieldInput', SlotTag::make('input'), RenderContext::from(['form' => $form, 'field' => $field]));
+
+            return $tag?->attributes['class'] ?? [];
+        } finally {
+            Formie::$plugin->getRendering()->popRenderFrame();
+        }
+    };
+
+    expect($apply([$key => ['fieldInput' => ['attributes' => ['class' => 'own-class']]]]))->toContain('own-class')
+        ->and($apply([$inputKey => ['fieldInput' => ['attributes' => ['class' => 'input-class']]]]))->toContain('input-class')
+        ->and($apply([
+            $key => ['fieldInput' => ['attributes' => ['class' => 'own-class']]],
+            $inputKey => ['fieldInput' => ['attributes' => ['class' => 'input-class']]],
+        ]))->toContain('own-class', 'input-class');
+})->with([
+    'entries dropdown' => [Entries::class, 'entries', 'dropdown', 'dropdown'],
+    'users radio buttons' => [Users::class, 'users', 'radio', 'radioButtons'],
+    'recipients checkboxes' => [Recipients::class, 'recipients', 'checkboxes', 'checkboxes', ['options' => [['label' => 'One', 'value' => 'one@example.com']]]],
+]);

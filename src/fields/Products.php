@@ -8,6 +8,7 @@ use verbb\formie\helpers\SchemaHelper;
 use verbb\formie\references\ReferenceType;
 
 use Craft;
+use craft\base\ElementInterface;
 use craft\helpers\UrlHelper;
 
 use craft\commerce\elements\Product;
@@ -261,6 +262,22 @@ class Products extends ElementField
         ];
     }
 
+    public function resolveElementProperty(ElementInterface $element, string $property): mixed
+    {
+        $value = parent::resolveElementProperty($element, $property);
+
+        if ($value !== null || !$element instanceof Product) {
+            return $value;
+        }
+
+        // A product has no price or SKU of its own, so use its default variant's.
+        return match (trim($property)) {
+            'price' => $element->defaultPrice,
+            'sku' => $element->defaultSku ?: $element->getDefaultVariant(true)?->getSku(),
+            default => null,
+        };
+    }
+
 
     // Protected Methods
     // =========================================================================
@@ -279,7 +296,8 @@ class Products extends ElementField
             ...parent::defineReferenceValues(),
             FieldReferenceValue::selector('price', Craft::t('formie', 'Price'), [ReferenceType::Number, ReferenceType::Text], supportsFieldSelect: false),
             FieldReferenceValue::selector('sku', Craft::t('formie', 'SKU'), supportsFieldSelect: false),
-            FieldReferenceValue::selector('quantity', Craft::t('formie', 'Quantity'), [ReferenceType::Number, ReferenceType::Text], supportsFieldSelect: false),
+            // A product has no quantity to give. This stays so that saved references keep resolving to nothing.
+            FieldReferenceValue::selector('quantity', Craft::t('formie', 'Quantity'), [ReferenceType::Number, ReferenceType::Text], supportsFieldSelect: false, supportsVariablePicker: false),
         ];
     }
 }

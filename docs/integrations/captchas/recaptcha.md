@@ -16,14 +16,14 @@ Follow the below steps to connect Formie to Google reCAPTCHA.
 1. Add the domains where the form will run.
 1. Save the key.
 1. Copy the **Site Key**.
-1. Open the key details and use **Use Legacy Key** to reveal the **legacy secret key** for third-party integrations such as Formie.
-1. If you are using **reCAPTCHA Enterprise**, also note your Google Cloud **Project ID**.
+1. For **reCAPTCHA v2** and **v3**, open the key details and use **Use Legacy Key** to reveal the **legacy secret key** for third-party integrations such as Formie.
+1. For **reCAPTCHA Enterprise**, create an API key in your Google Cloud project and note the **Project ID**.
 
 ### Step 3. Connect Formie to reCAPTCHA
 1. Choose the **reCAPTCHA Type** in Formie.
 1. Paste the **reCAPTCHA Site Key** into the **reCAPTCHA Site Key** field.
-1. Paste the **legacy secret key** into the **reCAPTCHA Secret Key** field.
-1. If you are using **reCAPTCHA Enterprise**, select the **Enterprise Key Type** that matches the key you created and enter the **Project ID**.
+1. For **reCAPTCHA v2** and **v3**, paste the **legacy secret key** into the **reCAPTCHA Secret Key** field.
+1. For **reCAPTCHA Enterprise**, paste the Google Cloud API key into the **Google Cloud API Key** field. Select the **Enterprise Key Type** that matches the website key you created and enter the **Project ID**.
 1. Optionally configure the other settings that apply to your chosen mode, such as **Minimum Score**, **Badge Type**, **Theme**, **Size**, **Action**, **Language**, and **Script Loading Method**.
 1. Save the captcha settings.
 

@@ -2,7 +2,7 @@
 A general-purpose web request that can be used to send any URL you provide with the payload of content. This can be used to POST-forward content to a URL you choose.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Automations**.
+1. Navigate to **Formie** → **Integrations** → **Automations**.
 1. Click the **New Integration** button.
 1. Select **Web Request** as the **Integration Provider**.
 1. Save the integration.
@@ -12,11 +12,13 @@ A general-purpose web request that can be used to send any URL you provide with 
 1. Go to the form you want to enable this integration on.
 1. Click the **Integrations** tab.
 1. In the left-hand sidebar, select the name you gave the integration.
-1. Choose the destination workflow or URL supported by this integration. Use a test destination while checking the connection.
-1. Map the submitted values the workflow needs.
+1. Enter the **URL** to send submissions to, and choose the **HTTP Method** and **Request Type** it expects. Use a test destination while checking the connection.
+1. If the receiving service needs them, add **Headers** or **HTTP Authentication** details.
 1. Enable the integration.
 1. Click **Save** to save the form.
 1. Click on the **Send Test Data** button to send dummy content to the URL.
+
+Formie sends the whole submission to that URL, so choose the values you need there. To change what leaves your site, a developer can use the [`modifyAutomationPayload`](/developers/events/integration-events#the-modifyautomationpayload-event) event.
 
 ## Verify a Submission
 

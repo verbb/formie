@@ -2,7 +2,7 @@
 Connect Marketo to send enquiries to the records your team manages. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click the **New Integration** button.
 1. Select Marketo as the **Integration Provider**.
 
@@ -13,7 +13,7 @@ Connect Marketo to send enquiries to the records your team manages. You need acc
 1. Enter a name for the service and select **Custom** as the service type.
 1. Choose the appropriate API-only user and click **Create**.
 1. Still in the Admin panel, go to **Web Services** under **Integration**.
-1. Under **REST API**, copy the **Endpoint URL** and paste in the **API Domain** field in Formie. If the URL ends with `/rest`, Formie will normalise it automatically — OAuth uses the account root domain.
+1. Under **REST API**, copy the **Endpoint URL** and paste in the **Domain** field in Formie. If the URL ends with `/rest`, Formie removes it for you.
 1. Copy the **Client ID** from Marketo and paste in the **Client ID** field in Formie.
 1. Copy the **Client Secret** from Marketo and paste in the **Client Secret** field in Formie.
 

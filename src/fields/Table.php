@@ -18,6 +18,7 @@ use verbb\formie\helpers\ValidationMessagesHelper;
 use verbb\formie\models\BrowserModule;
 use verbb\formie\models\SlotTag;
 use verbb\formie\positions\Hidden as HiddenPosition;
+use verbb\formie\references\ReferenceShape;
 use verbb\formie\references\ReferenceType;
 use verbb\formie\theme\context\RenderContext;
 
@@ -160,7 +161,8 @@ class Table extends Field
 
     public function referenceValues(): array
     {
-        $values = [];
+        // Columns follow, so one with the handle `summary` still matches when it's referenced with a row scope.
+        $values = [FieldReferenceValue::selector('summary', Craft::t('formie', 'Formatted Summary'), shape: ReferenceShape::Block, supportsFieldSelect: false, supportsBrowser: false, allowTransforms: false)];
 
         foreach ($this->columns as $id => $column) {
             $types = match ($column['type'] ?? 'singleline') {
@@ -184,6 +186,34 @@ class Table extends Field
         }
 
         return $values;
+    }
+
+    /** Returns each row as labelled lines, as cells in a table lose their column once it's converted to plain text. */
+    public function getRowSummaryHtml(mixed $value): string
+    {
+        $html = '';
+
+        foreach (array_values(is_array($value) ? $value : []) as $index => $row) {
+            $lines = [Craft::t('formie', 'Row #{row}', ['row' => $index + 1])];
+
+            foreach ($this->columns as $colId => $col) {
+                $cellValue = $row[$colId] ?? $row[$col['handle'] ?? ''] ?? null;
+                $cellValue = match ($col['type'] ?? 'singleline') {
+                    'checkbox' => $cellValue ? Craft::t('app', 'Yes') : Craft::t('app', 'No'),
+                    'select' => ArrayHelper::firstWhere($col['options'] ?? [], 'value', $cellValue)['label'] ?? $cellValue,
+                    'time' => $cellValue instanceof DateTimeInterface ? $cellValue->format('H:i') : $cellValue,
+                    default => $this->_normalizeCellValueAsString($col['type'] ?? 'singleline', $cellValue),
+                };
+                $heading = trim(strip_tags((string)($col['heading'] ?? '')));
+                $cell = nl2br(Html::encode(ScalarValueCoercer::toScalarString($cellValue)));
+
+                $lines[] = $heading === '' ? $cell : trim(Html::encode($heading) . ': ' . $cell);
+            }
+
+            $html .= Html::tag('p', implode('<br>', $lines));
+        }
+
+        return $html;
     }
 
     public function serializeValueForClientInput(mixed $value, ?ElementInterface $element = null): mixed

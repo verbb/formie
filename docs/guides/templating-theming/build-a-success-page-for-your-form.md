@@ -73,7 +73,7 @@ Replace `templates/thanks.twig` with:
 {% for field in submission.getFields() %}
     {% set value = submission.getFieldValueAsString(field.handle) %}
     {% if value %}
-        <p><strong>{{ field.name }}</strong><br>{{ value }}</p>
+        <p><strong>{{ field.label }}</strong><br>{{ value }}</p>
     {% endif %}
 {% endfor %}
 ```

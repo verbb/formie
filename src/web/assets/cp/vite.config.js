@@ -5,6 +5,7 @@ import path from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 
 import { copyAndOptimizeIcons } from './scripts/build-icons.mjs';
+import { writeCpMessages } from './scripts/collect-messages.mjs';
 
 // Vite Plugins
 import ReactPlugin from '@vitejs/plugin-react';
@@ -61,6 +62,22 @@ const copyIntegrationIcons = () => ({
     apply: 'build',
     async closeBundle() {
         await copyAndOptimizeIcons();
+    },
+});
+
+// The messages the scripts translate, for the PHP side to register in the page's language.
+const writeTranslatableMessages = () => ({
+    name: 'write-translatable-messages',
+    apply: 'build',
+    async closeBundle() {
+        await writeCpMessages({
+            sourceDir: path.resolve('./src'),
+            translationsFile: path.resolve('../../../translations/en/formie.php'),
+            packageDirs: Object.keys(require('./package.json').dependencies ?? {})
+                .filter((name) => name.startsWith('@verbb/plugin-kit-'))
+                .map((name) => path.join(path.dirname(require.resolve(`${name}/package.json`)), 'dist')),
+            outputFile: path.resolve('./dist/messages.json'),
+        });
     },
 });
 
@@ -281,6 +298,9 @@ export default defineConfig(async ({ command, mode }) => {
 
             // Integration sidebar icons are static SVGs served from dist/icons/.
             copyIntegrationIcons(),
+
+            // Messages for Craft.t() in the control panel's language.
+            writeTranslatableMessages(),
 
             // Tailwind CSS
             // https://github.com/tailwindlabs/tailwindcss-vite

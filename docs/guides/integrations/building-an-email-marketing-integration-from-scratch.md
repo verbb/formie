@@ -28,13 +28,14 @@ my-project/
 
 You will add `ExampleEmailMarketing.php` in the next section. The `_plugin-settings.html` template is for global integration credentials — we will come back to that once the integration class exists.
 
-Register the module in your project config, then wire it up to Formie in `FormieIntegration.php`:
+Register the module in `config/app.php`, then wire it up to Formie in `FormieIntegration.php`:
 
 ```php [modules/formieintegration/src/FormieIntegration.php]
 <?php
 namespace modules\formieintegration;
 
-use Craft;
+use craft\events\RegisterTemplateRootsEvent;
+use craft\web\View;
 use modules\formieintegration\integrations\ExampleEmailMarketing;
 use verbb\formie\events\RegisterIntegrationsEvent;
 use verbb\formie\services\Integrations;
@@ -47,7 +48,9 @@ class FormieIntegration extends Module
     {
         parent::init();
 
-        Craft::setAlias('@formie-integration', __DIR__);
+        Event::on(View::class, View::EVENT_REGISTER_CP_TEMPLATE_ROOTS, function(RegisterTemplateRootsEvent $event) {
+            $event->roots[$this->id] = __DIR__ . '/templates';
+        });
 
         Event::on(Integrations::class, Integrations::EVENT_REGISTER_INTEGRATIONS, function(RegisterIntegrationsEvent $event) {
             $event->emailMarketing[] = ExampleEmailMarketing::class;
@@ -56,7 +59,7 @@ class FormieIntegration extends Module
 }
 ```
 
-The module file stays deliberately small. You tell Formie which integration class to load by pushing it onto `$event->emailMarketing[]`. The alias `@formie-integration` points at your module's `src/` folder so Craft can resolve template paths like `formie-integration/example-integration/_plugin-settings`.
+The module file stays deliberately small. You tell Formie which integration class to load by pushing it onto `$event->emailMarketing[]`. The template root makes the module's `templates` folder available in the control panel under the module ID, so the ID must be `formie-integration` for Craft to find `formie-integration/example-integration/_plugin-settings`.
 
 The bulk of the work lives in `ExampleEmailMarketing.php`.
 
@@ -74,6 +77,7 @@ use Craft;
 use craft\helpers\App;
 use GuzzleHttp\Client;
 use Throwable;
+use verbb\formie\attributes\FormIntegrationSetting;
 use verbb\formie\base\EmailMarketing;
 use verbb\formie\base\FormInterface;
 use verbb\formie\base\Integration;
@@ -91,6 +95,9 @@ class ExampleEmailMarketing extends EmailMarketing
     }
 
     public ?string $apiKey = null;
+
+    #[FormIntegrationSetting]
+    public bool $resubscribe = false;
 
     public function getDescription(): string
     {
@@ -226,7 +233,7 @@ For OAuth-based email marketing providers, see [Creating OAuth integrations with
 
 Formie uses [Guzzle](https://docs.guzzlephp.org/) for outbound HTTP. Implement `defineClient()` to configure authentication and your provider's base URL.
 
-Use `$this->request('GET', 'lists')` for JSON APIs — Formie decodes responses and handles common error paths. Use `fetchConnection()` for a lightweight test when an editor clicks **Test connection** in the control panel.
+Use `$this->request('GET', 'lists')` for JSON APIs — Formie decodes responses and handles common error paths. Use `fetchConnection()` for a lightweight test when an editor clicks **Connect** in the control panel. The button changes to **Refresh** once the integration is connected.
 
 ### Fetching Lists and Mappable Fields
 
@@ -282,7 +289,7 @@ The `EmailMarketing` base class already defines the core per-form UI:
 - **List** selector with refresh
 - **Field mapping** for the selected list
 
-Override `defineFormSettingsSchema()` when you need extra per-form settings. The example adds a **Resubscribe** lightswitch — whether to resubscribe contacts who previously unsubscribed.
+Override `defineFormSettingsSchema()` when you need extra per-form settings. The example adds a **Resubscribe** lightswitch — whether to resubscribe contacts who previously unsubscribed. Each extra per-form setting needs a public property marked with `#[FormIntegrationSetting]`, such as `$resubscribe`, or Formie can't save it with the form. Use the property in `executePayload()` when your provider has an option for it.
 
 Start with `parent::defineFormSettingsSchema($form)` so you keep the standard controls. Per-form integration UI is declared as schema nodes — see [Everything you need to know about Formie schemas](/guides/developers/everything-you-need-to-know-about-formie-schemas) for helper details.
 
@@ -300,9 +307,9 @@ Global credentials and setup instructions are rendered with Twig. `getSettingsHt
 1. Open **Settings → API** and copy your **API Key**.
 1. Paste the key into the field below.
 
-### Step 2. Test connection
+### Step 2. Connect
 1. Save this integration.
-1. Click **Test connection** in the sidebar.
+1. Click **Connect** in the sidebar.
 {% endset %}
 
 <div class="fui-settings-block">
@@ -337,7 +344,7 @@ Step-by-step instructions in the template reduce support burden — tell editors
 2. Build the array shape your provider's subscribe or upsert endpoint expects.
 3. Send with `deliverPayload($submission, 'contact', $payload)`.
 
-The base class respects the **Opt-in field** — if configured, the integration skips when the opt-in condition is not met. Return `false` on failure so Formie records the integration run as failed. Exceptions should go through `Integration::apiError()`.
+The base class respects the **Opt-in field** — if configured, the integration skips when the opt-in condition is not met. Return `$this->resultForPayload(false)` on failure so Formie records the integration run as failed. Exceptions should go through `Integration::apiError()`.
 
 ## Extending an Existing Integration
 
@@ -367,7 +374,7 @@ Register `MailchimpCustom::class` on `$event->emailMarketing[]` instead of a fro
 
 With the module in place:
 
-1. Go to **Formie → Integrations → Email Marketing** and create a new **Example Email Marketing Integration** instance. Enter credentials and run **Test connection**.
+1. Go to **Formie → Integrations → Email Marketing** and create a new **Example Email Marketing Integration** instance. Enter credentials, save, then click **Connect** in the sidebar.
 2. Edit a form, open the **Integrations** tab, and attach the integration. Pick a list, map form fields to list fields, and configure opt-in if needed.
 3. Submit the form on the front end and confirm the contact appears in the provider.
 

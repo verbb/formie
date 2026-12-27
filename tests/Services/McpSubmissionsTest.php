@@ -92,7 +92,9 @@ it('returns submission field values, masking passwords and summarizing signature
         'secret' => '•••••••••••••••••••••',
         'signature' => true,
     ])
-        ->and($element['related'])->toBe([['type' => Entry::class, 'id' => $entry->id, 'status' => $entry->getStatus()]])
+        // Newer Craft versions also add the entry's title and type.
+        ->and($element['related'])->toHaveCount(1)
+        ->and($element['related'][0])->toMatchArray(['type' => Entry::class, 'id' => $entry->id, 'status' => $entry->getStatus()])
         ->and($element['details'])->toBe(['company' => 'Analytical Engines', 'pin' => '•••••••••••••••••••••'])
         ->and(json_encode($element))->not->toContain('hunter2')
         ->and(json_encode($element))->not->toContain('$2y$');

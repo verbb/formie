@@ -2,7 +2,7 @@
 Connect Salesforce to send enquiries to the records your team manages. You need access to configure an External Client App in Salesforce and an integration user with permission to work with the destination records.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click **New Integration**.
 1. Select Salesforce as the **Integration Provider**.
 
@@ -22,7 +22,7 @@ Leave **Enable Client Credentials Flow** disabled unless another system also use
 Configure the app’s policies to allow the Salesforce user who will click Formie’s **Connect** button to authorise the app. The callback URL must exactly match the **Redirect URI** shown by Formie.
 
 #### Client Credentials
-Under **Flow Enablement**, select **Enable Client Credentials Flow**. After creating the app, open its policies, enable the Client Credentials flow and choose a **Run As** user. Every Salesforce API request from Formie uses that user’s permissions, so give the account only the access required by the mapped objects and fields.
+Under **Flow Enablement**, select **Enable Client Credentials Flow**. After creating the app, open its policies, enable the Client Credentials flow and choose a **Run As** user. Every Salesforce API request from Formie uses that user’s permissions, so give the account only the access required by the mapped objects and fields. Formie creates Leads, Opportunities, Accounts, Cases and Campaign Members but never edits them, so the user doesn’t need edit access to those. Contacts need both create and edit access, because Formie updates a Contact that already has the submitted email address.
 
 Copy the Current My Domain URL from Salesforce’s **My Domain** settings. It normally resembles `https://example.my.salesforce.com` and must not include `/services/oauth2/token`; Formie adds the token endpoint path.
 
@@ -32,6 +32,8 @@ Copy the External Client App’s **Consumer Key** and **Consumer Secret** into t
 For Client Credentials, enter the Salesforce My Domain URL in **Authentication Domain**. Salesforce does not support this grant at `https://login.salesforce.com` or `https://test.salesforce.com`. For a sandbox, use its own My Domain URL, such as `https://example--sandbox.sandbox.my.salesforce.com`. Existing connections can reuse their saved instance URL when this field is blank; if that URL is no longer valid, enter the current My Domain URL explicitly.
 
 Client Credentials does not send a callback URL to Salesforce during the token exchange, so changing the callback URL or PKCE setting will not resolve an `unsupported_grant_type` error for this grant.
+
+To connect to a Salesforce sandbox with the Authorization Code or Password grant, turn on **Use Sandbox**. Formie then signs in through `https://test.salesforce.com` instead of `https://login.salesforce.com`.
 
 For the Password grant, enter the Salesforce username and password. These fields are not used by Client Credentials because Salesforce obtains the user identity from the app’s **Run As** policy.
 

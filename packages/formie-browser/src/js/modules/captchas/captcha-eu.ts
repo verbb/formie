@@ -11,12 +11,14 @@ type CaptchaEuGlobal = {
         render: (container: HTMLElement) => void;
     };
     on: (eventName: string, callback: (event: CustomEvent<unknown>) => void, container?: HTMLElement) => void;
+    getSolution: () => Promise<unknown>;
 };
 
 // Only Captcha.eu-specific settings belong here.
 type CaptchaEuProviderOptions = {
     publicKey?: string | null;
     endPoint?: string | null;
+    mode?: 'widget' | 'invisible' | null;
 };
 
 async function loadCaptchaEuGlobal(options: CaptchaEuProviderOptions): Promise<CaptchaEuGlobal> {
@@ -47,6 +49,11 @@ export const captchaEuModule = defineCaptchaModule<CaptchaEuProviderOptions, Cap
 
         api.setup(String(provider.publicKey || ''));
 
+        // The invisible mode shows nothing and solves when the form is submitted.
+        if (provider.mode === 'invisible') {
+            return container;
+        }
+
         api.WidgetV2.render(container);
 
         api.on('CPT_OK', (event) => {
@@ -69,7 +76,25 @@ export const captchaEuModule = defineCaptchaModule<CaptchaEuProviderOptions, Cap
 
         return container;
     },
-    challenge: async ({ placeholder, services, stageCtx }) => {
+    challenge: async ({ api, widget, placeholder, provider, services, stageCtx }) => {
+        if (provider.mode === 'invisible') {
+            // Solve fresh on every submit, as there's no expiry callback to
+            // clear an older solution without the widget.
+            services.tokens.clear();
+
+            try {
+                const solution = await api.getSolution();
+
+                services.tokens.write(JSON.stringify(solution || {}), {
+                    container: widget,
+                });
+            } catch {
+                // The SDK rejects when it can't solve, such as when the visitor
+                // hasn't moved the mouse or pressed a key yet. The missing token
+                // shows the usual error below.
+            }
+        }
+
         // Captcha.eu solves through its own widget lifecycle and callback. By
         // screen time we only need to wait for the shared transport layer to
         // contain the provider payload.

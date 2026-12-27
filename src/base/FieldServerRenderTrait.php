@@ -6,7 +6,7 @@ use verbb\formie\compatibility\fields\FieldCompatibility;
 use verbb\formie\compatibility\theme\LegacyThemeClasses;
 use verbb\formie\elements\Form;
 use verbb\formie\events\ModifyFieldSlotTagEvent;
-use verbb\formie\helpers\ArrayHelper;
+use verbb\formie\helpers\FieldAttributesHelper;
 use verbb\formie\models\SlotTag;
 use verbb\formie\theme\context\RenderContext;
 use verbb\formie\web\FieldRenderCallContext;
@@ -47,20 +47,12 @@ trait FieldServerRenderTrait
 
     public function getContainerAttributes(): array
     {
-        if (!$this->containerAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->containerAttributes, 'label', 'value');
+        return FieldAttributesHelper::tableToMap($this->containerAttributes);
     }
 
     public function getInputAttributes(): array
     {
-        if (!$this->inputAttributes) {
-            return [];
-        }
-
-        return ArrayHelper::map($this->inputAttributes, 'label', 'value');
+        return FieldAttributesHelper::tableToMap($this->inputAttributes);
     }
 
     public function renderSlotTag(string $key, RenderContext $context): ?SlotTag

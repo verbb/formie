@@ -12,6 +12,7 @@ use verbb\formie\models\IntegrationField;
 use verbb\formie\models\IntegrationConfig;
 use verbb\formie\models\IntegrationResult;
 use Tests\Support\IntegrationTestHelper;
+use Tests\Support\WebRequestTestHelper;
 use verbb\formie\helpers\ArrayHelper;
 
 class HubSpotRecordDeliveryFixture extends HubSpot
@@ -367,4 +368,34 @@ it('includes a hardcoded marketing consent in the HubSpot form submission payloa
                 'text' => 'Agency Life Newsletter',
             ],
         ]);
+});
+
+it('offers HubSpot ticket mapping and fetches only the ticket fields for it', function (): void {
+    $integration = new class(['name' => 'HubSpot', 'handle' => 'hubSpotTickets', 'mapToTicket' => true]) extends HubSpot {
+        public array $uris = [];
+
+        public function request(string $method, string $uri, array $options = []): mixed
+        {
+            $this->uris[] = $uri;
+
+            return ['results' => []];
+        }
+    };
+    $names = array_column($integration->getFormSettingsSchema(formie()->form()->create()), 'name');
+
+    [$companyUris, $config] = WebRequestTestHelper::withWebRequestContext(function () use ($integration): array {
+        $integration->settingsContext->dataKey = 'company';
+        $integration->fetchConfig();
+        $companyUris = $integration->uris;
+
+        $integration->uris = [];
+        $integration->settingsContext->dataKey = 'ticket';
+
+        return [$companyUris, $integration->fetchConfig()];
+    });
+
+    expect($names)->toContain('mapToTicket', 'ticketFieldMapping')
+        ->and($companyUris)->not->toContain('crm/v3/properties/tickets')
+        ->and($integration->uris)->toContain('crm/v3/properties/tickets', 'crm/v3/pipelines/tickets')
+        ->and($config->all())->toHaveKey('ticket');
 });

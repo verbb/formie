@@ -17,7 +17,7 @@ Text-based presentations are not included in the questionnaire Results tab.
 
 ## Likert Scoring
 
-For Likert presentations with **static columns**, enable **Weighted score** on the Columns table to assign a numeric score to each column.
+For Likert presentations with **static columns**, turn on **Enable Scoring** above the Columns table to assign a numeric score to each column.
 
 Scoring is only available with static options. Dynamic or integration-driven option sources disable scoring automatically.
 
@@ -29,7 +29,7 @@ When scoring is enabled:
 
 ### Likert Rows
 
-Enable **Multiple rows** to collect one scale response per statement. Row labels are configured separately from column labels. When only one row is configured, the field renders as a single-row Likert scale.
+Turn on **Enable Multiple Rows** to collect one scale response per statement. Row labels are configured separately from column labels. When only one row is configured, the field renders as a single-row Likert scale.
 
 ## Rank Results
 

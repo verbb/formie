@@ -14,7 +14,7 @@ Statuses answer "where is this submission in our process?" — separate from sys
 Typical handles:
 
 - `new`
-- `in-progress`
+- `inProgress`
 - `approved`
 - `closed`
 
@@ -73,7 +73,7 @@ On a multi-page form, add page conditions so enterprise customers skip the consu
 Send a notification to sales only when `budget` is above a threshold:
 
 1. Edit the email notification → **Conditions**.
-2. Add rule: `budget` **is greater than** `10000`.
+2. Add rule: `budget` **greater than** `10000`.
 
 Use recipient conditions when the same notification template should go to different addresses depending on submission content.
 
@@ -84,7 +84,7 @@ Conditions affect **behaviour during and immediately after submit**. Statuses af
 A practical workflow:
 
 1. **Conditions** route urgent enquiries — high budget reveals a priority page and sends a dedicated notification to sales.
-2. **Submission status rules** on the form set status `new` or `in-progress` on **Final submit** (optionally with field conditions).
+2. **Submission status rules** on the form set status `new` or `inProgress` on **Final submit** (optionally with field conditions).
 3. Staff move submissions to `closed` when done.
 
 Enable **Submission Status Rules** in form settings. Rules evaluate in order; the first match wins. Use the **Final submit** trigger so intermediate page submits do not change status.
@@ -100,7 +100,7 @@ Event::on(Submission::class, Submission::EVENT_AFTER_COMPLETE, function(Submissi
     $submission = $event->submission;
 
     if ($submission->getFieldValue('priority') === 'urgent') {
-        $submission->setStatus('in-progress');
+        $submission->setStatus('inProgress');
     }
 });
 ```

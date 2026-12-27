@@ -155,6 +155,9 @@ class Settings extends Model
     public int $globalSubmissionThrottleWindowSeconds = 60;
     public bool $enableIpSubmissionThrottling = false;
     public int $ipSubmissionThrottleMinutes = 5;
+    public bool $sendSubmissionAlerts = false;
+    public ?array $submissionAlertEmails = null;
+    public ?string $submissionAlertEmailsUserGroup = null;
     // Email Notifications
     public bool $sendEmailAlerts = false;
     public ?array $alertEmails = null;
@@ -246,6 +249,16 @@ class Settings extends Model
         );
     }
 
+    public function validateSubmissionAlertEmails($attribute): void
+    {
+        $this->_validateFailAlertRecipients(
+            $this->sendSubmissionAlerts,
+            $this->getParsedSubmissionAlertEmails(),
+            $this->submissionAlertEmailsUserGroup,
+            'submissionAlertEmails',
+        );
+    }
+
     public function getAlertEmailRows(): array
     {
         return $this->_getAlertEmailRows($this->alertEmails);
@@ -254,6 +267,11 @@ class Settings extends Model
     public function getIntegrationAlertEmailRows(): array
     {
         return $this->_getAlertEmailRows($this->integrationAlertEmails);
+    }
+
+    public function getSubmissionAlertEmailRows(): array
+    {
+        return $this->_getAlertEmailRows($this->submissionAlertEmails);
     }
 
     public function getParsedAlertEmails(): array
@@ -266,6 +284,11 @@ class Settings extends Model
         return $this->_getParsedAlertEmails($this->integrationAlertEmails);
     }
 
+    public function getParsedSubmissionAlertEmails(): array
+    {
+        return $this->_getParsedAlertEmails($this->submissionAlertEmails);
+    }
+
     public function getFailAlertRecipients(): array
     {
         return $this->_resolveFailAlertRecipients($this->alertEmails, $this->alertEmailsUserGroup);
@@ -274,6 +297,11 @@ class Settings extends Model
     public function getIntegrationFailAlertRecipients(): array
     {
         return $this->_resolveFailAlertRecipients($this->integrationAlertEmails, $this->integrationAlertEmailsUserGroup);
+    }
+
+    public function getSubmissionFailAlertRecipients(): array
+    {
+        return $this->_resolveFailAlertRecipients($this->submissionAlertEmails, $this->submissionAlertEmailsUserGroup);
     }
 
     public function getDefaultFormTemplateId(): ?int
@@ -472,6 +500,7 @@ class Settings extends Model
         ]];
         $rules[] = [['sendEmailAlerts'], 'validateAlertEmails'];
         $rules[] = [['sendIntegrationAlerts'], 'validateIntegrationAlertEmails'];
+        $rules[] = [['sendSubmissionAlerts'], 'validateSubmissionAlertEmails'];
         $rules[] = [['submissionSidebarFormOrder'], 'in', 'range' => [
             self::SUBMISSION_SIDEBAR_FORM_ORDER_DATE_CREATED_DESC,
             self::SUBMISSION_SIDEBAR_FORM_ORDER_DATE_CREATED_ASC,
@@ -520,6 +549,10 @@ class Settings extends Model
 
         if (array_key_exists('integrationAlertEmails', $config)) {
             $config['integrationAlertEmails'] = $this->_normalizeAlertEmails($config['integrationAlertEmails']);
+        }
+
+        if (array_key_exists('submissionAlertEmails', $config)) {
+            $config['submissionAlertEmails'] = $this->_normalizeAlertEmails($config['submissionAlertEmails']);
         }
 
         return $config;

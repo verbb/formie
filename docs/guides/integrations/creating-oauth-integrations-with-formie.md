@@ -12,7 +12,7 @@ Before writing a custom class, check whether Formie already ships your provider.
 
 If your provider is already supported, fetch the integration instance and call `$integration->request()` directly — no custom module required. See [Using Guzzle clients from Formie integrations in your own code](/guides/integrations/using-guzzle-clients-from-formie-integrations-in-your-own-code).
 
-When Formie does not support your provider, register a custom integration class. The example below connects to a fictional webinar API — adapt authorisation URLs, scopes, token handling, and API base URLs to your provider's documentation.
+When Formie does not support your provider, register a custom integration class. The example below connects to GoTo Webinar, so replace its OAuth URLs, scopes, token handling and API base URL with those from your provider's documentation.
 
 ## Create Your Module
 
@@ -35,12 +35,14 @@ my-project/
 └── ...
 ```
 
-Register the module in your project config, then register the integration with Formie:
+Register the module in `config/app.php`, then register its templates with Craft and the integration with Formie:
 
 ```php [modules/gotowebinar/src/GoToWebinar.php]
 <?php
 namespace modules\gotowebinar;
 
+use craft\events\RegisterTemplateRootsEvent;
+use craft\web\View;
 use modules\gotowebinar\integrations\GoToWebinar as GoToWebinarIntegration;
 use verbb\formie\events\RegisterIntegrationsEvent;
 use verbb\formie\services\Integrations;
@@ -52,6 +54,10 @@ class GoToWebinar extends Module
     public function init(): void
     {
         parent::init();
+
+        Event::on(View::class, View::EVENT_REGISTER_CP_TEMPLATE_ROOTS, function(RegisterTemplateRootsEvent $event) {
+            $event->roots[$this->id] = __DIR__ . '/templates';
+        });
 
         Event::on(Integrations::class, Integrations::EVENT_REGISTER_INTEGRATIONS, function(RegisterIntegrationsEvent $event) {
             $event->miscellaneous[] = GoToWebinarIntegration::class;
@@ -99,8 +105,6 @@ class GoToWebinar extends Miscellaneous implements OAuthProviderInterface
 
     public ?string $clientId = null;
     public ?string $clientSecret = null;
-    public ?string $accountKey = null;
-    public ?string $organizerKey = null;
 
     public function getDescription(): string
     {
@@ -126,7 +130,7 @@ class GoToWebinar extends Miscellaneous implements OAuthProviderInterface
     {
         $options = parent::getAuthorizationUrlOptions();
 
-        $options['scope'] = ['collaboration:webinar:read', 'collaboration:webinar:write'];
+        $options['scope'] = ['collab:'];
 
         return $options;
     }
@@ -134,21 +138,25 @@ class GoToWebinar extends Miscellaneous implements OAuthProviderInterface
     public function getOAuthProviderConfig(): array
     {
         $config = parent::getOAuthProviderConfig();
-        $config['apiDomain'] = 'https://api.getgo.com';
+        $config['urlAuthorize'] = 'https://authentication.logmeininc.com/oauth/authorize';
+        $config['urlAccessToken'] = 'https://authentication.logmeininc.com/oauth/token';
+        $config['urlResourceOwnerDetails'] = 'https://api.getgo.com/identity/v1/Users/me';
+        $config['scopeSeparator'] = ' ';
 
         return $config;
     }
 
     public function afterFetchAccessToken(Token $token): void
     {
-        // Some providers return extra values only available after authorization.
-        $this->accountKey = $token->getValues()['account_key'] ?? '';
-        $this->organizerKey = $token->getValues()['organizer_key'] ?? '';
+        // API requests need the organizer's key, which is the ID of the connected user.
+        $user = $this->getOAuthProvider()->getResourceOwner($token->getToken());
+
+        $token->values['organizer_key'] = $user->getId();
     }
 
-    public function getBaseApiUrl(?Token $token): ?string
+    public function getOrganizerKey(): ?string
     {
-        return 'https://api.getgo.com/G2W/rest/v2/';
+        return $this->getToken()?->values['organizer_key'] ?? null;
     }
 
     public function fetchConfig(): IntegrationConfig
@@ -175,11 +183,12 @@ These methods connect Formie to your provider's OAuth flow:
 | `supportsOAuthConnection()` | Return `true` so the control panel shows **Connect** |
 | `getOAuthProviderClass()` | Verbb Auth provider class that exchanges codes for tokens |
 | `getAuthorizationUrlOptions()` | Scopes and other authorize URL parameters |
-| `getOAuthProviderConfig()` | Extra provider configuration (API domain, endpoints) |
-| `afterFetchAccessToken()` | Persist provider-specific values from the token response |
-| `getBaseApiUrl()` | API base URL for `$this->request()` after connection |
+| `getOAuthProviderConfig()` | The provider's OAuth URLs, scope separator and any other configuration it needs |
+| `afterFetchAccessToken()` | Add provider-specific values to the token before Formie saves it |
 
-Once connected, use `$this->request('GET', 'accounts')` for API calls. Formie routes requests through the stored token and refreshes when needed.
+Formie saves the token's `values` along with the token, so `getOrganizerKey()` can read the key back in any later request. Values from the provider's token response are in there too.
+
+Once connected, use `$this->request()` for API calls, with a path relative to the base URL set in the [custom OAuth provider](#custom-oauth-provider). Formie routes requests through the stored token and refreshes when needed.
 
 ### Plugin Settings Template
 
@@ -223,16 +232,25 @@ The redirect URI shown in settings must match your provider app configuration ex
 
 ### Custom OAuth Provider
 
-Most providers work with Verbb Auth's built-in provider classes. When a provider needs non-standard token requests — for example, Basic auth on the token endpoint — extend `GenericProvider`:
+Most providers work with Verbb Auth's built-in provider classes. When a provider needs non-standard token requests, such as Basic auth on the token endpoint, extend `GenericProvider` and add Auth's `ProviderTrait`, which Formie needs to fetch tokens and make API requests. The trait requires a `getBaseApiUrl()` method, which returns the base URL for `$this->request()`:
 
 ```php [modules/gotowebinar/src/providers/GoToWebinar.php]
 <?php
 namespace modules\gotowebinar\providers;
 
 use League\OAuth2\Client\Provider\GenericProvider;
+use verbb\auth\base\ProviderTrait;
+use verbb\auth\models\Token;
 
 class GoToWebinar extends GenericProvider
 {
+    use ProviderTrait;
+
+    public function getBaseApiUrl(?Token $token): ?string
+    {
+        return 'https://api.getgo.com/G2W/rest/v2/';
+    }
+
     protected function getDefaultHeaders(): array
     {
         return [
@@ -262,9 +280,9 @@ After connecting, fetch the integration anywhere in your project and call the AP
 use verbb\formie\Formie;
 
 $integration = Formie::$plugin->getIntegrations()->getIntegrationByHandle('goToWebinar');
-$accountKey = $integration->accountKey;
+$organizerKey = $integration->getOrganizerKey();
 
-$webinars = $integration->request('GET', "accounts/{$accountKey}/webinars", [
+$webinars = $integration->request('GET', "organizers/{$organizerKey}/webinars", [
     'query' => [
         'fromTime' => '2026-01-01T00:00:00Z',
         'toTime' => '2026-12-31T23:59:59Z',

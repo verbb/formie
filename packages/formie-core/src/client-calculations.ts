@@ -142,10 +142,10 @@ function sourceValue(state: ClientFormState, variable: CalculationVariable, row?
         return indices.length === 1 ? (cells[indices[0]] ?? '') : (indices.length === 0 ? '' : flattenCells(indices.map((index) => cells[index])));
     }
 
-    return readSourcePath(value, path);
+    return readSourcePath(value, path, variable.type?.endsWith('\\Number'));
 }
 
-function readSourcePath(value: unknown, path: string[]): string | string[] {
+function readSourcePath(value: unknown, path: string[], numberSource = false): string | string[] {
     let values: unknown[] = [value];
 
     for (const key of path) {
@@ -153,6 +153,8 @@ function readSourcePath(value: unknown, path: string[]): string | string[] {
     }
 
     const strings = values.flatMap((item) => Array.isArray(item) ? item : [item])
+        // Keep one empty input for a Number in an existing Group or row.
+        .map((item) => numberSource && item == null ? '' : item)
         .filter((item) => item != null && typeof item !== 'object')
         .map(inputString);
 

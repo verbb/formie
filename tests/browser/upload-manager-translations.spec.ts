@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { build } from 'esbuild';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 // The Upload Manager's own labels, buttons and messages, and the Uppy restriction messages it shows, come from Formie's
@@ -21,12 +22,17 @@ const dutch: Record<string, string> = {
     Remove: 'Verwijderen',
     'Move file up': 'Bestand omhoog verplaatsen',
     'Move file down': 'Bestand omlaag verplaatsen',
+    'Remove {name}': '{name} verwijderen',
+    'Move {name} up': '{name} omhoog verplaatsen',
+    'Move {name} down': '{name} omlaag verplaatsen',
     'File limit reached.': 'Maximaal aantal bestanden bereikt.',
     'Failed to upload {file}': 'Uploaden van {file} mislukt',
     'You can only upload {count, plural, one{# file} other{# files}}': 'U kunt maximaal {count, plural, one{# bestand} other{# bestanden}} uploaden',
+    'You can only upload {count, plural, one{# file} other{# files}}, so {files} {skipped, plural, one{wasn’t} other{weren’t}} added.': 'U kunt maximaal {count, plural, one{# bestand} other{# bestanden}} uploaden, dus {files} {skipped, plural, one{is} other{zijn}} niet toegevoegd.',
     'You can only upload: {types}': 'U kunt alleen deze bestandstypen uploaden: {types}',
     '{file} exceeds maximum allowed size of {size} MB': '{file} is groter dan de maximale grootte van {size} MB',
     'This file is smaller than the allowed size of {size} MB': 'Dit bestand is kleiner dan de minimale grootte van {size} MB',
+    '“{file}” has already been added.': '“{file}” is al toegevoegd.',
 };
 
 test.beforeAll(async () => {
@@ -130,13 +136,13 @@ test('progress labels and the remove and sort buttons use the page translations'
 
     const remove = rows(page).first().locator('[data-formie-upload-manager-remove]');
     await expect(remove).toHaveAttribute('title', 'Bestand verwijderen');
-    await expect(remove).toHaveAttribute('aria-label', 'Bestand verwijderen');
+    await expect(remove).toHaveAttribute('aria-label', 'one.png verwijderen');
     await expect(remove).toHaveText('Verwijderen');
 
-    for (const [direction, label] of [['up', 'Bestand omhoog verplaatsen'], ['down', 'Bestand omlaag verplaatsen']]) {
+    for (const [direction, label, name] of [['up', 'Bestand omhoog verplaatsen', 'one.png omhoog verplaatsen'], ['down', 'Bestand omlaag verplaatsen', 'one.png omlaag verplaatsen']]) {
         const button = rows(page).first().locator(`[data-formie-upload-manager-sort="${direction}"]`);
         await expect(button).toHaveAttribute('title', label);
-        await expect(button).toHaveAttribute('aria-label', label);
+        await expect(button).toHaveAttribute('aria-label', name);
         await expect(button).toHaveText(label);
     }
 });
@@ -164,11 +170,11 @@ test('a failed upload shows the translated label, fallback error and message', a
 test('restriction messages use the page translations', async ({ page }) => {
     await open(page, { limit: 1 });
     await page.locator('[data-formie-upload-manager-input]').setInputFiles([png('one.png'), png('two.png')]);
-    await expect(selectionMessage(page)).toHaveText('U kunt maximaal 1 bestand uploaden');
+    await expect(selectionMessage(page)).toHaveText('U kunt maximaal 1 bestand uploaden, dus two.png is niet toegevoegd.');
 
     await open(page, { limit: 3 });
-    await page.locator('[data-formie-upload-manager-input]').setInputFiles([png('one.png'), png('two.png'), png('three.png'), png('four.png')]);
-    await expect(selectionMessage(page)).toHaveText('U kunt maximaal 3 bestanden uploaden');
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles([png('one.png'), png('two.png'), png('three.png'), png('four.png'), png('five.png')]);
+    await expect(selectionMessage(page)).toHaveText('U kunt maximaal 3 bestanden uploaden, dus four.png, five.png zijn niet toegevoegd.');
 
     await open(page, { accept: '.png,.jpg' });
     await page.locator('[data-formie-upload-manager-input]').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('notes') });
@@ -183,6 +189,20 @@ test('restriction messages use the page translations', async ({ page }) => {
     await expect(selectionMessage(page)).toHaveText('Dit bestand is kleiner dan de minimale grootte van 0.001 MB');
 });
 
+// Issue 3200: Uppy refuses the same file picked again. A file from disk keeps its last-modified time, so Uppy sees it as
+// the same file, which a buffer (given a new time on every pick) never is.
+test('picking a file already in the list says so in the page language', async ({ page }) => {
+    const file = path.join(mkdtempSync(path.join(tmpdir(), 'upload-manager-')), 'foto.png');
+    writeFileSync(file, Buffer.alloc(70, 1));
+
+    await open(page, { limit: 3 });
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles(file);
+    await expect(page.locator('[data-formie-upload-manager-list] li.is-complete')).toHaveCount(1);
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles(file);
+    await expect(selectionMessage(page)).toHaveText('“foto.png” is al toegevoegd.');
+    await expect(rows(page)).toHaveCount(1);
+});
+
 test('a field already holding its limit says so in the page language', async ({ page }) => {
     await open(page, { limit: 1, hydratedAssetId: 7 });
     await expect(rows(page)).toHaveCount(1);
@@ -191,4 +211,47 @@ test('a field already holding its limit says so in the page language', async ({ 
     await page.locator('[data-formie-upload-manager-input]').setInputFiles(png('extra.png'));
     await expect(selectionMessage(page)).toHaveText('Maximaal aantal bestanden bereikt.');
     await expect(rows(page)).toHaveCount(1);
+});
+
+// Issue 3198: a selection bigger than the room left keeps the files that fit, in the order chosen, and names the rest.
+test('files chosen past the limit are left out and named', async ({ page }) => {
+    const names = () => rows(page).locator('[data-formie-upload-manager-filename]').allTextContents();
+
+    await open(page, { limit: 3 });
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles([png('one.png'), png('two.png'), png('three.png'), png('four.png')]);
+    await expect(page.locator('[data-formie-upload-manager-list] li.is-complete')).toHaveCount(3);
+    expect(await names()).toEqual(['one.png', 'two.png', 'three.png']);
+    await expect(selectionMessage(page)).toHaveText('U kunt maximaal 3 bestanden uploaden, dus four.png is niet toegevoegd.');
+
+    // Two in the list, then two more at once.
+    await open(page, { limit: 3 });
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles([png('one.png'), png('two.png')]);
+    await expect(page.locator('[data-formie-upload-manager-list] li.is-complete')).toHaveCount(2);
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles([png('three.png'), png('four.png')]);
+    await expect(page.locator('[data-formie-upload-manager-list] li.is-complete')).toHaveCount(3);
+    await expect(rows(page)).toHaveCount(3);
+    await expect(selectionMessage(page)).toHaveText('U kunt maximaal 3 bestanden uploaden, dus four.png is niet toegevoegd.');
+
+    // A file already on the field from an earlier render takes one of the places.
+    await open(page, { limit: 2, hydratedAssetId: 7 });
+    await expect(rows(page)).toHaveCount(1);
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles([png('one.png'), png('two.png')]);
+    await expect(page.locator('[data-formie-upload-manager-list] li.is-complete')).toHaveCount(2);
+    await expect(rows(page)).toHaveCount(2);
+    await expect(selectionMessage(page)).toHaveText('U kunt maximaal 2 bestanden uploaden, dus two.png is niet toegevoegd.');
+
+    // A file the field refuses for its type doesn't use up a place.
+    await open(page, { limit: 2, accept: '.png' });
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles([{ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('notes') }, png('one.png'), png('two.png'), png('three.png')]);
+    await expect(page.locator('[data-formie-upload-manager-list] li.is-complete')).toHaveCount(2);
+    await expect(selectionMessage(page)).toContainText('U kunt alleen deze bestandstypen uploaden: .png');
+    await expect(selectionMessage(page)).toContainText('U kunt maximaal 2 bestanden uploaden, dus three.png is niet toegevoegd.');
+
+    // A field filled by earlier picks keeps its own message.
+    await open(page, { limit: 2 });
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles([png('one.png'), png('two.png')]);
+    await expect(page.locator('[data-formie-upload-manager-list] li.is-complete')).toHaveCount(2);
+    await page.locator('[data-formie-upload-manager-input]').setInputFiles([png('four.png')]);
+    await expect(selectionMessage(page)).toHaveText('Maximaal aantal bestanden bereikt.');
+    await expect(rows(page)).toHaveCount(2);
 });

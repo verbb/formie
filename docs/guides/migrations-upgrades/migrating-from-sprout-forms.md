@@ -33,7 +33,7 @@ Duplicate handles get a numeric suffix — `contactForm` becomes `contactForm1` 
 | Sprout Forms field | Formie approach |
 | --- | --- |
 | Private Notes | Use HTML cosmetic field or editor note — not a direct equivalent |
-| Regular Expression | Use Single-Line Text with validation pattern |
+| Regular Expression | Use Single-Line Text, and add the rule with [custom validation](/developers/validation) |
 
 Most common Sprout field types (Single Line, Paragraph, Dropdown, Email, Number, Checkboxes, Radio) migrate cleanly.
 

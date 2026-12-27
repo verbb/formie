@@ -4,25 +4,11 @@ namespace verbb\formie\helpers;
 use craft\helpers\FileHelper;
 
 use RuntimeException;
-use Throwable;
 use XMLReader;
 use ZipArchive;
 
-use OpenSpout\Common\Entity\Cell;
-use OpenSpout\Common\Entity\Cell\StringCell;
-use OpenSpout\Common\Entity\Row;
-use OpenSpout\Common\Entity\Style\Style;
-use OpenSpout\Writer\XLSX\Options;
-use OpenSpout\Writer\XLSX\Writer;
-
 class ReportExportWriter
 {
-    // Constants
-    // =========================================================================
-
-    private const XLSX_MAX_CELL_CHARACTERS = 32767;
-
-
     // Static Methods
     // =========================================================================
 
@@ -98,34 +84,23 @@ class ReportExportWriter
         // can clean up sheet/ZIP parts as well as the final output file.
         $workspace = $path . '.parts';
         FileHelper::createDirectory($workspace);
-        $options = new Options();
-        $options->setTempFolder($workspace);
-        $options->SHOULD_USE_INLINE_STRINGS = false;
-        $writer = new Writer($options);
+        $writer = null;
 
         try {
-            $writer->openToFile($path);
-            $style = (new Style())->setFontBold()->setFontColor('FFFFFF')->setBackgroundColor('000000');
+            $writer = new XlsxWriter($path, $workspace);
 
             if ($headers) {
-                $writer->addRow(self::_xlsxRow($headers, $style));
+                $writer->addRow(self::_xlsxRow($headers), true);
             }
 
             foreach ($rows as $row) {
                 $writer->addRow(self::_xlsxRow(array_map(static fn($header) => $row[$header] ?? '', $headers)));
             }
 
-            $writer->close();
+            $writer->save();
             self::_verifyXlsx($path);
-        } catch (Throwable $e) {
-            try {
-                $writer->close();
-            } catch (Throwable) {
-                // Preserve the original write/formatting failure.
-            }
-
-            throw $e;
         } finally {
+            $writer?->cleanUp();
             FileHelper::removeDirectory($workspace);
         }
     }
@@ -175,17 +150,17 @@ class ReportExportWriter
         }
     }
 
-    private static function _xlsxRow(array $values, ?Style $style = null): Row
+    private static function _xlsxRow(array $values): array
     {
         // Text cells preserve leading zeros and cannot become formulas. Values
         // already supplied as numbers or booleans retain their spreadsheet type.
-        return new Row(array_map(static function($value): Cell {
+        return array_map(static function($value): string|int|float|bool|null {
             if (is_int($value) || is_float($value) || is_bool($value) || $value === null) {
                 if (is_float($value) && !is_finite($value)) {
                     throw new RuntimeException('An export value is not a finite number.');
                 }
 
-                return Cell::fromValue($value);
+                return $value;
             }
 
             $text = self::_text($value);
@@ -193,12 +168,12 @@ class ReportExportWriter
 
             // An Excel cell holds at most 32,767 characters, and the writer rejects longer text, such as
             // a signature's image data. Other formats keep the whole value.
-            if (mb_strlen($text) > self::XLSX_MAX_CELL_CHARACTERS) {
-                $text = mb_substr($text, 0, self::XLSX_MAX_CELL_CHARACTERS);
+            if (mb_strlen($text) > XlsxWriter::MAX_CELL_CHARACTERS) {
+                $text = mb_substr($text, 0, XlsxWriter::MAX_CELL_CHARACTERS);
             }
 
-            return new StringCell($text, null);
-        }, $values), $style);
+            return $text;
+        }, $values);
     }
 
     private static function _text(mixed $value): string

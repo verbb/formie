@@ -57,8 +57,6 @@ Read payment configuration from the Payment field module in `definition`. Each e
 - `initialPaymentInformation` (amount/currency hints for dynamic pricing)
 - `requiredInputSuffixes` — keys your front-end must send back to Formie on submit
 
-You can also query field metadata via `formieForm` when you need `inputTypeName` for typed mutation arguments.
-
 ### 2. Submit with Provider References
 
 ```graphql
@@ -68,8 +66,10 @@ mutation SubmitFormieClientForm($input: FormieClientSubmitInput!) {
         submissionUid
         session {
             id
-            continuation
+            version
+            currentPageId
             tokens
+            continuation
         }
         payment
         errors
@@ -78,7 +78,7 @@ mutation SubmitFormieClientForm($input: FormieClientSubmitInput!) {
 }
 ```
 
-Pass payment values in `input.values` using the Payment field’s builder ID as the key. For Stripe:
+Pass payment values in `input.values` using the Payment field’s handle as the key. For Stripe:
 
 ```json
 {
@@ -87,7 +87,7 @@ Pass payment values in `input.values` using the Payment field’s builder ID as 
         "action": "submit",
         "session": { "...": "..." },
         "values": {
-            "field-payment-123": {
+            "payment": {
                 "stripePaymentIntentId": "pi_3Example",
                 "stripePaymentId": "pm_1Example"
             }
@@ -96,11 +96,19 @@ Pass payment values in `input.values` using the Payment field’s builder ID as 
 }
 ```
 
+Send the `session` from the latest response with every follow-up submit. Its `version` changes each time the submission is saved, and Formie rejects an old one with a `staleVersion` conflict.
+
 Use `submitFormieClientForm` for the headless payment workflow. A `save_<handle>_Submission` mutation can't carry the session a payment's follow-up steps depend on.
 
 ### 3. Handle Payment Follow-Up
 
-When Formie needs more work from the provider, the submit result includes:
+When Formie needs more work from the provider, the submit result includes `payment`. GraphQL returns it as a JSON string, so decode it before reading its properties:
+
+```js
+const payment = result.payment ? JSON.parse(result.payment) : null;
+```
+
+The decoded object contains:
 
 Field | Description
 --- | ---
@@ -116,26 +124,15 @@ Field | Description
 
 ## Payment Input Types
 
-Payment fields generate a form-specific GraphQL input type when the provider declares input keys:
+In `submitFormieClientForm`, a payment value is an object inside `input.values`, as shown above. In a form-specific `save_<handle>_Submission` mutation, the Payment field’s argument is a `String`, so encode the same object as JSON:
 
-```text
-<formHandle>_<fieldHandle>_FormiePaymentInput
-```
-
-Redirect-only providers (Mollie, GoCardless, Paddle) use the generic `Json` type because no upfront references are required.
-
-Discover the type name via:
-
-```graphql
+```json
 {
-    formieForm(handle: "checkoutForm") {
-        formFields {
-            handle
-            inputTypeName
-        }
-    }
+    "payment": "{\"stripePaymentIntentId\":\"pi_3Example\"}"
 }
 ```
+
+Redirect-only providers (Mollie, GoCardless, Paddle) need no payment value, because no upfront references are required.
 
 ## Provider Reference Guide
 

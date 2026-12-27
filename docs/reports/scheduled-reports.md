@@ -3,7 +3,7 @@
 Scheduled reports email a saved report on a daily or weekly schedule. Each delivery sends:
 
 - a **summary email** with submission counts (and per-form breakdown when multiple forms match)
-- an **export attachment** in the file type you choose, using the report’s filters, columns, and export filename setting
+- an **export attachment**, or a download link when the file is too large to attach, in the file type you choose, using the report’s filters, columns, and export filename setting
 
 Configure schedules under **Formie → Settings → Scheduled Reports**, or from a report's **Scheduled** tab (**Formie → Reports → {report} → Edit → Scheduled**).
 
@@ -85,4 +85,6 @@ Usually the cron job is missing, pointed at the wrong PHP binary, or not running
 
 If the incremental window has no new submissions since the last delivery, the attachment may contain headers only (or an empty structure for JSON/XML). Run a test send or check `lastSentAt` on the scheduled report record.
 
-Large attachments may be omitted when they exceed the plugin’s maximum email attachment size. Check Craft logs for a warning.
+### Email Has a Download Link Instead of an Attachment
+
+When an export is larger than **Maximum Email Attachment Size** (**Settings → Notifications**), the email contains a download link instead of the attachment. The link expires after the number of hours set in **Report Scheduled Export Expiry** (**Settings → Submissions**), which is 48 by default. It also stops working after the first download while **Single-Use Report Export Downloads** is on.

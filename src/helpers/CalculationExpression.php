@@ -203,8 +203,8 @@ final class CalculationExpression
         if ($language === null) {
             $language = new ExpressionLanguage();
 
-            // Older Symfony releases don't parse these JavaScript built-ins. They're evaluated below.
-            foreach (['min', 'max', 'constant', 'enum'] as $name) {
+            // Older Symfony releases don't parse the JavaScript built-ins. They're all evaluated below.
+            foreach (['min', 'max', 'constant', 'enum', 'notContains', 'startsWith', 'endsWith', 'empty', 'notEmpty', 'sum'] as $name) {
                 $language->register($name, static fn() => '', static fn() => null);
             }
         }
@@ -255,15 +255,55 @@ final class CalculationExpression
         if ($node instanceof FunctionNode) {
             $arguments = array_map(fn(Node $argument) => self::_evaluateNode($argument, $variables), $node->nodes['arguments']->nodes);
 
-            return match ($node->attributes['name']) {
-                'min' => self::_minMax($arguments, true),
-                'max' => self::_minMax($arguments, false),
-                default => throw new RuntimeException('Unsupported function.'),
-            };
+            return self::_callFunction($node->attributes['name'], $arguments);
         }
 
         // Property and method access read browser objects, which a submission doesn't have.
         throw new RuntimeException('Unsupported expression.');
+    }
+
+    /** `formulaFunctions` in `calculations.ts`, along with the JavaScript built-ins. */
+    private static function _callFunction(string $name, array $arguments): mixed
+    {
+        $subject = $arguments[0] ?? null;
+        $pattern = self::_toText($arguments[1] ?? null);
+
+        return match ($name) {
+            'min' => self::_minMax($arguments, true),
+            'max' => self::_minMax($arguments, false),
+            'notContains' => is_array($subject)
+                ? !in_array($pattern, array_map(self::_toText(...), $subject), true)
+                : !str_contains(self::_toText($subject), $pattern),
+            'startsWith' => str_starts_with(self::_toText($subject), $pattern),
+            'endsWith' => str_ends_with(self::_toText($subject), $pattern),
+            'empty' => self::_isEmpty($subject),
+            'notEmpty' => !self::_isEmpty($subject),
+            'sum' => array_reduce(is_array($subject) ? $subject : [$subject], static fn(float $total, mixed $item) => $total + (self::_isNumeric($item) ? self::toNumber($item) : 0.0), 0.0),
+            default => throw new RuntimeException('Unsupported function.'),
+        };
+    }
+
+    private static function _toText(mixed $value): string
+    {
+        return $value === null ? '' : self::toJsString($value);
+    }
+
+    private static function _isEmpty(mixed $value): bool
+    {
+        if (is_string($value)) {
+            return trim($value) === '';
+        }
+
+        return $value === null || $value === [] || ($value instanceof stdClass && (array)$value === []);
+    }
+
+    private static function _isNumeric(mixed $value): bool
+    {
+        if (is_float($value)) {
+            return !is_nan($value);
+        }
+
+        return is_string($value) && trim($value) !== '' && !is_nan(self::toNumber($value));
     }
 
     private static function _evaluateBinary(BinaryNode $node, array $variables): mixed

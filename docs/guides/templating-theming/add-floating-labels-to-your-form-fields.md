@@ -64,7 +64,7 @@ class FormieFloatingLabels extends Module
                 return;
             }
 
-            if ($event->key === 'fieldContent') {
+            if ($event->key === 'fieldControl') {
                 $event->tag->attributes['class'][] = 'form-floating';
             }
 
@@ -77,7 +77,7 @@ class FormieFloatingLabels extends Module
 }
 ```
 
-Formie uses `Field::EVENT_MODIFY_SLOT_TAG` to modify field markup. Classes are applied to `fieldContent` (the wrapper) and `fieldInput` (the control).
+Formie uses `Field::EVENT_MODIFY_SLOT_TAG` to modify field markup. Classes are applied to `fieldControl` (the element around the input) and `fieldInput` (the input itself).
 
 ### Floating Position Class
 
@@ -144,7 +144,7 @@ Formie's default `field.html` renders labels above, left, right, and below the c
 {# templates/_forms/field.html — copy Formie's default, then add the floating include #}
 
 {% set value = value ?? field.getElementValue(element) %}
-{% set errors = element ? element.getErrors(field.errorKey()) : [] %}
+{% set errors = element ? element.submissionErrors.forValuePath(field.errorKey()) : [] %}
 
 {% set labelPosition = craft.formie.getLabelPosition(field, form) %}
 {% set subFieldLabelPosition = craft.formie.getLabelPosition(field, form, true) %}
@@ -162,9 +162,8 @@ Formie's default `field.html` renders labels above, left, right, and below the c
 
             {% fieldtag 'fieldControl' %}
                 {{ field.renderInput(form, value) }}
+                {{ formieInclude('field/label', { position: 'floating' }) }}
             {% endfieldtag %}
-
-            {{ formieInclude('field/label', { position: 'floating' }) }}
 
             {{ formieInclude('field/instructions', { position: 'below' }) }}
             {{ formieInclude('field/errors', { position: 'below' }) }}
@@ -176,7 +175,7 @@ Formie's default `field.html` renders labels above, left, right, and below the c
 {% endfieldtag %}
 ```
 
-The floating label must come **after** the input so CSS sibling selectors (`:focus ~ label`, `:not(:placeholder-shown) ~ label`) work. The label include only outputs when the field's label position is floating.
+The floating label must come **after** the input, inside the same `fieldControl` element, so CSS sibling selectors (`:focus ~ label`, `:not(:placeholder-shown) ~ label`) work. The label include only outputs when the field's label position is floating.
 
 ## Add CSS
 

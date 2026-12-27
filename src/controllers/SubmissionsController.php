@@ -624,8 +624,13 @@ class SubmissionsController extends Controller
             throw new BadRequestHttpException('Missing required handle or pageId.');
         }
 
+        // Action URLs run on the primary site when the page's site has a path prefix.
+        $siteId = SiteHelper::resolveSiteIdFromRequest(
+            Craft::$app->getSites()->getCurrentSite()->id
+        );
+
         /* @var Form $form */
-        $form = Formie::$plugin->getForms()->getFormByHandle($handle);
+        $form = Formie::$plugin->getForms()->getFormByHandle($handle, $siteId);
 
         if (!$form) {
             throw new BadRequestHttpException('Form not found');
@@ -645,12 +650,13 @@ class SubmissionsController extends Controller
 
         $result = Formie::$plugin->getFormSessions()->persistPageState(new PageTransitionRequest([
             'handle' => $handle,
+            'siteId' => $siteId,
             'targetPageId' => (string)$pageId,
             'values' => $this->request->getBodyParam('fields', []),
             'session' => [
                 'tokens' => ['render' => $renderId, 'request' => $this->request->getBodyParam('requestToken')],
                 'version' => $this->request->getBodyParam('expectedVersion'),
-                'continuation' => ['draftContext' => $draftContext, 'progressId' => $this->request->getBodyParam('progressId')],
+                'continuation' => ['draftContext' => $draftContext, 'progressId' => $this->request->getBodyParam('progressId'), 'submissionUid' => $this->request->getBodyParam('submissionUid')],
             ],
         ]));
 
@@ -660,6 +666,7 @@ class SubmissionsController extends Controller
             return $this->asJson([
                 'success' => $result->success,
                 'pageId' => $result->currentPageId,
+                'submissionUid' => $result->submissionUid,
                 'errors' => SubmissionErrors::fromClient($result->errors, $form)->toValuePathMap(),
                 'session' => $result->session?->toArrayRecursive(),
             ]);

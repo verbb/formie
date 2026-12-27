@@ -2,7 +2,7 @@
 Connect HubSpot to send enquiries to the records your team manages. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click the **New Integration** button.
 1. Select HubSpot as the **Integration Provider**.
 
@@ -22,6 +22,7 @@ Connect HubSpot to send enquiries to the records your team manages. You need acc
     - `crm.schemas.custom.read`
     - `tickets`
     - `forms`
+    - `files` (only needed if you map File Upload fields to a HubSpot form and their volume doesn’t have public URLs, as Formie then uploads the files to HubSpot)
 1. Click the **Create App** button in the top right.
 1. In the dialog box, review the info about your app's access token, then click **Continue creating**.
 1. Copy the **Access Token** from HubSpot and paste in the **Access Token** field in Formie.
@@ -34,7 +35,7 @@ Connect HubSpot to send enquiries to the records your team manages. You need acc
 
 ### Step 4. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar.
+1. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 5. Form Setting
 
@@ -80,26 +81,31 @@ These are common mappings you can configure using the variable picker:
 | Agree | Single checkbox property | Sends `true` or `false`. |
 | Dropdown or Radio Buttons | Dropdown or radio select property | Sends the selected option’s value. |
 | Checkboxes or a multi-select Dropdown | Multiple checkboxes property | Sends the selected values separated by semicolons. |
-| Table | Text property | Sends all cell values as one comma-separated string, as explained below. |
+| Table | Text or rich text property | Sends every row with its column headings, or one column’s values, as explained below. |
 
 For choice fields, match the Formie option values to the internal values of the options in HubSpot. Matching the visible labels alone is not enough. A multiple-choice property accepts its configured options, so it is not a destination for arbitrary Table rows.
 
 ### Table Fields
 
-Map the whole Table field to a HubSpot text property when you only need a text record of its contents. Formie reads each row in order, takes the cell values in column order, and joins them with a comma and a space. For example, consider a Table with Product and Quantity columns:
+To send a whole Table to a HubSpot text property, expand the Table in the variable picker and choose **Formatted Summary**. Every row is included. A Table inside a Repeater doesn’t have this option.
 
-| Product | Quantity |
-| --- | --- |
-| Product A | 2 |
-| Product B | 5 |
-
-Formie sends the following value to HubSpot:
+A rich text property receives an HTML table with your column headings. Other text properties receive each row as labelled lines. For example, a Table called Products with Product and Quantity columns sends the following:
 
 ```text
-Product A, 2, Product B, 5
+PRODUCTS
+
+Row #1
+Product: Product A
+Quantity: 2
+
+Row #2
+Product: Product B
+Quantity: 5
 ```
 
-Column headings, row boundaries and table formatting are not included. This is a plain-text summary, so a multi-line text property does not preserve the table’s layout either. Mapping a Table does not create separate HubSpot records or line items for its rows. If you need to retain that structure or create one record per row, a developer will need to implement custom integration logic.
+HubSpot cleans the HTML in rich text properties, so submit a test entry and check how the table displays on the record. HubSpot also limits text properties to 65,536 characters, which a very long table can exceed.
+
+To send one column instead, choose the column and set **Rows** to **All rows**. Its values are sent as one list separated by commas. Mapping a Table does not create separate HubSpot records or line items for its rows. A developer will need to implement custom integration logic for that.
 
 ## Verify a Submission
 

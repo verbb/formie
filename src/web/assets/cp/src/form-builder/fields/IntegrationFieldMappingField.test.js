@@ -5,6 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     MappingValueControl,
     getDefaultMappingMode,
+    getMappingIntegrationFields,
+    isSingleFieldCustomValue,
+    getUnavailableMappingFields,
     normalizeMappingValue,
 } from './IntegrationFieldMappingField';
 
@@ -241,5 +244,76 @@ describe('default mapping mode', () => {
 
     it('shows a provider option in the picker', () => {
         expect(decide({ mappingKind: 'literal', mappingValue: '2', providerOptionValue: '{providerOption:2}' })).toBe('field');
+    });
+});
+
+describe('getUnavailableMappingFields', () => {
+    const integrationFields = [{ handle: 'title', name: 'Title' }];
+
+    it('lists mapped rows the destination no longer offers', () => {
+        const fields = getUnavailableMappingFields({
+            title: { kind: 'reference', value: '{field:headline}' },
+            plainText: { kind: 'reference', value: '{field:headline}' },
+            legacy: 'Static',
+        }, integrationFields);
+
+        expect(fields.map((field) => {return [field.handle, field.name, field.isUnavailable]})).toEqual([
+            ['plainText', 'plainText', true],
+            ['legacy', 'legacy', true],
+        ]);
+    });
+
+    it('drops a row once it is cleared', () => {
+        expect(getUnavailableMappingFields({
+            plainText: { kind: 'reference', value: '' },
+            email: '',
+            slug: { type: 'none', value: 'x' },
+        }, integrationFields)).toEqual([]);
+        expect(getUnavailableMappingFields([], integrationFields)).toEqual([]);
+        expect(getUnavailableMappingFields(null, integrationFields)).toEqual([]);
+    });
+});
+
+describe('getMappingIntegrationFields', () => {
+    const field = {
+        selectedCollectionField: 'entryTypeSection',
+        integrationFieldCollections: [
+            { id: 'section:news', fields: [{ handle: 'summary', name: 'Intro text' }] },
+            { id: 'section:pages', fields: [{ handle: 'body', name: 'Body' }] },
+            { id: 'section:empty', fields: [] },
+        ],
+        integrationFields: [{ handle: 'summary', name: 'Intro text' }],
+    };
+    const handles = (selected) => {return getMappingIntegrationFields(field, selected).map(({ handle }) => {return handle})};
+
+    it('follows the selected destination', () => {
+        expect(handles('section:news')).toEqual(['summary']);
+        expect(handles('section:pages')).toEqual(['body']);
+    });
+
+    it('lists nothing for a destination with no fields', () => {
+        expect(handles('section:empty')).toEqual([]);
+    });
+
+    it('keeps the saved fields when the selection is not listed', () => {
+        expect(handles(null)).toEqual(['summary']);
+        expect(handles('3:5')).toEqual(['summary']);
+        expect(getMappingIntegrationFields({ integrationFields: field.integrationFields }, 'section:pages')).toHaveLength(1);
+    });
+});
+
+describe('isSingleFieldCustomValue', () => {
+    const fieldOptionValues = new Set(['{field:phone}', '{field:people}']);
+
+    it('spots a Custom Value that is only one field', () => {
+        expect(isSingleFieldCustomValue('{field:phone}', fieldOptionValues)).toBe(true);
+        expect(isSingleFieldCustomValue(' {field:people} ', fieldOptionValues)).toBe(true);
+    });
+
+    it('leaves text, transforms and other variables alone', () => {
+        expect(isSingleFieldCustomValue('Call {field:phone}', fieldOptionValues)).toBe(false);
+        expect(isSingleFieldCustomValue('{field:phone;transform=upper}', fieldOptionValues)).toBe(false);
+        expect(isSingleFieldCustomValue('{form:handle}', fieldOptionValues)).toBe(false);
+        expect(isSingleFieldCustomValue('', fieldOptionValues)).toBe(false);
     });
 });

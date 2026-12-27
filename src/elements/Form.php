@@ -19,10 +19,12 @@ use verbb\formie\elements\actions\MoveFormToGroup;
 use verbb\formie\elements\actions\SetFormStatus;
 use verbb\formie\elements\conditions\FormCondition;
 use verbb\formie\elements\db\FormQuery;
+use verbb\formie\elements\db\SubmissionQuery;
 use verbb\formie\enums\CompletionBehavior;
 use verbb\formie\events\ModifyFormSlotTagEvent;
 use verbb\formie\fields\Group;
 use verbb\formie\fields\Quiz;
+use verbb\formie\fields\Survey;
 use verbb\formie\helpers\ArrayHelper;
 use verbb\formie\helpers\ConditionsHelper;
 use verbb\formie\helpers\CpSubmissionFieldConditions;
@@ -95,6 +97,7 @@ use yii\validators\Validator;
 use yii\web\BadRequestHttpException;
 use yii\web\View as YiiView;
 
+use Generator;
 use DateTime;
 use DateTimeZone;
 use RuntimeException;
@@ -321,6 +324,10 @@ class Form extends Element implements FormInterface
             'handle' => ['label' => Craft::t('app', 'Handle')],
         ];
 
+        if (Craft::$app->getIsMultiSite()) {
+            $attributes['sites'] = ['label' => Craft::t('app', 'Sites')];
+        }
+
         if (static::hasStatuses()) {
             $attributes['status'] = ['label' => Craft::t('formie', 'Form Status')];
         }
@@ -474,6 +481,7 @@ class Form extends Element implements FormInterface
     private array $_previousGroupFieldUids = [];
     private array $_pendingStencilTranslations = [];
     private array $_submissionsToDelete = [];
+    private array $_submissionIdsToDelete = [];
     private array $_uploadsToDelete = [];
     private array $_chosenAssetsToDelete = [];
     private ?string $_sessionKey = null;
@@ -545,6 +553,23 @@ class Form extends Element implements FormInterface
         }
 
         return Formie::$plugin->getPermissions()->canManageForm($user, $this);
+    }
+
+    public function safeAttributes(): array
+    {
+        // The form builder checks permissions for these itself, which Craft's own actions don't.
+        return array_values(array_diff(parent::safeAttributes(), [
+            'templateId',
+            'groupId',
+            'formStatusId',
+            'sourceSiteId',
+            'redirectEntryId',
+            'redirectEntrySiteId',
+            'defaultStatusId',
+            'formLayout',
+            'settings',
+            'notifications',
+        ]));
     }
 
     public function canView(User $user): bool
@@ -761,7 +786,7 @@ class Form extends Element implements FormInterface
             if ($this->defaultStatusId) {
                 $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getStatusById($this->defaultStatusId);
             } else {
-                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getAllStatuses()[0] ?? null;
+                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getDefaultStatusOrFirst();
             }
         }
 
@@ -780,7 +805,7 @@ class Form extends Element implements FormInterface
                 }
 
                 // If there's _still_ not a status, just go ahead and create it...
-                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getAllStatuses()[0] ?? null;
+                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getDefaultStatusOrFirst();
 
                 if ($this->_defaultStatus === null) {
                     $this->_defaultStatus = new SubmissionStatus([
@@ -2307,17 +2332,21 @@ class Form extends Element implements FormInterface
             return false;
         }
 
-        // A permanent form deletion cascades its submission records before afterDelete().
-        $this->_submissionsToDelete = Submission::find()
-            ->withoutCpIndexScope()
-            ->formId($this->id)
-            ->site('*')->unique()
-            ->status(null)
-            ->trashed($this->hardDelete ? null : false)
-            ->all();
+        $this->_submissionsToDelete = [];
+        $this->_submissionIdsToDelete = [];
 
-        foreach ($this->_submissionsToDelete as $submission) {
-            $submission->setForm($this);
+        if ($this->hardDelete) {
+            // A permanent form deletion cascades its submission records before afterDelete(). They aren't sorted, because MySQL
+            // can't sort a submission wider than its sort buffer, and a form with one couldn't be deleted.
+            $this->_submissionsToDelete = $this->_createCascadeSubmissionQuery()->trashed(null)->all();
+
+            foreach ($this->_submissionsToDelete as $submission) {
+                $submission->setForm($this);
+            }
+        } else {
+            // A soft delete keeps the submission rows, so capture the set now and load it in batches afterwards
+            // rather than holding every submission in memory for the whole cascade.
+            $this->_submissionIdsToDelete = $this->_createCascadeSubmissionQuery()->trashed(false)->ids();
         }
 
         $this->_uploadsToDelete = [];
@@ -2340,8 +2369,13 @@ class Form extends Element implements FormInterface
     public function afterDelete(): void
     {
         $elementsService = Craft::$app->getElements();
+        $submissions = $this->_submissionsToDelete ?: $this->_eachCascadeSubmission($this->_submissionIdsToDelete, fn(SubmissionQuery $query) => $query->trashed(false));
 
-        foreach ($this->_submissionsToDelete as $submission) {
+        foreach ($submissions as $submission) {
+            if (!$this->_submissionsToDelete) {
+                $submission->setForm($this);
+            }
+
             $submission->deletedWithOwner = true;
 
             if (!$elementsService->deleteElement($submission, $this->hardDelete)) {
@@ -2354,6 +2388,7 @@ class Form extends Element implements FormInterface
         Formie::$plugin->getFileUploads()->deleteChosenAssets($this->_chosenAssetsToDelete);
 
         $this->_submissionsToDelete = [];
+        $this->_submissionIdsToDelete = [];
         $this->_uploadsToDelete = [];
         $this->_chosenAssetsToDelete = [];
 
@@ -2388,12 +2423,12 @@ class Form extends Element implements FormInterface
 
     public function afterRestore(): void
     {
-        // Restore only submissions that were trashed with this form.
-        $submissions = Submission::find()->withoutCpIndexScope()->formId($this->id)->site('*')->unique()->status(null)->trashed(true)
-            ->andWhere(['elements.deletedWithOwner' => true])->all();
+        // Restore only submissions that were trashed with this form, loading them in batches.
+        $criteria = fn(SubmissionQuery $query) => $query->trashed(true)->andWhere(['elements.deletedWithOwner' => true]);
+        $submissionIds = $criteria($this->_createCascadeSubmissionQuery())->ids();
         $elementsService = Craft::$app->getElements();
 
-        foreach ($submissions as $submission) {
+        foreach ($this->_eachCascadeSubmission($submissionIds, $criteria) as $submission) {
             if (!$elementsService->restoreElement($submission)) {
                 // Restore the form and its owned submissions together or roll back.
                 throw new RuntimeException("Unable to restore submission ”{$submission->id}” for form ”{$this->id}”: " . Json::encode($submission->getErrors()) . ".");
@@ -2401,6 +2436,37 @@ class Form extends Element implements FormInterface
         }
 
         parent::afterRestore();
+    }
+
+    private function _createCascadeSubmissionQuery(): SubmissionQuery
+    {
+        // Cascade queries aren't sorted, because MySQL can't sort a submission wider than its sort buffer, and a form
+        // with one couldn't be deleted, trashed or restored.
+        return Submission::find()
+            ->withoutCpIndexScope()
+            ->formId($this->id)
+            ->site('*')->unique()
+            ->status(null)
+            ->orderBy(null);
+    }
+
+    private function _eachCascadeSubmission(array $submissionIds, callable $criteria): Generator
+    {
+        // Load the IDs captured up front in batches, so the set stays the same even as earlier batches change trashed
+        // state inside the same transaction. Each batch is put back in the captured order here rather than in SQL.
+        foreach (array_chunk($submissionIds, 100) as $batchIds) {
+            $submissions = [];
+
+            foreach ($criteria($this->_createCascadeSubmissionQuery())->id($batchIds)->all() as $submission) {
+                $submissions[$submission->id] = $submission;
+            }
+
+            foreach ($batchIds as $submissionId) {
+                if (isset($submissions[$submissionId])) {
+                    yield $submissions[$submissionId];
+                }
+            }
+        }
     }
 
     public function defineFieldsSchema(): array
@@ -2412,15 +2478,30 @@ class Form extends Element implements FormInterface
         ]);
     }
 
-    public function hasQuestionnaireFields(): bool
+    public function getQuestionnaireFields(): array
     {
+        $questions = [];
+
         foreach ($this->getFormLayout()->getFields() as $field) {
             if ($field instanceof QuestionnaireFieldInterface && $field->supportsQuestionnaireResults()) {
-                return true;
+                $questions[] = $field;
+            }
+
+            if ($field instanceof Group) {
+                foreach ($field->getFields() as $child) {
+                    if ($child instanceof Survey && $child->supportsQuestionnaireResults()) {
+                        $questions[] = $child;
+                    }
+                }
             }
         }
 
-        return false;
+        return $questions;
+    }
+
+    public function hasQuestionnaireFields(): bool
+    {
+        return $this->getQuestionnaireFields() !== [];
     }
 
     public function hasQuizFields(): bool
@@ -2561,6 +2642,10 @@ class Form extends Element implements FormInterface
                     [
                         'value' => 'optional',
                         'label' => Craft::t('formie', 'Optional indicator for non-required fields'),
+                    ],
+                    [
+                        'value' => 'required',
+                        'label' => Craft::t('formie', 'Text indicator for required fields'),
                     ],
                 ],
             ]),
@@ -3675,6 +3760,7 @@ class Form extends Element implements FormInterface
     {
         return match ($attribute) {
             'status' => $this->_formStatusAttributeHtml(),
+            'sites' => $this->_sitesAttributeHtml(),
             'usageCount' => count(Formie::$plugin->getForms()->getFormUsage($this)),
             'pageCount' => count($this->getPages()),
             'createdBy' => ($user = $this->getCreatedBy()) ? Cp::elementChipHtml($user) : '',
@@ -4160,6 +4246,26 @@ class Form extends Element implements FormInterface
                 ];
             }, $groups)),
         ]);
+    }
+
+    private function _sitesAttributeHtml(): string
+    {
+        $sitesService = Craft::$app->getSites();
+        $siteIds = Formie::$plugin->getFormSitePropagation()->resolveSiteIdsForForm($this);
+
+        if (!array_diff($sitesService->getAllSiteIds(), $siteIds)) {
+            return Html::encode(Craft::t('formie', 'All sites'));
+        }
+
+        $names = [];
+
+        foreach ($siteIds as $siteId) {
+            if ($site = $sitesService->getSiteById($siteId, true)) {
+                $names[] = Html::encode($site->getName());
+            }
+        }
+
+        return implode(', ', $names);
     }
 
     private function _formStatusAttributeHtml(): string

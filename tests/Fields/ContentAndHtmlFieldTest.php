@@ -89,3 +89,63 @@ it('returns rich text config defaults for content fields', function (): void {
         )
         ->and($defaults['buttons'])->not->toContain('ulist', 'olist', 'heading2', 'heading3');
 })->group('fields');
+
+function renderHtmlFieldOverrideTwig(string $template, array $variables): string
+{
+    return Tests\Support\WebRequestTestHelper::withWebRequestContext(function() use ($template, $variables): string {
+        $view = Craft::$app->getView();
+        $oldTemplateMode = $view->getTemplateMode();
+        $view->setTemplateMode(craft\web\View::TEMPLATE_MODE_SITE);
+
+        try {
+            return $view->renderString($template, $variables);
+        } finally {
+            $view->setTemplateMode($oldTemplateMode);
+        }
+    });
+}
+
+it('lets templates override html field content with setFieldSettings', function (): void {
+    $form = formie()
+        ->form(['title' => 'HTML Field Content Override'])
+        ->htmlField('notice', [
+            'htmlContent' => '<p class="saved">Saved content</p>',
+            'purifyContent' => false,
+        ])
+        ->create();
+
+    $html = renderHtmlFieldOverrideTwig(<<<'TWIG'
+        {% do form.setFieldSettings('notice', { htmlContent: '<p class="override">Override content</p>' }) %}
+        {{ craft.formie.renderForm(form) }}
+        TWIG, ['form' => $form]);
+
+    $saved = verbb\formie\elements\Form::find()->id($form->id)->one()?->getFieldByHandle('notice');
+
+    expect($html)->toContain('<p class="override">Override content</p>')
+        ->not->toContain('Saved content')
+        ->and($saved?->htmlContent)->toBe('<p class="saved">Saved content</p>');
+})->group('fields');
+
+it('still purifies and gates twig in overridden html field content', function (): void {
+    $form = formie()
+        ->form(['title' => 'HTML Field Override Policy'])
+        ->htmlField('notice', [
+            'htmlContent' => '<p>Saved</p>',
+            'allowTwig' => false,
+            'purifyContent' => true,
+        ])
+        ->create();
+
+    $html = renderHtmlFieldOverrideTwig(<<<'TWIG'
+        {% do form.setFieldSettings('notice', { htmlContent: htmlContent }) %}
+        {{ craft.formie.renderForm(form) }}
+        TWIG, ['form' => $form, 'htmlContent' => '<p>Override {{ 7 * 7 }}</p><img src=x onerror=alert(1)><script>alert(2)</script>']);
+
+    expect($html)->toContain('Override {{ 7 * 7 }}')
+        ->not->toContain('Override 49')
+        ->not->toContain('onerror=alert(1)')
+        ->not->toContain('<script>alert(2)</script>');
+
+    expect(fn() => $form->setFieldSettings('notice', ['allowTwig' => true]))->toThrow(Twig\Error\RuntimeError::class)
+        ->and(fn() => $form->setFieldSettings('notice', ['purifyContent' => false]))->toThrow(Twig\Error\RuntimeError::class);
+})->group('fields');

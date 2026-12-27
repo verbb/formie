@@ -293,7 +293,7 @@ class HubSpot extends Crm
                 }
 
                 // Get Tickets fields
-                if ($this->mapToTicket) {
+                if ($this->mapToTicket && $this->settingsContext->dataKey === 'ticket') {
                     $response = $this->request('GET', 'crm/v3/properties/tickets');
                     $fields = $response['results'] ?? [];
 
@@ -485,6 +485,17 @@ class HubSpot extends Crm
     // Protected Methods
     // =========================================================================
 
+
+    protected function resolveMappingSlot(mixed $fieldKey, Submission $submission, IntegrationField $integrationField): mixed
+    {
+        // Rich text properties are HTML, including in metadata cached before fields declared it.
+        if ($integrationField->sourceType === 'html') {
+            $integrationField = clone $integrationField;
+            $integrationField->acceptsHtml = true;
+        }
+
+        return parent::resolveMappingSlot($fieldKey, $submission, $integrationField);
+    }
 
     protected function modifyFieldMappingValue(ModifyFieldIntegrationValueEvent $event): void
     {
@@ -993,6 +1004,17 @@ class HubSpot extends Crm
             'if' => 'mapToCompany',
             'dataLabel' => 'Company',
             'dataKey' => 'company',
+        ]);
+        $schema[] = SchemaHelper::lightswitchField([
+            'name' => 'mapToTicket',
+            'label' => Craft::t('formie', 'Map to {name}', ['name' => 'Ticket']),
+            'instructions' => Craft::t('formie', 'Whether to map form data to {name} {label}.', ['name' => $this->displayName(), 'label' => 'Tickets']),
+        ]);
+        $schema[] = $this->createFieldMappingField([
+            'name' => 'ticketFieldMapping',
+            'if' => 'mapToTicket',
+            'dataLabel' => 'Ticket',
+            'dataKey' => 'ticket',
         ]);
         $schema[] = SchemaHelper::lightswitchField([
             'name' => 'mapToForm',

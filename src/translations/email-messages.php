@@ -20,4 +20,11 @@ return [
         "{% if queueJobId %}Queue job ID: {{ queueJobId }}\n\n{% endif %}" .
         "To review it please log into your control panel.\n\n" .
         '{{ submission.cpEditUrl }}',
+    'formie_failed_submission_heading' => 'When a submission fails because of an error on the server:',
+    'formie_failed_submission_subject' => 'A submission failed for form "{{ form.title }}" on {{ siteName }}.',
+    'formie_failed_submission_body' => "A submission to the form “{{ form.title }}” failed because of an error on the server, not because of what the visitor entered. They were shown an error, and their submission may not have been saved.\n\n" .
+        "The error was: {{ errorType }}: {{ errorMessage }}\n\n" .
+        "It happened in {{ errorLocation }}{% if requestUrl %}, when submitting to {{ requestUrl }}{% endif %}. Craft’s logs have the full error.\n\n" .
+        "{% if submissionUrl %}{{ submissionUrl }}\n\n{% endif %}" .
+        'Formie sends this alert at most once every 15 minutes for each form, so any more failures in that time are only in the logs.',
 ];

@@ -361,7 +361,7 @@ class SharpSpring extends Crm
 
     private function _sendFormSubmission($endpoint, $submission): string
     {
-        $formUrl = App::parseEnv($this->formUrl);
+        $formUrl = rtrim((string)App::parseEnv($this->formUrl), '/');
 
         // Serialize the field values in a SharpSpring-specific fashion
         $serializedValues = $this->_serializeValuesForForm($submission);

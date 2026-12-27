@@ -78,9 +78,9 @@ import { FormieClientForm } from '@verbb/formie-vue';
         endpoint="https://your-craft-site.test/api"
         form-handle="contactForm"
         :components="{
-            Field({ field, errors }, { slots }) {
+            Field({ field, inputId, errors }, { slots }) {
                 return h('div', { class: 'field' }, [
-                    h('label', field.label),
+                    h('label', { for: inputId }, field.label),
                     slots.default?.(),
                     ...errors.map((e) => h('p', { class: 'error' }, e)),
                 ]);
@@ -116,11 +116,13 @@ Web Components work anywhere you can add a script tag — static HTML, WordPress
 ></formie-form>
 
 <script type="module">
-    import '@verbb/formie-web-components';
+    import { registerFormieWebComponents } from '@verbb/formie-web-components';
+
+    registerFormieWebComponents();
 </script>
 ```
 
-Register the custom element once; then use `<formie-form>` or `<formie-client-form>` in markup.
+Importing the package doesn't register the elements on its own. Call `registerFormieWebComponents()` once, then use `<formie-form>` or `<formie-client-form>` in your markup.
 
 ### Client-Rendered Custom Element
 
@@ -174,10 +176,12 @@ Pass static-cache attributes on the custom element or props on Vue components:
     transport="rest"
     endpoint="https://your-craft-site.test"
     form-handle="contactForm"
-    static-cache
-    refresh-tokens
+    static-cache="true"
+    refresh-tokens="true"
 ></formie-form>
 ```
+
+Give both attributes a value of `true`. An attribute without a value is read as off.
 
 See [Cached forms in production](/guides/frontend-headless/cached-forms-in-production).
 

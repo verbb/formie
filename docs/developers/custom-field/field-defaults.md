@@ -67,6 +67,7 @@ Each handle in `supportedDefaults()` must match a schema field `name` in one of 
 
 - `defineFormBuilderGeneralSchema()`
 - `defineFormBuilderSettingsSchema()`
+- `defineFormBuilderValidationSchema()`
 - `defineFormBuilderAppearanceSchema()`
 - `defineFormBuilderAdvancedSchema()`
 
@@ -90,6 +91,7 @@ public function getDefaultableSettingsSchema(): array
     $tabSchemas = array_values(array_filter([
         $this->defineFormBuilderGeneralSchema(),
         $this->defineFormBuilderSettingsSchema(),
+        $this->defineFormBuilderValidationSchema(),
         $this->defineFormBuilderAppearanceSchema(),
         $this->defineFormBuilderAdvancedSchema(),
     ]));

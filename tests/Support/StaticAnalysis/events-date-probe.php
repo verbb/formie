@@ -30,6 +30,8 @@ $integration = new class extends \verbb\formie\integrations\elements\EventsEvent
             'startDate' => new DateTime('2026-10-17 09:30:00', new DateTimeZone('Australia/Melbourne')),
             'endDate' => null,
             'title' => 'Mapped event',
+            // Events have no author, but saved mappings can still name one.
+            'author' => [1],
         ] : [];
     }
     public function beforeSendPayload(\verbb\formie\elements\Submission $submission, string &$endpoint, mixed &$payload, string &$method, string $contentType = 'json'): bool {

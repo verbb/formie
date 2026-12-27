@@ -58,7 +58,6 @@ const preview: FormiePreviewSourceDefinition = {
                                                                 data-formie-input-type="upload-manager"
                                                                 data-formie-file-limit="3"
                                                                 data-formie-size-max-limit="10"
-                                                                tabindex="0"
                                                             >
                                                                 <p class="formie-upload-manager-prompt">Drop files here or browse to upload.</p>
                                                                 <button type="button" class="formie-button formie-upload-manager-browse-button" data-formie-upload-manager-browse>
@@ -97,11 +96,11 @@ const preview: FormiePreviewSourceDefinition = {
                                                                         <span class="formie-upload-manager-progress-label" data-formie-upload-manager-progress-label="true"></span>
                                                                     </div>
                                                                     <div class="formie-upload-manager-sort-controls" data-formie-upload-manager-sort-controls="true">
-                                                                        <button type="button" class="formie-upload-manager-sort-button" data-formie-upload-manager-sort="up" aria-label="Move up" disabled></button>
-                                                                        <button type="button" class="formie-upload-manager-sort-button" data-formie-upload-manager-sort="down" aria-label="Move down" disabled></button>
+                                                                        <button type="button" class="formie-upload-manager-sort-button" data-formie-upload-manager-sort="up" aria-label="Move project-brief.pdf up" title="Move file up" disabled></button>
+                                                                        <button type="button" class="formie-upload-manager-sort-button" data-formie-upload-manager-sort="down" aria-label="Move project-brief.pdf down" title="Move file down" disabled></button>
                                                                     </div>
                                                                     <div class="formie-upload-manager-actions" data-formie-upload-manager-actions="true">
-                                                                        <button type="button" class="formie-button formie-button-icon formie-upload-manager-remove-button" data-formie-upload-manager-remove="true" aria-label="Remove file" title="Remove file"></button>
+                                                                        <button type="button" class="formie-button formie-button-icon formie-upload-manager-remove-button" data-formie-upload-manager-remove="true" aria-label="Remove project-brief.pdf" title="Remove file"></button>
                                                                     </div>
                                                                 </li>
                                                             </ul>

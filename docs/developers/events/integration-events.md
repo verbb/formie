@@ -125,6 +125,27 @@ Event::on(Integrations::class, Integrations::EVENT_AFTER_DELETE_INTEGRATION, fun
 });
 ```
 
+### The `afterTriggerIntegrationFailed` Event
+The event that is triggered after an integration fails for a submission. It fires before Formie sends any integration failure alerts.
+
+```php
+use verbb\formie\events\TriggerIntegrationFailureEvent;
+use verbb\formie\services\Integrations;
+use yii\base\Event;
+
+Event::on(Integrations::class, Integrations::EVENT_AFTER_TRIGGER_INTEGRATION_FAILED, function(TriggerIntegrationFailureEvent $event) {
+    $submission = $event->submission;
+    $integration = $event->integration;
+    $exception = $event->exception;
+    $response = $event->integrationResponse;
+
+    // Only available when the integration ran from the queue
+    $payload = $event->payload;
+    $queueJobId = $event->queueJobId;
+    // ...
+});
+```
+
 ## Integration Payload Events
 The below events are examples using the `Mailchimp` class, but any class that inherits from the `verbb\formie\base\Integration` class can use these events.
 
@@ -197,6 +218,57 @@ Event::on(Stripe::class, Stripe::EVENT_MODIFY_PLAN_PAYLOAD, function(ModifyPayme
     $integration = $event->integration;
 
     // Modify the payload sent to Stripe for a subscription payment, when creating the plan
+});
+
+Event::on(Stripe::class, Stripe::EVENT_MODIFY_CUSTOMER_PAYLOAD, function(ModifyPaymentPayloadEvent $event) {
+    $submission = $event->submission;
+    $payload = $event->payload;
+    $integration = $event->integration;
+
+    // Modify the payload sent to Stripe for the customer
+});
+
+Event::on(Stripe::class, Stripe::EVENT_MODIFY_SUBSCRIPTION_SCHEDULE_PAYLOAD, function(ModifyPaymentPayloadEvent $event) {
+    $submission = $event->submission;
+    $payload = $event->payload;
+    $integration = $event->integration;
+
+    // Modify the payload sent to Stripe for a subscription with a limited number of payments
+});
+```
+
+The BPOINT, Eway, GoCardless, Mollie, Moneris, Opayo, Paddle, PayWay and Square integrations each have a single `modifyPayload` event instead.
+
+```php
+use verbb\formie\events\ModifyPaymentPayloadEvent;
+use verbb\formie\integrations\payments\Mollie;
+use yii\base\Event;
+
+Event::on(Mollie::class, Mollie::EVENT_MODIFY_PAYLOAD, function(ModifyPaymentPayloadEvent $event) {
+    $submission = $event->submission;
+    $payload = $event->payload;
+    $integration = $event->integration;
+
+    // Modify the payload sent to Mollie
+});
+```
+
+### The `modifyPaymentSubfields` Event
+The event that is triggered when the card fields for the BPOINT and Eway integrations are prepared. Modify the `fields` event property, which holds the fields grouped into rows.
+
+```php
+use verbb\formie\events\ModifySubFieldsEvent;
+use verbb\formie\integrations\payments\Eway;
+use yii\base\Event;
+
+Event::on(Eway::class, Eway::EVENT_MODIFY_PAYMENT_SUBFIELDS, function(ModifySubFieldsEvent $event) {
+    foreach ($event->fields as $row) {
+        foreach ($row as $field) {
+            if ($field->handle === 'cardCvc') {
+                $field->label = 'Security Code';
+            }
+        }
+    }
 });
 ```
 
@@ -336,6 +408,120 @@ use yii\base\Event;
 
 Event::on(Payments::class, Payments::EVENT_AFTER_DELETE_PAYMENT, function(PaymentEvent $event) {
     $payment = $event->payment;
+    // ...
+});
+```
+
+### The `definePaymentSuccessRedirectUrl` Event
+The event that is triggered when Formie works out where to send a visitor after a successful payment.
+
+Modify the `redirectUrl` event property to send them somewhere else.
+
+```php
+use verbb\formie\events\PaymentSuccessRedirectEvent;
+use verbb\formie\services\Payments;
+use yii\base\Event;
+
+Event::on(Payments::class, Payments::EVENT_DEFINE_PAYMENT_SUCCESS_REDIRECT_URL, function(PaymentSuccessRedirectEvent $event) {
+    $payment = $event->payment;
+    $submission = $event->submission;
+    $form = $event->form;
+
+    $event->redirectUrl = '/thank-you';
+});
+```
+
+## Payment Webhook Events
+The following events use the `Stripe` class as an example, but any payment integration that receives webhooks can use them.
+
+### The `beforeProcessWebhook` Event
+The event that is triggered when a webhook request is received, before it is verified.
+
+```php
+use verbb\formie\events\PaymentWebhookLifecycleEvent;
+use verbb\formie\integrations\payments\Stripe;
+use yii\base\Event;
+
+Event::on(Stripe::class, Stripe::EVENT_BEFORE_PROCESS_WEBHOOK, function(PaymentWebhookLifecycleEvent $event) {
+    $integration = $event->integration;
+    $request = $event->request;
+    // ...
+});
+```
+
+### The `beforeVerifyWebhook` Event
+The event that is triggered before a webhook request is verified as coming from the provider.
+
+```php
+use verbb\formie\events\PaymentWebhookLifecycleEvent;
+use verbb\formie\integrations\payments\Stripe;
+use yii\base\Event;
+
+Event::on(Stripe::class, Stripe::EVENT_BEFORE_VERIFY_WEBHOOK, function(PaymentWebhookLifecycleEvent $event) {
+    $integration = $event->integration;
+    $request = $event->request;
+    // ...
+});
+```
+
+### The `afterVerifyWebhook` Event
+The event that is triggered after a webhook request is verified.
+
+```php
+use verbb\formie\events\PaymentWebhookLifecycleEvent;
+use verbb\formie\integrations\payments\Stripe;
+use yii\base\Event;
+
+Event::on(Stripe::class, Stripe::EVENT_AFTER_VERIFY_WEBHOOK, function(PaymentWebhookLifecycleEvent $event) {
+    $integration = $event->integration;
+    $request = $event->request;
+    $verifiedWebhook = $event->verifiedWebhook;
+    // ...
+});
+```
+
+### The `afterProcessWebhook` Event
+The event that is triggered after a verified webhook is processed.
+
+```php
+use verbb\formie\events\PaymentWebhookLifecycleEvent;
+use verbb\formie\integrations\payments\Stripe;
+use yii\base\Event;
+
+Event::on(Stripe::class, Stripe::EVENT_AFTER_PROCESS_WEBHOOK, function(PaymentWebhookLifecycleEvent $event) {
+    $integration = $event->integration;
+    $receipt = $event->receipt;
+    // ...
+});
+```
+
+### The `webhookFailed` Event
+The event that is triggered when a webhook can’t be verified or processed. The `request` event property is set when the request itself fails, and `receipt` is set when processing a verified webhook fails.
+
+```php
+use verbb\formie\events\PaymentWebhookLifecycleEvent;
+use verbb\formie\integrations\payments\Stripe;
+use yii\base\Event;
+
+Event::on(Stripe::class, Stripe::EVENT_WEBHOOK_FAILED, function(PaymentWebhookLifecycleEvent $event) {
+    $integration = $event->integration;
+    $error = $event->error;
+    $request = $event->request;
+    $receipt = $event->receipt;
+    // ...
+});
+```
+
+### The `receiveWebhook` Event
+The event that is triggered after the Stripe, Mollie or GoCardless integration handles a webhook. The `webhookData` event property holds the Stripe event, the Mollie payment or the GoCardless events.
+
+```php
+use verbb\formie\events\PaymentReceiveWebhookEvent;
+use verbb\formie\integrations\payments\Stripe;
+use yii\base\Event;
+
+Event::on(Stripe::class, Stripe::EVENT_RECEIVE_WEBHOOK, function(PaymentReceiveWebhookEvent $event) {
+    $webhookData = $event->webhookData;
     // ...
 });
 ```
@@ -484,6 +670,37 @@ use yii\base\Event;
 
 Event::on(Subscriptions::class, Subscriptions::EVENT_AFTER_EXPIRE_SUBSCRIPTION, function(SubscriptionEvent $event) {
     $subscription = $event->subscription;
+    // ...
+});
+```
+
+### The `beforeCancelSubscription` Event
+The event that is triggered before Formie asks the payment provider to cancel a subscription.
+
+```php
+use verbb\formie\events\SubscriptionEvent;
+use verbb\formie\services\Subscriptions;
+use yii\base\Event;
+
+Event::on(Subscriptions::class, Subscriptions::EVENT_BEFORE_CANCEL_SUBSCRIPTION, function(SubscriptionEvent $event) {
+    $subscription = $event->subscription;
+    $currentStatus = $event->currentStatus;
+    // ...
+});
+```
+
+### The `afterCancelSubscription` Event
+The event that is triggered after the payment provider accepts a cancellation. It isn’t triggered when the provider’s response is unclear.
+
+```php
+use verbb\formie\events\SubscriptionEvent;
+use verbb\formie\services\Subscriptions;
+use yii\base\Event;
+
+Event::on(Subscriptions::class, Subscriptions::EVENT_AFTER_CANCEL_SUBSCRIPTION, function(SubscriptionEvent $event) {
+    $subscription = $event->subscription;
+    $previousStatus = $event->previousStatus;
+    $currentStatus = $event->currentStatus;
     // ...
 });
 ```
@@ -677,7 +894,7 @@ Event::on(Stripe::class, Stripe::EVENT_MODIFY_SLOT_TAG, function(ModifyIntegrati
     $key = $event->key;
     $context = $event->context;
 
-    if ($event->key === 'cardNumber') {
+    if ($event->key === 'fieldInput') {
         $event->tag->attributes['class'][] = 'my-payment-input';
     }
 });
@@ -804,6 +1021,41 @@ Event::on(MicrosoftDynamics365::class, MicrosoftDynamics365::EVENT_MODIFY_TARGET
             'filter' => 'statecode eq 0',
         ]
     ];
+});
+```
+
+## Dotdigital Events
+
+### The `modifyAddressBooks` Event
+The event that is triggered when Formie fetches the address books from Dotdigital, before they’re offered in the field mapping.
+
+```php
+use verbb\formie\events\DotdigitalAddressBooksEvent;
+use verbb\formie\integrations\crm\Dotdigital;
+use yii\base\Event;
+
+Event::on(Dotdigital::class, Dotdigital::EVENT_MODIFY_ADDRESS_BOOKS, function(DotdigitalAddressBooksEvent $event) {
+    // Leave out an address book by name
+    $event->addressBooks = array_values(array_filter($event->addressBooks, function(array $addressBook) {
+        return $addressBook['name'] !== 'Test';
+    }));
+});
+```
+
+## Pardot Events
+
+### The `modifyFormHandlerPayload` Event
+The event that is triggered before Formie sends a submission to a Pardot form handler. Nested values in the payload are flattened to dot notation.
+
+```php
+use verbb\formie\events\ModifyPayloadEvent;
+use verbb\formie\integrations\crm\Pardot;
+use yii\base\Event;
+
+Event::on(Pardot::class, Pardot::EVENT_MODIFY_FORM_HANDLER_PAYLOAD, function(ModifyPayloadEvent $event) {
+    $submission = $event->submission;
+    $payload = $event->payload;
+    // ...
 });
 ```
 

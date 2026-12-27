@@ -95,11 +95,6 @@ class EventsEvent extends Element
                 'handle' => 'slug',
             ]),
             new IntegrationField([
-                'name' => Craft::t('app', 'Author'),
-                'handle' => 'author',
-                'type' => IntegrationField::TYPE_ARRAY,
-            ]),
-            new IntegrationField([
                 'name' => Craft::t('app', 'Start Date'),
                 'handle' => 'startDate',
                 'type' => IntegrationField::TYPE_DATECLASS,
@@ -209,14 +204,11 @@ class EventsEvent extends Element
                 $attributeValues = $this->withoutEmptyMappedValues($attributeValues);
             }
 
+            // Events have no author. Saved mappings can still have one.
+            unset($attributeValues['author']);
+
             foreach ($attributeValues as $eventFieldHandle => $fieldValue) {
-                if ($eventFieldHandle === 'author') {
-                    if (isset($fieldValue[0])) {
-                        $event->authorId = $fieldValue[0] ?? null;
-                    }
-                } else {
-                    $event->{$eventFieldHandle} = $fieldValue;
-                }
+                $event->{$eventFieldHandle} = $fieldValue;
             }
 
             $fields = $this->_getEventTypeSettings()->fields ?? [];
@@ -283,7 +275,8 @@ class EventsEvent extends Element
         $rules = parent::defineRules();
 
         // Validate the following when saving form settings
-        $rules[] = [['eventTypeId', 'defaultAuthorId'], 'required', 'on' => [Integration::SCENARIO_FORM]];
+        $rules[] = [['eventTypeId'], 'required', 'on' => [Integration::SCENARIO_FORM]];
+        $rules[] = [['defaultAuthorId'], 'safe', 'on' => [Integration::SCENARIO_FORM]];
 
         $fields = $this->_getEventTypeSettings()->fields ?? [];
 
@@ -311,18 +304,6 @@ class EventsEvent extends Element
             'placeholder' => Craft::t('formie', 'Select an option'),
             'options' => $this->_getEventTypeOptions(),
         ]);
-        $schema[] = SchemaHelper::elementSelectField([
-            'name' => 'defaultAuthorId',
-            'label' => Craft::t('formie', 'Default Event Author'),
-            'instructions' => Craft::t('formie', 'Select a user to be the default author for the created event. An event must always have an author.'),
-            'required' => true,
-            'selectionLabel' => Craft::t('formie', 'Choose a User'),
-            'config' => [
-                'jsClass' => 'Craft.ElementSelectInput',
-                'elementType' => User::class,
-                'limit' => 1,
-            ],
-        ]);
         $schema[] = SchemaHelper::integrationFieldMappingField([
             'name' => 'attributeMapping',
             'label' => Craft::t('formie', 'Event Attribute Mapping'),
@@ -335,8 +316,9 @@ class EventsEvent extends Element
 
         $eventTypeSettings = $this->_getEventTypeSettings();
         $fieldMappingSchema = $this->convertIntegrationFieldsToSchema(is_object($eventTypeSettings) ? ($eventTypeSettings->fields ?? []) : []);
+        $fieldCollections = $this->getElementFieldCollections();
 
-        if ($fieldMappingSchema) {
+        if (array_filter($fieldCollections)) {
             $schema[] = SchemaHelper::integrationFieldMappingField([
                 'name' => 'fieldMapping',
                 'label' => Craft::t('formie', 'Event Field Mapping'),
@@ -344,6 +326,8 @@ class EventsEvent extends Element
                 'integrationLabel' => Craft::t('formie', 'Element Field'),
                 'showRefreshButton' => false,
                 'valueLabel' => Craft::t('formie', 'Form Field / Static Value'),
+                'selectedCollectionField' => 'eventTypeId',
+                'integrationFieldCollections' => $this->convertFieldCollectionsToSchema($fieldCollections),
                 'integrationFields' => $fieldMappingSchema,
             ]);
         }
@@ -362,7 +346,7 @@ class EventsEvent extends Element
         $updateAttributes = $this->getUpdateAttributes();
         $updateMappingSchema = $this->convertIntegrationFieldsToSchema($updateAttributes[$selectedEventTypeId] ?? []);
 
-        if ($updateMappingSchema) {
+        if ($updateAttributes) {
             $schema[] = SchemaHelper::integrationFieldMappingField([
                 'name' => 'updateElementMapping',
                 'label' => Craft::t('formie', 'Update Element Mapping'),
@@ -370,7 +354,10 @@ class EventsEvent extends Element
                 'if' => 'updateElement',
                 'integrationLabel' => Craft::t('formie', 'Element Field'),
                 'showRefreshButton' => false,
+                'showUnavailableFields' => true,
                 'valueLabel' => Craft::t('formie', 'Form Field / Static Value'),
+                'selectedCollectionField' => 'eventTypeId',
+                'integrationFieldCollections' => $this->convertFieldCollectionsToSchema($updateAttributes),
                 'integrationFields' => $updateMappingSchema,
             ]);
         }

@@ -11,7 +11,7 @@
                     {% fieldtag 'fieldRankHandle' %}{% endfieldtag %}
 
                     {% fieldtag 'fieldOptionLabel' %}
-                        {{- option.label | purify | md(inlineOnly=true) | raw -}}
+                        {{- option.label | formiePurify | md(inlineOnly=true) | raw -}}
                     {% endfieldtag %}
 
                     {{ fieldtag('fieldInput', {

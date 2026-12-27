@@ -437,8 +437,9 @@ class Entry extends Element
         ]);
 
         $fieldMappingSchema = $this->convertIntegrationFieldsToSchema($this->_getEntryTypeSettings($selectedEntryTypeSection)->fields ?? []);
+        $fieldCollections = $this->getElementFieldCollections();
 
-        if ($fieldMappingSchema) {
+        if (array_filter($fieldCollections)) {
             $schema[] = SchemaHelper::integrationFieldMappingField([
                 'name' => 'fieldMapping',
                 'label' => Craft::t('formie', 'Entry Field Mapping'),
@@ -446,6 +447,8 @@ class Entry extends Element
                 'integrationLabel' => Craft::t('formie', 'Element Field'),
                 'showRefreshButton' => false,
                 'valueLabel' => Craft::t('formie', 'Form Field / Static Value'),
+                'selectedCollectionField' => 'entryTypeSection',
+                'integrationFieldCollections' => $this->convertFieldCollectionsToSchema($fieldCollections),
                 'integrationFields' => $fieldMappingSchema,
             ]);
         }
@@ -458,7 +461,7 @@ class Entry extends Element
         $schema[] = SchemaHelper::lightswitchField([
             'name' => 'createDraft',
             'label' => Craft::t('formie', 'Create a New Draft'),
-            'instructions' => Craft::t('formie', 'Whether to create a new draft entry. If an existing entry is found, a new draft will be created on the original entry, instead of updating the existing entry.'),
+            'instructions' => Craft::t('formie', 'Save each submission as a draft to review before it’s published, added to the existing entry when one is found. Earlier drafts are never matched, so every submission creates a new draft.'),
         ]);
         $schema[] = SchemaHelper::lightswitchField([
             'name' => 'updateElement',
@@ -469,7 +472,7 @@ class Entry extends Element
         $updateAttributes = $this->getUpdateAttributes();
         $updateMappingSchema = $this->convertIntegrationFieldsToSchema($updateAttributes[$selectedEntryTypeSection] ?? []);
 
-        if ($updateMappingSchema) {
+        if ($updateAttributes) {
             $schema[] = SchemaHelper::integrationFieldMappingField([
                 'name' => 'updateElementMapping',
                 'label' => Craft::t('formie', 'Update Element Mapping'),
@@ -477,7 +480,10 @@ class Entry extends Element
                 'if' => 'updateElement',
                 'integrationLabel' => Craft::t('formie', 'Element Field'),
                 'showRefreshButton' => false,
+                'showUnavailableFields' => true,
                 'valueLabel' => Craft::t('formie', 'Form Field / Static Value'),
+                'selectedCollectionField' => 'entryTypeSection',
+                'integrationFieldCollections' => $this->convertFieldCollectionsToSchema($updateAttributes),
                 'integrationFields' => $updateMappingSchema,
             ]);
         }

@@ -9,10 +9,10 @@ Sometimes the thank-you destination should depend on what the user submitted —
 
 ## Use Redirect Rules (Recommended)
 
-Formie adds **Enable Redirect Rules** in form settings. Each rule has conditions and a redirect target. Rules are evaluated in order; the first match wins.
+Redirect rules are part of each form’s settings. Each rule has conditions and a redirect target. Rules are evaluated in order; the first match wins.
 
 1. Open your form in the form builder
-2. Under submit settings, enable **Enable Redirect Rules**
+2. On the **Behaviour** tab, turn on **Enable Redirect Rules**
 3. Add rules with conditions (for example, "Agree field is checked") and set each rule's redirect URL or entry
 
 This works for both page-reload and Ajax forms, stays in the control panel, and does not require custom code. Prefer this approach whenever it covers your logic.

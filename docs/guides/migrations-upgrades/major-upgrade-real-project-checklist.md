@@ -100,7 +100,7 @@ Run the full [template compatibility audit](/guides/migrations-upgrades/template
 - `project-config/sync` on production
 - Re-enter production integration secrets and captcha keys (if DB not copied from staging)
 - Monitor Craft queue for notification/integration failures
-- Monitor `storage/logs/web.log` for Formie deprecations
+- Check **Utilities → Deprecation Warnings** for Formie entries
 
 ## Phase 10 — Disable Compatibility Mode
 

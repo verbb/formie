@@ -557,8 +557,7 @@
 }
 
 .formie-field-preview-section {
-    margin-top: 1rem;
-    padding-top: 1rem;
+    padding-block: 0.5rem;
 }
 
 .formie-field-preview-static-content {

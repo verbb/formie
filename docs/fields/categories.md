@@ -9,8 +9,7 @@ Use Categories when the answer should stay connected to Craft categories. If you
 - **Sources** - Choose **All**, or the category groups the user can select from.
 - **Root category** - Start the selector from a specific branch.
 - **Show structure** - Preserve the category hierarchy in the displayed choices.
-- **Branch limit** - Restrict how deep the selectable category tree can go.
-- **Selection limit** - Control how many categories can be selected.
+- **Limit Options** - Limit how many categories are offered as choices. To let a visitor select more than one from a dropdown, turn on **Allow Multiple**.
 - **Display type** - Choose how the category choices appear on the front end.
 - **Use searchable dropdown** - When **Display type** is **Dropdown**, allow users to filter options by typing. See [Dropdown → Searchable dropdown](/fields/dropdown#searchable-dropdown).
 - **Placeholder** - Set the initial empty option text where the selected display type supports it.

@@ -5,7 +5,12 @@ import { Button, Icon } from '@verbb/plugin-kit-react/components';
 import { cn } from '@verbb/plugin-kit-react/utils';
 import { copyToClipboardWithMeta } from '@utils/copyToClipboard';
 
-const FieldBuilderHandle = ({ handle, className, isAnyDragActive = false }) => {
+// Section and Summary fields have no Handle setting, so their generated handle isn't shown.
+const shouldShowFieldHandle = (handle, fieldType, showFieldHandles) => {
+    return Boolean(showFieldHandles && handle && fieldType?.hasHandle !== false);
+};
+
+const FieldBuilderHandle = ({ handle, fieldType, className, isAnyDragActive = false }) => {
     const showFieldHandles = useAppStore((state) => { return state.showFieldHandles; });
     const [hasCopied, setHasCopied] = useState(false);
 
@@ -23,7 +28,7 @@ const FieldBuilderHandle = ({ handle, className, isAnyDragActive = false }) => {
         };
     }, [hasCopied]);
 
-    if (!showFieldHandles || !handle) {
+    if (!shouldShowFieldHandle(handle, fieldType, showFieldHandles)) {
         return null;
     }
 
@@ -35,7 +40,7 @@ const FieldBuilderHandle = ({ handle, className, isAnyDragActive = false }) => {
             className={cn(
                 'form-builder-field-handle',
                 'absolute right-0 top-1/2 z-10 -translate-y-1/2',
-                'inline-flex items-center gap-[5px] px-[5px] py-[2px] text-[10px] font-mono',
+                'text-[10px] font-mono',
                 'pointer-events-auto transition-opacity',
                 !isAnyDragActive && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100',
                 isAnyDragActive && 'opacity-0',
@@ -54,15 +59,12 @@ const FieldBuilderHandle = ({ handle, className, isAnyDragActive = false }) => {
                 setHasCopied(true);
             }}
         >
-            <span aria-hidden="true">{handle}</span>
+            {/* Long handles, such as `sectionHandle` plus a hash on upgraded forms, are cut short; the full handle is copied and shown on hover. */}
+            <span className="block max-w-[32ch] truncate" title={handle} aria-hidden="true">{handle}</span>
             <span className="sr-only">{Craft.t('app', 'Copy to clipboard')}</span>
-            {hasCopied ? (
-                <Icon slot="end" icon="check" className="size-[9px]" aria-hidden="true" />
-            ) : (
-                <Icon slot="end" icon="clipboard" className="size-[9px]" aria-hidden="true" />
-            )}
+            <Icon slot="end" icon={hasCopied ? 'check' : 'copy-outline'} className="form-builder-field-handle-icon" aria-hidden="true" />
         </Button>
     );
 };
 
-export { FieldBuilderHandle };
+export { FieldBuilderHandle, shouldShowFieldHandle };

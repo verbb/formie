@@ -47,11 +47,36 @@ Change it when the receiving action expects raw field names instead of the defau
 > [!WARNING]
 > Only change `fieldNamespace` if you know exactly how the receiving request is being handled. Using the wrong namespace can stop a form from submitting or prevent Formie from reading field values correctly, so this is best treated as an advanced option.
 
+This example uses `renderPage()` to output a login form's fields inside a form that posts to Craft, so a field with the handle `loginName` is named `loginName` instead of `fields[loginName]`:
+
+```twig
+{% set form = craft.formie.forms.handle('login').one() %}
+
+{{ craft.formie.formAssets(form) }}
+
+<form method="post" accept-charset="UTF-8" {{ attr(craft.formie.craftFormAttributes(form)) }}>
+    {{ actionInput('users/login') }}
+    {{ csrfInput() }}
+
+    {{ craft.formie.renderPage(form, null, {
+        fieldNamespace: '',
+    }) }}
+</form>
+```
+
+Leave `fieldNamespace` out when you use `renderForm()`. Those forms submit to Formie, which only reads answers from `fields`, so any other namespace makes every answer arrive empty.
+
+### `theme`
+
+`theme` sets whether the form uses Formie's visual theme. The default is `formie`. Set it to `none` to leave out Formie's theme classes and theme stylesheet when you're supplying all of the styling yourself.
+
 ```twig
 {{ craft.formie.renderForm('contactForm', {
-    fieldNamespace: '',
+    theme: 'none',
 }) }}
 ```
+
+Formie still loads its base CSS and JavaScript, which features such as conditions and validation rely on. Any classes you add with `themeConfig` are still output. When you output assets yourself with `formAssets()`, pass it the same `theme` so the stylesheet is left out there too.
 
 ### `themeConfig`
 

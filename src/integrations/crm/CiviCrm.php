@@ -123,7 +123,7 @@ class CiviCrm extends Crm
 
         try {
             if ($this->mapToContact) {
-                $contactValues = $this->getFieldMappingValues($submission, $this->contactFieldMapping, 'contact');
+                $contactValues = $this->_getContactValues($this->getFieldMappingValues($submission, $this->contactFieldMapping, 'contact'));
 
                 $payload = [
                     'values' => $this->_getAddressValues($contactValues),
@@ -239,6 +239,35 @@ class CiviCrm extends Crm
 
     // Private Methods
     // =========================================================================
+
+    private function _getContactValues(array $values): array
+    {
+        // CiviCRM lists a contact's emails, phones and messaging names as the ID of another record. The value itself has
+        // to be set on that record, and CiviCRM refuses a blank one after it has already created the contact.
+        $joins = [
+            'email_primary' => 'email',
+            'email_billing' => 'email',
+            'phone_primary' => 'phone',
+            'phone_billing' => 'phone',
+            'im_primary' => 'name',
+            'im_billing' => 'name',
+        ];
+
+        foreach ($joins as $handle => $property) {
+            if (!array_key_exists($handle, $values)) {
+                continue;
+            }
+
+            $value = $values[$handle];
+            unset($values[$handle]);
+
+            if ($value !== null && $value !== '') {
+                $values["$handle.$property"] ??= $value;
+            }
+        }
+
+        return $values;
+    }
 
     private function _convertFieldType(string $fieldType): string
     {

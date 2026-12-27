@@ -2,7 +2,7 @@
 Use [Google Places Autocomplete](https://developers.google.com/maps/documentation/javascript/places-autocomplete) to use their service to suggest addresses.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Address Providers**.
+1. Navigate to **Formie** → **Integrations** → **Address Providers**.
 1. Click the **New Integration** button.
 1. Select Google Places as the **Integration Provider**.
 
@@ -13,6 +13,9 @@ Use [Google Places Autocomplete](https://developers.google.com/maps/documentatio
 1. From the left side menu, select **Library**.
 1. From the list of APIs enable both **Places API** and **Maps JavaScript API**.
     - If using the **Show Current Location Button** setting for your field, also add **Geocoding API**.
+1. Copy the API key and paste in the **API Key** field in Formie.
+1. If you use a separate key for the Geocoding API, enter it in the **Geocoding API Key** field. Formie uses the **API Key** when this is blank.
+1. Save the integration.
 
 ### Step 3. Field Setting
 1. Go to the form you want to enable this integration on.
@@ -20,7 +23,7 @@ Use [Google Places Autocomplete](https://developers.google.com/maps/documentatio
 1. Enable the **Auto-Complete** sub-field option.
 1. Select Google Places for the **Auto-Complete Integration**.
 
-You can also provide [Options](https://developers.google.com/maps/documentation/javascript/places-autocomplete#add-autocomplete) in the table field. The `value` content must be valid JSON, so ensure you encase strings in `"` characters. For example, the below might restrict suggested addresses to Australia.
+You can also provide [Options](https://developers.google.com/maps/documentation/javascript/places-autocomplete#add-autocomplete) in the integration’s **Options** table. The `value` content must be valid JSON, so ensure you encase strings in `"` characters. For example, the below might restrict suggested addresses to Australia.
 
 Option | Value
 --- | ---

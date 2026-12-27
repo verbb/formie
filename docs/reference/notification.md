@@ -73,7 +73,7 @@ The email subject.
 
 **Type:** `string`
 
-Whether Conditional Recipients are on: `email` (off) or `conditions` (on).
+The way recipients are chosen, which is `email` to use `to`, or `conditions` when Conditional Recipients are on.
 :::
 
 ::: reference
@@ -97,7 +97,7 @@ The conditional rules that decide the `To` recipient.
 
 **Type:** `string|null`
 
-How `to` combines with `toConditions` when `recipients` is `conditions`: `always` sends to both, and `fallback` sends to `to` only when no condition matches. Conditional notifications saved before this setting existed have `null`, and don't send to `to`.
+The way `to` combines with `toConditions` when `recipients` is `conditions`. `always` sends to both, and `fallback` sends to `to` only when no condition matches. Conditional notifications saved before this setting existed have `null`, and don't send to `to`.
 :::
 
 ::: reference

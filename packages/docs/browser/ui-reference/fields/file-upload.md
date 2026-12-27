@@ -184,6 +184,7 @@ These classes are for presentation only. They are not behaviour requirements:
 | --- | --- |
 | `formie-upload-manager` | Upload manager root styling |
 | `formie-upload-manager-dropzone` | Dropzone surface |
+| `formie-upload-manager-dropzone-full` | Dropzone of a field that has reached its file limit |
 | `formie-upload-manager-browse-button` | Browse button styling |
 | `formie-upload-manager-list` | Uploaded file list |
 | `formie-upload-manager-item` | Uploaded file row |
@@ -201,6 +202,9 @@ These classes are for presentation only. They are not behaviour requirements:
 ## Accessibility Notes
 
 - Keep the file input or browse button explicitly labeled with the field label.
+- In the Upload Manager, the Browse button is the keyboard control and carries the field's instructions. The dropzone isn't a tab stop.
+- Once the field reaches its file limit, Browse has `aria-disabled="true"` and shows the file limit message instead of opening the file chooser. It stays focusable, so style it with `[aria-disabled="true"]` rather than `:disabled`.
+- Each file's remove and sort buttons are named after the file, such as “Remove project-brief.pdf”. After a file is removed with the keyboard, focus moves to the next file's remove button, the previous one, or Browse.
 - Uploaded state should remain close to the control so users can review staged files.
 - Error state should still apply through the surrounding field layout, not just the native file input or dropzone.
 

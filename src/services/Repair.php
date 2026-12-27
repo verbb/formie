@@ -155,6 +155,13 @@ class Repair extends Component
     public function convertEmojiShortcodes(mixed $value): mixed
     {
         if (is_string($value)) {
+            // Every shortcode is `:name:` with `name` made of `a-z0-9_+-`, and replacements contain no colons,
+            // so a string without that shape can't change. Skipping it avoids LitEmoji's replacement pass over
+            // all of its shortcodes for every stored value.
+            if (preg_match('/:[a-z0-9_+\-]+:/', $value) === 0) {
+                return $value;
+            }
+
             return StringHelper::shortcodesToEmoji($value);
         }
 

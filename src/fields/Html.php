@@ -87,6 +87,12 @@ class Html extends CosmeticField
         return true;
     }
 
+    public function runtimeOverridableSettings(): array
+    {
+        // Overridden content still goes through the saved field's Twig and purification settings.
+        return [...parent::runtimeOverridableSettings(), 'htmlContent'];
+    }
+
     public function getRenderedHtmlContent(array $variables = []): string
     {
         // Form templates carried over from Formie 3 call this directly.

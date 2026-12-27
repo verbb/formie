@@ -8,11 +8,11 @@ Use Entries when the selected content should stay related to Craft entries. If y
 
 - **Entry sources** - Choose which sections or entry sources the user can select from.
 - **Source Site** - On a multi-site install, choose the site that supplies the entries. The default is **Current Site**. For example, choose your global site and the Dealerships section to show its dealerships in a subsite form. Submissions and notifications use the entry from the selected site.
-- **Selection limit** - Control how many entries can be selected.
+- **Limit Options** - Limit how many entries are offered as choices. To let a visitor select more than one from a dropdown, turn on **Allow Multiple**.
 - **Display type** - Choose how the entry choices appear on the front end.
 - **Use searchable dropdown** - When **Display type** is **Dropdown**, allow users to filter options by typing. See [Dropdown → Searchable dropdown](/fields/dropdown#searchable-dropdown).
 - **Placeholder** - Set the initial empty option text where the selected display type supports it.
-- **Label format** - Control how entries are labelled where supported.
+- **Label Source** - Choose what each choice is labelled with, such as the entry’s title, slug, post date or one of its custom fields. The default is **Title**.
 
 ## Submitted Value
 

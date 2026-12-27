@@ -8,11 +8,13 @@ use verbb\formie\errors\IntegrationStepException;
 use verbb\formie\events\ModifyElementFieldsEvent;
 use verbb\formie\events\ModifyElementMatchEvent;
 use verbb\formie\events\ModifyFieldIntegrationValueEvent;
+use verbb\formie\fields\CustomField;
 use verbb\formie\fields\Date;
 use verbb\formie\fields\MultiLineText;
 use verbb\formie\fields\SingleLineText;
 use verbb\formie\fields\subfields\AddressCountry;
 use verbb\formie\fields\Table;
+use verbb\formie\fields\values\CustomLinkFieldValue;
 use verbb\formie\fields\values\MultiOptionFieldValue;
 use verbb\formie\fields\values\SingleOptionFieldValue;
 use verbb\formie\helpers\StringHelper;
@@ -37,6 +39,7 @@ use craft\fields\Dropdown;
 use craft\fields\Email;
 use craft\fields\Entries;
 use craft\fields\Lightswitch;
+use craft\fields\Link as CraftLink;
 use craft\fields\MultiSelect;
 use craft\fields\Number;
 use craft\fields\PlainText;
@@ -264,6 +267,21 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
             }
         }
 
+        // A Craft Table only takes rows. Text, such as a Custom Value, or a single column's cells can't become one,
+        // and Craft fails the whole save on them, so leave them out and keep the rest of the element.
+        if (is_a($fieldClass, CraftTable::class, true)) {
+            $values = is_array($event->value) ? $event->value : [$event->value];
+            $rows = array_filter($values, fn(mixed $row): bool => is_array($row));
+
+            if (array_filter($values, fn(mixed $row): bool => !is_array($row) && $row !== null && $row !== '')) {
+                Integration::warning($this, Craft::t('formie', 'The “{handle}” Table field needs a whole Table mapped, so its other values were left out.', [
+                    'handle' => $event->integrationField->handle,
+                ]));
+            }
+
+            $event->value = $rows;
+        }
+
         // For Table fields with Date/Time destination columns, convert to UTC from system time
         if ($event->field instanceof Table && is_array($event->value)) {
             $timezone = new DateTimeZone(Craft::$app->getTimeZone());
@@ -283,6 +301,15 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
 
             if (is_a($fieldClass, CraftTable::class, true)) {
                 $event->value = $this->_prepareTableRows($event->field, $event->value, $event->rawValue);
+            }
+        }
+
+        // A Craft Link field reads the link type, label and advanced settings from an array, but only the link from a URL.
+        if (is_a($fieldClass, CraftLink::class, true) && $event->field instanceof CustomField) {
+            $link = $event->field->getAdapter()->normalizeValue($event->rawValue, $event->field, null);
+
+            if ($link instanceof CustomLinkFieldValue) {
+                $event->value = $link->serialize();
             }
         }
 
@@ -505,6 +532,35 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
         return $fieldValues;
     }
 
+    /**
+     * The fields of each type the element can be saved as, so the builder's mapping tables follow the selected type before saving.
+     * Entry types are grouped by section.
+     */
+    protected function getElementFieldCollections(): array
+    {
+        $collections = [];
+
+        foreach ((array)$this->getConfigValue('elements') as $element) {
+            foreach (is_array($element) && !isset($element['id']) ? $element : [$element] as $type) {
+                $id = $type->id ?? $type['id'] ?? null;
+
+                if ($id !== null) {
+                    $collections[$id] = $type->fields ?? $type['fields'] ?? [];
+                }
+            }
+        }
+
+        return $collections;
+    }
+
+    protected function convertFieldCollectionsToSchema(array $collections): array
+    {
+        return array_map(fn(int|string $id, array $fields): array => [
+            'id' => (string)$id,
+            'fields' => $this->convertIntegrationFieldsToSchema($fields),
+        ], array_keys($collections), $collections);
+    }
+
     protected function getElementForPayload(string $elementType, string $identifier, Submission $submission, array $criteria = []): ElementInterface
     {
         $element = $this->defineElementForPayload($elementType, $identifier, $submission, $criteria);
@@ -528,7 +584,7 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
             $resource = Formie::$plugin->getDeliveryAttempts()->resource($uid);
 
             if (($resource['elementType'] ?? null) === $elementType && !empty($resource['elementId'])) {
-                $saved = Craft::$app->getElements()->getElementById((int)$resource['elementId'], $elementType);
+                $saved = Craft::$app->getElements()->getElementById((int)$resource['elementId'], $elementType, $this->_getDestinationSiteId($elementType, $submission));
 
                 if ($saved) {
                     return $saved;
@@ -568,6 +624,11 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
 
             // Find elements of any status, like disabled
             $query->status(null);
+
+            // Queued and control panel deliveries run on another site to the one the element is saved to.
+            if ($siteId = $this->_getDestinationSiteId($elementType, $submission)) {
+                $query->siteId($siteId);
+            }
 
             Craft::configure($query, $updateElementValues);
 
@@ -680,10 +741,26 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
     // Private Methods
     // =========================================================================
 
-    /**
-     * A Craft Table reads a cell by its column's ID or handle, so offer both. Formie stores a date as a calendar day and a time
-     * as the clock time entered, and each needs the site's timezone so the entry shows what was submitted.
-     */
+    /** The site a localized element is saved to, which is the submission's unless the Site ID attribute is mapped. */
+    private function _getDestinationSiteId(string $elementType, Submission $submission): ?int
+    {
+        if (!$elementType::isLocalized()) {
+            return null;
+        }
+
+        $mapping = $this->attributeMapping['siteId'] ?? '';
+
+        if ($this->normalizeFieldMappingValue($mapping) !== '') {
+            $siteId = $this->resolveMappedFieldValue($mapping, $submission, new IntegrationField(['handle' => 'siteId']));
+
+            if (is_numeric($siteId) && (int)$siteId > 0) {
+                return (int)$siteId;
+            }
+        }
+
+        return $submission->siteId ? (int)$submission->siteId : null;
+    }
+
     private function _normalizeCompoundPartValue(mixed $value): mixed
     {
         if (is_array($value)) {
@@ -739,6 +816,10 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
         return array_merge(array_intersect_key($value, $keep), $parts);
     }
 
+    /**
+     * A Craft Table reads a cell by its column's ID or handle, so offer both. Formie stores a date as a calendar day and a time
+     * as the clock time entered, and each needs the site's timezone so the entry shows what was submitted.
+     */
     private function _prepareTableRows(Table $field, array $rows, mixed $rawRows): array
     {
         $rawRows = is_array($rawRows) ? array_values($rawRows) : [];

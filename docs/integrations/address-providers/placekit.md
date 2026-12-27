@@ -2,7 +2,7 @@
 Use [PlaceKit](https://placekit.io/) to suggest addresses for Address fields using a fast, privacy-friendly autocomplete service.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Address Providers**.
+1. Navigate to **Formie** → **Integrations** → **Address Providers**.
 1. Click the **New Integration** button.
 1. Select PlaceKit as the **Integration Provider**.
 

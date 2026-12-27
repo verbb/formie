@@ -10,7 +10,7 @@ Formie uses GoCardless **Billing Request Flows** for hosted Direct Debit authori
 
 ### Step 1. Create the Integration
 
-1. Navigate to **Formie** → **Settings** → **Payments**.
+1. Navigate to **Formie** → **Integrations** → **Payments**.
 2. Click the **New Integration** button.
 3. Select **GoCardless** as the **Integration Provider**.
 
@@ -25,7 +25,7 @@ Formie uses GoCardless **Billing Request Flows** for hosted Direct Debit authori
 
 1. Save the integration in Formie, then copy its **Webhook URL**. The URL contains the integration’s stable UID, so changing its handle does not disconnect GoCardless.
 2. In the GoCardless dashboard, create a webhook endpoint using that URL.
-3. Copy the webhook signing secret into Formie’s **Webhook Secret Key** field.
+3. Copy the webhook signing secret into Formie’s **Webhook Signing Secret** field.
 4. Enable payment, billing request, and subscription events in GoCardless.
 
 Formie listens for payment status updates, billing request fulfilment, and subscription lifecycle events. Do not rely on the customer redirect alone to confirm payment status.
@@ -33,7 +33,7 @@ Formie listens for payment status updates, billing request fulfilment, and subsc
 ### Step 4. Test Connection
 
 1. Save this integration.
-2. Click on the **Refresh** button in the right-hand sidebar.
+2. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 5. Field Settings
 

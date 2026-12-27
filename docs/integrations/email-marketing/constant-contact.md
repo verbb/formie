@@ -2,7 +2,7 @@
 Connect Constant Contact to send newsletter sign-ups to your chosen mailing list. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Email Marketing**.
+1. Navigate to **Formie** → **Integrations** → **Email Marketing**.
 1. Click the **New Integration** button.
 1. Select Constant Contact as the **Integration Provider**.
 
@@ -13,8 +13,8 @@ Connect Constant Contact to send newsletter sign-ups to your chosen mailing list
 1. Enter a name in the popup window, and leave all other settings as-is. Click **Save**.
 1. Click on the **Edit** button for the app you've created.
 1. In the **Redirect URI** field, enter the value from the **Redirect URI** field in Formie.
-1. Copy the **API Key** from Constant Contact and paste in the **API Key** field in Formie.
-1. Click the **Generate Secret** button, copy the **App Secret** and paste it into the **App Secret** field in Formie.
+1. Copy the **API Key** from Constant Contact and paste in the **Client ID** field in Formie.
+1. Click the **Generate Secret** button, copy the **App Secret** and paste it into the **Client Secret** field in Formie.
 
 ### Step 3. Test Connection
 1. Save this integration.

@@ -2,7 +2,7 @@
 Connect Zoho to send enquiries to the records your team manages. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click the **New Integration** button.
 1. Select Zoho as the **Integration Provider**.
 
@@ -13,6 +13,8 @@ Connect Zoho to send enquiries to the records your team manages. You need access
 1. In the **Authorized Redirect URIs** field, enter the value from the **Redirect URI** field in Formie.
 1. Copy the **Client ID** from Zoho and paste in the **Client ID** field in Formie.
 1. Copy the **Client Secret** from Zoho and paste in the **Client Secret** field in Formie.
+1. Select the **Data Center** your Zoho account belongs to in Formie. Formie signs in through the US data centre unless you change it.
+1. Leave **Use Developer API** off unless you’re connecting a Zoho developer account.
 
 ### Step 3. Test Connection
 1. Save this integration.

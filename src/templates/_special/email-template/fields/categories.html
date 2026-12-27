@@ -7,9 +7,9 @@
                 
             <li>
                 {% if url %}
-                    <a href="{{ url }}">{{ element.title }}</a>
+                    <a href="{{ url }}">{{ field.getElementDisplayLabel(element) }}</a>
                 {% else %}
-                    {{ element.title }}
+                    {{ field.getElementDisplayLabel(element) }}
                 {% endif %}
             </li>
         {% endfor %}

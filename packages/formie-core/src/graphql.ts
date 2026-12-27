@@ -22,6 +22,11 @@ export type GraphqlClientTransportOptions = BrowserRequestOptions & {
     query?: Record<string, string | string[]>;
 };
 
+// GraphQL returns `payment` as a JSON string, where the REST transport returns an object.
+type GraphqlSubmitResult = Omit<ClientSubmitResult, 'payment'> & {
+    payment?: ClientSubmitResult['payment'] | string;
+};
+
 type GraphqlResponse<T> = {
     data?: T;
     errors?: Array<{ message?: string }>;
@@ -148,7 +153,7 @@ export function createGraphqlClientTransport(options: GraphqlClientTransportOpti
             const serializedValues = await serializeTransportFieldValues(definition, await stageTransportFiles(definition, session, values, options));
 
             const data = await requestGraphql<{
-                submitFormieClientForm?: ClientSubmitResult | null;
+                submitFormieClientForm?: GraphqlSubmitResult | null;
             }>(
                 options,
                 `
@@ -176,7 +181,12 @@ export function createGraphqlClientTransport(options: GraphqlClientTransportOpti
                 throw new Error('No client submit result was returned.');
             }
 
-            return data.submitFormieClientForm;
+            const { payment, ...result } = data.submitFormieClientForm;
+
+            return {
+                ...result,
+                payment: typeof payment === 'string' ? JSON.parse(payment) as ClientSubmitResult['payment'] : payment,
+            };
         },
         async refreshSession({ session }): Promise<ClientFormSession> {
             const data = await requestGraphql<{

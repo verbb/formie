@@ -35,6 +35,8 @@ Formie uses Craft's `allowedFileExtensions` setting for both upload display type
 
 When **Restrict File Types** is enabled, an extension must be allowed by both Craft and one of the field's selected types. The **Permitted extensions** list updates as you select types and shows only extensions allowed by Craft. If your selection permits none, a notice prompts you to select a type. Turning restrictions off accepts any extension allowed by Craft, without requiring a file-kind mapping. A file's MIME type does not override these extension settings, and there is no separate Formie-wide extension list to configure.
 
+File types are checked by extension, which doesn’t tell you whether a file is safe to open. To check each upload with an antivirus scanner before it’s stored, follow [Scanning File Uploads for Malware](/guides/developers/scanning-file-uploads-for-malware).
+
 ### Upload Subpaths and Filenames
 
 Use the Variable Picker to add references to the upload subpath and filename format. For example, `applications/{form:handle}/{submission:id}` groups uploads by form and saved submission. Folder segments are sanitised before creation; invalid or unresolved subpaths are rejected. A submission without an ID can use temporary storage until its final destination is available.

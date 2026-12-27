@@ -55,7 +55,7 @@ Start with a simple layout. PDF renderers work best with straightforward HTML an
 
         {% if value %}
             <div class="field">
-                <span class="field-label">{{ field.name }}:</span>
+                <span class="field-label">{{ field.label }}:</span>
                 {{ value }}
             </div>
         {% endif %}
@@ -134,7 +134,7 @@ Skip empty or cosmetic fields:
         {% set value = submission.getFieldValueAsString(field.handle) %}
         {% if value %}
             <div class="field">
-                <span class="field-label">{{ field.name }}:</span>
+                <span class="field-label">{{ field.label }}:</span>
                 {{ value }}
             </div>
         {% endif %}

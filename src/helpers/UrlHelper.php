@@ -35,10 +35,52 @@ class UrlHelper extends CraftUrlHelper
         $generalConfig->headlessMode = false;
 
         try {
-            return static::actionUrl($path, $params, $scheme, $showScriptName);
+            $url = static::actionUrl($path, $params, $scheme, $showScriptName);
         } finally {
             $generalConfig->headlessMode = $headlessMode;
         }
+
+        return static::onRequestedSiteOrigin($url);
+    }
+
+    /**
+     * Moves a URL built on `@web` to the current site's domain when the page was requested on that domain.
+     *
+     * Craft builds action URLs on `@web`, so a multi-site install that sets it to the primary site's URL renders forms
+     * on other domains with cross-origin endpoints, which browsers block. Only swaps when Craft is answering on the
+     * site's own host, so decoupled front ends, internal hosts and headless sites keep their URLs.
+     */
+    public static function onRequestedSiteOrigin(string $url): string
+    {
+        $request = Craft::$app->getRequest();
+
+        if (!$request->getIsSiteRequest() || Craft::$app->getConfig()->getGeneral()->headlessMode) {
+            return $url;
+        }
+
+        $web = parse_url((string)Craft::getAlias('@web', false));
+        $site = parse_url(static::baseSiteUrl());
+        $webHost = $web['host'] ?? null;
+        $siteHost = $site['host'] ?? null;
+
+        // With `@web` in a subfolder, index.php isn't at the root of the site's domain.
+        if (!$webHost || !$siteHost || trim($web['path'] ?? '', '/') !== '') {
+            return $url;
+        }
+
+        $webAuthority = $webHost . (isset($web['port']) ? ':' . $web['port'] : '');
+        $siteAuthority = $siteHost . (isset($site['port']) ? ':' . $site['port'] : '');
+
+        if (strcasecmp($webAuthority, $siteAuthority) === 0 || strcasecmp($siteHost, (string)$request->getHostName()) !== 0) {
+            return $url;
+        }
+
+        // Craft gives the URL the request's scheme, which can differ from `@web`'s.
+        if (!preg_match('#^https?://' . preg_quote($webAuthority, '#') . '(?=/|$)#i', $url, $match)) {
+            return $url;
+        }
+
+        return ($site['scheme'] ?? 'https') . '://' . $siteAuthority . substr($url, strlen($match[0]));
     }
 
     /**

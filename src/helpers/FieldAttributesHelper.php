@@ -123,11 +123,18 @@ class FieldAttributesHelper
 
     public static function tableToMap(?array $table): array
     {
-        if (!$table) {
-            return [];
+        $attributes = [];
+
+        foreach (ArrayHelper::map($table ?? [], 'label', 'value') as $name => $value) {
+            $name = trim((string)$name);
+
+            // Saved rows can have a blank or invalid name, and Yii 2.0.56+ throws an error rendering those.
+            if (self::_isValidAttributeName($name)) {
+                $attributes[$name] = $value;
+            }
         }
 
-        return ArrayHelper::map($table, 'label', 'value');
+        return $attributes;
     }
 
     public static function mapToTable(array $map): array
@@ -205,6 +212,17 @@ class FieldAttributesHelper
         }
 
         return $rows;
+    }
+
+    private static function _isValidAttributeName(string $name): bool
+    {
+        // The same characters Yii refuses in `BaseHtml::validateAttributeName()`
+        if ($name === '' || preg_match('/[\x00-\x20\x7F"\'<>\/=]/', $name)) {
+            return false;
+        }
+
+        // Craft splits prefixes like `data-` from the rest of the name, which can't be blank either
+        return !in_array($name, array_map(fn(string $prefix) => "$prefix-", Html::$dataAttributes), true);
     }
 
     private static function _invalidFormatMessage(string $settingName): string

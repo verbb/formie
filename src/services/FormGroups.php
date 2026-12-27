@@ -242,6 +242,10 @@ class FormGroups extends Component
         $transaction = Craft::$app->getDb()->beginTransaction();
 
         try {
+            $forms = Craft::$app->getIsMultiSite()
+                ? Form::find()->forProjectConfig()->groupId($groupRecord->id)->site('*')->unique()->status(null)->trashed(null)->all()
+                : [];
+
             Craft::$app->getDb()->createCommand()
                 ->update(Table::FORMIE_FORMS, ['groupId' => null], ['groupId' => $groupRecord->id])
                 ->execute();
@@ -249,6 +253,12 @@ class FormGroups extends Component
             Craft::$app->getDb()->createCommand()
                 ->softDelete(Table::FORMIE_FORM_GROUPS, ['id' => $groupRecord->id])
                 ->execute();
+
+            foreach ($forms as $form) {
+                $form->setGroup(null);
+                $form->title = Formie::$plugin->getFormSiteOverrides()->resolveCanonicalFormTitle($form);
+                Formie::$plugin->getFormSitePropagation()->syncFormSites($form);
+            }
 
             $transaction->commit();
         } catch (Throwable $e) {
@@ -258,6 +268,7 @@ class FormGroups extends Component
         }
 
         $this->_groups = null;
+        Formie::$plugin->getForms()->invalidateFormCaches();
 
         if ($this->hasEventHandlers(self::EVENT_AFTER_DELETE_FORM_GROUP)) {
             $this->trigger(self::EVENT_AFTER_DELETE_FORM_GROUP, new FormGroupEvent([

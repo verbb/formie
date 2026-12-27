@@ -69,8 +69,13 @@ const STEPS: Step[] = [
         handle: 'pDropdownSearch',
         fill: async (f, page) => {
             await f.locator('.ts-control').first().click();
+            // Keys typed before the list opens are lost. The search then runs a moment after the last key and redraws the
+            // options, so wait for both before choosing one.
+            const options = page.locator('.ts-dropdown:visible .option');
+            await expect(options).toHaveCount(3);
             await page.keyboard.type('Gam');
-            await page.locator('.ts-dropdown .option', { hasText: 'Gamma' }).first().click();
+            await expect(options).toHaveText(['Gamma']);
+            await options.click();
         },
     },
     {

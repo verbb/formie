@@ -17,6 +17,7 @@ use verbb\formie\helpers\ArrayHelper;
 use verbb\formie\helpers\FieldBuilderPolicy;
 use verbb\formie\helpers\LanguageOptions;
 use verbb\formie\helpers\SchemaHelper;
+use verbb\formie\helpers\UrlHelper as FormieUrlHelper;
 use verbb\formie\helpers\ValidationMessagesHelper;
 use verbb\formie\models\BrowserModule;
 use verbb\formie\models\SlotTag;
@@ -507,7 +508,7 @@ class Phone extends Field implements SortableFieldInterface, PreviewableFieldInt
                     'countryDefaultValue' => $this->countryDefaultValue,
                     'allowedCountryCodes' => $this->_getAllowedCountryCodes(),
                     'countryPreselectFromIp' => $this->countryPreselectFromIp,
-                    'countryFromIpAction' => UrlHelper::actionUrl('formie/address/country-from-ip'),
+                    'countryFromIpAction' => FormieUrlHelper::onRequestedSiteOrigin(UrlHelper::actionUrl('formie/address/country-from-ip')),
                     'language' => $this->_getMatchedLanguageId() ?? 'en',
                 ],
             ]);

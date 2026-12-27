@@ -45,7 +45,7 @@ class m260604_000000_form_groups extends Migration
     public function safeDown(): bool
     {
         if ($this->db->columnExists(Table::FORMIE_FORMS, 'groupId')) {
-            $this->dropForeignKeyToIfExists(Table::FORMIE_FORMS, 'groupId');
+            $this->dropForeignKeyIfExists(Table::FORMIE_FORMS, 'groupId');
             $this->dropIndexIfExists(Table::FORMIE_FORMS, 'groupId');
             $this->dropColumn(Table::FORMIE_FORMS, 'groupId');
         }

@@ -106,10 +106,18 @@ class Calculations extends Field implements PreviewableFieldInterface
         $variables = [];
         $form = $this->getForm();
         $fieldMap = $form ? FieldReferenceHelper::getBrowserFieldReferenceMap($form->getFields()) : [];
+        $numberSources = [];
+
+        foreach ($form?->getFieldsRecursively() ?? [] as $field) {
+            if ($field instanceof Number) {
+                $numberSources[$field->valueKey()] = true;
+            }
+        }
+
         $variableIdsBySourceKey = [];
         $sourceKeyByVariableId = [];
 
-        $formula = preg_replace_callback('/\{field:[^}]+\}/', function($matches) use (&$variables, &$variableIdsBySourceKey, &$sourceKeyByVariableId, $fieldMap, $form) {
+        $formula = preg_replace_callback('/\{field:[^}]+\}/', function($matches) use (&$variables, &$variableIdsBySourceKey, &$sourceKeyByVariableId, $fieldMap, $numberSources, $form) {
             $token = (string)($matches[0] ?? '');
             $expression = References::parseReferenceExpression($token);
 
@@ -150,6 +158,10 @@ class Calculations extends Field implements PreviewableFieldInterface
             $variableConfig = [
                 'sourceKey' => $sourceHandle,
             ];
+
+            if (isset($numberSources[$sourceHandle])) {
+                $variableConfig['type'] = Number::class;
+            }
 
             if ($referencedField instanceof Table) {
                 $variableConfig['fieldKind'] = Table::KIND_TABLE;

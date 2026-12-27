@@ -110,6 +110,20 @@ it('follows the provider enabled state for stored values', function (string $sto
     'missing environment variable' => ['$FORMIE_ADDRESS_PROVIDER_MISSING', false],
 ]);
 
+// Deleting keeps the row, still marked enabled, with only its deletion date set.
+it('does not offer autocomplete from a provider deleted while enabled', function (string $scope): void {
+    addressProviderClearRows();
+
+    $integrations = Formie::$plugin->getIntegrations();
+    $provider = new Google(['name' => 'Deleted Provider', 'handle' => 'deletedProvider' . bin2hex(random_bytes(4)), 'enabled' => true, 'apiKey' => 'test-only']);
+    $provider->scope = $scope;
+
+    expect($integrations->saveIntegration($provider, false))->toBeTrue()
+        ->and(addressProviderChildHandles())->toContain('autoComplete')
+        ->and($integrations->deleteIntegrationById($provider->id))->toBeTrue()
+        ->and(addressProviderChildHandles())->not->toContain('autoComplete');
+})->with(['site', 'project']);
+
 it('does not offer autocomplete from other enabled integrations', function (): void {
     addressProviderClearRows();
 

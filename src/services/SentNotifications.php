@@ -4,6 +4,7 @@ namespace verbb\formie\services;
 use verbb\formie\Formie;
 use verbb\formie\elements\SentNotification;
 use verbb\formie\elements\Submission;
+use verbb\formie\helpers\ElementQueryHelper;
 use verbb\formie\helpers\StringHelper;
 use verbb\formie\models\Notification;
 use verbb\formie\models\Settings;
@@ -11,7 +12,6 @@ use verbb\formie\models\Settings;
 use Craft;
 use craft\helpers\App;
 use craft\helpers\Console;
-use craft\helpers\Db;
 use craft\helpers\Json;
 use craft\mail\transportadapters\BaseTransportAdapter;
 use craft\mail\transportadapters\Smtp;
@@ -110,7 +110,7 @@ class SentNotifications extends Component
             $consoleInstance->stdout('Preparing to prune ' . $count . ' sent notifications.' . PHP_EOL, Console::FG_YELLOW);
         }
 
-        foreach (Db::each($query) as $sentNotification) {
+        foreach (ElementQueryHelper::eachById($query) as $sentNotification) {
             try {
                 Craft::$app->getElements()->deleteElement($sentNotification, true);
 

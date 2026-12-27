@@ -25,6 +25,8 @@
                 &nbsp;{% fieldtag 'fieldRequired' %}{{- '*' | t('formie') -}}{% endfieldtag %}
             {%- elseif not hasVisibleLabel and form.settings.requiredIndicator == 'optional' and isRequired is same as(false) -%}
                 &nbsp;{% fieldtag 'fieldOptional' %}{{- '(optional)' | t('formie') -}}{% endfieldtag %}
+            {%- elseif not hasVisibleLabel and form.settings.requiredIndicator == 'required' and isRequired -%}
+                &nbsp;{% fieldtag 'fieldRequiredText' %}{{- '(required)' | t('formie') -}}{% endfieldtag %}
             {%- endif -%}
         {% endfieldtag %}
     {% endfieldtag %}

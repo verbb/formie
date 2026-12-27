@@ -11,6 +11,27 @@
 ### Fixed
 - Fixed the `formie:stripe` module ignoring its `hidePostalCode` option. Stripe’s postal code field is now hidden when `billingDetails.billingAddress` can supply the value, which is passed to Stripe when confirming the payment. The unused `hideIcon` option is no longer sent.
 
+## 4.6.2 - 2026-12-24
+
+### Changed
+- Released alongside Formie 4.6.2 with no changes to this package.
+
+## 4.6.1 - 2026-12-22
+
+### Changed
+- Released alongside Formie 4.6.1 with no changes to this package.
+
+## 4.6.0 - 2026-12-18
+
+### Fixed
+- Fixed the upload manager module’s files chosen together on a visitor’s first visit being refused on submit, because each upload started a session of its own. Uploads now wait for the first to start the session. This needs the matching `@verbb/formie-core` release. ([#3197](https://github.com/verbb/formie/issues/3197))
+- Fixed the upload manager module adding none of the files in a selection or drop that took the field over its file limit. Each file is now checked against the places left, so the ones that fit are added and the field’s message names the rest. ([#3198](https://github.com/verbb/formie/issues/3198))
+- Fixed the upload manager module showing Uppy’s English message for a file that’s already in the list. It now goes through Formie’s translations as `“{file}” has already been added.` ([#3200](https://github.com/verbb/formie/issues/3200))
+- Fixed the upload manager module losing focus when a file was removed or sorted with the keyboard. Focus now moves to the next file’s remove button, the previous one or the browse button, and stays on a sorted file’s buttons. On a field at its file limit, the browse button gets `aria-disabled="true"` and shows the limit message instead of opening the file chooser, and the dropzone gets `formie-upload-manager-dropzone-full`. Remove and sort buttons are named after their file through the new `Remove {name}`, `Move {name} up` and `Move {name} down` translations. ([#3199](https://github.com/verbb/formie/issues/3199))
+- Fixed the conditions module leaving a page’s buttons disabled when its conditions changed during an Ajax submission. It treated the disabled state every button has while submitting as the button’s own. ([#3207](https://github.com/verbb/formie/issues/3207))
+- Fixed page tabs not continuing the form’s submission when automatic restore is off, or on a site whose URL has a path. A tab click now sends the form’s `submissionUid` and `siteId`, and keeps the `submissionUid` Formie returns, so a submission started by a tab is continued too. This needs the matching Formie release. ([#3209](https://github.com/verbb/formie/issues/3209))
+- Fixed `refreshForCache()` not sending the form’s `draftContextToken` or applying the returned `version`, as the token refresh on load does, so a returning visitor’s first submit on a cached form was refused as a state conflict.
+
 ## 4.5.0 - 2026-12-11
 
 ### Fixed

@@ -46,6 +46,92 @@ describe('field reference options', () => {
             types: ['email', 'text'],
         });
     });
+
+    it('marks a Table in the top-level picker, so a mapping can offer the whole Table', () => {
+        const values = {
+            pages: [{
+                rows: [{
+                    fields: [
+                        { _id: 'table-field', type: 'TableField', reference: 'table-reference', handle: 'attendees', label: 'Attendees', columns: { col1: { heading: 'Email', type: 'email' } } },
+                        { _id: 'text-field', type: 'TextField', reference: 'text-reference', handle: 'notes', label: 'Notes' },
+                    ],
+                }],
+            }],
+        };
+        const getFieldTypeByType = (type) => {
+            return type === 'TableField'
+                ? { isTableField: true, referenceValues: [] }
+                : { referenceValues: [{ kind: 'primary', types: ['text'], shape: 'inline', supportsVariablePicker: true }] };
+        };
+
+        const options = getFieldReferenceOptions(values, {
+            getFieldTypeByType,
+            target: 'variablePicker',
+            variablePickerMode: 'topLevel',
+        });
+
+        expect(options.map((option) => { return [option.label, option.isTableField === true]; })).toEqual([
+            ['Attendees', true],
+            ['Notes', false],
+        ]);
+    });
+});
+
+describe('Table options', () => {
+    const table = { _id: 'table-field', type: 'TableField', reference: 'table-reference', handle: 'parts', label: 'Parts', columns: { col1: { heading: 'Item', type: 'singleline' } } };
+    const getFieldTypeByType = (type) => {
+        return type === 'TableField' ? {
+            isTableField: true,
+            referenceValues: [
+                { kind: 'selector', selector: 'summary', label: 'Formatted Summary', types: ['text'], shape: 'block', supportsFieldSelect: false, supportsBrowser: false, allowTransforms: false, meta: [] },
+                { kind: 'selector', selector: 'default1', label: 'Default column', types: ['text'], shape: 'inline', meta: { rowScoped: true } },
+            ],
+        } : { isRepeatableParentField: type === 'RepeaterField', referenceValues: [] };
+    };
+    const getOptions = (field, options) => {
+        return getFieldReferenceOptions({ pages: [{ rows: [{ fields: [field] }] }] }, { getFieldTypeByType, ...options });
+    };
+    const topLevel = { target: 'variablePicker', variablePickerMode: 'topLevel' };
+    const inside = (type) => {
+        return { _id: 'parent', type, reference: 'parent-reference', handle: 'parent', label: 'Parent', rows: [{ fields: [table] }] };
+    };
+
+    it('comes before the columns of a Table', () => {
+        const [option] = getOptions(table, topLevel);
+
+        expect(option.children.map(({ label, value, shape }) => { return [label, value, shape]; })).toEqual([
+            ['Parts: Formatted Summary', '{field:table-reference:summary}', 'block'],
+            ['Parts: Item', '{field:table-reference:col1;scope=first}', 'inline'],
+        ]);
+        expect(option.children[0].allowTransforms).toBe(false);
+    });
+
+    it('is offered inside a Group but not a Repeater, which has a Table for each row', () => {
+        const summary = '{field:table-reference:summary}';
+        const values = (field, options) => {
+            return JSON.stringify(getOptions(field, options));
+        };
+
+        expect(values(inside('GroupField'), topLevel)).toContain(summary);
+
+        for (const options of [topLevel, { target: 'variablePicker' }]) {
+            expect(values(inside('RepeaterField'), options)).not.toContain('table-reference:summary');
+            expect(values(inside('RepeaterField'), options)).toContain('table-reference:col1;scope=first');
+        }
+    });
+
+    it('gives the columns of a Table inside a Group a row, like those of a Table on its own', () => {
+        const [option] = getOptions(inside('GroupField'), topLevel);
+
+        expect(option.children.map(({ label, value }) => { return [label, value]; })).toEqual([
+            ['Parent: Parts: Formatted Summary', '{field:table-reference:summary}'],
+            ['Parent: Parts: Item', '{field:table-reference:col1;scope=first}'],
+        ]);
+    });
+
+    it('is not offered for conditions', () => {
+        expect(getOptions(table, { target: 'fieldSelect' }).map(({ value }) => { return value; })).toEqual(['{field:table-reference:col1;scope=first}']);
+    });
 });
 
 describe('element field link options', () => {

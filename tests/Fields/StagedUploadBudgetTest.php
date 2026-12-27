@@ -91,3 +91,26 @@ it('applies the staging budget to client field-data uploads before saving the su
         }
     });
 });
+
+it('removes the temporary file of an upload the staging budget rejects', function (): void {
+    WebRequestTestHelper::withWebRequestContext(function (): void {
+        UploadTestHelper::ensureUploadVolume();
+        $form = formie()->form()->fileUploadField('document', ['restrictFiles' => false])->settings(['disableCaptchas' => true])->create();
+        $tempFiles = fn(): array => glob(Craft::$app->getPath()->getTempPath() . '/assets*') ?: [];
+        $before = $tempFiles();
+        $settings = Formie::$plugin->getSettings();
+        $original = $settings->maxStagedUploadBytes;
+        $settings->maxStagedUploadBytes = 3;
+        $submission = new \verbb\formie\elements\Submission();
+        $submission->setForm($form);
+        $submission->setFieldValueFromRequest('document', [['filename' => 'budget-client.txt', 'fileData' => 'data:text/plain;base64,' . base64_encode('four')]]);
+
+        try {
+            expect(fn() => runSubmissionCommand(submissionCommand(['form' => $form, 'submission' => $submission])))
+                ->toThrow(BadRequestHttpException::class, 'staged upload budget');
+            expect(array_values(array_diff($tempFiles(), $before)))->toBe([]);
+        } finally {
+            $settings->maxStagedUploadBytes = $original;
+        }
+    });
+});

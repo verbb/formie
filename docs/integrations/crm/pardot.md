@@ -6,7 +6,7 @@ API operations and Form Handler submissions use different connections. API opera
 
 ## Step 1. Create the Integration
 
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click **New Integration**.
 1. Select Pardot as the **Integration Provider**.
 
@@ -46,6 +46,8 @@ If replacing an app, update the existing Pardot integration rather than recreati
 ## Step 4. Test the Connection
 
 Save the integration and click **Connect** in the right-hand sidebar. Sign in to Salesforce using the user with access to the intended Account Engagement business unit, then authorise the app.
+
+**Use Sandbox** sends API requests to `pi.demo.pardot.com`, but **Connect** always signs in through `login.salesforce.com`. That suits a Salesforce Developer Org. A Salesforce sandbox signs in through `test.salesforce.com` instead, so a sandbox user can’t authorise this connection.
 
 Returning to Formie with a **Connected** status confirms that an OAuth token was stored. It does not prove that the user can perform every mapped operation or that submissions reach the intended records; complete the submission test below.
 
@@ -87,7 +89,7 @@ Formie’s API mappings use the Account Engagement **API v4** endpoints. If the 
 
 The hostname `pi.pardot.com` alone does not indicate an unsupported account: Salesforce documents it as the production Account Engagement API host. Check the actual API response, business unit, user access and **Use Sandbox** setting rather than inferring compatibility from the hostname.
 
-Check `storage/logs/formie.log` after a test submission for integration errors.
+Check the latest `formie-` log file in `storage/logs` after a test submission for integration errors.
 
 ## Verify a Submission
 

@@ -7,7 +7,7 @@ Use Users when the answer should stay connected to Craft user accounts. If the p
 ## Key Settings
 
 - **User sources or groups** - Choose which users should be available.
-- **Selection limit** - Control how many users can be selected.
+- **Limit Options** - Limit how many users are offered as choices. The separate **Limit** setting is saved with the field, but doesn’t stop visitors selecting more users than that.
 - **Label format** - Control how users are labelled in the field where supported.
 - **Sort order** - Control the order users appear in.
 - **Display type** - Choose how user choices appear on the front end.

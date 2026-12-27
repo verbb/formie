@@ -271,9 +271,9 @@ Event::on(SubmissionExport::class, SubmissionExport::EVENT_MODIFY_EXPORT_DATA, f
 ## Spam Events
 
 ### The `beforeMarkedAsSpam` Event
-The event that is triggered before a submission is marked as spam.
+The event that is triggered before a submission from the front end is saved, when it has been flagged as spam.
 
-The `isValid` event property can be set to `false` to prevent the submission from being marked as spam.
+The `isValid` event property starts as `false`. Set it to `true` to save the submission even when **Save Spam Submissions** is turned off. The submission stays flagged as spam either way.
 
 ```php
 use verbb\formie\elements\Submission;
@@ -283,8 +283,9 @@ use yii\base\Event;
 Event::on(Submission::class, Submission::EVENT_BEFORE_MARKED_AS_SPAM, function(SubmissionMarkedAsSpamEvent $event) {
     $submission = $event->submission;
     $isNew = $event->isNew;
-    $isValid = $event->isValid;
-    // ...
+
+    // Save this submission, even when spam isn't saved.
+    // $event->isValid = true;
 });
 ```
 
@@ -358,6 +359,154 @@ use yii\base\Event;
 
 Event::on(SubmissionStatuses::class, SubmissionStatuses::EVENT_AFTER_DELETE_STATUS, function(SubmissionStatusEvent $event) {
     $status = $event->status;
+    // ...
+});
+```
+
+## Report Events
+
+### The `beforeSaveReport` Event
+The event that is triggered before a report is saved.
+
+```php
+use verbb\formie\events\ReportEvent;
+use verbb\formie\services\Reports;
+use yii\base\Event;
+
+Event::on(Reports::class, Reports::EVENT_BEFORE_SAVE_REPORT, function(ReportEvent $event) {
+    $report = $event->report;
+    $isNew = $event->isNew;
+    // ...
+});
+```
+
+### The `afterSaveReport` Event
+The event that is triggered after a report is saved.
+
+```php
+use verbb\formie\events\ReportEvent;
+use verbb\formie\services\Reports;
+use yii\base\Event;
+
+Event::on(Reports::class, Reports::EVENT_AFTER_SAVE_REPORT, function(ReportEvent $event) {
+    $report = $event->report;
+    $isNew = $event->isNew;
+    // ...
+});
+```
+
+### The `beforeDeleteReport` Event
+The event that is triggered before a report is deleted.
+
+```php
+use verbb\formie\events\ReportEvent;
+use verbb\formie\services\Reports;
+use yii\base\Event;
+
+Event::on(Reports::class, Reports::EVENT_BEFORE_DELETE_REPORT, function(ReportEvent $event) {
+    $report = $event->report;
+    // ...
+});
+```
+
+### The `beforeApplyReportDelete` Event
+The event that is triggered before the deletion of a report is applied to the database.
+
+```php
+use verbb\formie\events\ReportEvent;
+use verbb\formie\services\Reports;
+use yii\base\Event;
+
+Event::on(Reports::class, Reports::EVENT_BEFORE_APPLY_REPORT_DELETE, function(ReportEvent $event) {
+    $report = $event->report;
+    // ...
+});
+```
+
+### The `afterDeleteReport` Event
+The event that is triggered after a report is deleted.
+
+```php
+use verbb\formie\events\ReportEvent;
+use verbb\formie\services\Reports;
+use yii\base\Event;
+
+Event::on(Reports::class, Reports::EVENT_AFTER_DELETE_REPORT, function(ReportEvent $event) {
+    $report = $event->report;
+    // ...
+});
+```
+
+## Scheduled Report Events
+
+### The `beforeSaveScheduledReport` Event
+The event that is triggered before a scheduled report is saved.
+
+```php
+use verbb\formie\events\ScheduledReportEvent;
+use verbb\formie\services\ScheduledReports;
+use yii\base\Event;
+
+Event::on(ScheduledReports::class, ScheduledReports::EVENT_BEFORE_SAVE_SCHEDULED_REPORT, function(ScheduledReportEvent $event) {
+    $scheduledReport = $event->scheduledReport;
+    $isNew = $event->isNew;
+    // ...
+});
+```
+
+### The `afterSaveScheduledReport` Event
+The event that is triggered after a scheduled report is saved.
+
+```php
+use verbb\formie\events\ScheduledReportEvent;
+use verbb\formie\services\ScheduledReports;
+use yii\base\Event;
+
+Event::on(ScheduledReports::class, ScheduledReports::EVENT_AFTER_SAVE_SCHEDULED_REPORT, function(ScheduledReportEvent $event) {
+    $scheduledReport = $event->scheduledReport;
+    $isNew = $event->isNew;
+    // ...
+});
+```
+
+### The `beforeDeleteScheduledReport` Event
+The event that is triggered before a scheduled report is deleted.
+
+```php
+use verbb\formie\events\ScheduledReportEvent;
+use verbb\formie\services\ScheduledReports;
+use yii\base\Event;
+
+Event::on(ScheduledReports::class, ScheduledReports::EVENT_BEFORE_DELETE_SCHEDULED_REPORT, function(ScheduledReportEvent $event) {
+    $scheduledReport = $event->scheduledReport;
+    // ...
+});
+```
+
+### The `beforeApplyScheduledReportDelete` Event
+The event that is triggered before the deletion of a scheduled report is applied to the database.
+
+```php
+use verbb\formie\events\ScheduledReportEvent;
+use verbb\formie\services\ScheduledReports;
+use yii\base\Event;
+
+Event::on(ScheduledReports::class, ScheduledReports::EVENT_BEFORE_APPLY_SCHEDULED_REPORT_DELETE, function(ScheduledReportEvent $event) {
+    $scheduledReport = $event->scheduledReport;
+    // ...
+});
+```
+
+### The `afterDeleteScheduledReport` Event
+The event that is triggered after a scheduled report is deleted.
+
+```php
+use verbb\formie\events\ScheduledReportEvent;
+use verbb\formie\services\ScheduledReports;
+use yii\base\Event;
+
+Event::on(ScheduledReports::class, ScheduledReports::EVENT_AFTER_DELETE_SCHEDULED_REPORT, function(ScheduledReportEvent $event) {
+    $scheduledReport = $event->scheduledReport;
     // ...
 });
 ```

@@ -65,6 +65,18 @@ Use a real boolean when changing whether a field is required. The string `'false
 
 This is useful for edit forms where a field is required for new submissions, but optional when updating existing content.
 
+### HTML Field Content
+
+Use `htmlContent` to replace an HTML field’s content for one render, such as with markup built from an entry:
+
+```twig
+{% do form.setFieldSettings('donationAmounts', {
+    htmlContent: entry.donationAmountsHtml,
+}) %}
+```
+
+The content follows the field’s saved **Allow Twig** and **Purify Content** settings, so purification removes attributes such as Alpine.js `x-data` unless **Purify Content** is turned off for the field and **Require HTML Purification** is off in **Settings → Field Types and Restrictions**.
+
 File Upload fields are a special case because browsers do not allow file inputs to be prefilled. When an edit form does not include a new file value, Formie leaves the existing uploaded file alone on the submission instead of clearing it.
 
 For option fields such as Dropdown, Radio and Checkboxes, you can override the available options before rendering.

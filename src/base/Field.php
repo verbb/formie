@@ -129,6 +129,8 @@ abstract class Field extends SavableComponent implements FieldInterface, Searcha
             'type' => static::class,
             'label' => static::displayName(),
             'hasLabel' => !$isCosmetic,
+            // Whether the builder shows the field's handle. Off for fields without a Handle setting.
+            'hasHandle' => true,
             'hasConditions' => false,
             'isCosmetic' => $isCosmetic,
             'isBuilderField' => $isBuilderField,
@@ -443,6 +445,7 @@ abstract class Field extends SavableComponent implements FieldInterface, Searcha
     private ?FieldLayoutPage $_page = null;
     private ?FieldLayoutRow $_row = null;
     private ?FieldInterface $_parentField = null;
+    private ?FieldInterface $_presentedField = null;
     private string $_namespace = 'fields';
     private ?FieldPath $_fieldPath = null;
     private ?bool $_isFresh = null;
@@ -551,6 +554,17 @@ abstract class Field extends SavableComponent implements FieldInterface, Searcha
     public function themeConfigKey(): string
     {
         return StringHelper::toCamelCase(StringHelper::toKebabCase(static::getShortClassName()));
+    }
+
+    // The field that a display type field, such as a dropdown for an Entries field, draws the input for.
+    public function getPresentedField(): ?FieldInterface
+    {
+        return $this->_presentedField;
+    }
+
+    public function setPresentedField(?FieldInterface $field): void
+    {
+        $this->_presentedField = $field;
     }
 
     public function getDisplayType(): ?string

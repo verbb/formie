@@ -77,7 +77,7 @@ Method | Use
 `getSettingsHtml()` renders plugin-level integration settings in Formie’s settings area. Use `defineFormSettingsSchema()` for the settings shown on each form.
 
 ## Form Settings Schema
-Integrations use schema for the form builder UI. Start with `parent::defineFormSettingsSchema($form)` so the standard `enabled` setting is included, then append your own fields.
+Integrations use schema for the form builder UI. Start with `parent::defineFormSettingsSchema($form)` so the standard `enabled` setting is included, then append your own fields. Integrations that send submissions also get the **Opt-In Field** setting from their base class.
 
 ```php
 use verbb\formie\base\FormInterface;
@@ -120,7 +120,6 @@ Many integrations also use field mapping. The helper expects provider fields tha
 protected function defineFormSettingsSchema(FormInterface $form): array
 {
     $schema = parent::defineFormSettingsSchema($form);
-    $schema[] = $this->getOptInFieldSchema();
 
     $schema[] = $this->createFieldMappingField([
         'name' => 'contactFieldMapping',
@@ -217,7 +216,7 @@ If `type` is omitted, Formie treats the field as `TYPE_STRING`. Available types 
 
 ### Formatted Summaries
 
-Text fields without predefined options can be mapped to **All Form Fields**, **All Non Empty Fields**, **All Visible Fields** and the **Formatted Summary** of a Group or Repeater. Formie renders the same field summaries used by email notifications and sends them as plain text. Labels, repeater rows, conditional visibility and **Include in Field Summaries** exclusions are retained.
+Text fields without predefined options can be mapped to **All Form Fields**, **All Non Empty Fields**, **All Visible Fields** and the **Formatted Summary** of a Group, Repeater or Table. Formie renders the same field summaries used by email notifications and sends them as plain text. A Table’s **Formatted Summary** is sent as a table in HTML, or as labelled lines for each row in plain text. Labels, repeater rows, conditional visibility and **Include in Field Summaries** exclusions are retained.
 
 Set `acceptsHtml` for a provider field that renders HTML, such as a ticket description, to send the summary as HTML instead:
 

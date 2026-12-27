@@ -295,6 +295,15 @@ abstract class Payment extends Integration
         return PaymentDecision::failed(Craft::t('formie', 'Payment result was rejected by an event handler.'), $this->handle, $decision->reference);
     }
 
+    /**
+     * Cancels a payment with the provider when the visitor changes the amount before paying it. Return `true` only once
+     * the provider confirms it can't be paid any more, as another payment is then created for the new amount.
+     */
+    public function cancelUnpaidPayment(PaymentModel $payment): bool
+    {
+        return false;
+    }
+
     public function resolvePaymentDecision(Submission $submission): PaymentDecision
     {
         return $this->processPayment($submission);

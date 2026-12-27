@@ -24,7 +24,6 @@ src/web/assets/cp/src/ export-ignore
 src/web/assets/cp/scripts/ export-ignore
 src/web/assets/cp/package.json export-ignore
 src/web/assets/cp/vite.config.js export-ignore
-src/web/assets/cp/eslint.config.js export-ignore
 
 src/web/assets/frontend/src/ export-ignore
 src/web/assets/frontend/package.json export-ignore

@@ -59,6 +59,7 @@ class FormSessions extends Component
         }
 
         $form->resetRequestToken();
+        $includeProgressContinuation = null;
 
         if (($request->session['continuation']['purpose'] ?? null) === SubmissionGrants::REVISE) {
             $grant = Formie::$plugin->getSubmissionGrants()->bound($form, SubmissionGrants::REVISE, (int)($request->session['continuation']['submissionId'] ?? 0));
@@ -68,6 +69,10 @@ class FormSessions extends Component
             }
 
             $form->setSubmission(Submission::find()->id($grant->submissionId)->isIncomplete(false)->status(null)->one());
+        } else {
+            // Only what the session already refers to, so a new visit with automatic restore off still starts fresh.
+            $submission = $requests->resolveSessionContinuationSubmission($form, $requests->resolveProgressState($form), (array)($session['continuation'] ?? []), true, false);
+            $includeProgressContinuation = $submission && $requests->continueSessionSubmission($form, $submission) ? true : null;
         }
 
         $currentPageId = (string)($request->session['currentPageId'] ?? ($form->getCurrentPage()?->id ?? ''));
@@ -86,7 +91,7 @@ class FormSessions extends Component
             $grantToken = null;
         }
 
-        return $this->_buildSession($form, $currentPageId, null, $grantToken);
+        return $this->_buildSession($form, $currentPageId, $includeProgressContinuation, $grantToken);
     }
 
     public function persistPageState(PageTransitionRequest $request): FormSubmitResult

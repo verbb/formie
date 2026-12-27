@@ -6,7 +6,7 @@ Ensure you have Azure administrator access or an Azure administrator is able to 
 :::
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click the **New Integration** button.
 1. Select Microsoft Dynamics 365 as the **Integration Provider**.
 
@@ -16,10 +16,11 @@ Ensure you have Azure administrator access or an Azure administrator is able to 
     - Under **Supported account types** select **Accounts in any organizational directory (Any Azure AD directory - Multitenant) and personal Microsoft accounts (e.g. Skype, Xbox)**.
     - In the **Redirect URI** field, enter the value from the **Redirect URI** field in Formie.
     - Click the **Register** button.
+1. Leave the **Tenant** field in Formie as `common` for the account types above. If you registered the app for a single organisation instead, enter its **Directory (tenant) ID**.
 1. Copy the **Application (client) ID** from Microsoft Dynamics 365 and paste in the **Client ID** field in Formie.
 1. Click on the **Certificates & Secrets** in the left-hand sidebar.
 1. Click the **New client secret** button and provide a name and appropriate expiry.
-1. Copy the **Value** from Microsoft Dynamics 365 for the resulting secret and paste in the **Client Secret** field below.
+1. Copy the **Value** from Microsoft Dynamics 365 for the resulting secret and paste in the **Client Secret** field in Formie.
 1. Click on the **API Permissions** in the left-hand sidebar.
 1. Click the **Add a Permission** button.
 1. Select **Microsoft Graph**, then the **Delegated permissions** option and select the following permissions:

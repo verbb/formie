@@ -44,18 +44,25 @@ This mirrors Formie's default Categories template. The important part is that `e
 
 ## Modify the Query
 
-Add your query changes before the display-type logic. Call `setElementsQuery()` on the **original** element field so the modified query is used when options are resolved:
+Add your query changes after the `populateValue()` line and before the display-type logic. Call `setElementsQuery()` on the **original** element field so the modified query is used when options are resolved:
 
 ```twig
+{% set originalField = field %}
+
+{# Populate the value so query logic can depend on current submission state if needed #}
+{% do originalField.populateValue(value, submission) %}
+
 {% do originalField.setElementsQuery(
     elementsQuery
         .limit(2)
         .orderBy('title')
 ) %}
 
-{% set originalField = field %}
-...
+{# Override the `field` with the correct display type #}
+{% set field = originalField.getDisplayTypeField() %}
 ```
+
+The rest of the template stays the same. The examples below go in the same place.
 
 When the form renders, only the first two matching categories (ordered by title) appear as choices.
 
@@ -91,15 +98,7 @@ Because this runs in Twig at render time, you can use the current entry, logged-
 
 ## Apply the Override to Your Form
 
-Assign your Form Template to the form in the form builder (**Settings → Form Template**), or pass it when rendering:
-
-```twig
-{{ craft.formie.renderForm('contactForm', {
-    theme: '_forms',
-}) }}
-```
-
-The exact theme/template key depends on how your Form Template is registered. See [Form Templates](/theming/template-overrides) for setup details.
+In the form builder, open the **Appearance** tab, choose your template under **Form Templates** and save the form. See [Form Templates](/theming/template-overrides) for how to create one.
 
 ## GraphQL and Headless Forms
 

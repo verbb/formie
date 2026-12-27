@@ -282,7 +282,7 @@ class Stencil extends Model implements FormInterface
             if ($this->defaultStatusId) {
                 $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getStatusById($this->defaultStatusId);
             } else {
-                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getAllStatuses()[0] ?? null;
+                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getDefaultStatusOrFirst();
             }
         }
 
@@ -301,7 +301,7 @@ class Stencil extends Model implements FormInterface
                 }
 
                 // If there's _still_ not a status, just go ahead and create it...
-                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getAllStatuses()[0] ?? null;
+                $this->_defaultStatus = Formie::$plugin->getSubmissionStatuses()->getDefaultStatusOrFirst();
 
                 if ($this->_defaultStatus === null) {
                     $this->_defaultStatus = new SubmissionStatus([

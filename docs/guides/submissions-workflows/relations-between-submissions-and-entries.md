@@ -17,8 +17,12 @@ Relations complement **Entries fields** inside the form (where the user picks an
 ## Attach Relations Before Render
 
 ```twig
-{% set entry = craft.entries.slug(craft.app.request.getSegment(2)).one() %}
-{% set product = craft.commerce.products.slug(craft.app.request.getParam('product')).one() %}
+{% set entrySlug = craft.app.request.getSegment(2) %}
+{% set entry = entrySlug ? craft.entries().slug(entrySlug).one() : null %}
+
+{% set productSlug = craft.app.request.getParam('product') %}
+{% set product = productSlug ? craft.products().slug(productSlug).one() : null %}
+
 {% set form = craft.formie.forms.handle('enquiryForm').one() %}
 
 {% if not entry or not form %}
@@ -34,6 +38,8 @@ Relations complement **Entries fields** inside the form (where the user picks an
 
 {{ craft.formie.renderForm(form) }}
 ```
+
+Check that each slug has a value before querying. Craft ignores an empty `slug()` value, so the query would return an unrelated entry or product.
 
 When the form submits, those elements are stored as relations on the submission.
 
@@ -78,7 +84,7 @@ Combine relations with visible product fields:
 - The relation links to the Commerce product.
 - A read-only or calculated field shows the product title for the submitter's confirmation email.
 
-Integrations can map relation element IDs to CRM product fields.
+Relations aren’t available in integration mappings. To send the product to a CRM, add a [Hidden](/fields/hidden) field for its ID or SKU, set the value in the template with [`populateFormValues()`](/templates/populating-forms), and map that field.
 
 ## Relations and Editing
 

@@ -66,7 +66,7 @@ This makes spam keywords useful for obvious repeat attacks or recurring junk con
 [match: NOT client]
 ```
 
-You can define each rule on a new line, and you can use parentheses to group logic when needed.
+You can define each rule on a new line, and you can use parentheses to group logic when needed. Write `NOT` in capitals, as a lowercase “not” is part of the phrase, such as `[match: not interested]`.
 
 #### IP Addresses
 
@@ -116,7 +116,7 @@ For contest, registration, or quota-style caps, use per-form **[Submission limit
 | Setting | What it does |
 | --- | --- |
 | **Global submission throttling** | Caps the total number of submissions allowed across **all forms** within a time window. Intended for emergency abuse protection during spam floods, not fine-tuning individual forms. |
-| **IP submission throttling** | Requires a minimum **wait time** between submissions from the same IP address on the **same form**. This is not the same as a per-IP **count** limit on the form — see [Submission limits](/forms/submission-limits#ip-wait-time-vs-ip-count-limits). |
+| **IP submission throttling** | Requires a minimum **wait time** between submissions from the same IP address on the **same form**. This is not the same as a per-IP **count** limit on the form — see [Submission limits](/forms/submission-limits#ip-wait-time-vs-ip-count-limits). Only applies to forms with **Collect IP Addresses** turned on. |
 
 Throttling blocks requests that exceed the configured limits, including draft saves and page changes. It runs before the other spam checks.
 
@@ -135,9 +135,9 @@ Configure them under **Formie → Spam Protection → Spam Rules → Submission 
 | **Honeypot** | Renders a hidden field that legitimate users should leave empty. Requests that fill it in are rejected before the submission is saved. |
 | **Minimum submit time** | Requires a minimum delay between the form loading and submission. |
 | **Form submit expiration** | Rejects submissions when too much time has passed since the form was first loaded. |
-| **Replay protection** | Prevents duplicate submissions from reusing the same `requestToken`. |
+| **Replay protection** | Prevents duplicate submissions from reusing the same `requestToken`. Always applies, whether or not its setting is on. |
 
-Honeypot, minimum submit time, and replay protection are enabled by default. Form submit expiration is off by default.
+Honeypot and minimum submit time are enabled by default. Form submit expiration is off by default.
 
 ### How Guards Run in the Workflow
 
@@ -169,7 +169,7 @@ Use this when you want to reject stale form sessions left open for hours or days
 
 ### Replay Protection
 
-Replay protection uses the existing per-render `requestToken` that Formie already issues for browser forms. Formie records the operation in the database. Retrying the same completed operation recovers its result; reusing its identity for different submitted content is rejected.
+Replay protection uses the existing per-render `requestToken` that Formie already issues for browser forms. Formie records the operation in the database. Retrying the same completed operation recovers its result; reusing its identity for different submitted content is rejected. This happens for every form, and turning **Replay Protection** off doesn’t stop it.
 
 This is separate from save-and-continue draft tokens and static-cache refresh behaviour. It targets repeat POST abuse, not legitimate multi-page navigation.
 

@@ -1,4 +1,5 @@
 import { getThemeClasses } from '#theme/theme-classes';
+import { isSubmitLocked, LOCKED_DISABLED_ATTR } from '#utils/submit-lock';
 
 const CONDITION_DISABLED_ATTR = 'data-formie-conditions-disabled';
 const PRESERVED_DISABLED_ATTR = 'data-formie-preserve-disabled';
@@ -78,16 +79,20 @@ function syncControlDisabledState(control: Element, hidden: boolean): void {
         return;
     }
 
+    // Conditions can settle while a submission has every button disabled. Work on the state the button
+    // returns to, so the lock isn't mistaken for the button's own state or released early.
+    const disabledAttr = isSubmitLocked(control) ? LOCKED_DISABLED_ATTR : 'disabled';
+
     if (hidden) {
         if (!control.hasAttribute(CONDITION_DISABLED_ATTR)) {
-            if (control.hasAttribute('disabled')) {
+            if (control.hasAttribute(disabledAttr)) {
                 control.setAttribute(PRESERVED_DISABLED_ATTR, 'true');
             }
 
             control.setAttribute(CONDITION_DISABLED_ATTR, 'true');
         }
 
-        control.setAttribute('disabled', 'true');
+        control.setAttribute(disabledAttr, 'true');
         return;
     }
 
@@ -96,10 +101,10 @@ function syncControlDisabledState(control: Element, hidden: boolean): void {
     }
 
     if (control.hasAttribute(PRESERVED_DISABLED_ATTR)) {
-        control.setAttribute('disabled', 'true');
+        control.setAttribute(disabledAttr, 'true');
         control.removeAttribute(PRESERVED_DISABLED_ATTR);
     } else {
-        control.removeAttribute('disabled');
+        control.removeAttribute(disabledAttr);
     }
 
     control.removeAttribute(CONDITION_DISABLED_ATTR);

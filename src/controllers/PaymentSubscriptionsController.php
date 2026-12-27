@@ -26,8 +26,7 @@ class PaymentSubscriptionsController extends Controller
     public function actionCancel(): ?Response
     {
         $id = (int)$this->request->getRequiredParam('id');
-        $token = (string)$this->request->getRequiredParam('token');
-
+        $token = (string)$this->request->getRequiredParam('cancelToken');
 
         $subscription = Formie::$plugin->getSubscriptions()->getSubscriptionById($id);
 
@@ -43,6 +42,7 @@ class PaymentSubscriptionsController extends Controller
         if ($modeParam !== null && $modeParam !== '' && $mode === null) {
             throw new BadRequestHttpException('Invalid cancellation mode.');
         }
+
         $command = new CancelSubscriptionCommand($id, $token, $mode);
         $command->authorize($subscription);
         $mode = $command->resolveMode($subscription);
@@ -50,6 +50,7 @@ class PaymentSubscriptionsController extends Controller
         if (!$this->request->getIsPost()) {
             return $this->asRaw($this->_renderCancelConfirmation($id, $token, $mode));
         }
+
         $result = Formie::$plugin->getSubscriptions()->cancelAuthorized($subscription, $command);
 
         if (!$result) {
@@ -77,7 +78,7 @@ class PaymentSubscriptionsController extends Controller
         $html .= '<p>' . Html::encode($message) . '</p>';
         $html .= Html::beginForm($action, 'post');
         $html .= Html::hiddenInput('id', (string)$id);
-        $html .= Html::hiddenInput('token', $token);
+        $html .= Html::hiddenInput('cancelToken', $token);
 
         if ($mode) {
             $html .= Html::hiddenInput('mode', $mode->value);

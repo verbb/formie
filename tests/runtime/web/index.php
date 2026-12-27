@@ -106,14 +106,19 @@ if ($path === '/browser-rendered' && $_SERVER['REQUEST_METHOD'] === 'GET') {
     $cached = isset($_GET['cached']);
     \verbb\formie\Formie::$plugin->getSettings()->staticCacheRefreshOnLoad = $cached;
     \verbb\formie\Formie::$plugin->getSettings()->compatibilityMode = ($_GET['compatibility'] ?? '1') !== '0';
+    // `honeypot=1` renders the honeypot, and `dir=rtl` renders the page right to left.
+    if (isset($_GET['honeypot'])) {
+        \verbb\formie\Formie::$plugin->getSettings()->enableHoneypot = true;
+    }
+    $dir = ($_GET['dir'] ?? '') === 'rtl' ? 'rtl' : 'ltr';
     $view = $app->getView();
     $view->setTemplateMode(\craft\web\View::TEMPLATE_MODE_SITE);
     // Exercise the assets and registration that a Composer installation ships.
     // Source aliases in the adapter fixture cannot detect stale production bundles.
-    $html = \verbb\formie\Formie::$plugin->getBrowserAssets()->withPublishedBrowserAssets(function () use ($view, $form, $cached) {
+    $html = \verbb\formie\Formie::$plugin->getBrowserAssets()->withPublishedBrowserAssets(function () use ($view, $form, $cached, $dir) {
         ob_start();
         $view->beginPage();
-        echo '<!doctype html><html lang="en"><head><title>Rendered form contract</title>';
+        echo '<!doctype html><html lang="en" dir="' . $dir . '"><head><title>Rendered form contract</title>';
         $view->head();
         echo '</head><body>';
         $view->beginBody();

@@ -1,14 +1,20 @@
 <?php
 
+use verbb\formie\conditions\ConditionCompiler;
+use verbb\formie\conditions\ConditionSet;
 use verbb\formie\elements\Submission;
 use verbb\formie\errors\IntegrationException;
 use verbb\formie\fields\SingleLineText;
+use verbb\formie\fields\Table;
 use verbb\formie\helpers\References;
+use verbb\formie\integrations\crm\HubSpot;
 use verbb\formie\integrations\helpdesk\Freshdesk;
 use verbb\formie\models\IntegrationConfig;
 use verbb\formie\models\IntegrationField;
 use verbb\formie\references\ReferenceContext;
 use verbb\formie\references\ReferenceDiagnostic;
+use verbb\formie\references\ReferenceMigration;
+use verbb\formie\references\ReferenceOutputContext;
 use verbb\formie\references\ReferenceUsage;
 
 function summaryMappingDestination(string $format = 'html'): IntegrationField
@@ -69,6 +75,98 @@ it('formats complete containers while retaining excluded child mappings and stor
     expect(trim($integration->resolveMappedFieldValue($token, $submission, summaryMappingDestination($format))))->toBe('');
 })->with(['groupField', 'repeaterField'])->with(['html', 'text']);
 
+function summaryTableSettings(array $settings = []): array
+{
+    return array_replace(['label' => 'Parts', 'columns' => [
+        'col1' => ['heading' => 'Item', 'handle' => 'item', 'type' => 'singleline'],
+        'col2' => ['heading' => 'Size', 'handle' => 'size', 'type' => 'select', 'options' => [['label' => 'Large (L)', 'value' => 'l'], ['label' => 'Small (S)', 'value' => 's']]],
+        'col3' => ['heading' => 'Spare', 'handle' => 'spare', 'type' => 'checkbox'],
+        'col4' => ['heading' => 'Needed', 'handle' => 'needed', 'type' => 'date'],
+        'col5' => ['heading' => 'Notes', 'handle' => 'notes', 'type' => 'multiline'],
+    ]], $settings);
+}
+
+function summaryTableRows(): array
+{
+    return [
+        ['col1' => 'Pump & <b>seal</b>', 'col2' => 'l', 'col3' => true, 'col4' => '2026-12-24', 'col5' => "First line\nSecond line"],
+        ['col1' => 'Valve', 'col2' => '', 'col3' => false, 'col4' => null, 'col5' => ''],
+    ];
+}
+
+it('formats a whole Table row by row in the destination format', function(string $parent, string $format) {
+    $form = $parent === 'form'
+        ? formie()->form()->tableField('parts', summaryTableSettings())->create()
+        : formie()->form()->groupField('details', ['rows' => [['fields' => [['type' => Table::class, 'handle' => 'parts'] + summaryTableSettings()]]]])->create();
+    $saved = formie()->submission($form)->with($parent === 'form' ? ['parts' => summaryTableRows()] : ['details' => ['parts' => summaryTableRows()]])->save();
+    $submission = Submission::find()->id($saved->id)->status(null)->one();
+    $field = $parent === 'form' ? $submission->getForm()->getFieldByHandle('parts') : $submission->getForm()->getFieldByHandle('details')->getFieldByHandle('parts');
+    $token = References::field($field->reference, 'summary');
+    $integration = new Freshdesk();
+    $result = $integration->resolveMappedFieldValue(['kind' => 'reference', 'value' => $token], $submission, summaryMappingDestination($format));
+
+    if ($format === 'html') {
+        expect(substr_count($result, '<tr>'))->toBe(3)
+            ->and($result)->toContain('>Item</th>', 'Pump &amp; &lt;b&gt;seal&lt;/b&gt;', 'Large (L)', '2026-12-24')->not->toContain('<b>', '  ');
+    } else {
+        expect($result)->toBe("PARTS\n\nRow #1\nItem: Pump & <b>seal</b>\nSize: Large (L)\nSpare: Yes\nNeeded: 2026-12-24\nNotes: First line\nSecond line\n\nRow #2\nItem: Valve\nSize:\nSpare: No\nNeeded:\nNotes:\n");
+    }
+
+    $custom = $integration->resolveMappedFieldValue(['kind' => 'text', 'value' => 'Order: ' . $token], $submission, summaryMappingDestination($format));
+    expect($custom)->toBe('Order: ' . $result);
+
+    // Notification content offers the same summary.
+    expect(References::parseContent('<p>' . $token . '</p>', $submission, ['outputContext' => ReferenceOutputContext::Html]))->toContain('<table', '>Item</th>', 'Large (L)')->not->toContain('<b>');
+
+    $field->includeInEmailFieldSummaries = false;
+    expect(trim($integration->resolveMappedFieldValue($token, $submission, summaryMappingDestination($format))))->toBe('');
+})->with(['form', 'group'])->with(['html', 'text']);
+
+it('keeps a Table column called summary separate from the formatted summary', function() {
+    $form = formie()->form()->tableField('parts', ['label' => 'Parts', 'columns' => [
+        'col1' => ['heading' => 'Item', 'handle' => 'item', 'type' => 'singleline'],
+        'col2' => ['heading' => 'Summary', 'handle' => 'summary', 'type' => 'singleline'],
+    ]])->create();
+    $submission = formie()->submission($form)->with(['parts' => [['col1' => 'Pump', 'col2' => 'Blue'], ['col1' => 'Valve', 'col2' => 'Red']]])->save();
+    $reference = (string)$form->getFieldByHandle('parts')->reference;
+    $resolve = fn(string $token) => (new Freshdesk())->resolveMappedFieldValue(['kind' => 'text', 'value' => $token], $submission, summaryMappingDestination('text'));
+    $column = References::field($reference, 'summary', ['scope' => 'all']);
+    $compiled = (new ConditionCompiler())->compile(ConditionSet::fromArray(['conditions' => [
+        ['field' => References::field($reference, 'summary', ['scope' => 'first']), 'condition' => '=', 'value' => 'Blue'],
+    ]]), $form);
+
+    expect($resolve($column))->toBe('Blue, Red')
+        ->and($resolve(References::field($reference, 'summary')))->toContain('Item: Pump', 'Summary: Red')
+        ->and($compiled['rules'][0]['browserSafe'])->toBeTrue();
+});
+
+it('does not turn a Formie 3 path to a Table column called summary into the formatted summary', function() {
+    $form = formie()->form()->tableField('parts', ['columns' => ['col1' => ['heading' => 'Summary', 'handle' => 'summary', 'type' => 'singleline']]])->create();
+
+    expect(ReferenceMigration::canonicalFieldTokensForFields($form->getFields(), '{field:parts.summary}'))->toBe('{field:parts.summary}');
+});
+
+it('rejects a formatted summary for a Table inside a Repeater', function() {
+    $form = formie()->form()->repeaterField('orders', ['rows' => [['fields' => [['type' => Table::class, 'handle' => 'parts'] + summaryTableSettings()]]]])->create();
+    $submission = formie()->submission($form)->with(['orders' => [['parts' => summaryTableRows()]]])->save();
+    $token = References::field($form->getFieldByHandle('orders')->getFieldByHandle('parts')->reference, 'summary');
+
+    expect(fn() => (new Freshdesk())->resolveMappedFieldValue($token, $submission, summaryMappingDestination('text')))->toThrow(IntegrationException::class, 'invalidRowScope');
+});
+
+it('sends summaries to HubSpot rich text properties as HTML and to other properties as text', function(string $sourceType, bool $html) {
+    $form = formie()->form()->tableField('parts', summaryTableSettings())->create();
+    $submission = formie()->submission($form)->with(['parts' => summaryTableRows()])->save();
+    $token = References::field($form->getFieldByHandle('parts')->reference, 'summary');
+    // Property metadata cached before HTML was supported only has its source type.
+    $property = new IntegrationField(['handle' => 'details', 'type' => IntegrationField::TYPE_STRING, 'sourceType' => $sourceType]);
+    $result = (new HubSpot())->getFieldMappingValues($submission, ['details' => ['kind' => 'reference', 'value' => $token]], [$property])['details'];
+
+    expect(str_contains($result, '<table'))->toBe($html)
+        ->and(str_contains($result, 'Item: Valve'))->toBe(!$html)
+        ->and($property->acceptsHtml)->toBeFalse();
+})->with([['html', true], ['text', false], ['textarea', false]]);
+
 it('maps plain-text summaries to destinations without a supplied schema', function() {
     $form = formie()->form()->singleLineTextField('answer', ['label' => 'Answer'])->create();
     $submission = formie()->submission($form)->with(['answer' => 'A & B'])->save();
@@ -80,11 +178,11 @@ it('maps plain-text summaries to destinations without a supplied schema', functi
 it('rejects summary references for non-text and option destinations', function(string $type, array $options) {
     $form = formie()->form()->singleLineTextField('answer')->groupField('details', ['rows' => [['fields' => [
         ['type' => SingleLineText::class, 'handle' => 'child', 'label' => 'Child'],
-    ]]]])->create();
-    $submission = formie()->submission($form)->with(['answer' => 'Hello', 'details' => ['child' => 'World']])->save();
+    ]]]])->tableField('parts', summaryTableSettings())->create();
+    $submission = formie()->submission($form)->with(['answer' => 'Hello', 'details' => ['child' => 'World'], 'parts' => summaryTableRows()])->save();
     $destination = new IntegrationField(['handle' => 'destination', 'type' => $type, 'acceptsHtml' => true, 'options' => $options]);
     $integration = new Freshdesk();
-    foreach (['{allFields}', References::field($form->getFieldByHandle('details')->reference, 'summary')] as $token) {
+    foreach (['{allFields}', References::field($form->getFieldByHandle('details')->reference, 'summary'), References::field($form->getFieldByHandle('parts')->reference, 'summary')] as $token) {
         foreach (['reference', 'text'] as $kind) {
             expect(fn() => $integration->resolveMappedFieldValue(['kind' => $kind, 'value' => $token], $submission, $destination))->toThrow(IntegrationException::class, 'forbiddenSource');
         }

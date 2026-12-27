@@ -73,7 +73,7 @@ The handle matches the integration handle in **Formie → Integrations**.
 
 When a re-run fails:
 
-1. Check **Craft → Utilities → Logs** for Formie integration errors.
+1. Check the log files in `storage/logs` for integration errors. Formie’s own files start with `formie-`.
 2. Open the failed queue job under **Utilities → Queue Manager** if the original run was queued — payload details are included for debugging.
 3. Verify credentials under **Formie → Integrations** — reconnect OAuth integrations if tokens expired.
 4. Confirm mapping on the form’s Integrations tab matches what the provider expects.

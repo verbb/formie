@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Fixed
+- Fixed the GraphQL transport returning `payment` on a submit result as a JSON string instead of an object, so payment steps such as 3D Secure didn’t start.
+
+## 4.6.2 - 2026-12-24
+
+### Changed
+- Released alongside Formie 4.6.2 with no changes to this package.
+
+## 4.6.1 - 2026-12-22
+
+### Fixed
+- Fixed a file refused while it’s being staged always giving “The file could not be staged. Please select it again.” The error now has the reason the server gave, and an error page in place of a JSON response gives that message instead of a JSON parsing error.
+
+## 4.6.0 - 2026-12-18
+
+### Fixed
+- Fixed several files staged together on a visitor’s first visit being refused on submit, because each upload started a session of its own. Same-origin uploads now go one at a time until one has started the session, then together, through the new `waitForUploadSession()`. ([#3197](https://github.com/verbb/formie/issues/3197))
+
 ## 4.5.0 - 2026-12-11
 
 ### Changed

@@ -1,6 +1,6 @@
 {
   "name": "@verbb/formie-browser",
-  "version": "4.5.0",
+  "version": "4.6.2",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -92,16 +92,16 @@
     "build": "vite build && tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@types/leaflet": "^1.9.21",
+    "@types/leaflet": "^1.9.23",
     "typescript": "^6.0.3",
-    "vite": "^8.3.5"
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "@friendlycaptcha/sdk": "^1.0.0",
     "@placekit/autocomplete-js": "^2.2.1",
     "@uppy/core": "^5.2.0",
     "@uppy/xhr-upload": "^5.2.0",
-    "@verbb/formie-core": "4.5.0",
+    "@verbb/formie-core": "4.6.2",
     "expression-language": "^2.5.4",
     "flatpickr": "^4.6.13",
     "friendly-challenge": "^0.9.19",

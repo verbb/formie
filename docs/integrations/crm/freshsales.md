@@ -2,19 +2,20 @@
 Connect Freshsales to send enquiries to the records your team manages. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **CRM**.
+1. Navigate to **Formie** → **Integrations** → **CRM**.
 1. Click the **New Integration** button.
 1. Select Freshsales as the **Integration Provider**.
 
-### Step 2. Connect to the Freshdesk API
+### Step 2. Connect to the Freshsales API
 1. Go to <a href="https://www.freshworks.com/freshsales-crm/login/" target="_blank">Freshsales</a> and login to your account.
 1. Click on your profile dropdown on the top-right of the screen, and select **Settings**.
 1. Click on the **API Settings** button.
-1. Copy the **API Key** from Freshdesk and paste in the **API Key** field in Formie.
+1. Copy the **API Key** from Freshsales and paste in the **API Key** field in Formie.
+1. Enter the full domain (including `https://`) for your Freshsales account in the **Domain** field in Formie, such as `https://example.freshsales.io`.
 
 ### Step 3. Test Connection
 1. Save this integration.
-1. Click on the **Refresh** button in the right-hand sidebar.
+1. Click on the **Connect** button in the right-hand sidebar.
 
 ### Step 4. Form Setting
 

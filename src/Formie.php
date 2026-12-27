@@ -136,7 +136,7 @@ class Formie extends Plugin
 
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
-    public string $schemaVersion = '4.0.121';
+    public string $schemaVersion = '4.0.123';
     public string $minVersionRequired = '2.1.5';
 
 
@@ -890,6 +890,12 @@ class Formie extends Plugin
                 'heading' => Craft::t('formie', 'formie_failed_integration_heading'),
                 'subject' => Craft::t('formie', 'formie_failed_integration_subject'),
                 'body' => Craft::t('formie', 'formie_failed_integration_body'),
+            ];
+            $event->messages[] = [
+                'key' => 'formie_failed_submission',
+                'heading' => Craft::t('formie', 'formie_failed_submission_heading'),
+                'subject' => Craft::t('formie', 'formie_failed_submission_subject'),
+                'body' => Craft::t('formie', 'formie_failed_submission_body'),
             ];
         });
     }

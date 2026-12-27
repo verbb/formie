@@ -45,6 +45,26 @@ test('exports from the submissions index without a saved report', async ({ page 
     await expect(exportButton).toBeFocused();
 });
 
+test('loads the index once with the state from the URL', async ({ page }) => {
+    const pageErrors: string[] = [];
+    const elementRequests: string[] = [];
+    page.on('pageerror', (error) => { pageErrors.push(error.message); });
+    page.on('request', (request) => {
+        if (decodeURIComponent(request.url()).includes('element-indexes/get-elements')) {
+            elementRequests.push(request.url());
+        }
+    });
+
+    await signIn(page, 'browserExportClient');
+    await page.goto('/admin/formie/submissions/exportDialogForm?state=complete', { waitUntil: 'networkidle' });
+
+    // Only the two complete submissions, from Craft's first request. A second one from the state
+    // menu used to be cancelled by Craft's and left an uncaught "canceled" error in the console.
+    await expect(page.locator('#content .elements tbody tr')).toHaveCount(2);
+    expect(elementRequests).toHaveLength(1);
+    expect(pageErrors).toEqual([]);
+});
+
 test('starts from the index filters and lets them be changed', async ({ page }) => {
     await signIn(page, 'browserExportClient');
     await page.goto('/admin/formie/submissions/exportDialogForm?state=complete');

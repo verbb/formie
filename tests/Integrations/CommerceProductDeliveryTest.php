@@ -8,6 +8,7 @@ use craft\db\Query;
 use craft\elements\User;
 use verbb\formie\elements\Form;
 use verbb\formie\Formie;
+use verbb\formie\fields\Products;
 use verbb\formie\helpers\References;
 use verbb\formie\integrations\elements\Product;
 
@@ -98,4 +99,45 @@ it('saves the mapped variant when Overwrite Values is on', function (): void {
 
     expect($variant->sku)->toStartWith('OVERWRITE-')
         ->and((float)$variant->basePrice)->toBe(7.25);
+});
+
+it('sets the inventory level from mapped stock', function (string $quantity): void {
+    [$result, $products] = commerceProductDelivery([
+        'variants.new1.sku' => 'sku', 'variants.new1.price' => 'amount', 'variants.new1.stock' => 'stock',
+    ], ['productName' => 'Stocked product', 'sku' => 'STOCKED-' . bin2hex(random_bytes(4)), 'amount' => '5', 'stock' => $quantity]);
+
+    expect($result->isSuccessful())->toBeTrue()->and($products)->toHaveCount(1);
+    $variant = ProductElement::find()->id($products[0]->id)->status(null)->one()->getDefaultVariant(true);
+
+    expect($variant->inventoryTracked)->toBeTrue()
+        ->and($variant->getStock())->toBe((int)$quantity);
+})->with(['in stock' => '12', 'out of stock' => '0']);
+
+it('leaves inventory untracked when no stock is mapped', function (): void {
+    [$result, $products] = commerceProductDelivery(['variants.new1.sku' => 'sku', 'variants.new1.price' => 'amount'], [
+        'productName' => 'Untracked product', 'sku' => 'UNTRACKED-' . bin2hex(random_bytes(4)), 'amount' => '5',
+    ]);
+
+    expect($result->isSuccessful())->toBeTrue()
+        ->and(ProductElement::find()->id($products[0]->id)->status(null)->one()->getDefaultVariant(true)->inventoryTracked)->toBeFalse();
+});
+
+it('saves a product from a mapping that still has an author', function (): void {
+    [$result, $products] = commerceProductDelivery([
+        'variants.new1.sku' => 'sku', 'variants.new1.price' => 'amount', 'author' => 'author',
+    ], ['productName' => 'Authored product', 'sku' => 'AUTHORED-' . bin2hex(random_bytes(4)), 'amount' => '5', 'author' => '1']);
+
+    expect($result->isSuccessful())->toBeTrue()->and($products)->toHaveCount(1);
+});
+
+it('resolves the price and SKU references of a selected product', function (): void {
+    $sku = 'REFERENCED-' . bin2hex(random_bytes(4));
+    [, $products] = commerceProductDelivery(['variants.new1.sku' => 'sku', 'variants.new1.price' => 'amount'], [
+        'productName' => 'Referenced product', 'sku' => $sku, 'amount' => '12.5',
+    ]);
+    $form = formie()->form()->addField(Products::class, 'product')->create();
+    $submission = formie()->submission($form)->with(['product' => [$products[0]->id]])->save();
+    $reference = $form->getFieldByHandle('product')->reference;
+
+    expect(References::parseContent("{field:$reference:sku} {field:$reference:price}{field:$reference:quantity}", $submission))->toBe("$sku 12.5");
 });

@@ -83,3 +83,20 @@ it('permanently removes child elements and configured uploads when deleting a fo
     expect((int)(new Query())->from(Table::FORMIE_FIELD_LAYOUTS)->where(['id' => $layoutId])->count())->toBe(0);
     expect(Asset::find()->id($asset->id)->one())->toBeNull();
 })->with([false, true]);
+
+it('trashes, restores and permanently deletes a form whose submission is wider than the database sort buffer', function (): void {
+    // MySQL 8 can't sort a row wider than `sort_buffer_size` (256K by default), so deleting and restoring mustn't sort submissions.
+    $form = formie()->form()->multiLineTextField('notes', ['limit' => false])->create();
+    $submission = formie()->submission($form)->with(['notes' => str_repeat('Large submission text. ', 18000)])->save();
+
+    expect((int)(new Query())->select('LENGTH(content)')->from(Table::FORMIE_SUBMISSIONS)->where(['id' => $submission->id])->scalar())->toBeGreaterThan(400000)
+        ->and(Craft::$app->getElements()->deleteElement($form))->toBeTrue()
+        ->and((new Query())->select('dateDeleted')->from('{{%elements}}')->where(['id' => $submission->id])->scalar())->not->toBeNull();
+
+    $trashed = Form::find()->id($form->id)->status(null)->trashed(true)->one();
+
+    expect(Craft::$app->getElements()->restoreElement($trashed))->toBeTrue()
+        ->and(Submission::find()->id($submission->id)->status(null)->one())->not->toBeNull()
+        ->and(Craft::$app->getElements()->deleteElement(Form::find()->id($form->id)->one(), true))->toBeTrue()
+        ->and((new Query())->from('{{%elements}}')->where(['id' => [$form->id, $submission->id]])->exists())->toBeFalse();
+});

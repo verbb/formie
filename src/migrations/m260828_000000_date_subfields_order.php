@@ -42,17 +42,22 @@ class m260828_000000_date_subfields_order extends Migration
                 continue;
             }
 
-            $subFields = $this->_getSubFieldsForLayout((int)$nestedLayoutId);
-
-            if (!$subFields) {
-                continue;
-            }
-
-            $this->_applySortOrder($settings, $subFields);
-            $this->_applyYearRange($settings, $subFields);
+            $this->repairSubFields($settings);
         }
 
         return true;
+    }
+
+    public function repairSubFields(array $settings): void
+    {
+        $subFields = $this->_getSubFieldsForLayout((int)$settings['nestedLayoutId']);
+
+        if (!$subFields) {
+            return;
+        }
+
+        $this->_applySortOrder($settings, $subFields);
+        $this->_applyYearRange($settings, $subFields);
     }
 
     public function safeDown(): bool
@@ -103,6 +108,7 @@ class m260828_000000_date_subfields_order extends Migration
                 $row['instanceId'] = $row['id'];
                 $row['fieldId'] = $row['id'];
             }
+
             unset($row);
 
             return $rows;

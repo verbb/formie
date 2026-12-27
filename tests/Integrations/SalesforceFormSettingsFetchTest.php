@@ -122,7 +122,7 @@ it('refreshes Salesforce Lead fields before delivery is enabled and reports empt
         ->toContain('Salesforce field refresh completed:')
         ->toContain('Salesforce mapping schema:')
         ->toContain('"cachedFields":' . $expectedCount)
-        ->toContain('"notUpdateable":' . (1 - $expectedCount))
+        ->toContain('"notCreateable":' . (1 - $expectedCount))
         ->not->toContain('LastName');
 })->with([
     'writable' => [true, 1],
@@ -138,14 +138,14 @@ it('explains each Salesforce field filter without logging field contents', funct
     $method = new ReflectionMethod($integration, '_getCustomFields');
     $offset = count(Craft::getLogger()->messages);
     $fields = $method->invoke($integration, [
-        array_replace($base, ['updateable' => false]),
+        array_replace($base, ['createable' => false]),
         array_replace($base, ['type' => 'location']),
         array_replace($base, ['name' => 'excluded-field']),
         $base,
     ], ['excluded-field']);
     $messages = array_filter(array_column(array_slice(Craft::getLogger()->messages, $offset), 0), static fn($message) => is_string($message) && str_starts_with($message, 'Salesforce: '));
     expect($fields)->toHaveCount(1)
-        ->and(implode("\n", $messages))->toContain('"notUpdateable":1', '"unsupportedTypes":{"location":1}', '"excludedNames":1')
+        ->and(implode("\n", $messages))->toContain('"notCreateable":1', '"unsupportedTypes":{"location":1}', '"excludedNames":1')
         ->not->toContain('private-field', 'Private Label', 'excluded-field');
 });
 

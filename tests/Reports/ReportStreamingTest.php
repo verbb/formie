@@ -20,15 +20,8 @@ it('streams every format while preserving text and escaping markup and formulas'
             $xml = simplexml_load_file($path);
             expect(array_map(fn($node) => (string)$node, $xml->xpath('/report/submission/column')))->toBe($values);
         } elseif ($format === 'xlsx') {
-            $reader = new \OpenSpout\Reader\XLSX\Reader();
-            $reader->open($path);
-            $actual = [];
-            try {
-                foreach ($reader->getSheetIterator() as $sheet) {
-                    foreach ($sheet->getRowIterator() as $row) { $actual[] = $row->toArray()[0]; }
-                }
-            } finally { $reader->close(); }
-            expect($actual)->toBe(['Value', ...$values]);
+            $actual = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx')->load($path)->getActiveSheet()->toArray(null, false, false);
+            expect(array_column($actual, 0))->toBe(['Value', ...$values]);
             $zip = new ZipArchive();
             $zip->open($path);
             expect($zip->getFromName('xl/worksheets/sheet1.xml'))->not->toContain('<f>');
@@ -172,11 +165,7 @@ it('preserves native numeric and boolean spreadsheet values while keeping text l
     $path = tempnam(Craft::$app->getPath()->getTempPath(), 'typed-xlsx-');
     try {
         ReportExportWriter::write($path, 'xlsx', ['Number', 'Boolean', 'Text'], [['Number' => 1.5, 'Boolean' => true, 'Text' => '=1+1']]);
-        $reader = new \OpenSpout\Reader\XLSX\Reader();
-        $reader->open($path);
-        $values = [];
-        try { foreach ($reader->getSheetIterator() as $sheet) { foreach ($sheet->getRowIterator() as $row) { $values[] = $row->toArray(); } } }
-        finally { $reader->close(); }
+        $values = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx')->load($path)->getActiveSheet()->toArray(null, false, false);
         expect($values[1])->toBe([1.5, true, '=1+1']);
     } finally { @unlink($path); }
 });

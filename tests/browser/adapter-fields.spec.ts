@@ -175,6 +175,22 @@ for (const adapter of ['react', 'vue', 'web-components']) {
         expect(errors).toEqual([]);
     });
 
+    test(`${adapter}: shows why the server refused a file, and submits once it is replaced`, async ({ page }) => {
+        const { host } = await openForm(page, adapter, 'adapterFields');
+        const input = field(page, 'attachment').locator('input[type="file"]');
+        const upload = (name: string) => ({ name, mimeType: 'application/octet-stream', buffer: Buffer.from('hello') });
+
+        await host.getByRole('textbox', { name: 'Visitor name' }).fill('Ada');
+        await input.setInputFiles(upload('notes.exe'));
+        await host.locator('button[type="submit"]').click();
+        await expect(host.getByRole('alert')).toContainText('“notes.exe” is not allowed in this field.');
+        await expect(host).not.toContainText('could not be staged');
+
+        await input.setInputFiles(upload('notes.txt'));
+        const values = await submittedValues(page, () => host.locator('button[type="submit"]').click());
+        expect(JSON.stringify(values)).toContain('uploadUid');
+    });
+
     test(`${adapter}: shows a Repeater error once and announces the form error`, async ({ page }) => {
         const { host, errors } = await openForm(page, adapter, 'adapterRequiredRepeater');
 

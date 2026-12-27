@@ -2,7 +2,7 @@
 Connect IFTTT to pass submitted answers to an automated workflow. You need access to configure the form in Craft and credentials for the destination account. The steps below establish the connection; finish by sending a test submission to verify the result.
 
 ### Step 1. Create the Integration
-1. Navigate to **Formie** → **Settings** → **Automations**.
+1. Navigate to **Formie** → **Integrations** → **Automations**.
 1. Click the **New Integration** button.
 1. Select **IFTTT** as the **Integration Provider**.
 
@@ -18,18 +18,19 @@ Connect IFTTT to pass submitted answers to an automated workflow. You need acces
 1. Click **Documentation**.
 1. Copy your **Webhook Key** from the URL shown (`https://maker.ifttt.com/use/XXXXX`).
 1. Paste it into the **Webhook Key** field in Formie.
-1. Enter the same **Event Name** you used in IFTTT.
+1. Save the integration.
 
 ### Step 4. Form Settings
 
 1. Go to the form you want to enable this integration on.
 1. Click the **Integrations** tab.
 1. In the left-hand sidebar, select the name you gave the integration.
-1. Choose the destination workflow or URL supported by this integration. Use a test destination while checking the connection.
-1. Map the submitted values the workflow needs.
+1. Enter the same **Event Name** you used in IFTTT. Each form has its own **Event Name**, so different forms can trigger different applets.
 1. Enable the integration.
 1. Click **Save** to save the form.
 1. Click on the **Send Test Data** button to send dummy content to the URL.
+
+Formie sends the whole submission to IFTTT, so choose the values you need there. To change what leaves your site, a developer can use the [`modifyAutomationPayload`](/developers/events/integration-events#the-modifyautomationpayload-event) event.
 
 ## Verify a Submission
 

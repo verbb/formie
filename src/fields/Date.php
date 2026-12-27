@@ -583,7 +583,8 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
             unset($layoutRows);
         }
 
-        if (array_key_exists('useDatePicker', $config) && $config['useDatePicker']) {
+        // Formie 2 left this setting on for Dropdowns and Inputs, where it did nothing.
+        if (!empty($config['useDatePicker']) && in_array($config['displayType'] ?? 'calendar', ['', 'calendar'], true)) {
             $config['displayType'] = 'datePicker';
         }
 
@@ -1589,6 +1590,11 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
                 'name' => 'defaultValue',
                 'type' => Type::string(),
                 'resolve' => function($field) {
+                    // Today isn't stored in settings, so resolve it for this request as rendering does
+                    if ($field->defaultOption === 'today') {
+                        return $field->getDefaultDate();
+                    }
+
                     if ($field->defaultValue instanceof DateTime) {
                         return $field->defaultValue->format('Y-m-d\TH:i:s');
                     }

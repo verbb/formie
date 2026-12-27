@@ -112,6 +112,11 @@ class IntegrationDispatcher extends Component
         $executionKey = DeliveryAttempt::workflowIdentity() ?? StringHelper::UUID();
         $synchronousResult = null;
 
+        // Edits outside the submission workflow, such as the Set status action, haven't recorded what their run is for yet.
+        if ($isSubmissionEdit && $submission->id) {
+            Formie::$plugin->getSubmissionDispatches()->ensureEditRun($submission, $executionKey, $triggerContext['authorityType'] ?? null);
+        }
+
         if ($synchronousHandles) {
             $synchronousResult = $executor->runSteps($submission, $synchronousHandles, $triggerContext, $plan, $executionKey);
 
@@ -198,6 +203,11 @@ class IntegrationDispatcher extends Component
 
                 return IntegrationResult::succeeded();
             });
+        }
+
+        // Editing a submission runs its integrations again, but its notifications were sent when it was submitted.
+        if ($deliveryKey !== null && Formie::$plugin->getSubmissionDispatches()->isEditRun((int)$submission->id, $deliveryKey)) {
+            return;
         }
 
         foreach ($form->getEnabledNotifications() as $notification) {

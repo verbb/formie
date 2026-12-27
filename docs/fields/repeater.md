@@ -15,9 +15,8 @@ Choose Table instead if each item only needs simple columns; Repeater lets each 
 ## Key Settings
 
 - **Nested fields** - Define the fields that appear in each repeated row.
-- **Minimum and maximum rows** - Control how few or how many rows can be submitted.
-- **Default rows** - Show initial rows before the user adds anything.
-- **Add and remove button labels** - Customise the row-management controls.
+- **Minimum and maximum rows** - Control how few or how many rows can be submitted. An empty Repeater starts with the minimum number of rows already showing.
+- **Add Label** - Set the text of the button that adds another row. The button that removes a row always says “Remove”, which you can change with a [static translation](/forms/static-translations).
 - **Layout** - Arrange the nested fields inside each repeated row.
 
 ## Submitted Value

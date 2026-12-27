@@ -152,7 +152,7 @@ class ReportExport extends Component
      * query, column, writer and queue paths of a saved report. Form access is enforced
      * whenever the report's query or columns are resolved for a user.
      */
-    public function createSubmissionExportReport(array $params): Report
+    public function createSubmissionExportReport(array $params, bool $checkPermissions = true): Report
     {
         $formIds = $this->_normalizeSubmissionExportFormIds($params['formIds'] ?? []);
         $form = null;
@@ -161,7 +161,7 @@ class ReportExport extends Component
             $form = Form::find()->withoutCpIndexScope()->site('*')->unique()->id($formIds[0])->status(null)->one();
 
             // The report's name reaches filenames and emails, so don't reveal an inaccessible form.
-            if ($form && !Formie::$plugin->getReportQuery()->canViewFormSubmissions(Craft::$app->getUser()->getIdentity(), $form)) {
+            if ($form && $checkPermissions && !Formie::$plugin->getReportQuery()->canViewFormSubmissions(Craft::$app->getUser()->getIdentity(), $form)) {
                 $form = null;
             }
         }
@@ -179,7 +179,7 @@ class ReportExport extends Component
                 'includeIncomplete' => filter_var($params['includeIncomplete'] ?? true, FILTER_VALIDATE_BOOLEAN),
                 'includeSpam' => filter_var($params['includeSpam'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 'statusIds' => $this->_normalizeIds($params['statusIds'] ?? []),
-                'siteIds' => $this->_resolveSubmissionExportSiteIds($params['siteId'] ?? null),
+                'siteIds' => $checkPermissions ? $this->_resolveSubmissionExportSiteIds($params['siteId'] ?? null) : $this->_normalizeIds($params['siteId'] ?? []),
                 'startBound' => ReportDateBoundHelper::defaultBound(),
                 'endBound' => ReportDateBoundHelper::defaultBound(),
             ],
@@ -200,12 +200,14 @@ class ReportExport extends Component
      * this user. With no request, every column the report enables by default is exported,
      * with fields such as Name and Address split into their subfields.
      */
-    public function getSubmissionExportColumns(Report $report, ?array $requestedColumns = null, ?User $user = null): array
+    public function getSubmissionExportColumns(Report $report, ?array $requestedColumns = null, ?User $user = null, bool $checkPermissions = true): array
     {
-        $columns = Formie::$plugin->getReportColumns()->getConfiguredColumns($report, $user);
+        $columns = $checkPermissions
+            ? Formie::$plugin->getReportColumns()->getConfiguredColumns($report, $user)
+            : Formie::$plugin->getReportColumns()->getConfiguredExportColumns($report, $user, false);
 
         if ($requestedColumns === null) {
-            $split = $this->_getSplitParentFieldHandles($report, $user);
+            $split = $this->_getSplitParentFieldHandles($report, $user, $checkPermissions);
 
             return array_map(static function(array $column) use ($split): array {
                 if (($column['type'] ?? 'attribute') === 'field' && isset($split[$column['handle']])) {
@@ -421,11 +423,11 @@ class ReportExport extends Component
      * Forms that share a handle share a column, so a combined column is only left out when
      * every selected form with that handle has subfield columns to show instead.
      */
-    private function _getSplitParentFieldHandles(Report $report, ?User $user): array
+    private function _getSplitParentFieldHandles(Report $report, ?User $user, bool $checkPermissions = true): array
     {
         $split = [];
         $combined = [];
-        $groups = Formie::$plugin->getReportColumns()->getFieldColumnGroupsForFormIds($report->getSettingsModel()->filters['formIds'] ?? [], $user);
+        $groups = Formie::$plugin->getReportColumns()->getFieldColumnGroupsForFormIds($report->getSettingsModel()->filters['formIds'] ?? [], $user, $checkPermissions);
 
         foreach ($groups as $group) {
             $handles = array_column($group['columns'], 'handle');
