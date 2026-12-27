@@ -8,6 +8,9 @@
 ### Changed
 - The JavaScript stack trace for a failed request when refreshing an integration in the form builder is now only shown in Dev Mode.
 
+### Deprecated
+- Deprecated API tokens in the Zendesk integration. Craft now shows a deprecation warning for each integration that still uses one. Change its **Authentication** setting to **OAuth** before April 30, 2027.
+
 ## 2.2.48 - 2026-12-24
 
 ### Fixed
