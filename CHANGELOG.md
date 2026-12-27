@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.0 - 2026-12-28
 
 ### Added
 - Added OAuth to the Zendesk integration, as Zendesk turns off API tokens on April 30, 2027. Existing integrations keep using their API token until you change the new **Authentication** setting to **OAuth**. See [Zendesk](https://verbb.io/craft-plugins/formie/docs/v2/integrations/help-desk#zendesk).
