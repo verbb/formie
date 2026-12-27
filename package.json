@@ -2,7 +2,7 @@
   "name": "formie-plugin-workspace",
   "private": true,
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.66.1",
     "esbuild": "^0.28.2",
     "prettier": "^3.8.3"
   },
@@ -42,16 +42,16 @@
     "@tiptap/extensions": "3.31.4",
     "@tiptap/pm": "3.31.4",
     "vitepress": {
-      "vite": "6.4.5"
+      "vite": "6.4.6"
     },
     "@vitejs/plugin-vue": {
-      "vite": "6.4.5"
+      "vite": "6.4.6"
     },
     "@tiptap/react": "3.31.4",
     "@tiptap/extension-bubble-menu": "3.31.4",
     "@tiptap/extension-floating-menu": "3.31.4",
     "@tailwindcss/typography": {
-      "postcss-selector-parser": "6.1.5"
+      "postcss-selector-parser": "6.1.6"
     }
   },
   "workspaces": [
@@ -85,12 +85,12 @@
     "test:cp-assets": "node tests/web/check-entry-imports.mjs src/web/assets/cp/dist/manifest.json"
   },
   "dependencies": {
-    "@verbb/plugin-kit-codemirror-core": "^2.3.0",
-    "@verbb/plugin-kit-core": "^2.3.0",
-    "@verbb/plugin-kit-forms": "^2.3.0",
-    "@verbb/plugin-kit-icons": "^2.3.0",
-    "@verbb/plugin-kit-react": "^2.3.0",
-    "@verbb/plugin-kit-tiptap-core": "^2.3.0",
-    "@verbb/plugin-kit-web": "^2.3.0"
+    "@verbb/plugin-kit-codemirror-core": "^2.6.1",
+    "@verbb/plugin-kit-core": "^2.6.1",
+    "@verbb/plugin-kit-forms": "^2.6.1",
+    "@verbb/plugin-kit-icons": "^2.6.1",
+    "@verbb/plugin-kit-react": "^2.6.1",
+    "@verbb/plugin-kit-tiptap-core": "^2.6.1",
+    "@verbb/plugin-kit-web": "^2.6.1"
   }
 }
