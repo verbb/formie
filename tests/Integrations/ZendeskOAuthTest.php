@@ -130,6 +130,24 @@ it('keeps using the API token for integrations saved without an authentication s
         ->and(zendeskSent())->toBe(['GET /api/v2/users/me.json Basic ' . base64_encode('agent@example.test/token:synthetic-key')]);
 });
 
+it('warns once about each integration still using an API token, without saving submission details', function(): void {
+    zendeskOAuthResponses([new Response(200, [], '{}'), new Response(201, [], '{"ticket":{"id":5}}'), zendeskToken('one'), new Response(200, [], '{}')]);
+    $submission = formie()->submission(formie()->form()->singleLineTextField('name')->create())->save();
+    $legacy = ['clientId' => null, 'clientSecret' => null, 'username' => 'agent@example.test', 'apiKey' => 'synthetic-key', 'handle' => uniqid('zendeskLegacy')];
+    $oauth = ['handle' => uniqid('zendeskOAuth')];
+    $logs = fn(string $handle) => array_values(array_filter(Craft::$app->getDeprecator()->getRequestLogs(), fn($log) => $log->key === Zendesk::class . '::apiToken:' . $handle));
+
+    zendeskOAuthFixture($legacy)->fetchConnection();
+    expect(Formie::$plugin->getIntegrationRunner()->runIntegration(zendeskOAuthFixture($legacy), $submission, 'zendesk-deprecated', 'queued')->status)->toBe(IntegrationStatus::Succeeded);
+    zendeskOAuthFixture($oauth)->fetchConnection();
+
+    expect(array_unique(array_column($logs($legacy['handle']), 'message')))->toBe(["The `{$legacy['handle']}` integration uses a Zendesk API token, which will stop working on April 30, 2027. Change its **Authentication** setting to **OAuth**."])
+        ->and($logs($oauth['handle']))->toBe([])
+        ->and(array_values(array_filter(array_merge(...array_column($logs($legacy['handle']), 'traces')), fn($call) => preg_match('/requester@example\.test|Please help|synthetic-key/', (string)$call['args']))))->toBe([]);
+    // Craft stores one row for each key and fingerprint.
+    expect($logs($legacy['handle']))->toHaveCount(1);
+});
+
 it('requires the settings for the chosen authentication', function(array $config, array $errors): void {
     $integration = new Zendesk($config + ['name' => 'Zendesk', 'handle' => 'zendesk', 'domain' => 'https://example.zendesk.com']);
     $integration->validate(['domain', 'authType', 'clientId', 'clientSecret', 'username', 'apiKey']);

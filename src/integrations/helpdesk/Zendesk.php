@@ -162,10 +162,23 @@ class Zendesk extends HelpDesk
         }
     }
 
+    public function shouldTrigger(Submission $submission, array $context = []): bool
+    {
+        $shouldTrigger = parent::shouldTrigger($submission, $context);
+
+        // Warn here rather than when sending, as sending is given the API key.
+        if ($shouldTrigger && $this->mapToTicket) {
+            $this->_deprecateApiToken();
+        }
+
+        return $shouldTrigger;
+    }
+
     public function fetchConnection(): bool
     {
         // Always check the saved credentials, not a token fetched earlier.
         $this->_forgetAccessToken();
+        $this->_deprecateApiToken();
 
         try {
             $response = $this->request('GET', 'users/me.json');
@@ -317,6 +330,17 @@ class Zendesk extends HelpDesk
 
     // Private Methods
     // =========================================================================
+
+    private function _deprecateApiToken(): void
+    {
+        if ($this->getAuthType() !== self::AUTH_API_TOKEN) {
+            return;
+        }
+
+        // Craft saves the arguments of every call leading here, so don't call this from anything given the API key or the ticket's values.
+        // Passing the file keeps it to one warning for each integration, wherever it's called from.
+        Craft::$app->getDeprecator()->log(self::class . '::apiToken:' . $this->handle, "The `{$this->handle}` integration uses a Zendesk API token, which will stop working on April 30, 2027. Change its **Authentication** setting to **OAuth**.", __FILE__);
+    }
 
     private function _getUrl(): string
     {

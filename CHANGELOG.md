@@ -35,6 +35,9 @@
 - Fixed links to preview an uploaded file and to cancel a subscription returning an “Invalid token” error. Cancel links that have already been sent still can’t be used.
 - Fixed updating from Formie 3.1.4 or earlier stopping with an error when a form has a Date field shown as a calendar or date picker.
 
+### Deprecated
+- Deprecated API tokens in the Zendesk integration. Craft now shows a deprecation warning for each integration that still uses one. Change its **Authentication** setting to **OAuth** before April 30, 2027.
+
 ## 4.6.2 - 2026-12-24
 
 ### Added
