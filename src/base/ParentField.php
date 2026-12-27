@@ -399,7 +399,8 @@ abstract class ParentField extends Field implements ParentFieldInterface
 
     public function getNestedLayoutBuilderAllowedFieldTypes(): array
     {
-        $registeredFieldTypes = Formie::$plugin->getFields()->getResolvedRegisteredFieldTypes();
+        // Include types turned off in the field palette, as the builder and saving drop or refuse nested fields of any type not listed here.
+        $registeredFieldTypes = Formie::$plugin->getFields()->getResolvedRegisteredFieldTypes(false);
         $fieldTypeDefinitions = Formie::$plugin->getFields()->getFieldTypeDefinitions($registeredFieldTypes);
         $allowedTypes = [];
         $disallowedTypes = $this->getNestedLayoutBuilderDisallowedFieldTypes();
@@ -522,7 +523,7 @@ abstract class ParentField extends Field implements ParentFieldInterface
 
     protected function compileEditorSchemaForType(string $type, ?callable $schemaTransformer = null): ?array
     {
-        $field = Formie::$plugin->getFields()->getRegisteredFieldByType($type);
+        $field = Formie::$plugin->getFields()->getRegisteredFieldByType($type, false);
 
         if (!$field) {
             return null;

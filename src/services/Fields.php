@@ -922,7 +922,8 @@ class Fields extends Component
 
         unset($config['class'], $config['syncedDefinitionHandle'], $config['syncedDefinitionId'], $config['formHandle'], $config['gqlParentHandles']);
 
-        if (!in_array($type, $this->_getResolvedRegisteredFieldTypes(true), true)) {
+        // Include types turned off in the field palette. That only stops the builder offering them, so fields already using one still load.
+        if (!in_array($type, $this->_getResolvedRegisteredFieldTypes(false), true)) {
             $identity = array_intersect_key($config, array_flip(['id', 'uid', 'reference', 'definitionId', 'definitionUid', 'layoutId', 'pageId', 'rowId', 'sortOrder', 'label', 'handle', 'required', 'isSynced', 'usageCount']));
             $field = new MissingField($identity + [
                 'expectedType' => $type,

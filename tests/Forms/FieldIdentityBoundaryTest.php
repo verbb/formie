@@ -392,7 +392,7 @@ it('accepts a signed existing field selection only for its target form', functio
     expect(fn() => (new FormSerializer())->hydrateBuilder($pages, new Form()))->toThrow(InvalidConfigException::class, 'synced field selection');
 });
 
-it('keeps disabled imported types recoverable after reloading from storage', function () {
+it('imports fields of a disabled type as working fields', function () {
     $form = formie()->form()->emailField('disabled')->create();
     $data = ImportExportHelper::generateFormExport($form);
     $palette = Formie::$plugin->getFieldPalette();
@@ -403,8 +403,8 @@ it('keeps disabled imported types recoverable after reloading from storage', fun
     try {
         $result = ImportExportHelper::createFromImport($data);
         $field = Formie::$plugin->getFields()->getFieldById($result->form->getFields()[0]->id);
-        expect($field)->toBeInstanceOf(MissingField::class)->and($field->expectedType)->toBe(Email::class)
-            ->and($result->missingTypes)->toContain(Email::class);
+        expect($field)->toBeInstanceOf(Email::class)
+            ->and($result->missingTypes)->toBe([]);
     } finally {
         Formie::$plugin->set('fieldPalette', $palette);
         Formie::$plugin->getFields()->resetFieldRegistryCache();

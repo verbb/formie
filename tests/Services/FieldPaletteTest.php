@@ -139,11 +139,13 @@ it('respects disabled palette entries when resolving registered field types', fu
 
     foreach ($groups as $group) {
         foreach ($group['fields'] as $fieldConfig) {
-            $builderClasses[] = $fieldConfig['type'];
+            if ($fieldConfig['isPickable']) {
+                $builderClasses[] = $fieldConfig['type'];
+            }
         }
     }
 
-    expect($builderClasses)->not->toContain($targetClass);
+    expect($builderClasses)->not->toBeEmpty()->not->toContain($targetClass);
 });
 
 it('applies palette label overrides to form builder field type groups', function (): void {

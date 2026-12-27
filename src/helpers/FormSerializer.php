@@ -90,7 +90,7 @@ class FormSerializer
 
     public function recoverSettings(string $type, array $settings): array
     {
-        $prototype = Formie::$plugin->getFields()->getRegisteredFieldByType($type);
+        $prototype = Formie::$plugin->getFields()->getRegisteredFieldByType($type, false);
         $keys = array_diff(array_merge($prototype->settingsAttributes(), ['label', 'handle']), self::PROTECTED_SETTINGS);
         $config = array_intersect_key($settings, array_flip($keys));
 
@@ -333,11 +333,12 @@ class FormSerializer
             }
         }
 
-        $prototype = is_string($type) ? $service->getRegisteredFieldByType($type) : null;
+        // The field palette decides what the builder offers, not what can be saved, so forms using a type that's since been turned off still save.
+        $prototype = is_string($type) ? $service->getRegisteredFieldByType($type, false) : null;
 
         if (!$prototype || $type === MissingField::class) {
             if ($operation === 'builder' && !($existing instanceof MissingField)) {
-                throw new InvalidConfigException('The field type is not registered or is disabled.');
+                throw new InvalidConfigException('The field type is not registered.');
             }
 
             $type = $existing instanceof MissingField ? $existing->expectedType : (string)$type;

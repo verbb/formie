@@ -885,10 +885,6 @@ class FieldPalette extends Component
         $fields = [];
 
         foreach ($entries as $entry) {
-            if (($entry['enabled'] ?? true) === false) {
-                continue;
-            }
-
             $fieldClass = $entry['fieldClass'] ?? null;
 
             if (!$fieldClass) {
@@ -906,6 +902,11 @@ class FieldPalette extends Component
 
             if ($labelOverride !== null) {
                 $fieldConfig['label'] = $labelOverride;
+            }
+
+            // The builder leaves these out of its field list, but needs their config to preview and edit existing fields.
+            if (($entry['enabled'] ?? true) === false) {
+                $fieldConfig['isPickable'] = false;
             }
 
             if ($fullConfigTypes !== [] && !in_array($fieldClass, $fullConfigTypes, true)) {
