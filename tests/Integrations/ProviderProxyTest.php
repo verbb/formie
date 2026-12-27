@@ -182,6 +182,9 @@ it('only treats exact HTTPS provider hosts as fixed', function (string $url, boo
 })->with([
     ['https://api.brevo.com/v3/account', true],
     ['https://API.BREVO.COM:443/v3/account', true],
+    ['https://api.smartsheet.com/2.0/', true],
+    ['https://api.smartsheet.eu/2.0/', true],
+    ['https://api.smartsheet.au/2.0/', true],
     ['http://api.brevo.com/v3/account', false],
     ['https://api.brevo.com:8443/v3/account', false],
     ['https://user@api.brevo.com/v3/account', false],
