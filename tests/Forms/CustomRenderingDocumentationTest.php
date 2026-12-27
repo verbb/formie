@@ -31,7 +31,7 @@ it('renders and validates the documented custom form', function (bool $completeE
                 ->create();
             $docs = file_get_contents(dirname(__DIR__, 2) . '/docs/theming/custom-rendering.md');
             preg_match_all('/```twig\n(.*?)```/s', $docs, $matches);
-            $examples = array_values(array_filter($matches[1], static fn(string $example): bool => str_contains($example, "forms.handle('contactUs')") && str_contains($example, 'data-submit-action')));
+            $examples = array_values(array_filter($matches[1], static fn(string $example): bool => str_contains($example, "forms.handle('contactUs')") && str_contains($example, 'data-formie-action="submit"')));
             expect($examples)->toHaveCount(2);
             $template = str_replace("{% set form = craft.formie.forms.handle('contactUs').one() %}", '', $examples[$completeExample ? 1 : 0]);
             if (!$completeExample && $guardsEnabled) {
