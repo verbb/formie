@@ -1,41 +1,40 @@
-import { FORMIE_HTML_EVENT_NAMES as e, createFormieClient as t, mountClientRenderedModules as n } from "@verbb/formie-browser";
-import { Fragment as r, cloneElement as i, createContext as a, createElement as o, isValidElement as s, useContext as c, useEffect as l, useMemo as u, useRef as d, useState as f } from "react";
-import { CLIENT_FORM_EVENT_NAMES as p, PHONE_COUNTRY_CHANGE_EVENT as m, VISUALLY_HIDDEN_STYLE as h, addressAutocompleteMarkup as g, addressPartMarker as _, addressStatePart as v, allOptionsSelected as y, attachPointerReorder as b, checkboxToggle as x, clientActionAllowed as S, compositePartDefinitions as C, createClientFormInstance as w, createGraphqlClientTransport as T, createRepeaterRowValue as E, createRestClientTransport as D, createTableRowValue as O, customFieldMarkup as k, datePickerInputValue as A, datePickerValue as j, dateRangePickerMarkup as M, dateRangePickerValue as N, displayFieldContent as P, dropdownOptions as F, fieldContentPath as I, fieldOptions as L, focusClientFormResult as R, getClientErrorAriaLive as z, getClientFieldIds as B, getClientFieldLabelTarget as V, getClientFieldLayout as H, getClientPageProgress as U, getClientString as W, isAddressAutocompletePart as ee, isAddressField as te, isArrayValuedField as ne, isCalculationField as re, isCompositeField as ie, isDatePickerField as ae, isDateRangePickerField as oe, isDynamicAddressStatePart as se, isFieldLabelHidden as ce, isFieldLabelVisuallyHidden as le, isFileField as ue, isKnownClientFieldType as de, isPhoneCountryEnabled as fe, isRepeatableField as pe, isRichTextField as me, isSearchableDropdown as he, joinIdReferences as ge, loadAddressSubdivisions as _e, loadClientFormBootstrap as ve, loadGraphqlClientFormBootstrap as ye, moveListItem as be, paymentFieldMarkup as xe, phoneFieldValue as Se, readAddressParts as Ce, readCustomFieldControls as we, readPhoneFieldControls as Te, readUploadManagerEntries as Ee, repeaterRowDefinitions as De, resolveClientRendererType as Oe, searchableDropdownMarkup as ke, searchableDropdownValue as Ae, showsClientPageTitle as je, summaryFieldMarkup as Me, surveyLikertRows as Ne, surveyRankOrder as Pe, tableColumns as Fe, textLimitCounter as Ie, toggleAllOptions as Le, uploadManagerMarkup as Re } from "@verbb/formie-core";
-import { jsx as ze, jsxs as Be } from "react/jsx-runtime";
-//#region src/stable.ts
-function G(e, t) {
+import { FORMIE_HTML_EVENT_NAMES as a, createFormieClient as to, mountClientRenderedModules as no } from "@verbb/formie-browser";
+import { Fragment as ro, cloneElement as i, createContext as e, createElement as o, isValidElement as s, useContext as c, useEffect as l, useMemo as u, useRef as d, useState as f } from "react";
+import { CLIENT_FORM_EVENT_NAMES as p, PHONE_COUNTRY_CHANGE_EVENT as m, VISUALLY_HIDDEN_STYLE as h, addressAutocompleteMarkup as g, addressPartMarker as _, addressStatePart as v, allOptionsSelected as y, attachPointerReorder as b, checkboxToggle as x, clientActionAllowed as S, compositePartDefinitions as C, createClientFormInstance as w, createGraphqlClientTransport as T, createRepeaterRowValue as E, createRestClientTransport as D, createTableRowValue as O, customFieldMarkup as k, datePickerInputValue as A, datePickerValue as j, dateRangePickerMarkup as M, dateRangePickerValue as N, displayFieldContent as P, dropdownOptions as F, fieldContentPath as I, fieldOptions as L, focusClientFormResult as R, getClientErrorAriaLive as z, getClientFieldIds as B, getClientFieldLabelTarget as V, getClientFieldLayout as H, getClientPageProgress as ee, getClientString as U, isAddressAutocompletePart as te, isAddressField as ne, isArrayValuedField as re, isCalculationField as ie, isCompositeField as ae, isDatePickerField as oe, isDateRangePickerField as se, isDynamicAddressStatePart as ce, isFieldLabelHidden as le, isFieldLabelVisuallyHidden as ue, isFileField as de, isKnownClientFieldType as et, isPhoneCountryEnabled as tt, isRepeatableField as nt, isRichTextField as rt, isSearchableDropdown as it, joinIdReferences as at, loadAddressSubdivisions as ot, loadClientFormBootstrap as st, loadGraphqlClientFormBootstrap as ct, moveListItem as lt, paymentFieldMarkup as ut, phoneFieldValue as dt, readAddressParts as en, readCustomFieldControls as tn, readPhoneFieldControls as nn, readUploadManagerEntries as rn, repeaterRowDefinitions as an, resolveClientRendererType as on, searchableDropdownMarkup as sn, searchableDropdownValue as cn, showsClientPageTitle as ln, summaryFieldMarkup as un, surveyLikertRows as dn, surveyRankOrder as er, tableColumns as tr, textLimitCounter as nr, toggleAllOptions as rr, uploadManagerMarkup as ir } from "@verbb/formie-core";
+import { jsx as ar, jsxs as or } from "react/jsx-runtime";
+// src/stable.ts
+function W(e, t) {
 	if (e == null) return String(e);
 	if (typeof e == "string") return JSON.stringify(e);
 	if (typeof e == "number" || typeof e == "boolean") return String(e);
 	if (typeof e == "function") return "[function]";
 	if (typeof File < "u" && e instanceof File) return `[file:${e.name}:${e.size}:${e.type}]`;
 	if (typeof Blob < "u" && e instanceof Blob) return `[blob:${e.size}:${e.type}]`;
-	if (Array.isArray(e)) return `[${e.map((e) => G(e, t)).join(",")}]`;
+	if (Array.isArray(e)) return `[${e.map((e) => W(e, t)).join(",")}]`;
 	if (typeof e == "object") {
 		if (t.has(e)) return "[circular]";
 		t.add(e);
-		let n = Object.entries(e).sort(([e], [t]) => e.localeCompare(t)).map(([e, n]) => `${JSON.stringify(e)}:${G(n, t)}`);
+		let n = Object.entries(e).sort(([e], [t]) => e.localeCompare(t)).map(([e, n]) => `${JSON.stringify(e)}:${W(n, t)}`);
 		return t.delete(e), `{${n.join(",")}}`;
 	}
 	return JSON.stringify(String(e));
 }
-function K(e) {
-	return G(e, /* @__PURE__ */ new WeakSet());
+function G(e) {
+	return W(e, /* @__PURE__ */ new WeakSet());
 }
-//#endregion
-//#region src/definition-form.tsx
-var Ve = a(null);
-function He(e) {
+// src/definition-form.tsx
+var sr = e(null);
+function cr(e) {
 	return "definition" in e;
 }
-async function Ue(e) {
-	return He(e) ? e.definition : e.transport === "graphql" ? ye({
+async function lr(e) {
+	return cr(e) ? e.definition : e.transport === "graphql" ? ct({
 		endpoint: e.endpoint,
 		profile: e.profile,
 		formHandle: e.formHandle,
 		siteId: e.siteId,
 		query: e.query
-	}) : ve({
+	}) : st({
 		endpoint: e.endpoint,
 		profile: e.profile,
 		formHandle: e.formHandle,
@@ -43,8 +42,8 @@ async function Ue(e) {
 		query: e.query
 	});
 }
-function We(e) {
-	let t = He(e) ? e.transport : {
+function ur(e) {
+	let t = cr(e) ? e.transport : {
 		type: e.transport,
 		endpoint: e.endpoint,
 		profile: e.profile,
@@ -54,7 +53,7 @@ function We(e) {
 	};
 	return t.type === "graphql" ? T(t) : D(t);
 }
-function Ge({ errors: e }) {
+function dr({ errors: e }) {
 	return e.length === 0 ? null : o("div", {
 		className: "formie-react-errors",
 		role: "alert",
@@ -62,8 +61,8 @@ function Ge({ errors: e }) {
 		"data-formie-form-message": !0
 	}, o("ul", null, e.map((e, t) => o("li", { key: `${e}:${t}` }, e))));
 }
-function Ke({ field: e, errors: t, errorId: n, errorAriaLive: r, inputId: i, labelId: a, instructionsId: s, children: c }) {
-	let { slots: l } = q(), u = (t, n, r) => {
+function ei({ field: e, errors: t, errorId: n, errorAriaLive: r, inputId: i, labelId: a, instructionsId: s, children: c }) {
+	let { slots: l } = K(), u = (t, n, r) => {
 		let i = l[t];
 		return i ? o(i, {
 			slotKey: t,
@@ -71,12 +70,12 @@ function Ke({ field: e, errors: t, errorId: n, errorAriaLive: r, inputId: i, lab
 			attributes: r,
 			field: e
 		}) : n;
-	}, d = H(e), f = e.label && !ce(e) ? u("label", o("label", {
+	}, d = H(e), f = e.label && !le(e) ? u("label", o("label", {
 		key: "label",
 		className: "formie-react-label",
-		style: le(e) ? h : void 0,
+		style: ue(e) ? h : void 0,
 		id: a || void 0,
-		htmlFor: i && V(e, J(e)) === "control" ? i : void 0
+		htmlFor: i && V(e, q(e)) === "control" ? i : void 0
 	}, e.label)) : null, p = e.instructions ? u("instructions", o("div", {
 		key: "instructions",
 		className: "formie-react-description",
@@ -120,21 +119,21 @@ function Ke({ field: e, errors: t, errorId: n, errorAriaLive: r, inputId: i, lab
 		"data-formie-error-position": d.errors
 	}, d.label === "below" || d.label === "right" ? [...v, f] : [f, ...v]);
 }
-function qe({ children: e }) {
-	let { instance: t } = q(), r = d(null);
+function ti({ children: e }) {
+	let { instance: t } = K(), n = d(null);
 	return l(() => {
-		let e = !1, i;
+		let e = !1, r;
 		return t.setBrowserModuleGuard(() => {
 			throw Error("Form features are still loading.");
-		}), n(r.current, t).then((t) => {
-			e ? t.destroy() : i = t;
+		}), no(n.current, t).then((t) => {
+			e ? t.destroy() : r = t;
 		}), () => {
-			e = !0, i?.destroy();
+			e = !0, r?.destroy();
 		};
-	}, [t]), o("div", { ref: r }, e);
+	}, [t]), o("div", { ref: n }, e);
 }
-function Je({ definition: e, session: t, state: n, children: r, className: i, onSubmit: a }) {
-	let { instance: s } = q(), c = d(null), u = d(n.currentPageId), f = d(null);
+function ni({ definition: e, session: t, state: n, children: r, className: i, onSubmit: a }) {
+	let { instance: s } = K(), c = d(null), u = d(n.currentPageId), f = d(null);
 	return l(() => s.on("formie:submit:result", () => {
 		f.current = u.current;
 	}), [s]), l(() => {
@@ -149,8 +148,8 @@ function Je({ definition: e, session: t, state: n, children: r, className: i, on
 		"data-formie-render-id": t.tokens.render
 	}, r);
 }
-function Ye({ page: e, state: t, children: n }) {
-	let r = je(t.definition) && !!e.label, i = `formie-${t.session.tokens.render || t.session.id}-page-${e.id}-title`;
+function ri({ page: e, state: t, children: n }) {
+	let r = ln(t.definition) && !!e.label, i = `formie-${t.session.tokens.render || t.session.id}-page-${e.id}-title`;
 	return o("section", {
 		"data-page-id": e.id,
 		"data-formie-page-id": e.id,
@@ -163,8 +162,8 @@ function Ye({ page: e, state: t, children: n }) {
 		className: "formie-react-page-title"
 	}, e.label) : null, n);
 }
-function Xe(e) {
-	let t = U(e.definition, e.currentPageId);
+function ii(e) {
+	let t = ee(e.definition, e.currentPageId);
 	if (!t) return null;
 	let n = o("span", {
 		key: "value",
@@ -187,7 +186,7 @@ function Xe(e) {
 			key: "track",
 			className: "formie-react-progress-track",
 			role: "progressbar",
-			"aria-label": W(e.definition, "progress"),
+			"aria-label": U(e.definition, "progress"),
 			"aria-valuenow": t.percent,
 			"aria-valuemin": 0,
 			"aria-valuemax": 100
@@ -198,35 +197,25 @@ function Xe(e) {
 		t.valuePosition === "right" ? n : null
 	]);
 }
-function q() {
-	let e = c(Ve);
+function K() {
+	let e = c(sr);
 	if (!e) throw Error("Formie definition hooks must be used within a client-rendered <FormieClientForm />.");
 	return e;
 }
-function J(e) {
-	return Oe(e);
+function q(e) {
+	return on(e);
 }
-function Y(e, t) {
+function J(e, t) {
 	return e.length > 0 ? {
 		"aria-invalid": "true",
 		"aria-errormessage": t,
 		"aria-describedby": t
 	} : {};
 }
-function Ze(e, t) {
-	return {
-		errors: e.errors,
-		errorId: e.errorId,
-		inputId: e.inputId,
-		labelId: e.labelId,
-		instructionsId: e.instructionsId,
-		labelledByWrapper: t && !!e.field.label
-	};
-}
-function Qe(e, t) {
+function ai(e, t) {
 	return t.labelledByWrapper && e.instructions ? t.instructionsId : null;
 }
-function X(e, t) {
+function Y(e, t) {
 	let n = t.errors.length > 0;
 	return {
 		id: t.inputId || void 0,
@@ -234,30 +223,23 @@ function X(e, t) {
 		"aria-required": e.required ? "true" : void 0,
 		"aria-invalid": n ? "true" : void 0,
 		"aria-errormessage": n ? t.errorId : void 0,
-		"aria-describedby": ge(Qe(e, t), n && t.errorId),
+		"aria-describedby": at(ai(e, t), n && t.errorId),
 		autoComplete: typeof e.input.autocomplete == "string" ? e.input.autocomplete : void 0,
 		..._(e) ? { [_(e)]: "true" } : {}
 	};
 }
-function $e(e, t) {
-	return {
-		role: "img",
-		"aria-labelledby": t.labelledByWrapper ? t.labelId : void 0,
-		"aria-label": t.labelledByWrapper ? void 0 : e.label || e.handle
-	};
-}
-function Z(e, t, n) {
+function X(e, t, n) {
 	return {
 		role: n,
 		"aria-labelledby": t.labelledByWrapper ? t.labelId : void 0,
 		"aria-label": t.labelledByWrapper ? void 0 : e.label || e.handle,
 		"aria-required": n === "radiogroup" && e.required ? "true" : void 0,
-		"aria-describedby": ge(Qe(e, t))
+		"aria-describedby": at(ai(e, t))
 	};
 }
-function Q(e, t, n, r, i, a = J(e)) {
+function Z(e, t, n, r, i, a = q(e)) {
 	let s = e.input;
-	if (a === "multi-line-text" && me(e)) return o("div", {
+	if (a === "multi-line-text" && rt(e)) return o("div", {
 		className: "formie-react-rich-text",
 		onInput: (e) => {
 			e.target instanceof HTMLTextAreaElement && r(e.target.value);
@@ -267,7 +249,7 @@ function Q(e, t, n, r, i, a = J(e)) {
 		"data-formie-rich-text": "true"
 	}), o("textarea", {
 		key: "input",
-		...X(e, i),
+		...Y(e, i),
 		"data-formie-multi-line-text-input": "true",
 		style: { display: "none" },
 		value: typeof t == "string" ? t : "",
@@ -276,30 +258,29 @@ function Q(e, t, n, r, i, a = J(e)) {
 		placeholder: typeof s.placeholder == "string" ? s.placeholder : void 0
 	}));
 	if (a === "multi-line-text") return o("textarea", {
-		...X(e, i),
+		...Y(e, i),
 		value: typeof t == "string" ? t : "",
 		disabled: n,
 		placeholder: typeof s.placeholder == "string" ? s.placeholder : void 0,
 		onChange: (e) => {
-			let t = e.target;
-			r(t.value);
+			r(e.target.value);
 		}
 	});
-	if (a === "dropdown" && he(e)) return o("div", {
+	if (a === "dropdown" && it(e)) return o("div", {
 		className: "formie-react-combobox",
 		onInput: (t) => {
-			t.target instanceof HTMLSelectElement && r(Ae(e, t.target));
+			t.target instanceof HTMLSelectElement && r(cn(e, t.target));
 		}
-	}, o("div", { dangerouslySetInnerHTML: { __html: ke(e, {
+	}, o("div", { dangerouslySetInnerHTML: { __html: sn(e, {
 		id: i.inputId || void 0,
 		"aria-required": e.required ? "true" : void 0,
 		disabled: n,
 		..._(e) ? { [_(e)]: !0 } : {}
 	}) } }));
 	if (a === "dropdown") {
-		let a = s.multiple === !0, c = ne(e), l = (Array.isArray(t) ? t : t == null ? [] : [t]).map((e) => String(e)), u = a ? L(e) : F(e), d = l[0] ?? "", f = !a && d === "" && !u.some((e) => e.value === "");
+		let a = s.multiple === !0, c = re(e), l = (Array.isArray(t) ? t : t == null ? [] : [t]).map((e) => String(e)), u = a ? L(e) : F(e), d = l[0] ?? "", f = !a && d === "" && !u.some((e) => e.value === "");
 		return o("select", {
-			...X(e, i),
+			...Y(e, i),
 			value: a ? l : d,
 			disabled: n,
 			multiple: a,
@@ -320,70 +301,22 @@ function Q(e, t, n, r, i, a = J(e)) {
 	}
 	let c = typeof s.inputType == "string" ? s.inputType : e.type === "email" ? "email" : e.type === "phone" ? "tel" : e.type === "number" ? "number" : "text";
 	return o("input", {
-		...X(e, i),
+		...Y(e, i),
 		type: c,
 		value: typeof t == "string" || typeof t == "number" ? String(t) : "",
 		disabled: n,
-		readOnly: re(e) || void 0,
+		readOnly: ie(e) || void 0,
 		placeholder: typeof s.placeholder == "string" ? s.placeholder : void 0,
 		onChange: (e) => {
-			let t = e.target;
-			r(t.value);
+			r(e.target.value);
 		}
 	});
 }
-function et(e, t, n, r) {
-	if (e.type === "heading") return o("span", null, typeof t == "string" ? t : "");
-	if (e.type === "checkbox") return o("input", {
-		type: "checkbox",
-		"aria-label": e.heading,
-		checked: t === !0 || t === "1" || t === 1,
-		disabled: n,
-		onChange: (e) => r(e.target.checked)
-	});
-	if (e.type === "multiline") return o("textarea", {
-		"aria-label": e.heading,
-		value: typeof t == "string" ? t : "",
-		disabled: n,
-		onChange: (e) => r(e.target.value)
-	});
-	if (e.type === "select" || e.type === "dropdown") {
-		let i = t == null ? "" : String(t);
-		return o("select", {
-			"aria-label": e.heading,
-			value: i,
-			disabled: n,
-			onChange: (e) => r(e.target.value)
-		}, [e.options.some((e) => e.value === i) ? null : o("option", {
-			key: ":empty",
-			value: i,
-			disabled: !0,
-			hidden: !0
-		}), ...e.options.map((e) => o("option", {
-			key: e.value,
-			value: e.value
-		}, e.label))]);
-	}
-	return o("input", {
-		type: {
-			number: "number",
-			email: "email",
-			url: "url",
-			date: "date",
-			time: "time",
-			color: "color"
-		}[e.type] ?? "text",
-		"aria-label": e.heading,
-		value: typeof t == "string" || typeof t == "number" ? String(t) : "",
-		disabled: n,
-		onChange: (e) => r(e.target.value)
-	});
-}
-function tt({ field: e, value: t, labelling: n, disabled: r, setValue: a }) {
+function oi({ field: e, value: t, labelling: n, disabled: r, setValue: a }) {
 	let c = d(null), u = d({
 		value: t,
 		setValue: a
-	}), f = fe(e), p = Se(t);
+	}), f = tt(e), p = dt(t);
 	l(() => {
 		u.current = {
 			value: t,
@@ -393,15 +326,15 @@ function tt({ field: e, value: t, labelling: n, disabled: r, setValue: a }) {
 		let e = c.current;
 		if (!e) return;
 		let t = () => {
-			u.current.setValue(Te(e, Se(u.current.value)));
+			u.current.setValue(nn(e, dt(u.current.value)));
 		};
 		return e.addEventListener(m, t), () => {
 			e.removeEventListener(m, t);
 		};
 	}, [f]);
-	let h = Q(e, p.number, r, (e) => {
+	let h = Z(e, p.number, r, (e) => {
 		a({
-			...Te(c.current, p),
+			...nn(c.current, p),
 			number: String(e ?? "")
 		});
 	}, n, "phone");
@@ -415,11 +348,11 @@ function tt({ field: e, value: t, labelling: n, disabled: r, setValue: a }) {
 		"data-formie-phone-country-input": "true"
 	}));
 }
-function nt({ field: e, value: t, disabled: n, setValue: r, labelling: i, inputId: a, errors: s, errorId: c }) {
-	let l = L(e), u = Ne(e), d = u.length > 0, f = d && t && typeof t == "object" ? t : {}, p = a || `${e.id}-likert`;
+function si({ field: e, value: t, disabled: n, setValue: r, labelling: i, inputId: a, errors: s, errorId: c }) {
+	let l = L(e), u = dn(e), d = u.length > 0, f = d && t && typeof t == "object" ? t : {}, p = a || `${e.id}-likert`;
 	return o("div", {
 		className: "formie-react-likert",
-		...Z(e, i, "group")
+		...X(e, i, "group")
 	}, o("table", null, o("thead", null, o("tr", null, o("td", { key: "corner" }), ...l.map((e, t) => o("th", {
 		key: e.value,
 		id: `${p}-col-${t}`,
@@ -439,7 +372,7 @@ function nt({ field: e, value: t, disabled: n, setValue: r, labelling: i, inputI
 			checked: a === t.value,
 			disabled: n || t.disabled,
 			"aria-labelledby": d ? `${p}-col-${l} ${u}` : `${p}-col-${l}`,
-			...Y(s, c),
+			...J(s, c),
 			onChange: () => r(d ? {
 				...f,
 				[e.value]: t.value
@@ -447,12 +380,12 @@ function nt({ field: e, value: t, disabled: n, setValue: r, labelling: i, inputI
 		}))));
 	}))));
 }
-function rt({ field: e, value: t, disabled: n, setValue: r, labelling: i }) {
-	let { state: a } = q(), s = d(null), c = d({
+function ci({ field: e, value: t, disabled: n, setValue: r, labelling: i }) {
+	let { state: a } = K(), s = d(null), c = d({
 		field: e,
 		value: t,
 		setValue: r
-	}), u = Object.fromEntries(L(e).map((e) => [e.value, e.label])), f = Pe(e, t);
+	}), u = Object.fromEntries(L(e).map((e) => [e.value, e.label])), f = er(e, t);
 	l(() => {
 		c.current = {
 			field: e,
@@ -466,27 +399,27 @@ function rt({ field: e, value: t, disabled: n, setValue: r, labelling: i }) {
 	]), l(() => {
 		if (s.current) return b(s.current, "li", (e, t) => {
 			let { field: n, value: r, setValue: i } = c.current;
-			i(be(Pe(n, r), e, t));
+			i(lt(er(n, r), e, t));
 		});
 	}, []);
-	let p = (e, t) => r(be(f, e, t));
+	let p = (e, t) => r(lt(f, e, t));
 	return o("ol", {
 		ref: s,
 		className: "formie-react-rank",
-		...Z(e, i, "group")
+		...X(e, i, "group")
 	}, f.map((e, t) => o("li", { key: e }, o("span", null, u[e] ?? e), o("button", {
 		type: "button",
 		disabled: n || t === 0,
-		"aria-label": `${W(a.definition, "moveUp")}: ${u[e] ?? e}`,
+		"aria-label": `${U(a.definition, "moveUp")}: ${u[e] ?? e}`,
 		onClick: () => p(t, t - 1)
-	}, W(a.definition, "moveUp")), o("button", {
+	}, U(a.definition, "moveUp")), o("button", {
 		type: "button",
 		disabled: n || t === f.length - 1,
-		"aria-label": `${W(a.definition, "moveDown")}: ${u[e] ?? e}`,
+		"aria-label": `${U(a.definition, "moveDown")}: ${u[e] ?? e}`,
 		onClick: () => p(t, t + 1)
-	}, W(a.definition, "moveDown")))));
+	}, U(a.definition, "moveDown")))));
 }
-var it = {
+var li = {
 	position: "absolute",
 	inset: 0,
 	width: "100%",
@@ -495,12 +428,12 @@ var it = {
 	opacity: 0,
 	cursor: "pointer"
 };
-function at({ field: e, value: t, disabled: n, setValue: r, labelling: i, inputId: a, errors: s, errorId: c }) {
+function ui({ field: e, value: t, disabled: n, setValue: r, labelling: i, inputId: a, errors: s, errorId: c }) {
 	let l = L(e), u = t == null ? "" : String(t), d = l.findIndex((e) => e.value === u), f = typeof e.input.starColor == "string" && e.input.starColor ? e.input.starColor : void 0;
 	return o("div", {
 		className: "formie-react-rating",
 		style: f ? { color: f } : void 0,
-		...Z(e, i, "radiogroup")
+		...X(e, i, "radiogroup")
 	}, l.map((t, i) => o("label", {
 		key: t.value,
 		style: {
@@ -514,32 +447,30 @@ function at({ field: e, value: t, disabled: n, setValue: r, labelling: i, inputI
 		value: t.value,
 		checked: u === t.value,
 		disabled: n || t.disabled,
-		style: it,
-		...Y(s, c),
+		style: li,
+		...J(s, c),
 		onChange: () => r(t.value),
 		onClick: () => {
 			u === t.value && r(null);
 		}
 	}), o("span", { "aria-hidden": "true" }, i <= d ? "★" : "☆"), o("span", { style: h }, t.label))));
 }
-function ot({ field: e }) {
-	let { state: t } = q();
+function di({ field: e }) {
+	let { state: t } = K();
 	return o("div", {
 		className: "formie-react-summary",
-		dangerouslySetInnerHTML: { __html: Me(e, t.lastSubmitResult) ?? "" }
+		dangerouslySetInnerHTML: { __html: un(e, t.lastSubmitResult) ?? "" }
 	});
 }
-function st(e) {
-	let t = (e) => e.replace(/[&"<>]/g, (e) => `&#${e.charCodeAt(0)};`);
-	return Object.entries(e).filter(([, e]) => e !== void 0 && e !== !1).map(([e, n]) => {
-		let r = e === "autoComplete" ? "autocomplete" : e;
-		return n === !0 ? r : `${r}="${t(String(n))}"`;
-	}).join(" ");
-}
-function ct({ field: e, value: t, disabled: n, setValue: r, labelling: i }) {
-	let [a] = f(() => `<input ${st({
+function ea({ field: e, value: t, disabled: n, setValue: r, labelling: i }) {
+	let [a] = f(() => `<input ${function(e) {
+		return Object.entries(e).filter(([, e]) => e !== void 0 && e !== !1).map(([e, t]) => {
+			let n = e === "autoComplete" ? "autocomplete" : e;
+			return t === !0 ? n : `${n}="${String(t).replace(/[&"<>]/g, (e) => `&#${e.charCodeAt(0)};`)}"`;
+		}).join(" ");
+	}({
 		type: "text",
-		...X(e, i),
+		...Y(e, i),
 		"data-formie-date-datepicker-input": "true",
 		value: A(t),
 		placeholder: typeof e.input.placeholder == "string" ? e.input.placeholder : void 0,
@@ -553,16 +484,16 @@ function ct({ field: e, value: t, disabled: n, setValue: r, labelling: i }) {
 		}
 	}, o("div", { dangerouslySetInnerHTML: { __html: a } }));
 }
-function lt({ markup: e, errorKey: t, setValue: n }) {
-	let { state: r } = q();
+function ta({ markup: e, errorKey: t, setValue: n }) {
+	let { state: r } = K();
 	return o("div", {
 		className: "formie-react-upload-manager",
 		"data-formie-upload-field-handle": I(r.definition, t),
-		onInput: (e) => n(Ee(e.currentTarget))
+		onInput: (e) => n(rn(e.currentTarget))
 	}, o("div", { dangerouslySetInnerHTML: { __html: e } }));
 }
-function ut({ field: e, value: t, labelling: n, disabled: r, setValue: i }) {
-	let { state: a } = q(), s = Fe(e), c = Array.isArray(t) ? t : [], l = e.input, u = l.static === !0 || l.staticRows === !0, d = Number(l.minRows ?? 0) || 0, f = Number(l.maxRows ?? 0) || 0, p = !r && !u && (f <= 0 || c.length < f), m = (e, t, n) => {
+function na({ field: e, value: t, labelling: n, disabled: r, setValue: i }) {
+	let { state: a } = K(), s = tr(e), c = Array.isArray(t) ? t : [], l = e.input, u = l.static === !0 || l.staticRows === !0, d = Number(l.minRows ?? 0) || 0, f = Number(l.maxRows ?? 0) || 0, p = !r && !u && (f <= 0 || c.length < f), m = (e, t, n) => {
 		i(c.map((r, i) => i === e ? {
 			...r,
 			[t]: n
@@ -570,35 +501,80 @@ function ut({ field: e, value: t, labelling: n, disabled: r, setValue: i }) {
 	};
 	return o("div", {
 		className: "formie-react-table",
-		...Z(e, n, "group")
+		...X(e, n, "group")
 	}, [o("table", { key: "table" }, [o("thead", { key: "head" }, o("tr", null, [...s.map((e) => o("th", {
 		key: e.id,
 		scope: "col"
-	}, e.heading)), u ? null : o("td", { key: "actions" })])), o("tbody", { key: "body" }, c.map((e, t) => o("tr", { key: t }, [...s.map((n) => o("td", { key: n.id }, et(n, e[n.handle], r, (e) => m(t, n.handle, e)))), u ? null : o("td", { key: "actions" }, o("button", {
+	}, e.heading)), u ? null : o("td", { key: "actions" })])), o("tbody", { key: "body" }, c.map((e, t) => o("tr", { key: t }, [...s.map((n) => o("td", { key: n.id }, function(e, t, n, r) {
+		if (e.type === "heading") return o("span", null, typeof t == "string" ? t : "");
+		if (e.type === "checkbox") return o("input", {
+			type: "checkbox",
+			"aria-label": e.heading,
+			checked: t === !0 || t === "1" || t === 1,
+			disabled: n,
+			onChange: (e) => r(e.target.checked)
+		});
+		if (e.type === "multiline") return o("textarea", {
+			"aria-label": e.heading,
+			value: typeof t == "string" ? t : "",
+			disabled: n,
+			onChange: (e) => r(e.target.value)
+		});
+		if (e.type === "select" || e.type === "dropdown") {
+			let i = t == null ? "" : String(t);
+			return o("select", {
+				"aria-label": e.heading,
+				value: i,
+				disabled: n,
+				onChange: (e) => r(e.target.value)
+			}, [e.options.some((e) => e.value === i) ? null : o("option", {
+				key: ":empty",
+				value: i,
+				disabled: !0,
+				hidden: !0
+			}), ...e.options.map((e) => o("option", {
+				key: e.value,
+				value: e.value
+			}, e.label))]);
+		}
+		return o("input", {
+			type: {
+				number: "number",
+				email: "email",
+				url: "url",
+				date: "date",
+				time: "time",
+				color: "color"
+			}[e.type] ?? "text",
+			"aria-label": e.heading,
+			value: typeof t == "string" || typeof t == "number" ? String(t) : "",
+			disabled: n,
+			onChange: (e) => r(e.target.value)
+		});
+	}(n, e[n.handle], r, (e) => m(t, n.handle, e)))), u ? null : o("td", { key: "actions" }, o("button", {
 		type: "button",
 		disabled: r || c.length <= d,
-		"aria-label": `${W(a.definition, "removeRow")} ${t + 1}`,
+		"aria-label": `${U(a.definition, "removeRow")} ${t + 1}`,
 		onClick: () => i(c.filter((e, n) => n !== t))
-	}, W(a.definition, "remove")))])))]), u ? null : o("button", {
+	}, U(a.definition, "remove")))])))]), u ? null : o("button", {
 		key: "add",
 		type: "button",
 		disabled: !p,
 		onClick: () => i([...c, O(e)])
-	}, String(l.addRowLabel || W(a.definition, "addRow")))]);
+	}, String(l.addRowLabel || U(a.definition, "addRow")))]);
 }
-function dt(e, t, n) {
-	let r = new Set(e.moduleRefs || []);
-	return t.modules.entries.find((e) => r.has(e.key) && e.moduleId === n) || null;
-}
-function ft({ field: e, value: t, labelling: n, disabled: r, setValue: i }) {
-	let { state: a } = q(), s = d(null), c = d(null), [u, p] = f(null), m = dt(e, a.definition, "formie:signature")?.config, h = typeof m?.backgroundColor == "string" ? String(m.backgroundColor) : "#ffffff", g = typeof m?.penColor == "string" ? String(m.penColor) : "#000000", _ = Number(m?.penWeight ?? 2) || 2, v = typeof t == "string" ? t : "";
+function ra({ field: e, value: t, labelling: n, disabled: r, setValue: i }) {
+	let { state: a } = K(), s = d(null), c = d(null), [u, p] = f(null), m = function(e, t, n) {
+		let r = new Set(e.moduleRefs || []);
+		return t.modules.entries.find((e) => r.has(e.key) && e.moduleId === n) || null;
+	}(e, a.definition, "formie:signature")?.config, h = typeof m?.backgroundColor == "string" ? String(m.backgroundColor) : "#ffffff", g = typeof m?.penColor == "string" ? String(m.penColor) : "#000000", _ = Number(m?.penWeight ?? 2) || 2, v = typeof t == "string" ? t : "";
 	return l(() => {
 		let e = !1, t = () => void 0, n = () => void 0;
 		return (async () => {
 			try {
 				let r = s.current;
 				if (!r) return;
-				let { default: a } = await import("./signature_pad-Cqf-RWiu.js");
+				let { default: a } = await import("./signature_pad-DHOQutW7.js");
 				if (e) return;
 				let o = new a(r, {
 					backgroundColor: h,
@@ -639,31 +615,33 @@ function ft({ field: e, value: t, labelling: n, disabled: r, setValue: i }) {
 			key: "canvas",
 			ref: s,
 			"data-formie-signature-canvas": !0,
-			...$e(e, n),
+			role: "img",
+			"aria-labelledby": n.labelledByWrapper ? n.labelId : void 0,
+			"aria-label": n.labelledByWrapper ? void 0 : e.label || e.handle,
 			style: r ? { pointerEvents: "none" } : void 0
 		}),
 		o("button", {
 			key: "clear",
 			type: "button",
 			disabled: r,
-			"aria-label": W(a.definition, "clearSignature"),
+			"aria-label": U(a.definition, "clearSignature"),
 			"data-formie-signature-clear": !0,
 			onClick: () => {
 				c.current?.clear(), i("");
 			}
-		}, W(a.definition, "clear")),
+		}, U(a.definition, "clear")),
 		u ? o("div", {
 			key: "error",
 			className: "formie-react-unsupported"
 		}, u) : null
 	]);
 }
-function pt({ field: e, value: t, errorKey: n, labelling: r, disabled: i, setValue: a }) {
-	let { state: s, instance: c } = q(), [, u] = f(0), d = C(e), p = t && typeof t == "object" ? t : {}, m = d.map((e) => v(e, p.country, p[e.handle])), h = m.find((e) => e.loading), g = m.find((e) => se(e.field) && !e.loading && (p[e.field.handle] ?? "") !== e.value);
+function ia({ field: e, value: t, errorKey: n, labelling: r, disabled: i, setValue: a }) {
+	let { state: s, instance: c } = K(), [, u] = f(0), d = C(e), p = t && typeof t == "object" ? t : {}, m = d.map((e) => v(e, p.country, p[e.handle])), h = m.find((e) => e.loading), g = m.find((e) => ce(e.field) && !e.loading && (p[e.field.handle] ?? "") !== e.value);
 	if (l(() => {
 		if (h) {
 			let e = !0;
-			return _e(h.field, String(p.country), c.getBrowserRequestOptions()).then(() => {
+			return ot(h.field, String(p.country), c.getBrowserRequestOptions()).then(() => {
 				e && u((e) => e + 1);
 			}), () => {
 				e = !1;
@@ -676,18 +654,18 @@ function pt({ field: e, value: t, errorKey: n, labelling: r, disabled: i, setVal
 	}), d.length === 0) return o("div", { className: "formie-react-unsupported" }, `Unsupported field type: ${e.type}`);
 	let _ = (t) => a({
 		...p,
-		...Ce(t.currentTarget, e)
+		...en(t.currentTarget, e)
 	});
 	return o("div", {
 		className: "formie-react-name-grid",
-		...Z(e, r, "group"),
-		...te(e) ? {
+		...X(e, r, "group"),
+		...ne(e) ? {
 			onInput: _,
 			onChange: _
 		} : {}
 	}, m.filter((e) => e.field.meta?.hidden !== !0 && !e.hidden).map(({ field: t }) => {
 		let r = `${n}.${t.handle}`;
-		return o(gt, {
+		return o($, {
 			key: `${e.id}:${t.handle}`,
 			field: t,
 			value: p[t.handle],
@@ -703,12 +681,12 @@ function pt({ field: e, value: t, errorKey: n, labelling: r, disabled: i, setVal
 		});
 	}));
 }
-function mt({ field: e, value: t, labelling: n, disabled: r, setValue: i }) {
+function aa({ field: e, value: t, labelling: n, disabled: r, setValue: i }) {
 	let a = e.input, s = Array.isArray(t) ? t : [], c = a.multiple === !0, l = s.map((e, t) => e && typeof e == "object" && "name" in e && typeof e.name == "string" ? e.name : e && typeof e == "object" && "filename" in e && typeof e.filename == "string" ? e.filename : e && typeof e == "object" && "assetId" in e && typeof e.assetId == "number" ? `Asset #${e.assetId}` : `File ${t + 1}`);
 	return o("div", { className: "formie-react-file" }, [o("input", {
 		key: "input",
 		type: "file",
-		...X(e, n),
+		...Y(e, n),
 		disabled: r,
 		multiple: c,
 		onChange: (e) => {
@@ -720,19 +698,19 @@ function mt({ field: e, value: t, labelling: n, disabled: r, setValue: i }) {
 		className: "formie-react-file-list"
 	}, l.map((e, t) => o("li", { key: `${e}:${t}` }, e))) : null]);
 }
-function ht({ field: e, value: t, errorKey: n, labelling: r, disabled: i, setValue: a }) {
-	let { state: s } = q(), c = De(e), l = Array.isArray(t) ? t : [], u = e.input, d = Number(u.minRows ?? 0) || 0, f = Number(u.maxRows ?? 0) || 0, p = !i && (f <= 0 || l.length < f);
+function oa({ field: e, value: t, errorKey: n, labelling: r, disabled: i, setValue: a }) {
+	let { state: s } = K(), c = an(e), l = Array.isArray(t) ? t : [], u = e.input, d = Number(u.minRows ?? 0) || 0, f = Number(u.maxRows ?? 0) || 0, p = !i && (f <= 0 || l.length < f);
 	return c.length === 0 ? o("div", { className: "formie-react-unsupported" }, "Unsupported repeater field.") : o("div", {
 		className: "formie-react-repeater",
 		"data-formie-repeater-container": !0,
-		...Z(e, r, "group")
+		...X(e, r, "group")
 	}, [...l.map((t, r) => {
 		let u = `${e.id}:${r}`;
 		return o("div", {
 			key: u,
 			className: "formie-react-repeater-item",
 			"data-formie-repeater-item": !0
-		}, [...c.map((e, s) => o(yt, {
+		}, [...c.map((e, s) => o(ca, {
 			key: `${u}:${s}`,
 			row: e,
 			rowIndex: s,
@@ -749,12 +727,12 @@ function ht({ field: e, value: t, errorKey: n, labelling: r, disabled: i, setVal
 			key: "remove",
 			type: "button",
 			disabled: i || d > 0 && l.length <= d,
-			"aria-label": `${W(s.definition, "removeRow")} ${r + 1}`,
+			"aria-label": `${U(s.definition, "removeRow")} ${r + 1}`,
 			"data-formie-repeater-remove": !0,
 			onClick: () => {
 				a(l.filter((e, t) => t !== r));
 			}
-		}, W(s.definition, "remove"))]);
+		}, U(s.definition, "remove"))]);
 	}), o("button", {
 		key: "add",
 		type: "button",
@@ -763,11 +741,18 @@ function ht({ field: e, value: t, errorKey: n, labelling: r, disabled: i, setVal
 		onClick: () => {
 			a([...l, E(e)]);
 		}
-	}, String(u.addRowLabel || W(s.definition, "addRow")))]);
+	}, String(u.addRowLabel || U(s.definition, "addRow")))]);
 }
-function $(e, t = !0) {
-	let { field: n, value: r, errorKey: i, errorId: a, disabled: s, setValue: c } = e, l = n.input, u = J(n), d = Ze(e, t);
-	if (oe(n)) return o("div", {
+function Q(e, t = !0) {
+	let { field: n, value: r, errorKey: i, errorId: a, disabled: s, setValue: c } = e, l = n.input, u = q(n), d = {
+		errors: e.errors,
+		errorId: e.errorId,
+		inputId: e.inputId,
+		labelId: e.labelId,
+		instructionsId: e.instructionsId,
+		labelledByWrapper: t && !!e.field.label
+	};
+	if (se(n)) return o("div", {
 		className: "formie-react-date-range-picker",
 		onInput: (e) => c(N(e.currentTarget))
 	}, o("div", { dangerouslySetInnerHTML: { __html: M(n, {
@@ -776,20 +761,20 @@ function $(e, t = !0) {
 		"aria-required": n.required ? "true" : void 0,
 		placeholder: typeof l.placeholder == "string" ? l.placeholder : void 0
 	}) } }));
-	if (ae(n)) return o(ct, {
+	if (oe(n)) return o(ea, {
 		field: n,
 		value: r,
 		disabled: s,
 		setValue: c,
 		labelling: d
 	});
-	if (ee(n)) return o("div", { className: "formie-react-address-autocomplete" }, o("div", { dangerouslySetInnerHTML: { __html: g(n, {
+	if (te(n)) return o("div", { className: "formie-react-address-autocomplete" }, o("div", { dangerouslySetInnerHTML: { __html: g(n, {
 		id: d.inputId || void 0,
 		"aria-label": d.labelledByWrapper ? void 0 : n.label || n.handle,
 		"aria-required": n.required ? "true" : void 0,
 		placeholder: typeof l.placeholder == "string" ? l.placeholder : void 0
 	}) } }));
-	if (ie(n)) return o(pt, {
+	if (ae(n)) return o(ia, {
 		field: n,
 		value: r,
 		errorKey: i,
@@ -797,7 +782,7 @@ function $(e, t = !0) {
 		disabled: s,
 		setValue: c
 	});
-	if (pe(n)) return o(ht, {
+	if (nt(n)) return o(oa, {
 		field: n,
 		value: r,
 		errorKey: i,
@@ -805,26 +790,26 @@ function $(e, t = !0) {
 		disabled: s,
 		setValue: c
 	});
-	if (u === "phone") return o(tt, {
+	if (u === "phone") return o(oi, {
 		field: n,
 		value: r,
 		labelling: d,
 		disabled: s,
 		setValue: c
 	});
-	if (u === "survey-likert") return o(nt, {
+	if (u === "survey-likert") return o(si, {
 		...e,
 		labelling: d
 	});
-	if (u === "survey-rank") return o(rt, {
+	if (u === "survey-rank") return o(ci, {
 		...e,
 		labelling: d
 	});
-	if (u === "survey-rating") return o(at, {
+	if (u === "survey-rating") return o(ui, {
 		...e,
 		labelling: d
 	});
-	if (u === "table") return o(ut, {
+	if (u === "table") return o(na, {
 		field: n,
 		value: r,
 		labelling: d,
@@ -832,32 +817,32 @@ function $(e, t = !0) {
 		setValue: c
 	});
 	if (u === "section") return o("hr", { className: "formie-react-section" });
-	let f = Re(n);
-	if (f !== null) return o(lt, {
+	let f = ir(n);
+	if (f !== null) return o(ta, {
 		markup: f,
 		errorKey: i,
 		setValue: c
 	});
-	if (ue(n)) return o(mt, {
+	if (de(n)) return o(aa, {
 		field: n,
 		value: r,
 		labelling: d,
 		disabled: s,
 		setValue: c
 	});
-	if (u === "signature") return o(ft, {
+	if (u === "signature") return o(ra, {
 		field: n,
 		value: r,
 		labelling: d,
 		disabled: s,
 		setValue: c
 	});
-	if (u === "multi-line-text" || u === "dropdown") return Q(n, r, s, c, d, u);
+	if (u === "multi-line-text" || u === "dropdown") return Z(n, r, s, c, d, u);
 	if (u === "radio") {
-		let t = L(n), i = ne(n), l = Array.isArray(r) ? String(r[0] ?? "") : r == null ? "" : String(r);
+		let t = L(n), i = re(n), l = Array.isArray(r) ? String(r[0] ?? "") : r == null ? "" : String(r);
 		return o("div", {
 			className: "formie-react-choices",
-			...Z(n, d, "radiogroup")
+			...X(n, d, "radiogroup")
 		}, t.map((t) => {
 			let r = t.value, u = s || t.disabled;
 			return o("label", { key: `${n.id}:${r}` }, [o("input", {
@@ -865,7 +850,7 @@ function $(e, t = !0) {
 				type: "radio",
 				name: e.inputId || `${n.id}-radio`,
 				value: r,
-				...Y(e.errors, a),
+				...J(e.errors, a),
 				checked: l === r,
 				disabled: u,
 				onChange: () => {
@@ -882,17 +867,17 @@ function $(e, t = !0) {
 			type: "checkbox",
 			checked: y(n, i),
 			disabled: s,
-			onChange: (e) => c(Le(n, i, e.target.checked))
+			onChange: (e) => c(rr(n, i, e.target.checked))
 		}), o("span", null, l.label)) : null;
 		return o("div", {
 			className: "formie-react-choices",
-			...Z(n, d, "group")
+			...X(n, d, "group")
 		}, l?.position === "top" ? u : null, ...t.map((t) => {
 			let r = t.value, l = i.includes(r), u = s || t.disabled;
 			return o("label", { key: `${n.id}:${r}` }, [o("input", {
 				key: "input",
 				type: "checkbox",
-				...Y(e.errors, a),
+				...J(e.errors, a),
 				checked: l,
 				disabled: u,
 				onChange: () => {
@@ -906,13 +891,13 @@ function $(e, t = !0) {
 		let t = typeof l.descriptionHtml == "string" ? l.descriptionHtml : null;
 		return o("div", {
 			className: "formie-react-agree",
-			...Z(n, d, "group")
+			...X(n, d, "group")
 		}, o("label", { className: "formie-react-boolean" }, [o("input", {
 			key: "input",
 			type: "checkbox",
 			id: e.inputId || void 0,
 			"aria-required": n.required ? "true" : void 0,
-			...Y(e.errors, a),
+			...J(e.errors, a),
 			checked: r === !0,
 			disabled: s,
 			onChange: (e) => {
@@ -929,35 +914,36 @@ function $(e, t = !0) {
 		className: "formie-react-content",
 		dangerouslySetInnerHTML: { __html: p.html }
 	});
-	if (n.type === "summary") return o(ot, { field: n });
-	let m = k(n, d.labelledByWrapper && !ce(n) ? d.labelId : null);
+	if (n.type === "summary") return o(di, { field: n });
+	let m = k(n, d.labelledByWrapper && !le(n) ? d.labelId : null);
 	if (m !== null) return o("div", {
 		className: "formie-react-custom-field",
-		onInput: (e) => c(we(e.currentTarget, n)),
+		onInput: (e) => c(tn(e.currentTarget, n)),
 		dangerouslySetInnerHTML: { __html: m }
 	});
-	let h = xe(n);
-	return h === null ? de(u) ? Q(n, r, s, c, d, u) : o("div", { className: "formie-react-unsupported" }, `Unsupported field type: ${String(n.meta?.fieldType ?? n.type)}`) : o("div", {
+	let h = ut(n);
+	return h === null ? et(u) ? Z(n, r, s, c, d, u) : o("div", { className: "formie-react-unsupported" }, `Unsupported field type: ${String(n.meta?.fieldType ?? n.type)}`) : o("div", {
 		className: "formie-react-payment",
 		dangerouslySetInnerHTML: { __html: h }
 	});
 }
-function gt({ field: e, value: t, errors: n, errorKey: i, disabled: a, setValue: s }) {
-	let { components: c, fieldComponents: l, state: u } = q(), d = u.fieldStates[i]?.hidden === !0;
+function $({ field: e, value: t, errors: n, errorKey: r, disabled: i, setValue: a }) {
+	var s;
+	let { components: c, fieldComponents: l, state: u } = K(), d = u.fieldStates[r]?.hidden === !0;
 	if (d) return null;
-	let f = J(e), p = l[e.type] || l[f] || $, m = c.Field || Ke, h = B(u.session, i), g = h.errors, _ = z(u.definition), v = {
+	let f = q(e), p = l[e.type] || l[f] || Q, m = c.Field || ei, h = B(u.session, r), g = h.errors, _ = z(u.definition), v = {
 		field: e,
 		value: t,
 		errors: n,
-		errorKey: i,
+		errorKey: r,
 		errorId: g,
 		errorAriaLive: _,
 		inputId: h.input,
 		labelId: h.label,
 		instructionsId: h.instructions,
-		disabled: a,
+		disabled: i,
 		hidden: d,
-		setValue: s
+		setValue: a
 	};
 	return o(m, {
 		field: e,
@@ -967,22 +953,19 @@ function gt({ field: e, value: t, errors: n, errorKey: i, disabled: a, setValue:
 		inputId: h.input,
 		labelId: h.label,
 		instructionsId: h.instructions,
-		children: o(r, null, p === $ ? $(v, !c.Field) : o(p, v), _t(Ie(e, t, u.definition)))
+		children: o(ro, null, p === Q ? Q(v, !c.Field) : o(p, v), (s = nr(e, t, u.definition)) ? /* @__PURE__ */ or("div", {
+			className: "formie-react-limit",
+			"data-formie-limit-text": "true",
+			children: [/* @__PURE__ */ ar("span", {
+				className: s.over ? "formie-react-limit-number formie-react-limit-number-error" : "formie-react-limit-number",
+				children: s.count
+			}), ` ${s.text}`]
+		}) : null)
 	});
 }
-function _t(e) {
-	return e ? /* @__PURE__ */ Be("div", {
-		className: "formie-react-limit",
-		"data-formie-limit-text": "true",
-		children: [/* @__PURE__ */ ze("span", {
-			className: e.over ? "formie-react-limit-number formie-react-limit-number-error" : "formie-react-limit-number",
-			children: e.count
-		}), ` ${e.text}`]
-	}) : null;
-}
-function vt({ field: e }) {
-	let { state: t, instance: n } = q(), r = t.fieldStates[e.id];
-	return o(gt, {
+function sa({ field: e }) {
+	let { state: t, instance: n } = K(), r = t.fieldStates[e.id];
+	return o($, {
 		field: e,
 		value: t.values[e.id],
 		errors: t.errors.fields[e.id] || [],
@@ -993,15 +976,15 @@ function vt({ field: e }) {
 		}
 	});
 }
-function yt({ row: e, rowIndex: t, values: n, errorPrefix: r, disabled: i, setFieldValue: a }) {
-	let { state: s } = q();
+function ca({ row: e, rowIndex: t, values: n, errorPrefix: r, disabled: i, setFieldValue: a }) {
+	let { state: s } = K();
 	return o("div", { className: "formie-react-row" }, e.fields.map((e, c) => {
-		if (!n || !a) return o(vt, {
+		if (!n || !a) return o(sa, {
 			key: e.id || `${t}:${c}`,
 			field: e
 		});
 		let l = `${r}.${e.handle}`;
-		return o(gt, {
+		return o($, {
 			key: e.id || `${t}:${c}`,
 			field: e,
 			value: n[e.handle],
@@ -1014,8 +997,8 @@ function yt({ row: e, rowIndex: t, values: n, errorPrefix: r, disabled: i, setFi
 		});
 	}));
 }
-function bt() {
-	let { state: e, instance: t } = q(), n = e.definition.pages.find((t) => t.id === e.currentPageId);
+function la() {
+	let { state: e, instance: t } = K(), n = e.definition.pages.find((t) => t.id === e.currentPageId);
 	if (!n) return null;
 	let r = [];
 	return n.actions.secondary.forEach((e) => {
@@ -1032,8 +1015,8 @@ function bt() {
 		disabled: !S(e)
 	}, n.actions.primary.label)), o("div", { className: "formie-page-actions" }, r);
 }
-function xt({ className: e }) {
-	let { instance: t, state: n, components: r } = q(), i = r.Form || Je, a = r.Page || Ye, s = r.ErrorSummary || Ge, c = n.definition.pages.find((e) => e.id === n.currentPageId && n.pageStates[e.id]?.hidden !== !0) || n.definition.pages.find((e) => n.pageStates[e.id]?.hidden !== !0) || n.definition.pages[0], l = n.lastSubmitResult?.messages.error, u = !!l && !n.errors.form.includes(l), d = !(n.lastSubmitResult?.completion?.behavior === "message" && n.lastSubmitResult.completion.hideForm), f = d ? U(n.definition, n.currentPageId)?.position : void 0;
+function ua({ className: e }) {
+	let { instance: t, state: n, components: r } = K(), i = r.Form || ni, a = r.Page || ri, s = r.ErrorSummary || dr, c = n.definition.pages.find((e) => e.id === n.currentPageId && n.pageStates[e.id]?.hidden !== !0) || n.definition.pages.find((e) => n.pageStates[e.id]?.hidden !== !0) || n.definition.pages[0], l = n.lastSubmitResult?.messages.error, u = !!l && !n.errors.form.includes(l), d = !(n.lastSubmitResult?.completion?.behavior === "message" && n.lastSubmitResult.completion.hideForm), f = d ? ee(n.definition, n.currentPageId)?.position : void 0;
 	return c ? o(i, {
 		definition: n.definition,
 		session: n.session,
@@ -1060,26 +1043,26 @@ function xt({ className: e }) {
 				tabIndex: -1,
 				"data-formie-form-message": !0
 			}, l) : null,
-			f === "start" ? Xe(n) : null,
+			f === "start" ? ii(n) : null,
 			d ? o(a, {
 				key: c.id,
 				page: c,
 				state: n,
-				children: [...c.rows.map((e, t) => o(yt, {
+				children: [...c.rows.map((e, t) => o(ca, {
 					key: `${c.id}:${t}`,
 					row: e,
 					rowIndex: t
-				})), o(bt, { key: "actions" })]
+				})), o(la, { key: "actions" })]
 			}) : null,
-			f === "end" ? Xe(n) : null
+			f === "end" ? ii(n) : null
 		]
 	}) : null;
 }
-function St(e, t, ...n) {
+function da(e, t, ...n) {
 	e?.(...n), t && t !== e && t(...n);
 }
-function Ct({ source: e, components: t = {}, fieldComponents: n = {}, slots: r = {}, className: i, onMount: a, onReady: s, onUnmount: c, onResult: m, onSuccess: h, onError: g, onSubmitResult: _, onSubmitSuccess: v, onSubmitError: y, onEvent: b }) {
-	let [x, S] = f(null), [C, T] = f(null), [E, D] = f(null), O = d(a), k = d(s), A = d(c), j = d(m), M = d(h), N = d(g), P = d(_), F = d(v), I = d(y), L = d(b), R = u(() => K(e), [e]), z = d(e);
+function eo({ source: e, components: t = {}, fieldComponents: n = {}, slots: r = {}, className: i, onMount: a, onReady: s, onUnmount: c, onResult: m, onSuccess: h, onError: g, onSubmitResult: _, onSubmitSuccess: v, onSubmitError: y, onEvent: b }) {
+	let [x, S] = f(null), [C, T] = f(null), [E, D] = f(null), O = d(a), k = d(s), A = d(c), j = d(m), M = d(h), N = d(g), P = d(_), F = d(v), I = d(y), L = d(b), R = u(() => G(e), [e]), z = d(e);
 	l(() => {
 		O.current = a;
 	}, [a]), l(() => {
@@ -1106,7 +1089,7 @@ function Ct({ source: e, components: t = {}, fieldComponents: n = {}, slots: r =
 		let e = !1, t = () => void 0;
 		return (async () => {
 			try {
-				let n = await Ue(z.current), r = We(z.current), i = w({
+				let n = await lr(z.current), r = ur(z.current), i = w({
 					envelope: n,
 					transport: r
 				});
@@ -1120,8 +1103,7 @@ function Ct({ source: e, components: t = {}, fieldComponents: n = {}, slots: r =
 						T(e);
 					}),
 					i.on("formie:submit:result", (e) => {
-						let t = e;
-						St(P.current, j.current, t), t.success ? St(F.current, M.current, t) : St(I.current, N.current, t);
+						da(P.current, j.current, e), e.success ? da(F.current, M.current, e) : da(I.current, N.current, e);
 					}),
 					...p.map((e) => i.on(e, (t) => {
 						L.current?.({
@@ -1153,13 +1135,13 @@ function Ct({ source: e, components: t = {}, fieldComponents: n = {}, slots: r =
 		r,
 		C
 	]);
-	return E ? o("div", { className: "formie-react-error" }, E.message) : B ? o(Ve.Provider, {
+	return E ? o("div", { className: "formie-react-error" }, E.message) : B ? o(sr.Provider, {
 		value: B,
-		children: o(qe, { children: o(xt, { className: i }) })
+		children: o(ti, { children: o(ua, { className: i }) })
 	}) : o("div", { className: "formie-react-loading" }, "Loading form...");
 }
-function wt() {
-	let e = q();
+function t() {
+	let e = K();
 	return {
 		definition: e.state.definition,
 		session: e.state.session,
@@ -1167,8 +1149,8 @@ function wt() {
 		instance: e.instance
 	};
 }
-function Tt(e) {
-	let t = q(), n = t.state.definition.pages.flatMap((e) => e.rows).flatMap((e) => e.fields).find((t) => t.id === e);
+function n(e) {
+	let t = K(), n = t.state.definition.pages.flatMap((e) => e.rows).flatMap((e) => e.fields).find((t) => t.id === e);
 	return {
 		field: n,
 		value: t.state.values[e],
@@ -1180,81 +1162,64 @@ function Tt(e) {
 		}
 	};
 }
-function Et(e) {
-	let t = q();
+function r(e) {
+	let t = K();
 	return {
 		page: t.state.definition.pages.find((t) => t.id === e) || null,
 		isCurrent: t.state.currentPageId === e,
 		hidden: t.state.pageStates[e]?.hidden === !0
 	};
 }
-function Dt() {
-	return q().instance;
+function io() {
+	return K().instance;
 }
-function Ot(e) {
-	return q().slots[e] || null;
+function ao(e) {
+	return K().slots[e] || null;
 }
-//#endregion
-//#region src/index.ts
-function kt(e) {
+// src/index.ts
+function oo(e) {
 	return !!e && "payload" in e;
 }
-function At(e) {
-	return "success" in e ? e.success : e.ok;
-}
-function jt(e, t, ...n) {
+function so(e, t, ...n) {
 	e?.(...n), t && t !== e && t(...n);
 }
-function Mt(e) {
-	let t = e.transport;
-	if (!t && !kt(e.source)) throw Error("`transport` is required for <FormieForm />.");
-	return {
-		mode: "server-rendered",
+function co({ source: e, transport: t, profile: n, endpoint: r, formHandle: i, staticCache: s, refreshTokens: c, locale: f, siteId: p, autoVisible: m, theme: h, themeConfig: g, className: _, onMount: v, onReady: y, onUnmount: b, onResult: x, onSuccess: S, onError: C, onSubmitResult: w, onSubmitSuccess: T, onSubmitError: E, onEvent: D }) {
+	let O = d(null), k = d(null), A = d(v), j = d(y), M = d(b), N = d(x), P = d(S), F = d(C), I = d(w), L = d(T), R = d(E), z = d(D), B = u(() => function(e) {
+		let t = e.transport;
+		if (!t && !oo(e.source)) throw Error("`transport` is required for <FormieForm />.");
+		return {
+			mode: "server-rendered",
+			transport: t,
+			profile: e.profile,
+			endpoint: e.endpoint,
+			formHandle: e.formHandle,
+			payload: oo(e.source) ? e.source.payload : void 0,
+			staticCache: e.staticCache,
+			refreshTokens: e.refreshTokens,
+			locale: e.locale,
+			siteId: e.siteId,
+			autoVisible: e.autoVisible,
+			theme: e.theme,
+			themeConfig: e.themeConfig
+		};
+	}({
 		transport: t,
-		profile: e.profile,
-		endpoint: e.endpoint,
-		formHandle: e.formHandle,
-		payload: kt(e.source) ? e.source.payload : void 0,
-		staticCache: e.staticCache,
-		refreshTokens: e.refreshTokens,
-		locale: e.locale,
-		siteId: e.siteId,
-		autoVisible: e.autoVisible,
-		theme: e.theme,
-		themeConfig: e.themeConfig
-	};
-}
-function Nt(e) {
-	if (e.source) return e.source;
-	let t = e.transport, n = e.endpoint, r = e.formHandle;
-	if (t !== "rest" && t !== "graphql") throw Error("React client-rendered forms require `transport=\"rest\"` or `transport=\"graphql\"`.");
-	if (!n || !r) throw Error("React client-rendered forms require either `source` or both `endpoint` and `formHandle`.");
-	return {
-		transport: t,
-		endpoint: n,
-		formHandle: r,
-		siteId: e.siteId,
-		profile: e.profile
-	};
-}
-function Pt({ source: n, transport: r, profile: i, endpoint: a, formHandle: s, staticCache: c, refreshTokens: f, locale: p, siteId: m, autoVisible: h, theme: g, themeConfig: _, className: v, onMount: y, onReady: b, onUnmount: x, onResult: S, onSuccess: C, onError: w, onSubmitResult: T, onSubmitSuccess: E, onSubmitError: D, onEvent: O }) {
-	let k = d(null), A = d(null), j = d(y), M = d(b), N = d(x), P = d(S), F = d(C), I = d(w), L = d(T), R = d(E), z = d(D), B = d(O), V = u(() => Mt({
-		transport: r,
-		profile: i,
-		endpoint: a,
-		formHandle: s,
-		staticCache: c,
-		refreshTokens: f,
-		locale: p,
-		siteId: m,
-		autoVisible: h,
-		theme: g,
-		themeConfig: _,
-		source: n
+		profile: n,
+		endpoint: r,
+		formHandle: i,
+		staticCache: s,
+		refreshTokens: c,
+		locale: f,
+		siteId: p,
+		autoVisible: m,
+		theme: h,
+		themeConfig: g,
+		source: e
 	}), [
+		t,
+		n,
 		r,
 		i,
-		a,
 		s,
 		c,
 		f,
@@ -1262,12 +1227,12 @@ function Pt({ source: n, transport: r, profile: i, endpoint: a, formHandle: s, s
 		m,
 		h,
 		g,
-		_,
-		n
-	]), H = u(() => K(V), [V]), U = d(V);
+		e
+	]), V = u(() => G(B), [B]), H = d(B);
 	return l(() => {
-		j.current = y, M.current = b, N.current = x, P.current = S, F.current = C, I.current = w, L.current = T, R.current = E, z.current = D, B.current = O;
+		A.current = v, j.current = y, M.current = b, N.current = x, P.current = S, F.current = C, I.current = w, L.current = T, R.current = E, z.current = D;
 	}, [
+		v,
 		y,
 		b,
 		x,
@@ -1276,38 +1241,36 @@ function Pt({ source: n, transport: r, profile: i, endpoint: a, formHandle: s, s
 		w,
 		T,
 		E,
-		D,
-		O
+		D
 	]), l(() => {
-		U.current = V;
-	}, [V, H]), A.current ||= t(), l(() => {
-		let t = k.current, n = A.current;
-		if (!t || !n) return;
-		let r = !1, i = [];
-		return n.mount(t, U.current).then((t) => {
-			r || (j.current?.(t), M.current?.(t), i.push(t.on("formie:submit:result", (e) => {
-				let t = e;
-				jt(L.current, P.current, t), At(t) ? jt(R.current, F.current, t) : jt(z.current, I.current, t);
-			})), e.forEach((e) => {
-				i.push(t.on(e, (t) => {
-					B.current?.({
-						name: e,
-						payload: t
+		H.current = B;
+	}, [B, V]), k.current ||= to(), l(() => {
+		let e = O.current, t = k.current;
+		if (!e || !t) return;
+		let n = !1, r = [];
+		return t.mount(e, H.current).then((e) => {
+			n || (A.current?.(e), j.current?.(e), r.push(e.on("formie:submit:result", (e) => {
+				so(I.current, N.current, e), ("success" in e ? e.success : e.ok) ? so(L.current, P.current, e) : so(R.current, F.current, e);
+			})), a.forEach((t) => {
+				r.push(e.on(t, (e) => {
+					z.current?.({
+						name: t,
+						payload: e
 					});
 				}));
 			}));
 		}), () => {
-			r = !0, i.forEach((e) => e()), t && n && n.unmount(t).finally(() => {
-				N.current?.();
+			n = !0, r.forEach((e) => e()), e && t && t.unmount(e).finally(() => {
+				M.current?.();
 			});
 		};
-	}, [H]), o("div", {
-		ref: k,
-		className: v
+	}, [V]), o("div", {
+		ref: O,
+		className: _
 	});
 }
-function Ft({ source: e, transport: t, profile: n, endpoint: r, formHandle: i, staticCache: a, refreshTokens: s, locale: c, siteId: l, autoVisible: u, theme: d, themeConfig: f, className: p, onMount: m, onReady: h, onUnmount: g, onResult: _, onSuccess: v, onError: y, onSubmitResult: b, onSubmitSuccess: x, onSubmitError: S, onEvent: C }) {
-	return o(Pt, {
+function lo({ source: e, transport: t, profile: n, endpoint: r, formHandle: i, staticCache: a, refreshTokens: s, locale: c, siteId: l, autoVisible: u, theme: d, themeConfig: f, className: p, onMount: m, onReady: h, onUnmount: g, onResult: _, onSuccess: v, onError: y, onSubmitResult: b, onSubmitSuccess: x, onSubmitError: S, onEvent: C }) {
+	return o(co, {
 		source: e,
 		transport: t,
 		profile: n,
@@ -1333,9 +1296,21 @@ function Ft({ source: e, transport: t, profile: n, endpoint: r, formHandle: i, s
 		onEvent: C
 	});
 }
-function It({ source: e, transport: t, profile: n, endpoint: r, formHandle: i, siteId: a, components: s, fieldComponents: c, slots: l, className: u, onMount: d, onReady: f, onUnmount: p, onResult: m, onSuccess: h, onError: g, onSubmitResult: _, onSubmitSuccess: v, onSubmitError: y, onEvent: b }) {
-	return o(Ct, {
-		source: Nt({
+function uo({ source: e, transport: t, profile: n, endpoint: r, formHandle: i, siteId: a, components: s, fieldComponents: c, slots: l, className: u, onMount: d, onReady: f, onUnmount: p, onResult: m, onSuccess: h, onError: g, onSubmitResult: _, onSubmitSuccess: v, onSubmitError: y, onEvent: b }) {
+	return o(eo, {
+		source: function(e) {
+			if (e.source) return e.source;
+			let t = e.transport, n = e.endpoint, r = e.formHandle;
+			if (t !== "rest" && t !== "graphql") throw Error("React client-rendered forms require `transport=\"rest\"` or `transport=\"graphql\"`.");
+			if (!n || !r) throw Error("React client-rendered forms require either `source` or both `endpoint` and `formHandle`.");
+			return {
+				transport: t,
+				endpoint: n,
+				formHandle: r,
+				siteId: e.siteId,
+				profile: e.profile
+			};
+		}({
 			source: e,
 			transport: t,
 			profile: n,
@@ -1373,11 +1348,11 @@ function It({ source: e, transport: t, profile: n, endpoint: r, formHandle: i, s
 		onEvent: b
 	});
 }
-function Lt() {
-	return u(() => t(), []);
+function es() {
+	return u(() => to(), []);
 }
-function Rt(e) {
-	let t = d(null), n = Lt(), r = u(() => K(e), [e]), i = d(e), [a, o] = f(null), [s, c] = f(null);
+function ts(e) {
+	let t = d(null), n = es(), r = u(() => G(e), [e]), i = d(e), [a, o] = f(null), [s, c] = f(null);
 	return l(() => {
 		i.current = e;
 	}, [e, r]), l(() => {
@@ -1391,7 +1366,7 @@ function Rt(e) {
 					...i.current,
 					mode: "server-rendered"
 				}).then(async (e) => {
-					r ? (await s(), t()) : (o(e), c(null), t());
+					r ? await s() : (o(e), c(null)), t();
 				}).catch((e) => {
 					r || c(e), t();
 				});
@@ -1410,5 +1385,4 @@ function Rt(e) {
 		submit: async (e = "submit") => a ? a.submit(e) : null
 	};
 }
-//#endregion
-export { It as FormieClientForm, Ft as FormieForm, wt as useFormie, Lt as useFormieClient, Tt as useFormieField, Rt as useFormieHtml, Dt as useFormieInstance, Et as useFormiePage, Ot as useFormieSlot };
+export { uo as FormieClientForm, lo as FormieForm, t as useFormie, es as useFormieClient, n as useFormieField, ts as useFormieHtml, io as useFormieInstance, r as useFormiePage, ao as useFormieSlot };

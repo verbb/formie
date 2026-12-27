@@ -1,7 +1,7 @@
-import { FORMIE_HTML_EVENT_NAMES as e, createFormieClient as t, mountClientRenderedModules as n } from "@verbb/formie-browser";
-import { cloneVNode as r, computed as i, defineComponent as a, h as o, inject as s, onBeforeUnmount as c, onMounted as l, provide as u, ref as d, shallowRef as f, watch as p } from "vue";
-import { CLIENT_FORM_EVENT_NAMES as m, PHONE_COUNTRY_CHANGE_EVENT as h, VISUALLY_HIDDEN_STYLE as g, addressAutocompleteMarkup as _, addressPartMarker as v, addressStatePart as y, allOptionsSelected as ee, attachPointerReorder as te, checkboxToggle as ne, clientActionAllowed as re, compositePartDefinitions as ie, createClientFormInstance as ae, createGraphqlClientTransport as oe, createRepeaterRowValue as se, createRestClientTransport as ce, createTableRowValue as le, customFieldMarkup as ue, datePickerInputValue as de, datePickerValue as fe, dateRangePickerMarkup as pe, dateRangePickerValue as me, displayFieldContent as he, dropdownOptions as ge, fieldContentPath as _e, fieldOptions as b, focusClientFormResult as x, getClientErrorAriaLive as ve, getClientFieldIds as ye, getClientFieldLabelTarget as be, getClientFieldLayout as xe, getClientPageProgress as S, getClientString as C, isAddressAutocompletePart as Se, isAddressField as Ce, isArrayValuedField as w, isCalculationField as we, isCompositeField as Te, isDatePickerField as Ee, isDateRangePickerField as De, isDynamicAddressStatePart as Oe, isFieldLabelHidden as T, isFieldLabelVisuallyHidden as ke, isFileField as Ae, isKnownClientFieldType as je, isPhoneCountryEnabled as Me, isRepeatableField as Ne, isRichTextField as Pe, isSearchableDropdown as Fe, joinIdReferences as E, loadAddressSubdivisions as Ie, loadClientFormBootstrap as Le, loadGraphqlClientFormBootstrap as Re, moveListItem as ze, paymentFieldMarkup as Be, phoneFieldValue as D, readAddressParts as O, readCustomFieldControls as Ve, readPhoneFieldControls as k, readUploadManagerEntries as He, repeaterRowDefinitions as Ue, resolveClientRendererType as We, searchableDropdownMarkup as Ge, searchableDropdownValue as Ke, showsClientPageTitle as qe, summaryFieldMarkup as Je, surveyLikertRows as Ye, surveyRankOrder as A, tableColumns as Xe, textLimitCounter as Ze, toggleAllOptions as Qe, uploadManagerMarkup as $e } from "@verbb/formie-core";
-//#region src/stable.ts
+import { FORMIE_HTML_EVENT_NAMES as a, createFormieClient as P, mountClientRenderedModules as oo } from "@verbb/formie-browser";
+import { cloneVNode as so, computed as i, defineComponent as e, h as o, inject as s, onBeforeUnmount as c, onMounted as l, provide as u, ref as d, shallowRef as f, watch as p } from "vue";
+import { CLIENT_FORM_EVENT_NAMES as m, PHONE_COUNTRY_CHANGE_EVENT as h, VISUALLY_HIDDEN_STYLE as g, addressAutocompleteMarkup as _, addressPartMarker as v, addressStatePart as y, allOptionsSelected as ee, attachPointerReorder as te, checkboxToggle as ne, clientActionAllowed as re, compositePartDefinitions as ie, createClientFormInstance as ae, createGraphqlClientTransport as oe, createRepeaterRowValue as se, createRestClientTransport as ce, createTableRowValue as le, customFieldMarkup as ue, datePickerInputValue as de, datePickerValue as et, dateRangePickerMarkup as tt, dateRangePickerValue as nt, displayFieldContent as rt, dropdownOptions as it, fieldContentPath as at, fieldOptions as b, focusClientFormResult as x, getClientErrorAriaLive as ot, getClientFieldIds as st, getClientFieldLabelTarget as ct, getClientFieldLayout as lt, getClientPageProgress as S, getClientString as C, isAddressAutocompletePart as ut, isAddressField as dt, isArrayValuedField as w, isCalculationField as en, isCompositeField as tn, isDatePickerField as nn, isDateRangePickerField as rn, isDynamicAddressStatePart as an, isFieldLabelHidden as T, isFieldLabelVisuallyHidden as on, isFileField as sn, isKnownClientFieldType as cn, isPhoneCountryEnabled as ln, isRepeatableField as un, isRichTextField as dn, isSearchableDropdown as er, joinIdReferences as E, loadAddressSubdivisions as tr, loadClientFormBootstrap as nr, loadGraphqlClientFormBootstrap as rr, moveListItem as ir, paymentFieldMarkup as ar, phoneFieldValue as D, readAddressParts as O, readCustomFieldControls as or, readPhoneFieldControls as k, readUploadManagerEntries as sr, repeaterRowDefinitions as cr, resolveClientRendererType as lr, searchableDropdownMarkup as ur, searchableDropdownValue as dr, showsClientPageTitle as ei, summaryFieldMarkup as ti, surveyLikertRows as ni, surveyRankOrder as A, tableColumns as ri, textLimitCounter as ii, toggleAllOptions as ai, uploadManagerMarkup as oi } from "@verbb/formie-core";
+// src/stable.ts
 function j(e, t) {
 	if (e == null) return String(e);
 	if (typeof e == "string") return JSON.stringify(e);
@@ -21,9 +21,8 @@ function j(e, t) {
 function M(e) {
 	return j(e, /* @__PURE__ */ new WeakSet());
 }
-//#endregion
-//#region src/definition-form.ts
-var N = Symbol("formie-definition-context"), P = {
+// src/definition-form.ts
+var N = Symbol("formie-definition-context"), t = {
 	field: {
 		type: Object,
 		required: !0
@@ -81,14 +80,14 @@ function F() {
 function I(e) {
 	return "definition" in e;
 }
-async function et(e) {
-	return I(e) ? e.definition : e.transport === "graphql" ? Re({
+async function si(e) {
+	return I(e) ? e.definition : e.transport === "graphql" ? rr({
 		endpoint: e.endpoint,
 		profile: e.profile,
 		formHandle: e.formHandle,
 		siteId: e.siteId,
 		query: e.query
-	}) : Le({
+	}) : nr({
 		endpoint: e.endpoint,
 		profile: e.profile,
 		formHandle: e.formHandle,
@@ -96,7 +95,7 @@ async function et(e) {
 		query: e.query
 	});
 }
-function tt(e) {
+function ci(e) {
 	let t = I(e) ? e.transport : {
 		type: e.transport,
 		endpoint: e.endpoint,
@@ -107,15 +106,8 @@ function tt(e) {
 	};
 	return t.type === "graphql" ? oe(t) : ce(t);
 }
-function nt(e) {
-	return e.pages.flatMap((e) => e.rows).flatMap((e) => e.fields);
-}
 function L(e) {
-	return We(e);
-}
-function rt(e, t, n) {
-	let r = new Set(e.moduleRefs || []);
-	return t.modules.entries.find((e) => r.has(e.key) && e.moduleId === n) || null;
+	return lr(e);
 }
 function R(e) {
 	return !e.components.value.Field;
@@ -129,7 +121,7 @@ function z(e, t, n, r, i) {
 		field: i
 	}, { default: () => [n] }) : n;
 }
-var it = a({
+var li = e({
 	name: "FormieVueDefaultErrorSummary",
 	props: { errors: {
 		type: Array,
@@ -143,7 +135,7 @@ var it = a({
 			"data-formie-form-message": !0
 		}, [o("ul", null, e.errors.map((e, t) => o("li", { key: `${e}:${t}` }, e)))]);
 	}
-}), at = a({
+}), ui = e({
 	name: "FormieVueDefaultField",
 	props: {
 		field: {
@@ -180,13 +172,13 @@ var it = a({
 		return () => {
 			let r = t.slots.default?.() || [], i = {
 				class: "formie-vue-label",
-				style: ke(e.field) ? g : void 0,
+				style: on(e.field) ? g : void 0,
 				id: e.labelId || void 0,
-				for: e.inputId && be(e.field, L(e.field)) === "control" ? e.inputId : void 0
+				for: e.inputId && ct(e.field, L(e.field)) === "control" ? e.inputId : void 0
 			}, a = {
 				class: "formie-vue-description",
 				id: e.instructionsId || void 0
-			}, s = xe(e.field), c = e.field.label && !T(e.field) ? z(n, "label", o("label", i, e.field.label), i, e.field) : null, l = e.field.instructions ? z(n, "instructions", o("div", {
+			}, s = lt(e.field), c = e.field.label && !T(e.field) ? z(n, "label", o("label", i, e.field.label), i, e.field) : null, l = e.field.instructions ? z(n, "instructions", o("div", {
 				...a,
 				innerHTML: e.field.instructions
 			}), a, e.field) : null, u = z(n, "input", o("div", { class: "formie-vue-input" }, r), { class: "formie-vue-input" }, e.field), d = z(n, "errors", o("ul", {
@@ -222,19 +214,19 @@ var it = a({
 			}, s.label === "below" || s.label === "right" ? [...p, c] : [c, ...p]);
 		};
 	}
-}), ot = a({ setup(e, { slots: t }) {
-	let r = F(), i = d(null), a = !1, s;
+}), di = e({ setup(e, { slots: t }) {
+	let n = F(), r = d(null), i = !1, a;
 	return l(async () => {
-		let e = r.instance.value;
+		let e = n.instance.value;
 		e.setBrowserModuleGuard(() => {
 			throw Error("Form features are still loading.");
 		});
-		let t = await n(i.value, e);
-		a ? t.destroy() : s = t;
+		let t = await oo(r.value, e);
+		i ? t.destroy() : a = t;
 	}), c(() => {
-		a = !0, s?.destroy();
-	}), () => o("div", { ref: i }, t.default?.());
-} }), st = a({
+		i = !0, a?.destroy();
+	}), () => o("div", { ref: r }, t.default?.());
+} }), ea = e({
 	name: "FormieVueDefaultForm",
 	props: {
 		definition: {
@@ -270,7 +262,7 @@ var it = a({
 			"data-formie-render-id": e.session.tokens.render
 		}, t.slots.default?.() || []);
 	}
-}), ct = a({
+}), ta = e({
 	name: "FormieVueDefaultPage",
 	props: {
 		page: {
@@ -284,7 +276,7 @@ var it = a({
 	},
 	setup(e, t) {
 		return () => {
-			let n = qe(e.state.definition) && !!e.page.label, r = `formie-${e.state.session.tokens.render || e.state.session.id}-page-${e.page.id}-title`;
+			let n = ei(e.state.definition) && !!e.page.label, r = `formie-${e.state.session.tokens.render || e.state.session.id}-page-${e.page.id}-title`;
 			return o("section", {
 				"data-page-id": e.page.id,
 				class: "formie-vue-page",
@@ -331,11 +323,14 @@ function B(e) {
 		t.valuePosition === "right" ? n : null
 	]);
 }
-var lt = a({
+var na = e({
 	name: "FormieVueSignatureFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
-		let t = F(), n = d(null), r = f(null), a = d(null), s = i(() => rt(e.field, t.state.value?.definition || { modules: {
+		let t = F(), n = d(null), r = f(null), a = d(null), s = i(() => function(e, t, n) {
+			let r = new Set(e.moduleRefs || []);
+			return t.modules.entries.find((e) => r.has(e.key) && e.moduleId === n) || null;
+		}(e.field, t.state.value?.definition || { modules: {
 			contractVersion: 2,
 			surface: "client-rendered",
 			entries: []
@@ -345,7 +340,7 @@ var lt = a({
 				try {
 					let t = n.value;
 					if (!t) return;
-					let { default: i } = await import("./signature_pad-Cqf-RWiu.js");
+					let { default: i } = await import("./signature_pad-DHOQutW7.js");
 					if (_) return;
 					let o = new i(t, {
 						backgroundColor: u.value,
@@ -382,7 +377,13 @@ var lt = a({
 				key: "canvas",
 				ref: n,
 				"data-formie-signature-canvas": !0,
-				...ht(e.field, W(e, R(t))),
+				...function(e, t) {
+					return {
+						role: "img",
+						"aria-labelledby": t.labelledByWrapper ? t.labelId : void 0,
+						"aria-label": t.labelledByWrapper ? void 0 : e.label || e.handle
+					};
+				}(e.field, W(e, R(t))),
 				style: e.disabled ? { pointerEvents: "none" } : void 0
 			}),
 			o("button", {
@@ -401,9 +402,9 @@ var lt = a({
 			}, a.value) : null
 		]);
 	}
-}), ut = a({
+}), ra = e({
 	name: "FormieVueDatePickerFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
 		let t = F();
 		return () => {
@@ -412,7 +413,7 @@ var lt = a({
 				class: "formie-vue-date-picker",
 				onInput: (t) => {
 					let n = t.currentTarget.querySelector("input[type=\"hidden\"]");
-					n instanceof HTMLInputElement && e.setValue(fe(n.value));
+					n instanceof HTMLInputElement && e.setValue(et(n.value));
 				}
 			}, o("div", null, o("input", {
 				type: "text",
@@ -424,9 +425,9 @@ var lt = a({
 			})));
 		};
 	}
-}), dt = a({
+}), ia = e({
 	name: "FormieVueCompositeFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
 		let t = F(), n = d(0);
 		return () => {
@@ -436,7 +437,7 @@ var lt = a({
 			return i.length === 0 ? o("div", { class: "formie-vue-unsupported" }, `Unsupported field type: ${e.field.type}`) : o("div", {
 				class: "formie-vue-name-grid",
 				...q(e.field, W(e, R(t)), "group"),
-				...Ce(e.field) ? {
+				...dt(e.field) ? {
 					onInput: (t) => e.setValue({
 						...a,
 						...O(t.currentTarget, e.field)
@@ -448,9 +449,9 @@ var lt = a({
 				} : {}
 			}, i.filter((e) => e.meta?.hidden !== !0).map((i) => {
 				let s = `${e.errorKey}.${i.handle}`, c = y(i, a.country, a[i.handle]), l = c.field;
-				return c.loading ? Ie(i, String(a.country), t.instance.value?.getBrowserRequestOptions()).then(() => {
+				return c.loading ? tr(i, String(a.country), t.instance.value?.getBrowserRequestOptions()).then(() => {
 					n.value++;
-				}) : Oe(i) && (a[l.handle] ?? "") !== c.value && queueMicrotask(() => e.setValue({
+				}) : an(i) && (a[l.handle] ?? "") !== c.value && queueMicrotask(() => e.setValue({
 					...e.value || {},
 					[l.handle]: c.value
 				})), c.hidden ? null : o(V, {
@@ -471,9 +472,9 @@ var lt = a({
 			}));
 		};
 	}
-}), ft = a({
+}), aa = e({
 	name: "FormieVueFileFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
 		let t = F();
 		return () => {
@@ -494,9 +495,9 @@ var lt = a({
 			}, a.map((e, t) => o("li", { key: `${e}:${t}` }, e))) : null]);
 		};
 	}
-}), V = a({
+}), V = e({
 	name: "FormieVueConfigFieldNode",
-	props: P,
+	props: t,
 	setup(e) {
 		let t = F();
 		return () => {
@@ -504,7 +505,7 @@ var lt = a({
 			if (!n) return null;
 			let r = n.fieldStates[e.errorKey]?.hidden === !0 || e.hidden;
 			if (r) return null;
-			let i = L(e.field), a = t.fieldComponents.value[e.field.type] || t.fieldComponents.value[i] || Tt, s = t.components.value.Field || at, c = ye(n.session, e.errorKey), l = c.errors, u = ve(n.definition);
+			let i = L(e.field), a = t.fieldComponents.value[e.field.type] || t.fieldComponents.value[i] || ro, s = t.components.value.Field || ui, c = st(n.session, e.errorKey), l = c.errors, u = ot(n.definition);
 			return o(s, {
 				field: e.field,
 				errors: e.errors,
@@ -513,23 +514,29 @@ var lt = a({
 				inputId: c.input,
 				labelId: c.label,
 				instructionsId: c.instructions
-			}, { default: () => [o(a, {
-				field: e.field,
-				value: e.value,
-				errors: e.errors,
-				errorKey: e.errorKey,
-				errorId: l,
-				errorAriaLive: u,
-				inputId: c.input,
-				labelId: c.label,
-				instructionsId: c.instructions,
-				disabled: e.disabled,
-				hidden: r,
-				setValue: e.setValue
-			}), gt(Ze(e.field, e.value, n.definition))] });
+			}, { default: () => {
+				var t;
+				return [o(a, {
+					field: e.field,
+					value: e.value,
+					errors: e.errors,
+					errorKey: e.errorKey,
+					errorId: l,
+					errorAriaLive: u,
+					inputId: c.input,
+					labelId: c.label,
+					instructionsId: c.instructions,
+					disabled: e.disabled,
+					hidden: r,
+					setValue: e.setValue
+				}), (t = ii(e.field, e.value, n.definition)) ? o("div", {
+					class: "formie-vue-limit",
+					"data-formie-limit-text": "true"
+				}, [o("span", { class: t.over ? "formie-vue-limit-number formie-vue-limit-number-error" : "formie-vue-limit-number" }, String(t.count)), ` ${t.text}`]) : null];
+			} });
 		};
 	}
-}), pt = a({
+}), oa = e({
 	name: "FormieVueConfigField",
 	props: { field: {
 		type: Object,
@@ -554,7 +561,7 @@ var lt = a({
 			});
 		};
 	}
-}), H = a({
+}), H = e({
 	name: "FormieVueConfigRow",
 	props: {
 		row: {
@@ -587,7 +594,7 @@ var lt = a({
 		return () => {
 			let n = t.state.value;
 			return n ? o("div", { class: "formie-vue-row" }, e.row.fields.map((t, r) => {
-				if (!e.values || !e.setFieldValue) return o(pt, {
+				if (!e.values || !e.setFieldValue) return o(oa, {
 					key: t.id || `${e.rowIndex}:${r}`,
 					field: t
 				});
@@ -607,15 +614,15 @@ var lt = a({
 			})) : null;
 		};
 	}
-}), mt = a({
+}), sa = e({
 	name: "FormieVueRepeaterFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
 		let t = F();
 		return () => {
 			let n = t.state.value;
 			if (!n) return null;
-			let r = Ue(e.field), i = Array.isArray(e.value) ? e.value : [], a = e.field.input, s = Number(a.minRows ?? 0) || 0, c = Number(a.maxRows ?? 0) || 0, l = !e.disabled && (c <= 0 || i.length < c);
+			let r = cr(e.field), i = Array.isArray(e.value) ? e.value : [], a = e.field.input, s = Number(a.minRows ?? 0) || 0, c = Number(a.maxRows ?? 0) || 0, l = !e.disabled && (c <= 0 || i.length < c);
 			if (r.length === 0) return o("div", { class: "formie-vue-unsupported" }, "Unsupported repeater field.");
 			let u = W(e, R(t)), d = n.definition;
 			return o("div", {
@@ -697,13 +704,6 @@ function K(e, t) {
 		...v(e) ? { [v(e)]: "true" } : {}
 	};
 }
-function ht(e, t) {
-	return {
-		role: "img",
-		"aria-labelledby": t.labelledByWrapper ? t.labelId : void 0,
-		"aria-label": t.labelledByWrapper ? void 0 : e.label || e.handle
-	};
-}
 function q(e, t, n) {
 	return {
 		role: n,
@@ -713,15 +713,9 @@ function q(e, t, n) {
 		"aria-describedby": E(G(e, t))
 	};
 }
-function gt(e) {
-	return e ? o("div", {
-		class: "formie-vue-limit",
-		"data-formie-limit-text": "true"
-	}, [o("span", { class: e.over ? "formie-vue-limit-number formie-vue-limit-number-error" : "formie-vue-limit-number" }, String(e.count)), ` ${e.text}`]) : null;
-}
 function J(e, t, n, r, i, a = L(e)) {
 	let s = e.input;
-	if (a === "multi-line-text" && Pe(e)) return o("div", {
+	if (a === "multi-line-text" && dn(e)) return o("div", {
 		class: "formie-vue-rich-text",
 		onInput: (e) => {
 			let t = e.target;
@@ -745,24 +739,23 @@ function J(e, t, n, r, i, a = L(e)) {
 		disabled: n,
 		placeholder: typeof s.placeholder == "string" ? s.placeholder : void 0,
 		onInput: (e) => {
-			let t = e.target;
-			r(t.value);
+			r(e.target.value);
 		}
 	});
-	if (a === "dropdown" && Fe(e)) return o("div", {
+	if (a === "dropdown" && er(e)) return o("div", {
 		class: "formie-vue-combobox",
 		onInput: (t) => {
 			let n = t.target;
-			n instanceof HTMLSelectElement && r(Ke(e, n));
+			n instanceof HTMLSelectElement && r(dr(e, n));
 		}
-	}, o("div", { innerHTML: Ge(e, {
+	}, o("div", { innerHTML: ur(e, {
 		id: i.inputId || void 0,
 		"aria-required": e.required ? "true" : void 0,
 		disabled: n,
 		...v(e) ? { [v(e)]: !0 } : {}
 	}) }));
 	if (a === "dropdown") {
-		let a = s.multiple === !0, c = w(e), l = (Array.isArray(t) ? t : t == null ? [] : [t]).map((e) => String(e)), u = a ? b(e) : ge(e), d = a ? "" : l[0] ?? "", f = !a && d === "" && !u.some((e) => e.value === "");
+		let a = s.multiple === !0, c = w(e), l = (Array.isArray(t) ? t : t == null ? [] : [t]).map((e) => String(e)), u = a ? b(e) : it(e), d = a ? "" : l[0] ?? "", f = !a && d === "" && !u.some((e) => e.value === "");
 		return o("select", {
 			...K(e, i),
 			...a ? {} : { value: d },
@@ -790,7 +783,7 @@ function J(e, t, n, r, i, a = L(e)) {
 		type: c,
 		value: typeof t == "string" || typeof t == "number" ? String(t) : "",
 		disabled: n,
-		readonly: we(e) || void 0,
+		readonly: en(e) || void 0,
 		placeholder: typeof s.placeholder == "string" ? s.placeholder : void 0,
 		onInput: (e) => {
 			let t = e.target;
@@ -801,41 +794,41 @@ function J(e, t, n, r, i, a = L(e)) {
 		}
 	});
 }
-var _t = a({
+var ca = e({
 	name: "FormieVuePhoneFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
-		let t = F(), n = d(null), i = () => {
+		let t = F(), n = d(null), r = () => {
 			e.setValue(k(n.value, D(e.value)));
 		};
 		return l(() => {
-			n.value?.addEventListener(h, i);
+			n.value?.addEventListener(h, r);
 		}), c(() => {
-			n.value?.removeEventListener(h, i);
+			n.value?.removeEventListener(h, r);
 		}), () => {
-			let i = W(e, R(t)), a = D(e.value), s = J(e.field, a.number, e.disabled, (t) => {
+			let r = W(e, R(t)), i = D(e.value), a = J(e.field, i.number, e.disabled, (t) => {
 				e.setValue({
-					...k(n.value, a),
+					...k(n.value, i),
 					number: String(t ?? "")
 				});
-			}, i, "phone");
-			return Me(e.field) ? o("div", {
+			}, r, "phone");
+			return ln(e.field) ? o("div", {
 				ref: n,
 				class: "formie-vue-phone"
-			}, [r(s, { "data-formie-phone-input": "true" }), o("input", {
+			}, [so(a, { "data-formie-phone-input": "true" }), o("input", {
 				type: "hidden",
-				value: a.country ?? "",
+				value: i.country ?? "",
 				"data-formie-phone-country-input": "true"
-			})]) : s;
+			})]) : a;
 		};
 	}
-}), vt = a({
+}), la = e({
 	name: "FormieVueSurveyLikertFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
 		let t = F();
 		return () => {
-			let n = W(e, R(t)), r = b(e.field), i = Ye(e.field), a = i.length > 0, s = a && e.value && typeof e.value == "object" ? e.value : {}, c = e.inputId || `${e.field.id}-likert`;
+			let n = W(e, R(t)), r = b(e.field), i = ni(e.field), a = i.length > 0, s = a && e.value && typeof e.value == "object" ? e.value : {}, c = e.inputId || `${e.field.id}-likert`;
 			return o("div", {
 				class: "formie-vue-likert",
 				...q(e.field, n, "group")
@@ -869,12 +862,12 @@ var _t = a({
 			}))])]);
 		};
 	}
-}), yt = a({
+}), ua = e({
 	name: "FormieVueSurveyRankFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
 		let t = F(), n = d(null), r, i = (t, n) => {
-			e.setValue(ze(A(e.field, e.value), t, n));
+			e.setValue(ir(A(e.field, e.value), t, n));
 		};
 		return l(() => {
 			n.value && (r = te(n.value, "li", i));
@@ -901,7 +894,7 @@ var _t = a({
 			])));
 		};
 	}
-}), bt = {
+}), da = {
 	position: "absolute",
 	inset: "0",
 	width: "100%",
@@ -909,9 +902,9 @@ var _t = a({
 	margin: "0",
 	opacity: "0",
 	cursor: "pointer"
-}, xt = a({
+}, eo = e({
 	name: "FormieVueSurveyRatingFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
 		let t = F();
 		return () => {
@@ -934,7 +927,7 @@ var _t = a({
 					value: t.value,
 					checked: i === t.value,
 					disabled: e.disabled || t.disabled,
-					style: bt,
+					style: da,
 					...U(e.errors, e.errorId),
 					onChange: () => e.setValue(t.value),
 					onClick: () => {
@@ -946,23 +939,23 @@ var _t = a({
 			])));
 		};
 	}
-}), St = a({
+}), to = e({
 	name: "FormieVueSummaryFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
 		let t = F();
 		return () => o("div", {
 			class: "formie-vue-summary",
-			innerHTML: Je(e.field, t.state.value?.lastSubmitResult) ?? ""
+			innerHTML: ti(e.field, t.state.value?.lastSubmitResult) ?? ""
 		});
 	}
-}), Ct = a({
+}), no = e({
 	name: "FormieVueTableFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
 		let t = F();
 		return () => {
-			let n = t.state.value?.definition, r = Xe(e.field), i = Array.isArray(e.value) ? e.value : [], a = e.field.input, s = a.static === !0 || a.staticRows === !0, c = Number(a.minRows ?? 0) || 0, l = Number(a.maxRows ?? 0) || 0, u = !e.disabled && !s && (l <= 0 || i.length < l), d = (t, n, r) => {
+			let n = t.state.value?.definition, r = ri(e.field), i = Array.isArray(e.value) ? e.value : [], a = e.field.input, s = a.static === !0 || a.staticRows === !0, c = Number(a.minRows ?? 0) || 0, l = Number(a.maxRows ?? 0) || 0, u = !e.disabled && !s && (l <= 0 || i.length < l), d = (t, n, r) => {
 				e.setValue(i.map((e, i) => i === t ? {
 					...e,
 					[n]: r
@@ -974,7 +967,53 @@ var _t = a({
 			}, [o("table", null, [o("thead", null, o("tr", null, [...r.map((e) => o("th", {
 				key: e.id,
 				scope: "col"
-			}, e.heading)), s ? null : o("td", { key: "actions" })])), o("tbody", null, i.map((t, a) => o("tr", { key: a }, [...r.map((n) => o("td", { key: n.id }, wt(n, t[n.handle], e.disabled, (e) => d(a, n.handle, e)))), s ? null : o("td", { key: "actions" }, o("button", {
+			}, e.heading)), s ? null : o("td", { key: "actions" })])), o("tbody", null, i.map((t, a) => o("tr", { key: a }, [...r.map((n) => o("td", { key: n.id }, function(e, t, n, r) {
+				if (e.type === "heading") return o("span", null, typeof t == "string" ? t : "");
+				if (e.type === "checkbox") return o("input", {
+					type: "checkbox",
+					"aria-label": e.heading,
+					checked: t === !0 || t === "1" || t === 1,
+					disabled: n,
+					onChange: (e) => r(e.target.checked)
+				});
+				if (e.type === "multiline") return o("textarea", {
+					"aria-label": e.heading,
+					value: typeof t == "string" ? t : "",
+					disabled: n,
+					onInput: (e) => r(e.target.value)
+				});
+				if (e.type === "select" || e.type === "dropdown") {
+					let i = t == null ? "" : String(t);
+					return o("select", {
+						"aria-label": e.heading,
+						value: i,
+						disabled: n,
+						onChange: (e) => r(e.target.value)
+					}, [e.options.some((e) => e.value === i) ? null : o("option", {
+						key: ":empty",
+						value: i,
+						disabled: !0,
+						hidden: !0
+					}), ...e.options.map((e) => o("option", {
+						key: e.value,
+						value: e.value
+					}, e.label))]);
+				}
+				return o("input", {
+					type: {
+						number: "number",
+						email: "email",
+						url: "url",
+						date: "date",
+						time: "time",
+						color: "color"
+					}[e.type] ?? "text",
+					"aria-label": e.heading,
+					value: typeof t == "string" || typeof t == "number" ? String(t) : "",
+					disabled: n,
+					onInput: (e) => r(e.target.value)
+				});
+			}(n, t[n.handle], e.disabled, (e) => d(a, n.handle, e)))), s ? null : o("td", { key: "actions" }, o("button", {
 				type: "button",
 				disabled: e.disabled || i.length <= c,
 				"aria-label": `${C(n, "removeRow")} ${a + 1}`,
@@ -986,93 +1025,45 @@ var _t = a({
 			}, String(a.addRowLabel || C(n, "addRow")))]);
 		};
 	}
-});
-function wt(e, t, n, r) {
-	if (e.type === "heading") return o("span", null, typeof t == "string" ? t : "");
-	if (e.type === "checkbox") return o("input", {
-		type: "checkbox",
-		"aria-label": e.heading,
-		checked: t === !0 || t === "1" || t === 1,
-		disabled: n,
-		onChange: (e) => r(e.target.checked)
-	});
-	if (e.type === "multiline") return o("textarea", {
-		"aria-label": e.heading,
-		value: typeof t == "string" ? t : "",
-		disabled: n,
-		onInput: (e) => r(e.target.value)
-	});
-	if (e.type === "select" || e.type === "dropdown") {
-		let i = t == null ? "" : String(t);
-		return o("select", {
-			"aria-label": e.heading,
-			value: i,
-			disabled: n,
-			onChange: (e) => r(e.target.value)
-		}, [e.options.some((e) => e.value === i) ? null : o("option", {
-			key: ":empty",
-			value: i,
-			disabled: !0,
-			hidden: !0
-		}), ...e.options.map((e) => o("option", {
-			key: e.value,
-			value: e.value
-		}, e.label))]);
-	}
-	return o("input", {
-		type: {
-			number: "number",
-			email: "email",
-			url: "url",
-			date: "date",
-			time: "time",
-			color: "color"
-		}[e.type] ?? "text",
-		"aria-label": e.heading,
-		value: typeof t == "string" || typeof t == "number" ? String(t) : "",
-		disabled: n,
-		onInput: (e) => r(e.target.value)
-	});
-}
-var Tt = a({
+}), ro = e({
 	name: "FormieVueDefaultFieldInput",
-	props: P,
+	props: t,
 	setup(e) {
 		let t = F();
 		return () => {
 			let n = e.field.input, r = L(e.field), i = W(e, R(t));
-			if (De(e.field)) return o("div", {
+			if (rn(e.field)) return o("div", {
 				class: "formie-vue-date-range-picker",
-				onInput: (t) => e.setValue(me(t.currentTarget))
-			}, o("div", { innerHTML: pe(e.field, {
+				onInput: (t) => e.setValue(nt(t.currentTarget))
+			}, o("div", { innerHTML: tt(e.field, {
 				id: i.inputId || void 0,
 				"aria-label": i.labelledByWrapper ? void 0 : e.field.label || e.field.handle,
 				"aria-required": e.field.required ? "true" : void 0,
 				placeholder: typeof n.placeholder == "string" ? n.placeholder : void 0
 			}) }));
-			if (Ee(e.field)) return o(ut, e);
-			if (Se(e.field)) return o("div", { class: "formie-vue-address-autocomplete" }, o("div", { innerHTML: _(e.field, {
+			if (nn(e.field)) return o(ra, e);
+			if (ut(e.field)) return o("div", { class: "formie-vue-address-autocomplete" }, o("div", { innerHTML: _(e.field, {
 				id: i.inputId || void 0,
 				"aria-label": i.labelledByWrapper ? void 0 : e.field.label || e.field.handle,
 				"aria-required": e.field.required ? "true" : void 0,
 				placeholder: typeof n.placeholder == "string" ? n.placeholder : void 0
 			}) }));
-			if (Te(e.field)) return o(dt, e);
-			if (Ne(e.field)) return o(mt, e);
-			let a = $e(e.field);
+			if (tn(e.field)) return o(ia, e);
+			if (un(e.field)) return o(sa, e);
+			let a = oi(e.field);
 			if (a !== null) return o("div", {
 				class: "formie-vue-upload-manager",
-				"data-formie-upload-field-handle": t.state.value ? _e(t.state.value.definition, e.errorKey) : e.field.handle,
-				onInput: (t) => e.setValue(He(t.currentTarget))
+				"data-formie-upload-field-handle": t.state.value ? at(t.state.value.definition, e.errorKey) : e.field.handle,
+				onInput: (t) => e.setValue(sr(t.currentTarget))
 			}, o("div", { innerHTML: a }));
-			if (Ae(e.field)) return o(ft, e);
-			if (r === "signature") return o(lt, e);
+			if (sn(e.field)) return o(aa, e);
+			if (r === "signature") return o(na, e);
 			if (r === "multi-line-text" || r === "dropdown") return J(e.field, e.value, e.disabled, e.setValue, i, r);
-			if (r === "table") return o(Ct, e);
-			if (r === "phone") return o(_t, e);
-			if (r === "survey-likert") return o(vt, e);
-			if (r === "survey-rank") return o(yt, e);
-			if (r === "survey-rating") return o(xt, e);
+			if (r === "table") return o(no, e);
+			if (r === "phone") return o(ca, e);
+			if (r === "survey-likert") return o(la, e);
+			if (r === "survey-rank") return o(ua, e);
+			if (r === "survey-rating") return o(eo, e);
 			if (r === "section") return o("hr", { class: "formie-vue-section" });
 			if (r === "radio") {
 				let t = b(e.field), n = w(e.field), r = Array.isArray(e.value) ? String(e.value[0] ?? "") : e.value == null ? "" : String(e.value);
@@ -1103,7 +1094,7 @@ var Tt = a({
 					type: "checkbox",
 					checked: ee(e.field, n),
 					disabled: e.disabled,
-					onChange: (t) => e.setValue(Qe(e.field, n, t.target.checked))
+					onChange: (t) => e.setValue(ai(e.field, n, t.target.checked))
 				}), o("span", null, r.label)]) : null;
 				return o("div", {
 					class: "formie-vue-choices",
@@ -1149,15 +1140,15 @@ var Tt = a({
 					innerHTML: t
 				}) : o("span", { key: "description" }, e.field.label)])]);
 			}
-			let s = he(e.field);
+			let s = rt(e.field);
 			if (s) return s.kind === "heading" ? o(s.level, { class: "formie-vue-heading" }, s.text) : o("div", {
 				class: "formie-vue-content",
 				innerHTML: s.html
 			});
-			if (e.field.type === "summary") return o(St, e);
+			if (e.field.type === "summary") return o(to, e);
 			let c = ue(e.field, e.field.label && !T(e.field) ? e.labelId : null);
 			if (c !== null) {
-				let t = (t) => e.setValue(Ve(t.currentTarget, e.field));
+				let t = (t) => e.setValue(or(t.currentTarget, e.field));
 				return o("div", {
 					class: "formie-vue-custom-field",
 					onInput: t,
@@ -1165,14 +1156,14 @@ var Tt = a({
 					innerHTML: c
 				});
 			}
-			let l = Be(e.field);
-			return l === null ? je(r) ? J(e.field, e.value, e.disabled, e.setValue, i, r) : o("div", { class: "formie-vue-unsupported" }, `Unsupported field type: ${String(e.field.meta?.fieldType ?? e.field.type)}`) : o("div", {
+			let l = ar(e.field);
+			return l === null ? cn(r) ? J(e.field, e.value, e.disabled, e.setValue, i, r) : o("div", { class: "formie-vue-unsupported" }, `Unsupported field type: ${String(e.field.meta?.fieldType ?? e.field.type)}`) : o("div", {
 				class: "formie-vue-payment",
 				innerHTML: l
 			});
 		};
 	}
-}), Et = a({
+}), io = e({
 	name: "FormieVueConfigPageActions",
 	setup() {
 		let e = F();
@@ -1198,7 +1189,7 @@ var Tt = a({
 			}, r.actions.primary.label)), o("div", { class: "formie-page-actions" }, i);
 		};
 	}
-}), Dt = a({
+}), ao = e({
 	name: "FormieVueConfigRenderer",
 	props: { className: {
 		type: String,
@@ -1209,7 +1200,7 @@ var Tt = a({
 		return () => {
 			let n = t.instance.value, r = t.state.value;
 			if (!n || !r) return null;
-			let i = t.components.value.Form || st, a = t.components.value.Page || ct, s = t.components.value.ErrorSummary || it, c = r.definition.pages.find((e) => e.id === r.currentPageId && r.pageStates[e.id]?.hidden !== !0) || r.definition.pages.find((e) => r.pageStates[e.id]?.hidden !== !0) || r.definition.pages[0], l = r.lastSubmitResult?.messages.error, u = !!l && !r.errors.form.includes(l), d = !(r.lastSubmitResult?.completion?.behavior === "message" && r.lastSubmitResult.completion.hideForm);
+			let i = t.components.value.Form || ea, a = t.components.value.Page || ta, s = t.components.value.ErrorSummary || li, c = r.definition.pages.find((e) => e.id === r.currentPageId && r.pageStates[e.id]?.hidden !== !0) || r.definition.pages.find((e) => r.pageStates[e.id]?.hidden !== !0) || r.definition.pages[0], l = r.lastSubmitResult?.messages.error, u = !!l && !r.errors.form.includes(l), d = !(r.lastSubmitResult?.completion?.behavior === "message" && r.lastSubmitResult.completion.hideForm);
 			return c ? o(i, {
 				definition: r.definition,
 				session: r.session,
@@ -1245,79 +1236,79 @@ var Tt = a({
 					key: `${c.id}:${t}`,
 					row: e,
 					rowIndex: t
-				})), o(Et, { key: "actions" })] }) : null,
+				})), o(io, { key: "actions" })] }) : null,
 				d && S(r.definition, r.currentPageId)?.position === "end" ? B(r) : null
 			] }) : null;
 		};
 	}
-}), Ot = {
-	source: {
-		type: Object,
-		required: !0
-	},
-	components: {
-		type: Object,
-		default: () => ({})
-	},
-	fieldComponents: {
-		type: Object,
-		default: () => ({})
-	},
-	slots: {
-		type: Object,
-		default: () => ({})
-	},
-	className: {
-		type: String,
-		default: void 0
-	},
-	onMount: {
-		type: Function,
-		default: void 0
-	},
-	onReady: {
-		type: Function,
-		default: void 0
-	},
-	onUnmount: {
-		type: Function,
-		default: void 0
-	},
-	onResult: {
-		type: Function,
-		default: void 0
-	},
-	onSuccess: {
-		type: Function,
-		default: void 0
-	},
-	onError: {
-		type: Function,
-		default: void 0
-	},
-	onSubmitResult: {
-		type: Function,
-		default: void 0
-	},
-	onSubmitSuccess: {
-		type: Function,
-		default: void 0
-	},
-	onSubmitError: {
-		type: Function,
-		default: void 0
-	},
-	onEvent: {
-		type: Function,
-		default: void 0
-	}
-};
+});
 function Y(e, t, ...n) {
 	e?.(...n), t && t !== e && t(...n);
 }
-var kt = a({
+var X = e({
 	name: "FormieVueDefinitionFormView",
-	props: Ot,
+	props: {
+		source: {
+			type: Object,
+			required: !0
+		},
+		components: {
+			type: Object,
+			default: () => ({})
+		},
+		fieldComponents: {
+			type: Object,
+			default: () => ({})
+		},
+		slots: {
+			type: Object,
+			default: () => ({})
+		},
+		className: {
+			type: String,
+			default: void 0
+		},
+		onMount: {
+			type: Function,
+			default: void 0
+		},
+		onReady: {
+			type: Function,
+			default: void 0
+		},
+		onUnmount: {
+			type: Function,
+			default: void 0
+		},
+		onResult: {
+			type: Function,
+			default: void 0
+		},
+		onSuccess: {
+			type: Function,
+			default: void 0
+		},
+		onError: {
+			type: Function,
+			default: void 0
+		},
+		onSubmitResult: {
+			type: Function,
+			default: void 0
+		},
+		onSubmitSuccess: {
+			type: Function,
+			default: void 0
+		},
+		onSubmitError: {
+			type: Function,
+			default: void 0
+		},
+		onEvent: {
+			type: Function,
+			default: void 0
+		}
+	},
 	emits: [
 		"mount",
 		"ready",
@@ -1342,7 +1333,7 @@ var kt = a({
 			let c = !1, l = () => void 0;
 			(async () => {
 				try {
-					let i = await et(e.source), o = tt(e.source), s = ae({
+					let i = await si(e.source), o = ci(e.source), s = ae({
 						envelope: i,
 						transport: o
 					});
@@ -1356,8 +1347,7 @@ var kt = a({
 							r.value = e;
 						}),
 						s.on("formie:submit:result", (n) => {
-							let r = n;
-							Y(e.onSubmitResult, e.onResult, r), t("result", r), t("submit-result", r), r.success ? (Y(e.onSubmitSuccess, e.onSuccess, r), t("success", r), t("submit-success", r)) : (Y(e.onSubmitError, e.onError, r), t("error", r), t("submit-error", r));
+							Y(e.onSubmitResult, e.onResult, n), t("result", n), t("submit-result", n), n.success ? (Y(e.onSubmitSuccess, e.onSuccess, n), t("success", n), t("submit-success", n)) : (Y(e.onSubmitError, e.onError, n), t("error", n), t("submit-error", n));
 						}),
 						...m.map((n) => s.on(n, (r) => {
 							let i = {
@@ -1376,10 +1366,10 @@ var kt = a({
 			})(), s(() => {
 				c = !0, l();
 			});
-		}, { immediate: !0 }), () => a.value ? o("div", { class: "formie-vue-error" }, a.value.message) : !n.value || !r.value ? o("div", { class: "formie-vue-loading" }, "Loading form...") : o(ot, {}, { default: () => o(Dt, { className: e.className }) });
+		}, { immediate: !0 }), () => a.value ? o("div", { class: "formie-vue-error" }, a.value.message) : !n.value || !r.value ? o("div", { class: "formie-vue-loading" }, "Loading form...") : o(di, {}, { default: () => o(ao, { className: e.className }) });
 	}
 });
-function At() {
+function n() {
 	let e = F();
 	return {
 		definition: i(() => e.state.value?.definition || null),
@@ -1388,10 +1378,10 @@ function At() {
 		instance: e.instance
 	};
 }
-function jt(e) {
+function r(e) {
 	let t = F(), n = i(() => {
 		let n = t.state.value?.definition;
-		return n && nt(n).find((t) => t.id === e) || null;
+		return n && n.pages.flatMap((e) => e.rows).flatMap((e) => e.fields).find((t) => t.id === e) || null;
 	});
 	return {
 		field: n,
@@ -1404,7 +1394,7 @@ function jt(e) {
 		}
 	};
 }
-function Mt(e) {
+function co(e) {
 	let t = F();
 	return {
 		page: i(() => t.state.value?.definition.pages.find((t) => t.id === e) || null),
@@ -1412,64 +1402,28 @@ function Mt(e) {
 		hidden: i(() => t.state.value?.pageStates[e]?.hidden === !0)
 	};
 }
-function Nt() {
+function lo() {
 	return F().instance;
 }
-function Pt(e) {
+function uo(e) {
 	let t = F();
 	return i(() => t.slots.value[e] || null);
 }
-//#endregion
-//#region src/index.ts
-function X(e) {
+// src/index.ts
+function Z(e) {
 	return !!e && "payload" in e;
 }
-function Ft(e) {
-	return "success" in e ? e.success : e.ok;
-}
-function Z(e, t, ...n) {
+function Q(e, t, ...n) {
 	e?.(...n), t && t !== e && t(...n);
 }
-function It(e) {
-	let t = e.transport;
-	if (!t && !X(e.source)) throw Error("`transport` is required for <FormieForm>.");
-	return {
-		mode: "server-rendered",
-		transport: t,
-		profile: e.profile,
-		endpoint: e.endpoint,
-		formHandle: e.formHandle,
-		payload: X(e.source) ? e.source.payload : void 0,
-		staticCache: e.staticCache,
-		refreshTokens: e.refreshTokens,
-		locale: e.locale,
-		siteId: e.siteId,
-		autoVisible: e.autoVisible,
-		theme: e.theme,
-		themeConfig: e.themeConfig
-	};
+function es() {
+	return P();
 }
-function Lt(e) {
-	if (e.source) return e.source;
-	let t = e.transport, n = e.endpoint, r = e.formHandle;
-	if (t !== "rest" && t !== "graphql") throw Error("Vue client-rendered forms require `transport=\"rest\"` or `transport=\"graphql\"`.");
-	if (!n || !r) throw Error("Vue client-rendered forms require either `source` or both `endpoint` and `formHandle`.");
-	return {
-		transport: t,
-		endpoint: n,
-		formHandle: r,
-		siteId: e.siteId,
-		profile: e.profile
-	};
+function $() {
+	return P();
 }
-function Rt() {
-	return t();
-}
-function Q() {
-	return t();
-}
-function zt(e) {
-	let t = Q(), n = d(null), r = f(null), a = d(null), o = i(() => M(e));
+function ts(e) {
+	let t = $(), n = d(null), r = f(null), a = d(null), o = i(() => M(e));
 	return p([n, o], ([n], i, o) => {
 		if (!n) return;
 		let s = !1, c = !1, l = async () => {
@@ -1502,7 +1456,7 @@ function zt(e) {
 		submit: async (e = "submit") => r.value ? r.value.submit(e) : null
 	};
 }
-var $ = a({
+var ns = e({
 	name: "FormieVueHtmlFormView",
 	props: { options: {
 		type: Object,
@@ -1520,36 +1474,53 @@ var $ = a({
 		"submit-error",
 		"event"
 	],
-	setup(n, { emit: r }) {
-		let a = d(null), s = t(), c = i(() => It(n.options)), l = i(() => M(c.value));
-		return p([a, l], ([t], i, a) => {
-			if (!t) return;
-			let o = !1, l = null, u = [], d = Promise.resolve().then(async () => {
-				let i = await s.mount(t, c.value);
-				o ? await s.unmount(t) : (l = i, n.options.onMount?.(i), n.options.onReady?.(i), r("mount", i), r("ready", i), u.push(i.on("formie:submit:result", (e) => {
-					let t = e;
-					Z(n.options.onSubmitResult, n.options.onResult, t), r("result", t), r("submit-result", t), Ft(t) ? (Z(n.options.onSubmitSuccess, n.options.onSuccess, t), r("success", t), r("submit-success", t)) : (Z(n.options.onSubmitError, n.options.onError, t), r("error", t), r("submit-error", t));
-				})), e.forEach((e) => {
-					u.push(i.on(e, (t) => {
+	setup(e, { emit: t }) {
+		let n = d(null), r = P(), s = i(() => function(e) {
+			let t = e.transport;
+			if (!t && !Z(e.source)) throw Error("`transport` is required for <FormieForm>.");
+			return {
+				mode: "server-rendered",
+				transport: t,
+				profile: e.profile,
+				endpoint: e.endpoint,
+				formHandle: e.formHandle,
+				payload: Z(e.source) ? e.source.payload : void 0,
+				staticCache: e.staticCache,
+				refreshTokens: e.refreshTokens,
+				locale: e.locale,
+				siteId: e.siteId,
+				autoVisible: e.autoVisible,
+				theme: e.theme,
+				themeConfig: e.themeConfig
+			};
+		}(e.options)), c = i(() => M(s.value));
+		return p([n, c], ([n], i, o) => {
+			if (!n) return;
+			let c = !1, l = null, u = [], d = Promise.resolve().then(async () => {
+				let i = await r.mount(n, s.value);
+				c ? await r.unmount(n) : (l = i, e.options.onMount?.(i), e.options.onReady?.(i), t("mount", i), t("ready", i), u.push(i.on("formie:submit:result", (n) => {
+					Q(e.options.onSubmitResult, e.options.onResult, n), t("result", n), t("submit-result", n), ("success" in n ? n.success : n.ok) ? (Q(e.options.onSubmitSuccess, e.options.onSuccess, n), t("success", n), t("submit-success", n)) : (Q(e.options.onSubmitError, e.options.onError, n), t("error", n), t("submit-error", n));
+				})), a.forEach((n) => {
+					u.push(i.on(n, (r) => {
 						let i = {
-							name: e,
-							payload: t
+							name: n,
+							payload: r
 						};
-						n.options.onEvent?.(i), r("event", i);
+						e.options.onEvent?.(i), t("event", i);
 					}));
 				}));
 			});
-			a(() => {
-				o = !0, u.forEach((e) => e()), d.finally(async () => {
-					await s.unmount(t), l &&= (n.options.onUnmount?.(), r("unmount"), null);
+			o(() => {
+				c = !0, u.forEach((e) => e()), d.finally(async () => {
+					await r.unmount(n), l &&= (e.options.onUnmount?.(), t("unmount"), null);
 				});
 			});
 		}, { immediate: !0 }), () => o("div", {
-			ref: a,
-			class: n.options.className
+			ref: n,
+			class: e.options.className
 		});
 	}
-}), Bt = {
+}), rs = {
 	source: {
 		type: Object,
 		default: void 0
@@ -1642,7 +1613,7 @@ var $ = a({
 		type: Function,
 		default: void 0
 	}
-}, Vt = {
+}, is = {
 	source: {
 		type: Object,
 		default: void 0
@@ -1723,9 +1694,9 @@ var $ = a({
 		type: Function,
 		default: void 0
 	}
-}, Ht = a({
+}, as = e({
 	name: "FormieVueForm",
-	props: Bt,
+	props: rs,
 	emits: [
 		"mount",
 		"ready",
@@ -1765,7 +1736,7 @@ var $ = a({
 				onSubmitError: e.onSubmitError,
 				onEvent: e.onEvent
 			};
-			return o($, {
+			return o(ns, {
 				options: n,
 				onMount: (e) => t("mount", e),
 				onReady: (e) => t("ready", e),
@@ -1780,9 +1751,9 @@ var $ = a({
 			});
 		};
 	}
-}), Ut = a({
+}), os = e({
 	name: "FormieVueClientForm",
-	props: Vt,
+	props: is,
 	emits: [
 		"mount",
 		"ready",
@@ -1796,8 +1767,20 @@ var $ = a({
 		"event"
 	],
 	setup(e, { emit: t }) {
-		return () => o(kt, {
-			source: Lt({
+		return () => o(X, {
+			source: function(e) {
+				if (e.source) return e.source;
+				let t = e.transport, n = e.endpoint, r = e.formHandle;
+				if (t !== "rest" && t !== "graphql") throw Error("Vue client-rendered forms require `transport=\"rest\"` or `transport=\"graphql\"`.");
+				if (!n || !r) throw Error("Vue client-rendered forms require either `source` or both `endpoint` and `formHandle`.");
+				return {
+					transport: t,
+					endpoint: n,
+					formHandle: r,
+					siteId: e.siteId,
+					profile: e.profile
+				};
+			}({
 				source: e.source,
 				profile: e.profile,
 				transport: e.transport,
@@ -1847,5 +1830,4 @@ var $ = a({
 		});
 	}
 });
-//#endregion
-export { Ut as FormieClientForm, Ht as FormieForm, Rt as createVueFormieClient, At as useFormie, Q as useFormieClient, jt as useFormieField, zt as useFormieHtml, Nt as useFormieInstance, Mt as useFormiePage, Pt as useFormieSlot };
+export { os as FormieClientForm, as as FormieForm, es as createVueFormieClient, n as useFormie, $ as useFormieClient, r as useFormieField, ts as useFormieHtml, lo as useFormieInstance, co as useFormiePage, uo as useFormieSlot };

@@ -1,0 +1,1 @@
+import{i}from"./api-DwwJwk8G.js";import{r}from"../formie.js";function n(i){let r=i.tokens.read();return r!==``&&!r.startsWith(`.`)}async function t(t,e=i){let a=Date.now()+Math.max(e,0);for(;!n(t);){if(Date.now()>=a)return!1;await r(120)}return!0}export{t as n,n as t};
