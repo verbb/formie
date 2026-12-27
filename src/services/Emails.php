@@ -30,6 +30,7 @@ use yii\base\Component;
 use yii\base\ErrorException;
 use yii\base\Exception;
 use yii\base\NotSupportedException;
+use yii\validators\EmailValidator;
 use yii\web\ServerErrorHttpException;
 
 use DateTime;
@@ -41,11 +42,11 @@ class Emails extends Component
     // Constants
     // =========================================================================
 
-    const EVENT_MODIFY_RENDER_VARIABLES = 'modifyRenderVariables';
-    const EVENT_BEFORE_RENDER_EMAIL = 'beforeRenderEmail';
-    const EVENT_AFTER_RENDER_EMAIL = 'afterRenderEmail';
-    const EVENT_BEFORE_SEND_MAIL = 'beforeSendEmail';
-    const EVENT_AFTER_SEND_MAIL = 'afterSendEmail';
+    public const EVENT_MODIFY_RENDER_VARIABLES = 'modifyRenderVariables';
+    public const EVENT_BEFORE_RENDER_EMAIL = 'beforeRenderEmail';
+    public const EVENT_AFTER_RENDER_EMAIL = 'afterRenderEmail';
+    public const EVENT_BEFORE_SEND_MAIL = 'beforeSendEmail';
+    public const EVENT_AFTER_SEND_MAIL = 'afterSendEmail';
 
 
     // Properties
@@ -90,7 +91,12 @@ class Emails extends Component
         $fromEmail = Variables::getParsedValue((string)$notification->from, $submission, $form, $notification) ?: $craftMailSettings->fromEmail;
         $fromName = Variables::getParsedValue((string)$notification->fromName, $submission, $form, $notification) ?: $craftMailSettings->fromName;
 
-        $fromEmail = $this->_getFilteredString($fromEmail);
+        // The notification's own `.env` references are already resolved, so only the system name is left
+        if ($fromName === $craftMailSettings->fromName) {
+            $fromName = App::parseEnv($fromName);
+        }
+
+        $fromEmail = $this->_getFilteredString($this->_parseEmailEnv($fromEmail));
         $fromName = $this->_getFilteredString($fromName);
 
         if ($fromEmail) {
@@ -504,12 +510,30 @@ class Emails extends Component
      */
     private function _getFilteredString($string)
     {
-        $string = trim(App::parseEnv(trim($string)));
+        $string = trim($string);
 
         // Strip out any emoji's
         $string = trim(StringHelper::replaceMb4($string, ''));
 
         return $string;
+    }
+
+    /**
+     * Resolves an `.env` reference or alias in an address, but only when it holds an email address. Rendered addresses
+     * can include submitted content.
+     */
+    private function _parseEmailEnv($email)
+    {
+        $email = trim($email);
+        $parsed = trim((string)App::parseEnv($email));
+        $validator = new EmailValidator(['enableIDN' => function_exists('idn_to_ascii')]);
+
+        // Local addresses are used for testing, but aren't valid to the validator
+        if ($validator->validate($parsed) || preg_match('/^[^\s@]+@localhost$/i', $parsed)) {
+            return $parsed;
+        }
+
+        return $email;
     }
 
     /**
@@ -528,7 +552,7 @@ class Emails extends Component
             // Also check for control characters, which aren't included above
             $email = preg_replace('/[^\PC\s]/u', '', $email);
 
-            $emailsEnv[] = trim(App::parseEnv(trim($email)));
+            $emailsEnv[] = $this->_parseEmailEnv($email);
         }
 
         $emailsEnv = array_filter($emailsEnv);
@@ -621,7 +645,7 @@ class Emails extends Component
             foreach ($children as $child) {
                 if ($child->getContentType() == 'text/html') {
                     $htmlBody = $child->getBody();
-                } else if ($child->getContentType() == 'text/plain') {
+                } elseif ($child->getContentType() == 'text/plain') {
                     $textBody = $child->getBody();
                 }
             }

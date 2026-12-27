@@ -8,6 +8,7 @@
 
 ### Fixed
 - Fixed a critical-severity object injection vulnerability. (GHSA-95hp-j78c-hvqp)
+- Fixed a moderate-severity information disclosure vulnerability. (GHSA-v8c4-vch9-f4c3)
 
 ## 1.7.0 - 2026-11-30 [CRITICAL]
 
