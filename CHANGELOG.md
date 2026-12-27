@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.8.0 - 2026-12-28 [CRITICAL]
 
 ### Changed
 - Formie’s own form and email templates can no longer be requested directly as pages. Templates in your site’s `templates` folder aren’t affected.
