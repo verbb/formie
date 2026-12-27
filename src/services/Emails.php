@@ -28,6 +28,7 @@ use craft\mail\Message;
 
 use yii\base\Component;
 use yii\base\Exception;
+use yii\validators\EmailValidator;
 
 use Html2Text\Html2Text;
 use Throwable;
@@ -591,13 +592,7 @@ class Emails extends Component
             // Strip out any emoji's
             $email = trim(StringHelper::replaceMb4($email, ''));
 
-            // Handle .env variables and aliases that make up a whole address, such as `$ADMIN_EMAIL`. A `${NAME}` reference
-            // inside a value isn't expanded, as rendered addresses can include submitted content.
-            $email = trim($email);
-
-            if (preg_match('/^(\$[A-Za-z_][A-Za-z0-9_]*|@[A-Za-z0-9_\-]+)$/', $email)) {
-                $email = App::parseEnv($email);
-            }
+            $email = $this->_parseEmailEnv($email);
 
             // Lowercase emails, just in case
             $email = strtolower(trim($email));
@@ -608,6 +603,29 @@ class Emails extends Component
         $emailsEnv = array_filter($emailsEnv);
 
         return array_values($emailsEnv);
+    }
+
+    /**
+     * Resolves an address that's entirely an `.env` reference or alias, such as `$ADMIN_EMAIL`, but only when it holds an
+     * email address. A `${NAME}` reference inside a value isn't expanded. Rendered addresses can include submitted content.
+     */
+    private function _parseEmailEnv(string $email): string
+    {
+        $email = trim($email);
+
+        if (!preg_match('/^(\$[A-Za-z_][A-Za-z0-9_]*|@[A-Za-z0-9_\-]+)$/', $email)) {
+            return $email;
+        }
+
+        $parsed = trim((string)App::parseEnv($email));
+        $validator = new EmailValidator(['enableIDN' => function_exists('idn_to_ascii')]);
+
+        // Local addresses are used for testing, but aren't valid to the validator
+        if ($validator->validate($parsed) || preg_match('/^[^\s@]+@localhost$/i', $parsed)) {
+            return $parsed;
+        }
+
+        return $email;
     }
 
     private function _getAssetsForSubmission(Submission $submission): array
