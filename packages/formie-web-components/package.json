@@ -1,6 +1,6 @@
 {
   "name": "@verbb/formie-web-components",
-  "version": "4.6.2",
+  "version": "4.7.0",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -39,8 +39,8 @@
     "build": "vite build && tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@verbb/formie-browser": "4.6.2",
-    "@verbb/formie-core": "4.6.2",
+    "@verbb/formie-browser": "4.7.0",
+    "@verbb/formie-core": "4.7.0",
     "lit": "^3.3.3",
     "signature_pad": "^5.1.3"
   },
