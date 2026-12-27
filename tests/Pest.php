@@ -25,6 +25,7 @@ pest()->beforeEach(function (): void {
     }
 })->in(
     'Integrations/IntegrationDiagnosticSecretsTest.php',
+    'Integrations/MissingIntegrationDiagnosticTest.php',
     'Integrations/SalesforceClientCredentialsTest.php',
     'Integrations/SalesforceFormSettingsFetchTest.php',
     'Integrations/SalesforceRequestDiagnosticsTest.php',
