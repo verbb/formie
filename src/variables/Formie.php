@@ -181,6 +181,20 @@ class Formie
     }
 
     /**
+     * Returns a form's default label position.
+     *
+     * @param Form $form
+     * @return PositionInterface
+     */
+    public function getDefaultLabelPosition(Form $form): PositionInterface
+    {
+        // Takes the form rather than a class name, so it only ever creates the form's own setting
+        $position = $form->settings->defaultLabelPosition;
+
+        return new $position();
+    }
+
+    /**
      * Returns a fields label position.
      *
      * @param FormFieldInterface|FormFieldTrait|SubfieldTrait $field
@@ -211,6 +225,7 @@ class Formie
     public function getInstructionsPosition($field, Form $form): PositionInterface
     {
         $position = $field->instructionsPosition ?: $form->settings->defaultInstructionsPosition;
+
         return new $position();
     }
 

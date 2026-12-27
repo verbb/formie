@@ -54,6 +54,7 @@ use craft\events\RegisterGqlSchemaComponentsEvent;
 use craft\events\RegisterGqlTypesEvent;
 use craft\events\RegisterTemplateRootsEvent;
 use craft\events\RegisterUserPermissionsEvent;
+use craft\events\TemplateEvent;
 use craft\queue\Queue;
 use craft\services\Dashboard;
 use craft\services\Elements;
@@ -77,6 +78,7 @@ use craft\feedme\services\Fields as FeedMeFields;
 
 use yii\base\Event;
 use yii\queue\ExecEvent;
+use yii\web\NotFoundHttpException;
 
 class Formie extends Plugin
 {
@@ -195,7 +197,7 @@ class Formie extends Plugin
 
     private function _registerTwigExtensions()
     {
-        Craft::$app->getView()->registerTwigExtension(new Extension);
+        Craft::$app->getView()->registerTwigExtension(new Extension());
     }
 
     private function _registerPermissions()
@@ -212,7 +214,7 @@ class Formie extends Plugin
                     'formie-manageNotificationsTemplates' => ['label' => Craft::t('formie', 'Manage notification templates'), 'info' => Craft::t('formie', 'This permission will be applied to new forms automatically.')],
                 ]],
                 'formie-manageFormIntegrations' => ['label' => Craft::t('formie', 'Manage form integrations'), 'info' => Craft::t('formie', 'This permission will be applied to new forms automatically.')],
-                'formie-manageFormSettings' => ['label' => Craft::t('formie','Manage form settings'), 'info' => Craft::t('formie', 'This permission will be applied to new forms automatically.')],
+                'formie-manageFormSettings' => ['label' => Craft::t('formie', 'Manage form settings'), 'info' => Craft::t('formie', 'This permission will be applied to new forms automatically.')],
             ];
 
             $submissionPermissions = [
@@ -270,7 +272,7 @@ class Formie extends Plugin
 
     private function _registerFieldsEvents()
     {
-        Event::on(Fields::class, Fields::EVENT_AFTER_SAVE_FIELD_LAYOUT, function (FieldLayoutEvent $event) {
+        Event::on(Fields::class, Fields::EVENT_AFTER_SAVE_FIELD_LAYOUT, function(FieldLayoutEvent $event) {
             $fieldLayout = $event->layout;
 
             if ($fieldLayout instanceof FieldLayout) {
@@ -290,7 +292,7 @@ class Formie extends Plugin
 
     private function _registerGarbageCollection()
     {
-        Event::on(Gc::class, Gc::EVENT_RUN, function () {
+        Event::on(Gc::class, Gc::EVENT_RUN, function() {
             // Delete fields with no form.
             $this->getFields()->deleteOrphanedFields();
 
@@ -327,7 +329,7 @@ class Formie extends Plugin
                 FormQuery::getQueries(),
                 SubmissionQuery::getQueries(),
             ];
-            
+
             foreach ($queries as $k => $v) {
                 foreach ($v as $key => $value) {
                     $event->queries[$key] = $value;
@@ -394,7 +396,7 @@ class Formie extends Plugin
         Event::on(UsersController::class, UsersController::EVENT_DEFINE_CONTENT_SUMMARY, [$this->getSubmissions(), 'defineUserSubmssions']);
         Event::on(UserElement::class, UserElement::EVENT_AFTER_DELETE, [$this->getSubmissions(), 'deleteUserSubmssions']);
         Event::on(UserElement::class, UserElement::EVENT_AFTER_RESTORE, [$this->getSubmissions(), 'restoreUserSubmssions']);
-    
+
         // Add additional error information to queue jobs when there's an error
         Event::on(Queue::class, Queue::EVENT_AFTER_ERROR, function(ExecEvent $event) {
             if ($event->error && $event->job instanceof BaseJob) {
@@ -528,6 +530,21 @@ class Formie extends Plugin
         Event::on(View::class, View::EVENT_REGISTER_SITE_TEMPLATE_ROOTS, function(RegisterTemplateRootsEvent $e) {
             $e->roots[$this->id] = $this->getBasePath() . DIRECTORY_SEPARATOR . 'templates/_special';
         });
+
+        // These templates are only for rendering forms and emails, so don't serve them as pages. A site's own templates
+        // in a `formie` folder aren't affected.
+        Event::on(View::class, View::EVENT_BEFORE_RENDER_PAGE_TEMPLATE, function(TemplateEvent $e) {
+            if ($e->templateMode !== View::TEMPLATE_MODE_SITE) {
+                return;
+            }
+
+            $path = Craft::$app->getView()->resolveTemplate($e->template, $e->templateMode);
+            $root = realpath($this->getBasePath() . DIRECTORY_SEPARATOR . 'templates/_special');
+
+            if ($path && $root && strpos(realpath($path), $root . DIRECTORY_SEPARATOR) === 0) {
+                throw new NotFoundHttpException('Template not found: ' . $e->template);
+            }
+        });
     }
 
     private function _registerWidgets()
@@ -548,6 +565,7 @@ class Formie extends Plugin
                 'action' => function(): int {
                     $controller = Craft::$app->controller;
                     $query = Form::find();
+
                     return $controller->saveElements($query);
                 },
                 'options' => [],
@@ -557,7 +575,7 @@ class Formie extends Plugin
             $e->actions['formie-submissions'] = [
                 'action' => function(): int {
                     $controller = Craft::$app->controller;
-                    
+
                     if ($controller->formId !== null) {
                         $formIds = explode(',', $controller->formId);
                     } else {

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Formie’s own form and email templates can no longer be requested directly as pages. Templates in your site’s `templates` folder aren’t affected.
+- If you’ve copied Formie’s `form.html` into your own form template, change its `defaultLabelPosition` line to `{% set defaultLabelPosition = craft.formie.getDefaultLabelPosition(form) %}`.
+
+### Fixed
+- Fixed a critical-severity object injection vulnerability. (GHSA-95hp-j78c-hvqp)
+
 ## 1.7.0 - 2026-11-30 [CRITICAL]
 
 ### Changed

@@ -14,7 +14,7 @@
 #}
 
 {% apply spaceless %}
-    {% set defaultLabelPosition = create(form.settings.defaultLabelPosition) %}
+    {% set defaultLabelPosition = craft.formie.getDefaultLabelPosition(form) %}
 
     {% set attributes = {
         id: form.formId,
