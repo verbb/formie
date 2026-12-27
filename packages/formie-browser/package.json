@@ -92,9 +92,9 @@
     "build": "vite build && tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@types/leaflet": "^1.9.21",
+    "@types/leaflet": "^1.9.23",
     "typescript": "^6.0.3",
-    "vite": "^8.3.8"
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "@friendlycaptcha/sdk": "^1.0.0",
