@@ -50,5 +50,5 @@ test('uses a Plugin Kit dialog for bulk resend options', async ({ page }) => {
     await expect(dialog.getByRole('heading', { name: 'Bulk Resend Email Notifications', exact: true })).toBeVisible();
     expect((await dialog.locator('dialog').boundingBox())?.width).toBeLessThan(800);
     await expect(dialog.getByText('You are about to resend 1 notification email.', { exact: false })).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Recipients', exact: true })).toContainText('Original Recipients');
+    await expect(dialog.getByRole('combobox', { name: 'Recipients', exact: true })).toContainText('Original Recipients');
 });

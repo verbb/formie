@@ -1,4 +1,4 @@
-//#region ../../node_modules/signature_pad/dist/signature_pad.js
+// ../../node_modules/signature_pad/dist/signature_pad.js
 var e = class {
 	x;
 	y;
@@ -18,15 +18,6 @@ var e = class {
 		return this.time === e.time ? 0 : this.distanceTo(e) / (this.time - e.time);
 	}
 }, t = class t {
-	constructor(e, t, n, r, i, a) {
-		this.startPoint = e, this.control2 = t, this.control1 = n, this.endPoint = r, this.startWidth = i, this.endWidth = a;
-	}
-	startPoint;
-	control2;
-	control1;
-	endPoint;
-	startWidth;
-	endWidth;
 	static fromPoints(e, n) {
 		let r = this.calculateControlPoints(e[0], e[1], e[2]).c2, i = this.calculateControlPoints(e[1], e[2], e[3]).c1;
 		return new t(e[1], r, i, e[2], n.start, n.end);
@@ -47,6 +38,15 @@ var e = class {
 			c2: new e(l.x + g, l.y + _)
 		};
 	}
+	startPoint;
+	control2;
+	control1;
+	endPoint;
+	startWidth;
+	endWidth;
+	constructor(e, t, n, r, i, a) {
+		this.startPoint = e, this.control2 = t, this.control1 = n, this.endPoint = r, this.startWidth = i, this.endWidth = a;
+	}
 	length() {
 		let e = 0, t, n;
 		for (let r = 0; r <= 10; r += 1) {
@@ -66,7 +66,8 @@ var e = class {
 	_et;
 	constructor() {
 		try {
-			this._et = new EventTarget();
+			let e = typeof window < "u" && window.EventTarget ? window.EventTarget : EventTarget;
+			this._et = new e();
 		} catch {
 			this._et = document;
 		}
@@ -91,10 +92,6 @@ function r(e, t = 250) {
 	};
 }
 var i = class i extends n {
-	constructor(e, t = {}) {
-		super(), this.canvas = e, this.velocityFilterWeight = t.velocityFilterWeight || .7, this.minWidth = t.minWidth || .5, this.maxWidth = t.maxWidth || 2.5, this.throttle = t.throttle ?? 16, this.minDistance = t.minDistance ?? 5, this.dotSize = t.dotSize || 0, this.penColor = t.penColor || "black", this.backgroundColor = t.backgroundColor || "rgba(0,0,0,0)", this.compositeOperation = t.compositeOperation || "source-over", this.canvasContextOptions = t.canvasContextOptions ?? {}, this._strokeMoveUpdate = this.throttle ? r(i.prototype._strokeUpdate, this.throttle) : i.prototype._strokeUpdate, this._handleMouseDown = this._handleMouseDown.bind(this), this._handleMouseMove = this._handleMouseMove.bind(this), this._handleMouseUp = this._handleMouseUp.bind(this), this._handleTouchStart = this._handleTouchStart.bind(this), this._handleTouchMove = this._handleTouchMove.bind(this), this._handleTouchEnd = this._handleTouchEnd.bind(this), this._handlePointerDown = this._handlePointerDown.bind(this), this._handlePointerMove = this._handlePointerMove.bind(this), this._handlePointerUp = this._handlePointerUp.bind(this), this._handlePointerCancel = this._handlePointerCancel.bind(this), this._handleTouchCancel = this._handleTouchCancel.bind(this), this._ctx = e.getContext("2d", this.canvasContextOptions), this.clear(), this.on();
-	}
-	canvas;
 	dotSize;
 	minWidth;
 	maxWidth;
@@ -105,6 +102,7 @@ var i = class i extends n {
 	backgroundColor;
 	throttle;
 	canvasContextOptions;
+	canvas;
 	_ctx;
 	_drawingStroke = !1;
 	_isEmpty = !0;
@@ -116,17 +114,30 @@ var i = class i extends n {
 	_lastWidth = 0;
 	_strokeMoveUpdate;
 	_strokePointerId;
+	constructor(e, t = {}) {
+		super(), this.canvas = e, this.velocityFilterWeight = t.velocityFilterWeight ?? .7, this.minWidth = t.minWidth || .5, this.maxWidth = t.maxWidth || 2.5, this.throttle = t.throttle ?? 16, this.minDistance = t.minDistance ?? 5, this.dotSize = t.dotSize || 0, this.penColor = t.penColor || "black", this.backgroundColor = t.backgroundColor || "rgba(0,0,0,0)", this.compositeOperation = t.compositeOperation || "source-over", this.canvasContextOptions = t.canvasContextOptions ?? {}, this._strokeMoveUpdate = this.throttle ? r(i.prototype._strokeUpdate, this.throttle) : i.prototype._strokeUpdate, this._handleMouseDown = this._handleMouseDown.bind(this), this._handleMouseMove = this._handleMouseMove.bind(this), this._handleMouseUp = this._handleMouseUp.bind(this), this._handleTouchStart = this._handleTouchStart.bind(this), this._handleTouchMove = this._handleTouchMove.bind(this), this._handleTouchEnd = this._handleTouchEnd.bind(this), this._handlePointerDown = this._handlePointerDown.bind(this), this._handlePointerMove = this._handlePointerMove.bind(this), this._handlePointerUp = this._handlePointerUp.bind(this), this._handlePointerCancel = this._handlePointerCancel.bind(this), this._handleTouchCancel = this._handleTouchCancel.bind(this), this._ctx = e.getContext("2d", this.canvasContextOptions), this.clear(), this.on();
+	}
 	clear() {
 		let { _ctx: e, canvas: t } = this;
-		e.fillStyle = this.backgroundColor, e.clearRect(0, 0, t.width, t.height), e.fillRect(0, 0, t.width, t.height), this._data = [], this._reset(this._getPointGroupOptions()), this._isEmpty = !0, this._dataUrl = void 0, this._dataUrlOptions = void 0, this._strokePointerId = void 0;
+		e.fillStyle = this.backgroundColor, e.clearRect(0, 0, t.width, t.height), e.fillRect(0, 0, t.width, t.height), this._data = [], this._reset(this._getPointGroupOptions()), this._isEmpty = !0, this._dataUrl = void 0, this._dataUrlOptions = void 0, this._drawingStroke || (this._strokePointerId = void 0);
 	}
 	redraw() {
 		let e = this._data, t = this._dataUrl, n = this._dataUrlOptions;
-		this.clear(), t && this.fromDataURL(t, n), this.fromData(e, { clear: !1 });
+		if (this.clear(), !t) {
+			this.fromData(e, { clear: !1 });
+			return;
+		}
+		let r = this.fromDataURL(t, n), i = this._data = this._data.concat(e), a = () => {
+			this._data === i && this._drawPointGroups(e);
+		};
+		r.then(a, a);
+	}
+	_drawPointGroups(e) {
+		this._fromData(e, this._drawCurve.bind(this), this._drawDot.bind(this), this._drawLine.bind(this));
 	}
 	fromDataURL(e, t = {}) {
 		return new Promise((n, r) => {
-			let i = new Image(), a = t.ratio || window.devicePixelRatio || 1, o = t.width || this.canvas.width / a, s = t.height || this.canvas.height / a, c = t.xOffset || 0, l = t.yOffset || 0;
+			let i = new Image(), a = t.ratio || Math.max(window.devicePixelRatio || 1, 1), o = t.width || this.canvas.width / a, s = t.height || this.canvas.height / a, c = t.xOffset || 0, l = t.yOffset || 0;
 			this._reset(this._getPointGroupOptions()), i.onload = () => {
 				this._ctx.drawImage(i, c, l, o, s), n();
 			}, i.onerror = (e) => {
@@ -135,10 +146,7 @@ var i = class i extends n {
 		});
 	}
 	toDataURL(e = "image/png", t) {
-		switch (e) {
-			case "image/svg+xml": return typeof t != "object" && (t = void 0), `data:image/svg+xml;base64,${btoa(this.toSVG(t))}`;
-			default: return typeof t != "number" && (t = void 0), this.canvas.toDataURL(e, t);
-		}
+		return e === "image/svg+xml" ? (typeof t != "object" && (t = void 0), `data:image/svg+xml;base64,${btoa(this.toSVG(t))}`) : (typeof t != "number" && (t = void 0), this.canvas.toDataURL(e, t));
 	}
 	on() {
 		this.canvas.style.touchAction = "none", this.canvas.style.msTouchAction = "none", this.canvas.style.userSelect = "none", this.canvas.style.webkitUserSelect = "none";
@@ -163,7 +171,7 @@ var i = class i extends n {
 		return this._isEmpty;
 	}
 	fromData(e, { clear: t = !0 } = {}) {
-		t && this.clear(), this._fromData(e, this._drawCurve.bind(this), this._drawDot.bind(this), this._drawLine.bind(this)), this._data = this._data.concat(e);
+		t && this.clear(), this._drawPointGroups(e), this._data = this._data.concat(e);
 	}
 	toData() {
 		return this._data;
@@ -221,7 +229,7 @@ var i = class i extends n {
 		return this._strokePointerId === void 0 ? t : this._getPointerId(e) === this._strokePointerId;
 	}
 	_handlePointerDown(e) {
-		!this._drawingStroke && this._isLeftButtonPressed(e) && this._allowPointerId(e, !0) && (this._strokePointerId = this._getPointerId(e), e.preventDefault(), this._strokeBegin(this._pointerEventToSignatureEvent(e)));
+		!this._drawingStroke && this._isLeftButtonPressed(e) && this._allowPointerId(e, !0) && (this._strokePointerId = this._getPointerId(e), e.preventDefault(), this._strokeBegin(this._pointerEventToSignatureEvent(e)), this._drawingStroke || (this._strokePointerId = void 0));
 	}
 	_handlePointerMove(e) {
 		this._allowPointerId(e) && (!this._isLeftButtonPressed(e, !0) || !this._drawingStroke ? this._strokeEnd(this._pointerEventToSignatureEvent(e), !1) : (e.preventDefault(), this._strokeMoveUpdate(this._pointerEventToSignatureEvent(e))));
@@ -281,10 +289,17 @@ var i = class i extends n {
 		this.dispatchEvent(new CustomEvent("afterUpdateStroke", { detail: e }));
 	}
 	_strokeEnd(e, t = !0) {
-		this._removeMoveUpEventListeners(), this._drawingStroke && (t && this._strokeUpdate(e), this._drawingStroke = !1, this._strokePointerId = void 0, this.dispatchEvent(new CustomEvent("endStroke", { detail: e })));
+		if (this._removeMoveUpEventListeners(), !this._drawingStroke) return;
+		t && this._strokeUpdate(e);
+		let n = this._data[this._data.length - 1];
+		if (n) {
+			let e = this._getPointGroupOptions(n), t = this._addLastPoint(e);
+			t && this._drawCurve(t, e);
+		}
+		this._drawingStroke = !1, this._strokePointerId = void 0, this.dispatchEvent(new CustomEvent("endStroke", { detail: e }));
 	}
 	_handlePointerEvents() {
-		this._drawingStroke = !1, this.canvas.addEventListener("pointerdown", this._handlePointerDown, { passive: !1 });
+		this._drawingStroke = !1, this._strokePointerId = void 0, this.canvas.addEventListener("pointerdown", this._handlePointerDown, { passive: !1 });
 	}
 	_handleMouseEvents() {
 		this._drawingStroke = !1, this.canvas.addEventListener("mousedown", this._handleMouseDown, { passive: !1 });
@@ -307,6 +322,10 @@ var i = class i extends n {
 			return r.shift(), i;
 		}
 		return null;
+	}
+	_addLastPoint(e) {
+		let { _lastPoints: t } = this;
+		return t.length < 3 ? null : this._addPoint(t[t.length - 1], e);
 	}
 	_calculateCurveWidths(e, t, n) {
 		let r = n.velocityFilterWeight * t.velocityFrom(e) + (1 - n.velocityFilterWeight) * this._lastVelocity, i = this._strokeWidth(r, n), a = {
@@ -349,13 +368,16 @@ var i = class i extends n {
 	_fromData(t, n, r, i) {
 		for (let a of t) {
 			let { points: t } = a, o = this._getPointGroupOptions(a);
-			if (t.length > 2) for (let r = 0; r < t.length; r += 1) {
-				let i = t[r], a = new e(i.x, i.y, i.pressure, i.time);
-				r === 0 && this._reset(o);
-				let s = this._addPoint(a, o);
-				s && n(s, o);
-			}
-			else t.length === 2 ? (this._reset(o), i(t[0], t[1], o)) : (this._reset(o), r(t[0], o));
+			if (t.length > 2) {
+				for (let r = 0; r < t.length; r += 1) {
+					let i = t[r], a = new e(i.x, i.y, i.pressure, i.time);
+					r === 0 && this._reset(o);
+					let s = this._addPoint(a, o);
+					s && n(s, o);
+				}
+				let r = this._addLastPoint(o);
+				r && n(r, o);
+			} else t.length === 2 ? (this._reset(o), i(t[0], t[1], o)) : (this._reset(o), r(t[0], o));
 		}
 	}
 	toSVG({ includeBackgroundColor: e = !1, includeDataUrl: t = !1 } = {}) {
@@ -365,7 +387,7 @@ var i = class i extends n {
 			e.setAttribute("width", "100%"), e.setAttribute("height", "100%"), e.setAttribute("fill", this.backgroundColor), o.appendChild(e);
 		}
 		if (t && this._dataUrl) {
-			let e = this._dataUrlOptions?.ratio || window.devicePixelRatio || 1, t = this._dataUrlOptions?.width || this.canvas.width / e, n = this._dataUrlOptions?.height || this.canvas.height / e, r = this._dataUrlOptions?.xOffset || 0, i = this._dataUrlOptions?.yOffset || 0, a = document.createElement("image");
+			let e = this._dataUrlOptions?.ratio || Math.max(window.devicePixelRatio || 1, 1), t = this._dataUrlOptions?.width || this.canvas.width / e, n = this._dataUrlOptions?.height || this.canvas.height / e, r = this._dataUrlOptions?.xOffset || 0, i = this._dataUrlOptions?.yOffset || 0, a = document.createElement("image");
 			a.setAttribute("x", r.toString()), a.setAttribute("y", i.toString()), a.setAttribute("width", t.toString()), a.setAttribute("height", n.toString()), a.setAttribute("preserveAspectRatio", "none"), a.setAttribute("href", this._dataUrl), o.appendChild(a);
 		}
 		return this._fromData(n, (e, { penColor: t }) => {
@@ -383,5 +405,4 @@ var i = class i extends n {
 		}), o.outerHTML;
 	}
 };
-//#endregion
 export { i as default };
