@@ -23,7 +23,7 @@
 - Fixed `NOT` in a **Spam Keywords** `[match:]` rule being treated as part of the keyword. A rule such as `[match: NOT client]` now marks submissions without “client” as spam, so check any rules that use it. `NOT` must be in capitals.
 - Fixed the blocked and free email domain rules in **Spam Protection** not checking Email fields inside a Group or Repeater.
 - Fixed fields already on a form becoming a **Missing Field**, with no input on the front end, when their type is turned off in **Settings → Field Types and Restrictions**. This also happened to types turned off with **Disabled Field Types** before upgrading from Formie 3. Turning a type off now only stops the form builder offering it, so fields hidden this way show again. Remove any you don’t want from the form.
-- Fixed **Add existing fields** in the form builder still listing fields whose type is turned off.
+- Fixed **Add existing fields** in the form builder still listing fields whose type is turned off, and Groups and Repeaters that contain one.
 - Fixed the form builder showing “Unable to find component class” for fields whose type is turned off in their form group’s field palette.
 - Fixed File Upload fields still offering volumes with public URLs when **Allow Public Asset Volumes** is off. Fields that already use one aren’t changed.
 - Fixed client event templates, such as **GA4 — Generate Lead**, not offering any of the form’s fields to map.

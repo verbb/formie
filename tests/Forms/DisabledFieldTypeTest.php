@@ -10,6 +10,8 @@ use verbb\formie\elements\Form;
 use verbb\formie\elements\Submission;
 use verbb\formie\fields\Email;
 use verbb\formie\fields\Group;
+use verbb\formie\fields\Name;
+use verbb\formie\fields\Number;
 use verbb\formie\fields\SingleLineText;
 use verbb\formie\Formie;
 use verbb\formie\helpers\FormSerializer;
@@ -257,7 +259,8 @@ it('leaves a turned off type out of the existing fields picker', function (): vo
     $source = disabledFieldTypeForm();
     $target = formie()->form()->numberField('amount')->create();
     $all = ['emailAddress', 'details', 'yourName'];
-    $offered = ['emailAddress', 'details'];
+    // The details group holds a Single-line Text field, so it isn’t offered either.
+    $offered = ['emailAddress'];
 
     foreach (disabledFieldTypeExisting($target, $source->handle) as $handles) {
         expect($handles)->toEqualCanonicalizing($all);
@@ -279,13 +282,38 @@ it('follows the form group’s palette in the existing fields picker', function 
     $target->groupId = disabledFieldTypeGroup()->id;
 
     foreach (disabledFieldTypeExisting($target, $source->handle) as $handles) {
-        expect($handles)->toEqualCanonicalizing(['emailAddress', 'details']);
+        expect($handles)->toEqualCanonicalizing(['emailAddress']);
     }
 
     // The group’s palette replaces the global one, so a type off globally but on for the group is offered.
     disableFieldType(Email::class);
 
     foreach (disabledFieldTypeExisting($target, $source->handle) as $handles) {
-        expect($handles)->toEqualCanonicalizing(['emailAddress', 'details']);
+        expect($handles)->toEqualCanonicalizing(['emailAddress']);
+    }
+});
+
+it('leaves groups and repeaters holding a turned off type out of the existing fields picker', function (): void {
+    $rows = fn(string $type, string $handle): array => ['rows' => [['fields' => [['type' => $type, 'handle' => $handle, 'label' => $handle]]]]];
+    $source = formie()->form()
+        ->groupField('textGroup', $rows(SingleLineText::class, 'text'))
+        ->groupField('numberGroup', $rows(Number::class, 'number'))
+        ->repeaterField('textRepeater', $rows(SingleLineText::class, 'text'))
+        ->repeaterField('numberRepeater', $rows(Number::class, 'number'))
+        ->groupField('outerGroup', ['rows' => [['fields' => [
+            ['type' => Group::class, 'handle' => 'innerGroup', 'label' => 'Inner', ...$rows(SingleLineText::class, 'text')],
+        ]]]])
+        ->nameField('fullName', ['useMultipleFields' => true, 'rows' => (new Name())->getSubFields()])
+        ->create();
+    $target = formie()->form()->numberField('amount')->create();
+
+    foreach (disabledFieldTypeExisting($target, $source->handle) as $handles) {
+        expect($handles)->toEqualCanonicalizing(['textGroup', 'numberGroup', 'textRepeater', 'numberRepeater', 'outerGroup', 'fullName']);
+    }
+
+    disableFieldType(SingleLineText::class);
+
+    foreach (disabledFieldTypeExisting($target, $source->handle) as $handles) {
+        expect($handles)->toEqualCanonicalizing(['numberGroup', 'numberRepeater', 'fullName']);
     }
 });
