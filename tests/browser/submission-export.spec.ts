@@ -87,7 +87,7 @@ test('starts from the index filters and lets them be changed', async ({ page }) 
     await expect(page.getByRole('button', { name: /^All \d+ columns/ })).toBeVisible();
     await page.getByRole('checkbox', { name: 'Topic', exact: true }).click({ force: true });
 
-    await page.getByRole('button', { name: 'Format', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Format', exact: true }).click();
     await page.getByRole('option', { name: 'CSV', exact: true }).click();
 
     const exported = await downloadExport(page, 'Export 3 submissions');

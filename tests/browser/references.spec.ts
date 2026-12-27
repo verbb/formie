@@ -39,7 +39,7 @@ test('preserves explicit literal and field mapping modes through save and reload
     await page.goto(`/admin/formie/forms/edit/${formId}`);
     await page.getByRole('tab', { name: 'Integrations', exact: true }).click();
     await page.getByRole('button', { name: /Browser Freshdesk/ }).click();
-    const literal = page.getByRole('textbox', { name: 'Use text exactly as entered', exact: true });
+    const literal = page.getByRole('textbox', { name: 'Literal value', exact: true });
     await expect(page.getByRole('cell', { name: 'Contact name', exact: true })).toBeVisible();
     if (!(await literal.count())) {
         await page.getByRole('button', { name: 'More actions', exact: true }).click();
