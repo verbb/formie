@@ -210,6 +210,20 @@ class FieldPalette extends Component
         return true;
     }
 
+    public function getDisabledFieldClasses(?Form $form = null): array
+    {
+        $disabledFieldClasses = [];
+
+        // A form group with its own palette replaces the global one for its forms.
+        foreach ($this->_iteratePaletteEntries($this->getResolvedPalette($form)) as $entry) {
+            if (($entry['enabled'] ?? true) === false && !empty($entry['fieldClass'])) {
+                $disabledFieldClasses[] = $entry['fieldClass'];
+            }
+        }
+
+        return $disabledFieldClasses;
+    }
+
     public function buildFormBuilderFieldTypeGroups(array $fullConfigTypes = [], ?Form $form = null): array
     {
         $palette = $this->getResolvedPalette($form);

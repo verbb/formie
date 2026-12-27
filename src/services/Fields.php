@@ -429,6 +429,7 @@ class Fields extends Component
         $allFields = [];
         $syncedDefinitionIds = [];
         $existingFields = [];
+        $disabledFieldClasses = Formie::$plugin->getFieldPalette()->getDisabledFieldClasses($excludeForm);
 
         foreach ($forms as $form) {
             $formPages = [];
@@ -440,6 +441,11 @@ class Fields extends Component
                 ArrayHelper::multisort($fields, 'label', SORT_ASC, SORT_STRING);
 
                 foreach ($fields as $field) {
+                    // Picking an existing field is another way to add its type, so leave out types turned off for this form.
+                    if (in_array($field::class, $disabledFieldClasses, true)) {
+                        continue;
+                    }
+
                     // Only include one instance of a synced field.
                     if ($field->isSynced && $field->definitionId && in_array($field->definitionId, $syncedDefinitionIds, true)) {
                         continue;
@@ -617,6 +623,11 @@ class Fields extends Component
             ->innerJoin(['f' => Table::FORMIE_FIELDS], '[[f.id]] = [[ff.fieldId]]')
             ->leftJoin(['usage' => $usageQuery], '[[usage.fieldId]] = [[ff.fieldId]]')
             ->where(['ff.layoutId' => $layoutIds]);
+
+        // Picking an existing field is another way to add its type, so leave out types turned off for this form.
+        if ($disabledFieldClasses = Formie::$plugin->getFieldPalette()->getDisabledFieldClasses($excludeForm)) {
+            $fieldQuery->andWhere(['not', ['f.type' => $disabledFieldClasses]]);
+        }
 
         if ($trimmedSearch !== '') {
             $fieldQuery->andWhere([

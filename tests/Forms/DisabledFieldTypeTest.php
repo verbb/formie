@@ -82,6 +82,41 @@ function disabledFieldTypeErrors(Form $form): array
     return $submission->getErrors();
 }
 
+function disabledFieldTypeGroup(): FormGroup
+{
+    $palette = Formie::$plugin->getFieldPalette()->getResolvedPalette();
+
+    foreach ($palette['groups'] as $groupKey => $group) {
+        foreach ($group['fields'] as $fieldKey => $field) {
+            $palette['groups'][$groupKey]['fields'][$fieldKey]['enabled'] = $field['fieldClass'] !== SingleLineText::class;
+        }
+    }
+
+    $group = new FormGroup(['name' => 'Palette Group', 'handle' => 'paletteGroup' . uniqid()]);
+    expect(Formie::$plugin->getFormGroups()->saveGroup($group))->toBeTrue();
+
+    $payload = Formie::$plugin->getFormGroupDefaults()->getEditorValues($group);
+    $payload['useCustomFieldPalette'] = true;
+    $payload['fieldPalette'] = $palette;
+
+    expect(Formie::$plugin->getFormGroupDefaults()->applyPayload($group, $payload))->toBeTrue()
+        ->and(Formie::$plugin->getFormGroups()->saveGroup($group))->toBeTrue();
+
+    return $group;
+}
+
+function disabledFieldTypeExisting(?Form $form, string $formKey): array
+{
+    $service = Formie::$plugin->getFields();
+    $service->resetFieldRegistryCache();
+    $listed = fn(array $forms): array => array_column(array_merge(...array_column(array_values(array_filter($forms, fn($item) => $item['key'] === $formKey))[0]['pages'], 'fields')), 'handle');
+
+    return [
+        'summaries' => $listed($service->getExistingFieldSummaries($form, $formKey)),
+        'full' => $listed($service->getExistingFields($form)),
+    ];
+}
+
 it('keeps existing fields working on the front end', function (): void {
     $form = disabledFieldTypeForm();
     $errorsWhileOn = disabledFieldTypeErrors(disabledFieldTypeReload($form->id));
@@ -156,24 +191,7 @@ it('gives the builder the type’s settings without offering it', function (): v
 });
 
 it('does the same for a type turned off in a form group’s palette', function (): void {
-    $palette = Formie::$plugin->getFieldPalette()->getResolvedPalette();
-
-    foreach ($palette['groups'] as $groupKey => $group) {
-        foreach ($group['fields'] as $fieldKey => $field) {
-            $palette['groups'][$groupKey]['fields'][$fieldKey]['enabled'] = $field['fieldClass'] !== SingleLineText::class;
-        }
-    }
-
-    $group = new FormGroup(['name' => 'Palette Group', 'handle' => 'paletteGroup' . uniqid()]);
-    expect(Formie::$plugin->getFormGroups()->saveGroup($group))->toBeTrue();
-
-    $payload = Formie::$plugin->getFormGroupDefaults()->getEditorValues($group);
-    $payload['useCustomFieldPalette'] = true;
-    $payload['fieldPalette'] = $palette;
-
-    expect(Formie::$plugin->getFormGroupDefaults()->applyPayload($group, $payload))->toBeTrue()
-        ->and(Formie::$plugin->getFormGroups()->saveGroup($group))->toBeTrue();
-
+    $group = disabledFieldTypeGroup();
     $form = disabledFieldTypeForm();
     $form->groupId = $group->id;
     $types = disabledFieldTypeBuilderTypes(Formie::$plugin->getFields()->getFormBuilderFieldTypes([], $form));
@@ -233,4 +251,41 @@ it('keeps translations of the field', function (): void {
 
     expect(Formie::$plugin->getFormSiteOverrides()->filterFieldTranslationProperties(SingleLineText::class, ['label' => 'Votre nom']))
         ->toBe(['label' => 'Votre nom']);
+});
+
+it('leaves a turned off type out of the existing fields picker', function (): void {
+    $source = disabledFieldTypeForm();
+    $target = formie()->form()->numberField('amount')->create();
+    $all = ['emailAddress', 'details', 'yourName'];
+    $offered = ['emailAddress', 'details'];
+
+    foreach (disabledFieldTypeExisting($target, $source->handle) as $handles) {
+        expect($handles)->toEqualCanonicalizing($all);
+    }
+
+    disableFieldType(SingleLineText::class);
+
+    // A new form or stencil has no form yet, so it uses the global palette too.
+    foreach ([$target, null] as $form) {
+        foreach (disabledFieldTypeExisting($form, $source->handle) as $handles) {
+            expect($handles)->toEqualCanonicalizing($offered);
+        }
+    }
+});
+
+it('follows the form group’s palette in the existing fields picker', function (): void {
+    $source = disabledFieldTypeForm();
+    $target = formie()->form()->numberField('amount')->create();
+    $target->groupId = disabledFieldTypeGroup()->id;
+
+    foreach (disabledFieldTypeExisting($target, $source->handle) as $handles) {
+        expect($handles)->toEqualCanonicalizing(['emailAddress', 'details']);
+    }
+
+    // The group’s palette replaces the global one, so a type off globally but on for the group is offered.
+    disableFieldType(Email::class);
+
+    foreach (disabledFieldTypeExisting($target, $source->handle) as $handles) {
+        expect($handles)->toEqualCanonicalizing(['emailAddress', 'details']);
+    }
 });
