@@ -7,6 +7,7 @@
 
 ### Changed
 - Changed the Commerce Product and Verbb Events integrations to no longer ask for a **Default Author** or offer **Author** in their mapping, as neither element has an author. Mappings that already have one still work, and the author is left out.
+- Updated the minimum Auth requirement to `2.2.1`.
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 
 ### Fixed
