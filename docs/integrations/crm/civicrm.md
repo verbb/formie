@@ -33,6 +33,14 @@ Connect CiviCRM to send enquiries to the records your team manages. You need acc
 
 For a contact enquiry, map the visitor’s email and name where those fields are available.
 
+### Addresses
+A contact’s **Primary Address** and **Billing Address** are mapped one part at a time, such as **Primary Address: City**. Map each to the matching part of an Address field. The state and country can be a code, such as `VIC` and `AU`, or the name CiviCRM uses, such as `Victoria` and `Australia`. Map the country too when you map a state, as some states in different countries share a code. CiviCRM leaves out a state or country it doesn’t recognise.
+
+### Groups and Mailing Lists
+With **Map to Contact** enabled, refreshing the contact fields also loads your active CiviCRM groups. Select one or more under **Groups** to add each new contact to them with the **Added** status, as if they’d subscribed. CiviMail sends only to groups with the **Mailing List** type, which the list shows next to each group’s name.
+
+Formie adds the contact to the groups straight away. It doesn’t send CiviCRM’s confirmation email for a double opt-in or handle unsubscribing, so set those up in CiviCRM or your site if you need them.
+
 ## Verify a Submission
 
 Save the form, open it on your site and submit recognisable test values. Find the test record in the selected CRM destination. Check the mapped values and whether the integration created a record or updated an existing one as intended.

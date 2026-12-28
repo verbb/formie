@@ -423,6 +423,7 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
         'api.createsend.com',
         'api.emailoctopus.com',
         'api.eu.ap3api.com',
+        'api.flodesk.com',
         'api.getdrip.com',
         'api.getresponse.com',
         'api.getvero.com',
@@ -445,6 +446,9 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
         'api.salesflare.com',
         'api.sender.net',
         'api.sharpspring.com',
+        'api.smartsheet.au',
+        'api.smartsheet.com',
+        'api.smartsheet.eu',
         'api.telegram.org',
         'api.trello.com',
         'api.twilio.com',
@@ -508,6 +512,7 @@ abstract class Integration extends SavableComponent implements IntegrationInterf
         \verbb\formie\integrations\emailmarketing\IterableIntegration::class => 'iterable',
         \verbb\formie\integrations\helpdesk\HelpScout::class => 'help-scout',
         \verbb\formie\integrations\miscellaneous\GoogleSheets::class => 'google-sheets',
+        \verbb\formie\integrations\payments\GlobalPayments::class => 'global-payments',
         \verbb\formie\integrations\payments\PayWay::class => 'westpac-payway',
     ];
 

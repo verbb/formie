@@ -25,6 +25,8 @@ use Craft;
 use craft\base\ElementInterface;
 use craft\base\FieldInterface as CraftFieldInterface;
 use craft\db\QueryParam;
+use craft\elements\Address as AddressElement;
+use craft\fields\Addresses;
 use craft\fields\Assets;
 use craft\fields\BaseOptionsField;
 use craft\fields\BaseRelationField;
@@ -62,6 +64,16 @@ use CommerceGuys\Addressing\Country\CountryRepository;
 
 abstract class Element extends Integration implements DispatchableIntegrationInterface
 {
+    // Constants
+    // =========================================================================
+
+    // Separates a compound field's handle from its part, such as `address__locality`.
+    public const COMPOUND_FIELD_SEPARATOR = '__';
+
+    // The Google Maps plugin's Address field, which may not be installed.
+    private const GOOGLE_MAPS_ADDRESS_FIELD = 'doublesecretagency\\googlemaps\\fields\\AddressField';
+
+
     // Static Methods
     // =========================================================================
 
@@ -391,6 +403,8 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
         $fields = [];
 
         if ($fieldLayout) {
+            $handles = array_flip(array_map(fn($field) => $field->handle, $fieldLayout->getCustomFields()));
+
             foreach ($fieldLayout->getCustomFields() as $field) {
                 $fieldClass = get_class($field);
 
@@ -401,6 +415,26 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
                     'sourceType' => $fieldClass,
                     'required' => (bool)$field->required,
                 ]);
+
+                // A compound field, such as an address, also gets a row for each of its parts.
+                foreach ($this->getCompoundFieldParts($fieldClass) ?? [] as $part => $partSettings) {
+                    $partHandle = $field->handle . self::COMPOUND_FIELD_SEPARATOR . $part;
+
+                    // A field's own handle can contain the separator too, and that field wins.
+                    if (isset($handles[$partHandle])) {
+                        continue;
+                    }
+
+                    $fields[] = new IntegrationField([
+                        'handle' => $partHandle,
+                        'name' => Craft::t('formie', '{addressLabel}: {label}', [
+                            'addressLabel' => $field->name,
+                            'label' => $partSettings['label'],
+                        ]),
+                        'type' => $partSettings['type'] ?? IntegrationField::TYPE_STRING,
+                        'sourceType' => $partSettings['sourceType'] ?? PlainText::class,
+                    ]);
+                }
             }
         }
 
@@ -412,6 +446,90 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
         $this->trigger(self::EVENT_MODIFY_ELEMENT_FIELDS, $event);
 
         return $event->fields;
+    }
+
+    /**
+     * The parts of a compound destination field that can each be mapped, keyed by the part's handle.
+     */
+    protected function getCompoundFieldParts(string $fieldClass): ?array
+    {
+        if (is_a($fieldClass, Addresses::class, true)) {
+            return [
+                'title' => ['label' => Craft::t('app', 'Label')],
+                'fullName' => ['label' => Craft::t('app', 'Full Name')],
+                'firstName' => ['label' => Craft::t('app', 'First Name')],
+                'lastName' => ['label' => Craft::t('app', 'Last Name')],
+                'organization' => ['label' => Craft::t('app', 'Organization')],
+                'addressLine1' => ['label' => Craft::t('app', 'Address Line 1')],
+                'addressLine2' => ['label' => Craft::t('app', 'Address Line 2')],
+                'addressLine3' => ['label' => Craft::t('app', 'Address Line 3')],
+                'locality' => ['label' => Craft::t('app', 'Locality')],
+                'dependentLocality' => ['label' => Craft::t('app', 'Dependent Locality')],
+                'administrativeArea' => ['label' => Craft::t('app', 'Administrative Area')],
+                'postalCode' => ['label' => Craft::t('app', 'Postal Code')],
+                'sortingCode' => ['label' => Craft::t('app', 'Sorting Code')],
+                'countryCode' => ['label' => Craft::t('app', 'Country'), 'sourceType' => Country::class],
+                'latitude' => ['label' => Craft::t('app', 'Latitude')],
+                'longitude' => ['label' => Craft::t('app', 'Longitude')],
+            ];
+        }
+
+        if (is_a($fieldClass, self::GOOGLE_MAPS_ADDRESS_FIELD, true)) {
+            return [
+                'name' => ['label' => Craft::t('app', 'Name')],
+                'street1' => ['label' => Craft::t('app', 'Address Line 1')],
+                'street2' => ['label' => Craft::t('app', 'Address Line 2')],
+                'city' => ['label' => Craft::t('app', 'City')],
+                'state' => ['label' => Craft::t('app', 'State')],
+                'zip' => ['label' => Craft::t('app', 'Zip Code')],
+                'neighborhood' => ['label' => Craft::t('app', 'Neighborhood')],
+                'county' => ['label' => Craft::t('app', 'County')],
+                'country' => ['label' => Craft::t('app', 'Country')],
+                'countryCode' => ['label' => Craft::t('formie', 'Country Code'), 'sourceType' => Country::class],
+                'lat' => ['label' => Craft::t('app', 'Latitude'), 'type' => IntegrationField::TYPE_FLOAT, 'sourceType' => Number::class],
+                'lng' => ['label' => Craft::t('app', 'Longitude'), 'type' => IntegrationField::TYPE_FLOAT, 'sourceType' => Number::class],
+                'formatted' => ['label' => Craft::t('formie', 'Formatted Address')],
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * Combines mapped compound field parts, such as `address__locality`, into the value their field expects.
+     */
+    protected function prepareCompoundFieldValues(ElementInterface $element, array $fieldValues): array
+    {
+        $fieldLayout = $element->getFieldLayout();
+        $compoundFields = [];
+
+        if (!$fieldLayout) {
+            return $fieldValues;
+        }
+
+        foreach ($fieldValues as $key => $value) {
+            if (!is_string($key) || !str_contains($key, self::COMPOUND_FIELD_SEPARATOR)) {
+                continue;
+            }
+
+            [$handle, $part] = explode(self::COMPOUND_FIELD_SEPARATOR, $key, 2);
+            $field = $fieldLayout->getFieldByHandle($handle);
+
+            // A field's own handle can contain the separator too.
+            if (!$field || $fieldLayout->getFieldByHandle($key) || !isset($this->getCompoundFieldParts($field::class)[$part])) {
+                continue;
+            }
+
+            $compoundFields[$handle]['field'] = $field;
+            $compoundFields[$handle]['parts'][$part] = $this->_normalizeCompoundPartValue($value);
+            unset($fieldValues[$key]);
+        }
+
+        foreach ($compoundFields as $handle => $compoundField) {
+            $fieldValues[$handle] = $this->_getCompoundFieldValue($element, $compoundField['field'], $compoundField['parts'], $fieldValues[$handle] ?? null);
+        }
+
+        return $fieldValues;
     }
 
     /**
@@ -641,6 +759,61 @@ abstract class Element extends Integration implements DispatchableIntegrationInt
         }
 
         return $submission->siteId ? (int)$submission->siteId : null;
+    }
+
+    private function _normalizeCompoundPartValue(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            $value = implode(', ', array_filter(array_map(fn($item) => is_scalar($item) ? trim((string)$item) : '', $value), fn($item) => $item !== ''));
+        }
+
+        if (is_string($value)) {
+            $value = trim($value);
+        }
+
+        // Craft skips null address parts, so an emptied part is cleared with a blank value.
+        return $value ?? '';
+    }
+
+    private function _getCompoundFieldValue(ElementInterface $element, CraftFieldInterface $field, array $parts, mixed $value): mixed
+    {
+        if ($field instanceof Addresses) {
+            $addresses = [];
+
+            // Update the element's first address, and keep any others it has.
+            if ($element->id) {
+                $existing = AddressElement::find()
+                    ->fieldId($field->id)
+                    ->owner($element)
+                    ->status(null)
+                    ->all();
+
+                foreach ($existing as $address) {
+                    $addresses[$address->id] = [];
+                }
+            }
+
+            $key = array_key_first($addresses);
+
+            // Craft requires a label for each address by default, so a new one is named after its field.
+            if ($key === null && ($parts['title'] ?? '') === '') {
+                $parts['title'] = $field->name;
+            }
+
+            $addresses[$key ?? 'new1'] = $parts;
+
+            return $addresses;
+        }
+
+        // Start from the element's current value, so parts that aren't mapped are kept.
+        if (!is_array($value)) {
+            $current = $element->id ? $element->getFieldValue($field->handle) : null;
+            $value = is_object($current) && method_exists($current, 'toArray') ? $current->toArray() : [];
+        }
+
+        $keep = array_flip([...array_keys($this->getCompoundFieldParts($field::class) ?? []), 'placeId', 'zoom', 'raw']);
+
+        return array_merge(array_intersect_key($value, $keep), $parts);
     }
 
     /**

@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { addressFinder } from './address-providers/address-finder';
 import { google } from './address-providers/google';
 import { loqate } from './address-providers/loqate';
+import { mapbox } from './address-providers/mapbox';
 import { placeKit } from './address-providers/place-kit';
 import type { AddressProvider } from './address-providers/types';
 
@@ -10,7 +11,7 @@ import type { AddressProvider } from './address-providers/types';
 type Surface = 'server' | 'vue' | 'react' | 'web-components';
 
 const SURFACES: Surface[] = ['server', 'vue', 'react', 'web-components'];
-const PROVIDERS: AddressProvider[] = [google, placeKit, loqate, addressFinder];
+const PROVIDERS: AddressProvider[] = [google, placeKit, loqate, addressFinder, mapbox];
 
 function surfaceUrl(surface: Surface, form: string): string {
     return surface === 'server'

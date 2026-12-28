@@ -9,6 +9,7 @@ export const DEFAULT_REQUIRED_INPUT_SUFFIXES: Record<string, string[]> = {
     payway: ['paywayTokenId'],
     opayo: ['opayoTokenId'],
     eway: ['ewayTokenData'],
+    'global-payments': ['globalPaymentsTokenId'],
     'go-cardless': ['goCardlessRedirectId'],
     mollie: ['molliePaymentId'],
     moneris: ['monerisTokenId'],

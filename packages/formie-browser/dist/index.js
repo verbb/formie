@@ -1,7 +1,7 @@
 import { n as a } from "./chunks/request-profile-XcvUZy5t.js";
 import { a as c, i as l, s as d, v as i } from "./chunks/dist-DVk6DRWd.js";
 import { c as e, d as o, l as s, o as t, r as n, t as u, u as r } from "./chunks/event-names-so_z5rHR.js";
-import { S as f, _ as p, a as m, b as h, c as g, d as _, f as v, g as ee, h as te, i as y, l as b, m as ne, o as re, p as x, s as ie, t as S, u as ae, v as oe, x as C, y as se } from "./chunks/api-_zNZ2OqT.js";
+import { S as f, _ as p, a as m, b as h, c as g, d as _, f as v, g as ee, h as te, i as y, l as b, m as ne, o as re, p as x, s as ie, t as S, u as ae, v as oe, x as C, y as se } from "./chunks/api-vjYG0W0h.js";
 import { i as w, r as ce, t as T } from "./chunks/theme-classes-DrNuVxfN.js";
 import { n as E } from "./chunks/skip-CJgMrPxa.js";
 import { i as le, t as ue } from "./chunks/csrf-aeHT3Zx0.js";
@@ -1060,6 +1060,7 @@ as = {
 	"address-finder": () => import("./chunks/address-finder-DIFxLilN.js").then((e) => e.addressFinderModule),
 	"google-address": () => import("./chunks/google-address-DiW0K5yF.js").then((e) => e.googleAddressModule),
 	loqate: () => import("./chunks/loqate-CrFQajTV.js").then((e) => e.loqateModule),
+	mapbox: () => import("./chunks/mapbox-B19dbl1T.js").then((e) => e.mapboxModule),
 	"place-kit": () => import("./chunks/place-kit-DoIkMaWa.js").then((e) => e.placeKitModule)
 }, 
 // src/js/modules/captchas/index.ts
@@ -1092,7 +1093,7 @@ ss = {
 	"phone-country": () => import("./chunks/phone-country-2JBHzEWX.js").then((e) => e.phoneCountryModule),
 	"password-validation": () => import("./chunks/password-validation-DTxX8j7f.js").then((e) => e.passwordValidationModule),
 	"address-country": () => import("./chunks/address-country-BdNun14v.js").then((e) => e.addressCountryModule),
-	"address-state": () => import("./chunks/address-state-DQEo00Jo.js").then((e) => e.addressStateModule),
+	"address-state": () => import("./chunks/address-state-Cgo3_6NQ.js").then((e) => e.addressStateModule),
 	repeater: () => import("./chunks/repeater-xvOrczjz.js").then((e) => e.repeaterModule),
 	"rich-text": () => import("./chunks/rich-text-CA_Mg9Fr.js").then((e) => e.richTextModule),
 	signature: () => import("./chunks/signature-Cz52c8No.js").then((e) => e.signatureModule),
@@ -1105,17 +1106,18 @@ ss = {
 }, 
 // src/js/modules/payments/index.ts
 cs = {
-	bpoint: () => import("./chunks/bpoint-zfg4DePN.js").then((e) => e.bpointModule),
-	eway: () => import("./chunks/eway-D9lCUiAT.js").then((e) => e.ewayModule),
-	"go-cardless": () => import("./chunks/go-cardless-C0Zhz5rO.js").then((e) => e.goCardlessModule),
-	mollie: () => import("./chunks/mollie-BB4HPNQj.js").then((e) => e.mollieModule),
-	moneris: () => import("./chunks/moneris-BsM-yoRL.js").then((e) => e.monerisModule),
-	opayo: () => import("./chunks/opayo-if5TnsnA.js").then((e) => e.opayoModule),
-	paddle: () => import("./chunks/paddle-CH-WTeRD.js").then((e) => e.paddleModule),
-	paypal: () => import("./chunks/paypal-D7aSuOrl.js").then((e) => e.paypalModule),
-	payway: () => import("./chunks/payway-BfPQQrtE.js").then((e) => e.paywayModule),
-	square: () => import("./chunks/square-CMOH4CIn.js").then((e) => e.squareModule),
-	stripe: () => import("./chunks/stripe-C9RYP4Fz.js").then((e) => e.stripeModule)
+	bpoint: () => import("./chunks/bpoint-BfcjbOTf.js").then((e) => e.bpointModule),
+	eway: () => import("./chunks/eway-JJVWQC5b.js").then((e) => e.ewayModule),
+	"global-payments": () => import("./chunks/global-payments-DhUgD0Z1.js").then((e) => e.globalPaymentsModule),
+	"go-cardless": () => import("./chunks/go-cardless-CIE5Ir_z.js").then((e) => e.goCardlessModule),
+	mollie: () => import("./chunks/mollie-C7iriNI7.js").then((e) => e.mollieModule),
+	moneris: () => import("./chunks/moneris-CjXm8xfx.js").then((e) => e.monerisModule),
+	opayo: () => import("./chunks/opayo-q99_P1rS.js").then((e) => e.opayoModule),
+	paddle: () => import("./chunks/paddle-CTuJdcGN.js").then((e) => e.paddleModule),
+	paypal: () => import("./chunks/paypal-Dfsfr8Q0.js").then((e) => e.paypalModule),
+	payway: () => import("./chunks/payway-DGmctqyP.js").then((e) => e.paywayModule),
+	square: () => import("./chunks/square-BAW7VtJs.js").then((e) => e.squareModule),
+	stripe: () => import("./chunks/stripe-DXHk_uGz.js").then((e) => e.stripeModule)
 }, 
 // src/js/modules/loader.ts
 ls = {

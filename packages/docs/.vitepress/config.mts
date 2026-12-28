@@ -207,6 +207,7 @@ export default defineConfig({
                                 { text: 'Address Finder', link: '/browser/modules/address/address-finder' },
                                 { text: 'Google Address', link: '/browser/modules/address/google-address' },
                                 { text: 'Loqate', link: '/browser/modules/address/loqate' },
+                                { text: 'Mapbox', link: '/browser/modules/address/mapbox' },
                                 { text: 'PlaceKit', link: '/browser/modules/address/place-kit' },
                             ],
                         },
@@ -228,6 +229,7 @@ export default defineConfig({
                             items: [
                                 { text: 'Bpoint', link: '/browser/modules/payment/bpoint' },
                                 { text: 'Eway', link: '/browser/modules/payment/eway' },
+                                { text: 'Global Payments', link: '/browser/modules/payment/global-payments' },
                                 { text: 'GoCardless', link: '/browser/modules/payment/go-cardless' },
                                 { text: 'Mollie', link: '/browser/modules/payment/mollie' },
                                 { text: 'Moneris', link: '/browser/modules/payment/moneris' },

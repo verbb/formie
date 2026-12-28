@@ -46,7 +46,6 @@ use craft\web\Response;
 
 use yii\base\Event;
 use yii\web\BadRequestHttpException;
-use yii\web\TooManyRequestsHttpException;
 
 use Exception;
 use Throwable;
@@ -85,8 +84,6 @@ class Opayo extends Payment
 
     // https://stripe.com/docs/currencies#zero-decimal
     private const ZERO_DECIMAL_CURRENCIES = ['BIF','CLP','DJF','GNF','JPY','KMF','KRW','MGA','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'];
-    private const MERCHANT_SESSION_RATE_LIMIT = 20;
-    private const MERCHANT_SESSION_RATE_WINDOW_SECONDS = 60;
 
 
     // Properties
@@ -205,7 +202,7 @@ class Opayo extends Payment
         $sessionToken = $command->token;
 
         $this->_requireValidMerchantSessionToken($sessionToken);
-        $this->_enforceMerchantSessionRateLimit($sessionToken);
+        PaymentAccess::enforceProviderSessionRateLimit('opayo', $sessionToken);
 
         try {
             $response = $this->request('POST', 'merchant-session-keys', [
@@ -878,45 +875,6 @@ class Opayo extends Payment
 
         if (!$payload || (int)$payload['integrationId'] !== (int)$this->id || (string)$payload['integrationHandle'] !== (string)$this->handle) {
             throw new BadRequestHttpException('Invalid or expired payment session.');
-        }
-    }
-
-    private function _enforceMerchantSessionRateLimit(string $token): void
-    {
-        $ipAddress = Craft::$app->getRequest()->getUserIP();
-        $cacheKey = 'formie.opayo-merchant-session-rate.' . md5($token . '|' . $ipAddress);
-        $mutexKey = 'formie.opayo-merchant-session-rate-lock.' . md5($token . '|' . $ipAddress);
-        $cache = Craft::$app->getCache();
-        $mutex = Craft::$app->getMutex();
-        $now = time();
-        $lockAcquired = $mutex?->acquire($mutexKey, 3) ?? false;
-
-        if (!$lockAcquired) {
-            throw new TooManyRequestsHttpException('Payment session is busy.');
-        }
-
-        try {
-            $entry = $cache->get($cacheKey);
-
-            if (!is_array($entry) || !isset($entry['count'], $entry['resetAt']) || (int)$entry['resetAt'] <= $now) {
-                $entry = [
-                    'count' => 0,
-                    'resetAt' => $now + self::MERCHANT_SESSION_RATE_WINDOW_SECONDS,
-                ];
-            }
-
-            if ((int)$entry['count'] >= self::MERCHANT_SESSION_RATE_LIMIT) {
-                Craft::$app->getResponse()->getHeaders()->set('Retry-After', (string)max(1, (int)$entry['resetAt'] - $now));
-
-                throw new TooManyRequestsHttpException('Too many payment session requests. Please try again shortly.');
-            }
-
-            $entry['count'] = (int)$entry['count'] + 1;
-            $cache->set($cacheKey, $entry, max(1, (int)$entry['resetAt'] - $now));
-        } finally {
-            if ($lockAcquired) {
-                $mutex?->release($mutexKey);
-            }
         }
     }
 }

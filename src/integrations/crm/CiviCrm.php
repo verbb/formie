@@ -22,6 +22,15 @@ use GuzzleHttp\Client;
 
 class CiviCrm extends Crm
 {
+    // Constants
+    // =========================================================================
+
+    private const ADDRESS_FIELDS = ['address_primary', 'address_billing'];
+
+    // Separates an address from its part, such as `address_primary__city`.
+    private const ADDRESS_PART_SEPARATOR = '__';
+
+
     // Static Methods
     // =========================================================================
 
@@ -48,6 +57,9 @@ class CiviCrm extends Crm
     #[FormIntegrationSetting]
     public ?array $contactFieldMapping = null;
 
+    #[FormIntegrationSetting]
+    public ?array $groupIds = null;
+
 
     // Public Methods
     // =========================================================================
@@ -67,6 +79,7 @@ class CiviCrm extends Crm
                 $fields = $response['values'] ?? [];
 
                 $settings['contact'] = $this->_getCustomFields($fields);
+                $settings['groups'] = $this->_getGroups();
             }
         } catch (Throwable $e) {
             Integration::apiError($this, $e);
@@ -113,7 +126,7 @@ class CiviCrm extends Crm
                 $contactValues = $this->_getContactValues($this->getFieldMappingValues($submission, $this->contactFieldMapping, 'contact'));
 
                 $payload = [
-                    'values' => $contactValues,
+                    'values' => $this->_getAddressValues($contactValues),
                 ];
 
                 $response = $this->deliverPayload($submission, 'Contact/create', $payload);
@@ -131,6 +144,31 @@ class CiviCrm extends Crm
                     ]), true);
 
                     return $this->resultForPayload(false);
+                }
+
+                foreach ($this->_getSelectedGroupIds() as $groupId) {
+                    $groupPayload = [
+                        'values' => [
+                            'group_id' => $groupId,
+                            'contact_id' => (int)$contactId,
+                            'status' => 'Added',
+                        ],
+                    ];
+
+                    $response = $this->deliverPayload($submission, 'GroupContact/create', $groupPayload);
+
+                    if ($response === false) {
+                        return $this->resultForPayload(true);
+                    }
+
+                    if (empty($response['values'][0]['id'])) {
+                        Integration::error($this, Craft::t('formie', 'Missing return “groupContactId” {response}. Sent payload {payload}', [
+                            'response' => Json::encode($response),
+                            'payload' => Json::encode($groupPayload),
+                        ]), true);
+
+                        return $this->resultForPayload(false);
+                    }
                 }
             }
         } catch (Throwable $e) {
@@ -187,6 +225,13 @@ class CiviCrm extends Crm
             'dataLabel' => 'Contact',
             'dataKey' => 'contact',
         ]);
+        $schema[] = SchemaHelper::checkboxSelectField([
+            'name' => 'groupIds',
+            'label' => Craft::t('formie', 'Groups'),
+            'instructions' => Craft::t('formie', 'Select the {name} groups or mailing lists to add the contact to. Refresh the contact fields to load your groups.', ['name' => static::displayName()]),
+            'if' => 'mapToContact',
+            'options' => $this->_getGroupOptions(),
+        ]);
 
         return $schema;
     }
@@ -234,12 +279,96 @@ class CiviCrm extends Crm
         return $fieldTypes[$fieldType] ?? IntegrationField::TYPE_STRING;
     }
 
+    private function _getGroups(): array
+    {
+        $response = $this->request('POST', 'Group/get', [
+            'json' => [
+                'select' => ['id', 'title', 'group_type:label'],
+                'where' => [['is_active', '=', true], ['is_hidden', '=', false]],
+                'orderBy' => ['title' => 'ASC'],
+            ],
+        ]);
+
+        $groups = [];
+
+        foreach (is_array($response['values'] ?? null) ? $response['values'] : [] as $group) {
+            $id = $group['id'] ?? null;
+            $title = $group['title'] ?? null;
+
+            if (!is_scalar($id) || !is_scalar($title)) {
+                continue;
+            }
+
+            $types = $group['group_type:label'] ?? [];
+
+            $groups[] = [
+                'id' => (string)$id,
+                'name' => (string)$title,
+                'types' => is_array($types) ? array_values(array_filter($types, 'is_scalar')) : [],
+            ];
+        }
+
+        return $groups;
+    }
+
+    private function _getGroupOptions(): array
+    {
+        $groups = $this->getConfigValue('groups');
+        $options = [];
+
+        if (!is_array($groups)) {
+            return $options;
+        }
+
+        foreach ($groups as $group) {
+            if (!isset($group['id'], $group['name'])) {
+                continue;
+            }
+
+            $types = is_array($group['types'] ?? null) ? $group['types'] : [];
+            $label = (string)$group['name'];
+
+            if ($types) {
+                $label .= ' (' . implode(', ', $types) . ')';
+            }
+
+            $options[] = ['label' => $label, 'value' => (string)$group['id']];
+        }
+
+        return $options;
+    }
+
+    private function _getSelectedGroupIds(): array
+    {
+        $groupIds = [];
+
+        foreach ((array)($this->groupIds ?? []) as $groupId) {
+            if (is_numeric($groupId) && (int)$groupId > 0) {
+                $groupIds[] = (int)$groupId;
+            }
+        }
+
+        return array_values(array_unique($groupIds));
+    }
+
     private function _getCustomFields(array $fields): array
     {
         $customFields = [];
 
         foreach ($fields as $key => $field) {
             if (($field['readonly'] ?? false)) {
+                continue;
+            }
+
+            // CiviCRM lists a contact's addresses as the ID of another record, so offer the parts it can save instead.
+            if (in_array($field['name'], self::ADDRESS_FIELDS, true)) {
+                foreach ($this->_getAddressParts() as $part => $label) {
+                    $customFields[] = new IntegrationField([
+                        'handle' => $field['name'] . self::ADDRESS_PART_SEPARATOR . $part,
+                        'name' => Craft::t('formie', '{addressLabel}: {label}', ['addressLabel' => $field['label'], 'label' => $label]),
+                    ]);
+                }
+
                 continue;
             }
 
@@ -255,5 +384,54 @@ class CiviCrm extends Crm
         }
 
         return $customFields;
+    }
+
+    private function _getAddressParts(): array
+    {
+        return [
+            'street_address' => Craft::t('formie', 'Address 1'),
+            'supplemental_address_1' => Craft::t('formie', 'Address 2'),
+            'supplemental_address_2' => Craft::t('formie', 'Address 3'),
+            'city' => Craft::t('formie', 'City'),
+            'state_province_id' => Craft::t('formie', 'State / Province'),
+            'postal_code' => Craft::t('formie', 'ZIP / Postal Code'),
+            'country_id' => Craft::t('formie', 'Country'),
+        ];
+    }
+
+    private function _getAddressValues(array $values): array
+    {
+        $prepared = [];
+
+        foreach ($values as $handle => $value) {
+            [$field, $part] = explode(self::ADDRESS_PART_SEPARATOR, (string)$handle, 2) + [1 => null];
+
+            if (!in_array($field, self::ADDRESS_FIELDS, true)) {
+                $prepared[$handle] = $value;
+
+                continue;
+            }
+
+            // A whole address was offered before its parts were, and CiviCRM refuses the contact over it.
+            if ($part === null) {
+                continue;
+            }
+
+            $value = is_scalar($value) ? trim((string)$value) : '';
+
+            // Blank parts would still create an empty address on the contact.
+            if ($value === '') {
+                continue;
+            }
+
+            // CiviCRM ignores a state or country unless it's told whether it has the code, such as `VIC`, or the name.
+            if ($part === 'state_province_id' || $part === 'country_id') {
+                $part .= preg_match('/^[A-Z0-9]{1,3}$/', $value) ? ':abbr' : ':label';
+            }
+
+            $prepared["$field.$part"] = $value;
+        }
+
+        return $prepared;
     }
 }

@@ -49,6 +49,17 @@ Connect HubSpot to send enquiries to the records your team manages. You need acc
 
 For a contact enquiry, map the visitor’s email and name where those fields are available.
 
+### Communication Preferences
+Turn on **Subscribe to Communication Preferences** under **Map to Contact** to subscribe each contact to HubSpot subscription types, such as a newsletter, as well as creating or updating the contact.
+
+1. Add the `subscriptions-definition-read` and `subscriptions-status-write` scopes to your private app. Existing access tokens keep working, and only forms that use this need the new scopes.
+1. Turn on **Subscribe to Communication Preferences**, then click **Refresh** on the contact field mapping to load your subscription types.
+1. Select the **Subscription Types** to subscribe the contact to.
+1. If your HubSpot account has its data privacy settings on, choose a **Legal Basis** and describe in **Legal Basis Explanation** how the contact consented, such as your opt-in wording. HubSpot requires both when those settings are on.
+1. Use integration conditions with an opt-in field so only visitors who agree are subscribed.
+
+HubSpot won’t subscribe a contact who has unsubscribed from all email. The delivery then fails with HubSpot’s message.
+
 ### Custom Objects (Enterprise)
 
 When using **Map to Form** with HubSpot custom object properties, Formie fetches your portal’s custom object schemas when you refresh HubSpot forms. Form fields are mapped using the correct `objectTypeId` (for example `2-21479350`) automatically.

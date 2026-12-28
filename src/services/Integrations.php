@@ -35,6 +35,7 @@ use verbb\formie\helpers\Table;
 use verbb\formie\integrations\addressproviders\AddressFinder;
 use verbb\formie\integrations\addressproviders\Google;
 use verbb\formie\integrations\addressproviders\Loqate;
+use verbb\formie\integrations\addressproviders\Mapbox;
 use verbb\formie\integrations\addressproviders\PlaceKit;
 use verbb\formie\integrations\automations\Ifttt;
 use verbb\formie\integrations\automations\Make;
@@ -67,6 +68,7 @@ use verbb\formie\integrations\crm\Infusionsoft;
 use verbb\formie\integrations\crm\Insightly;
 use verbb\formie\integrations\crm\IterableIntegration as CrmIterableIntegration;
 use verbb\formie\integrations\crm\Klaviyo as CrmKlaviyo;
+use verbb\formie\integrations\crm\LeadSquared;
 use verbb\formie\integrations\crm\Marketo;
 use verbb\formie\integrations\crm\Maximizer;
 use verbb\formie\integrations\crm\Mercury;
@@ -108,6 +110,7 @@ use verbb\formie\integrations\emailmarketing\CustomerIo;
 use verbb\formie\integrations\emailmarketing\Drip;
 use verbb\formie\integrations\emailmarketing\Ecomail;
 use verbb\formie\integrations\emailmarketing\EmailOctopus;
+use verbb\formie\integrations\emailmarketing\Flodesk;
 use verbb\formie\integrations\emailmarketing\GetResponse;
 use verbb\formie\integrations\emailmarketing\IContact;
 use verbb\formie\integrations\emailmarketing\IterableIntegration;
@@ -116,6 +119,7 @@ use verbb\formie\integrations\emailmarketing\Mailchimp;
 use verbb\formie\integrations\emailmarketing\Mailcoach;
 use verbb\formie\integrations\emailmarketing\MailerLite;
 use verbb\formie\integrations\emailmarketing\Mailjet;
+use verbb\formie\integrations\emailmarketing\Mautic;
 use verbb\formie\integrations\emailmarketing\Moosend;
 use verbb\formie\integrations\emailmarketing\Omnisend;
 use verbb\formie\integrations\emailmarketing\Ontraport;
@@ -138,9 +142,11 @@ use verbb\formie\integrations\miscellaneous\ClickUp;
 use verbb\formie\integrations\miscellaneous\GoogleSheets;
 use verbb\formie\integrations\miscellaneous\Monday;
 use verbb\formie\integrations\miscellaneous\Recruitee;
+use verbb\formie\integrations\miscellaneous\Smartsheet;
 use verbb\formie\integrations\miscellaneous\Trello;
 use verbb\formie\integrations\payments\Bpoint;
 use verbb\formie\integrations\payments\Eway;
+use verbb\formie\integrations\payments\GlobalPayments;
 use verbb\formie\integrations\payments\GoCardless;
 use verbb\formie\integrations\payments\Mollie;
 use verbb\formie\integrations\payments\Moneris;
@@ -241,6 +247,7 @@ class Integrations extends Component
             Google::class,
             AddressFinder::class,
             Loqate::class,
+            Mapbox::class,
             PlaceKit::class,
         ];
 
@@ -281,6 +288,7 @@ class Integrations extends Component
             Drip::class,
             Ecomail::class,
             EmailOctopus::class,
+            Flodesk::class,
             GetResponse::class,
             IContact::class,
             IterableIntegration::class,
@@ -289,6 +297,7 @@ class Integrations extends Component
             Mailcoach::class,
             Mailjet::class,
             MailerLite::class,
+            Mautic::class,
             Moosend::class,
             Omnisend::class,
             Ontraport::class,
@@ -313,6 +322,7 @@ class Integrations extends Component
             Insightly::class,
             CrmIterableIntegration::class,
             CrmKlaviyo::class,
+            LeadSquared::class,
             Marketo::class,
             Maximizer::class,
             Mercury::class,
@@ -357,6 +367,7 @@ class Integrations extends Component
         $payments = [
             Bpoint::class,
             Eway::class,
+            GlobalPayments::class,
             GoCardless::class,
             Mollie::class,
             Moneris::class,
@@ -381,6 +392,7 @@ class Integrations extends Component
             GoogleSheets::class,
             Monday::class,
             Recruitee::class,
+            Smartsheet::class,
             Trello::class,
         ];
 

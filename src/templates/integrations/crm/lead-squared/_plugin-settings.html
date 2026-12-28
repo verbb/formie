@@ -1,0 +1,41 @@
+{% extends 'formie/_layouts/integrations/plugin-settings' %}
+
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{% block content %}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'Access Key' | t('formie'),
+    instructions: 'Enter your {name} {label} here.' | t('formie'),
+    name: 'accessKey',
+    required: true,
+    suggestEnvVars: true,
+    value: integration.settings.accessKey ?? '',
+    warning: macros.configWarning('accessKey', 'formie'),
+    errors: integration.getErrors('accessKey'),
+}) }}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'Secret Key' | t('formie'),
+    instructions: 'Enter your {name} {label} here.' | t('formie'),
+    name: 'secretKey',
+    required: true,
+    suggestEnvVars: true,
+    value: integration.settings.secretKey ?? '',
+    warning: macros.configWarning('secretKey', 'formie'),
+    errors: integration.getErrors('secretKey'),
+}) }}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'API Host' | t('formie'),
+    instructions: 'Enter your {name} {label} here. e.g. `{link}`' | t('formie', { link: 'https://api-us11.leadsquared.com' }),
+    name: 'apiHost',
+    required: true,
+    suggestEnvVars: true,
+    value: integration.settings.apiHost ?? '',
+    warning: macros.configWarning('apiHost', 'formie'),
+    errors: integration.getErrors('apiHost'),
+}) }}
+
+{% endblock %}

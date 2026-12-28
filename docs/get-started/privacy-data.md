@@ -29,11 +29,11 @@ Captchas only load on forms where you’ve turned them on.
 
 ### Address Providers
 
-Google Places, AddressFinder, Loqate and PlaceKit run in the visitor’s browser on forms with an Address field that uses them, and receive what the visitor types. PlaceKit also loads country flag images from `flagcdn.com`. When a visitor fills in their address from their current location with Google Places, your server sends their coordinates to Google’s Geocoding API, so your API key isn’t exposed in the browser.
+Google Places, AddressFinder, Loqate, Mapbox and PlaceKit run in the visitor’s browser on forms with an Address field that uses them, and receive what the visitor types. PlaceKit also loads country flag images from `flagcdn.com`. When a visitor fills in their address from their current location with Google Places, your server sends their coordinates to Google’s Geocoding API, so your API key isn’t exposed in the browser.
 
 ### Payments
 
-Stripe, PayPal, Square, Paddle, Westpac PayWay and Opayo collect card details with their own scripts in the visitor’s browser, Moneris shows its own secure frame, and Mollie and GoCardless send the visitor to their hosted page. Eway’s script encrypts card details in the browser before your server passes them on to Eway. Your server sends the provider the payment amount and any customer details you’ve mapped.
+Stripe, PayPal, Square, Paddle, Global Payments, Westpac PayWay and Opayo collect card details with their own scripts in the visitor’s browser, Moneris shows its own secure frame, and Mollie and GoCardless send the visitor to their hosted page. Eway’s script encrypts card details in the browser before your server passes them on to Eway. Your server sends the provider the payment amount and any customer details you’ve mapped.
 
 When a provider sends the visitor back to your site after paying, Formie’s payment status page loads its styles from `cdn.tailwindcss.com`.
 

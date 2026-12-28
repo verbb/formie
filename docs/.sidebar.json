@@ -148,6 +148,7 @@
                     "integrations/address-providers/addressfinder",
                     "integrations/address-providers/google-places",
                     "integrations/address-providers/loqate",
+                    "integrations/address-providers/mapbox",
                     "integrations/address-providers/placekit"
                 ]
             },
@@ -198,6 +199,7 @@
                     "integrations/crm/insightly",
                     "integrations/crm/iterable",
                     "integrations/crm/klaviyo",
+                    "integrations/crm/leadsquared",
                     "integrations/crm/marketo",
                     "integrations/crm/maximizer",
                     "integrations/crm/mercury-by-connective",
@@ -250,6 +252,7 @@
                     "integrations/email-marketing/drip",
                     "integrations/email-marketing/ecomail",
                     "integrations/email-marketing/emailoctopus",
+                    "integrations/email-marketing/flodesk",
                     "integrations/email-marketing/getresponse",
                     "integrations/email-marketing/icontact",
                     "integrations/email-marketing/iterable",
@@ -258,6 +261,7 @@
                     "integrations/email-marketing/mailcoach",
                     "integrations/email-marketing/mailerlite",
                     "integrations/email-marketing/mailjet",
+                    "integrations/email-marketing/mautic",
                     "integrations/email-marketing/moosend",
                     "integrations/email-marketing/omnisend",
                     "integrations/email-marketing/ontraport",
@@ -298,6 +302,7 @@
                     "integrations/miscellaneous/google-sheets",
                     "integrations/miscellaneous/monday",
                     "integrations/miscellaneous/recruitee",
+                    "integrations/miscellaneous/smartsheet",
                     "integrations/miscellaneous/trello"
                 ]
             },
@@ -307,6 +312,7 @@
                 "children": [
                     "integrations/payments/bpoint",
                     "integrations/payments/eway",
+                    "integrations/payments/global-payments",
                     "integrations/payments/gocardless",
                     "integrations/payments/mollie",
                     "integrations/payments/moneris",

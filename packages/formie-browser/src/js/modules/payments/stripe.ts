@@ -11,19 +11,24 @@ ensureModuleStyles('stripe', [stripeCss]);
 
 type StripeConstructor = (publishableKey: string) => StripeInstance;
 
+type StripeConfirmParams = {
+    return_url: string;
+    payment_method_data?: { billing_details: { address: { postal_code: string } } };
+};
+
 type StripeInstance = {
     elements: (options: Record<string, unknown>) => StripeElements;
     confirmPayment: (opts: {
         elements: StripeElements;
         clientSecret: string;
         redirect?: string;
-        confirmParams?: { return_url: string };
+        confirmParams?: StripeConfirmParams;
     }) => Promise<{ paymentIntent?: { id: string }; error?: { message: string } }>;
     confirmSetup: (opts: {
         elements: StripeElements;
         clientSecret: string;
         redirect?: string;
-        confirmParams?: { return_url: string };
+        confirmParams?: StripeConfirmParams;
     }) => Promise<{ setupIntent?: { id: string }; error?: { message: string } }>;
 };
 
@@ -37,6 +42,7 @@ type StripePaymentElement = {
     mount: (el: HTMLElement) => void;
     clear: () => void;
     destroy: () => void;
+    update?: (options: Record<string, unknown>) => void;
     on?: (event: 'ready' | 'loaderror', callback: (event?: { error?: { message?: string } }) => void) => void;
 };
 
@@ -47,6 +53,10 @@ type StripeProviderOptions = {
     currencyType?: string;
     billingDetails?: Record<string, string> | null;
     initialPaymentInformation?: Record<string, unknown>;
+    paymentMethodTypes?: string[];
+    hideLink?: boolean;
+    hideWallets?: boolean;
+    hidePostalCode?: boolean;
 };
 
 const SCRIPT_ID = 'FORMIE_STRIPE_SCRIPT';
@@ -63,6 +73,18 @@ type StripeFieldState = Element & {
     __formieStripeConfirming?: boolean;
     __formieStripeLastClientSecret?: string;
     __formieStripeEvaluateAndRender?: (() => void) | null;
+    __formieStripeAmount?: unknown;
+    __formieStripePostalCodeHidden?: boolean;
+    __formieStripePostalCode?: string;
+};
+
+// Stripe has to be given the postal code when its own field is hidden, so it's only hidden when a billing address can supply it.
+const canHidePostalCode = (provider: StripeProviderOptions): boolean => {
+    return Boolean(provider.hidePostalCode && provider.billingDetails?.billingAddress);
+};
+
+const getPostalCodeFieldOptions = (postalCode: 'auto' | 'never'): Record<string, unknown> => {
+    return { fields: { billingDetails: { address: { postalCode } } } };
 };
 
 const ZERO_DECIMAL_CURRENCIES = new Set([
@@ -161,6 +183,9 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
         }
 
         const initial = (provider.initialPaymentInformation as Record<string, unknown>) || {};
+        const paymentMethodTypes = Array.isArray(provider.paymentMethodTypes)
+            ? provider.paymentMethodTypes.filter((type) => typeof type === 'string' && type !== '')
+            : [];
         const dynamicHandles = [initial.amount, initial.currency]
             .map((value) => String(value ?? '').trim())
             .filter((value, index) => {
@@ -202,7 +227,27 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
                     appearance: {},
                     amount: amountValue,
                     currency: currencyCode,
+                    // The server limits the payment to the same methods, which Stripe requires.
+                    ...(paymentMethodTypes.length > 0 ? { paymentMethodTypes } : {}),
                 },
+            };
+        };
+
+        const getPaymentElementOptions = (): Record<string, unknown> => {
+            const wallets: Record<string, string> = {};
+
+            if (provider.hideWallets) {
+                wallets.applePay = 'never';
+                wallets.googlePay = 'never';
+            }
+
+            if (provider.hideLink) {
+                wallets.link = 'never';
+            }
+
+            return {
+                ...(Object.keys(wallets).length > 0 ? { wallets } : {}),
+                ...(canHidePostalCode(provider) ? getPostalCodeFieldOptions('never') : {}),
             };
         };
 
@@ -233,6 +278,8 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
             }
 
             try {
+                stripeField.__formieStripeAmount = resolved.value.amount;
+
                 if (stripeField.__formieStripeWidget && stripeField.__formieStripeElements) {
                     stripeField.__formieStripeElements.update(resolved.value);
                     clearPlaceholderError(loadingPlaceholder, themeSource);
@@ -242,7 +289,9 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
 
                 renderPlaceholderLoading(loadingPlaceholder, themeSource);
                 const elements = api.elements(resolved.value);
-                const paymentElement = elements.create('payment', {});
+                const paymentElement = elements.create('payment', getPaymentElementOptions());
+                stripeField.__formieStripePostalCodeHidden = canHidePostalCode(provider);
+                stripeField.__formieStripePostalCode = '';
                 paymentElement.mount(placeholder);
 
                 paymentElement.on?.('loaderror', (event) => {
@@ -301,7 +350,7 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
         stripeField.__formieStripeDynamicUnbind = null;
     },
     onBeforePayment: async (args) => {
-        const { widget, services, field } = args;
+        const { widget, services, field, provider } = args;
         const stripeField = field as StripeFieldState;
         let activeWidget = widget;
 
@@ -315,6 +364,17 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
 
         if (!activeWidget?.elements) {
             return false;
+        }
+
+        if (stripeField.__formieStripePostalCodeHidden) {
+            const billing = services.getBillingData({ billingAddress: provider.billingDetails?.billingAddress }).billing_details as { address?: { postal_code?: string } } | undefined;
+            stripeField.__formieStripePostalCode = billing?.address?.postal_code || '';
+
+            // Stripe rejects the payment without it, so let Stripe ask when the visitor left it blank.
+            if (!stripeField.__formieStripePostalCode) {
+                activeWidget.paymentElement.update?.(getPostalCodeFieldOptions('auto'));
+                stripeField.__formieStripePostalCodeHidden = false;
+            }
         }
 
         const result = await activeWidget.elements.submit();
@@ -334,7 +394,7 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
 
         const handler = async (event: Event) => {
             try {
-                const e = event as CustomEvent<{ data?: { clientSecret?: string; returnUrl?: string; type?: string; subscriptionId?: string } }>;
+                const e = event as CustomEvent<{ data?: { clientSecret?: string; returnUrl?: string; type?: string; subscriptionId?: string; amount?: number } }>;
                 const data = e.detail?.data;
 
                 if (!data?.clientSecret) {
@@ -373,6 +433,21 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
                 }
 
                 field.__formieStripeConfirming = true;
+
+                // The server can charge less than the form shows, such as after a promotion code, so the Payment Element
+                // is given the amount of the PaymentIntent and checked again before it's confirmed.
+                if (data.type !== 'setup' && typeof data.amount === 'number' && data.amount !== field.__formieStripeAmount) {
+                    elements.update({ amount: data.amount });
+                    field.__formieStripeAmount = data.amount;
+                    const submitted = await elements.submit();
+
+                    if (submitted?.error) {
+                        services.releaseSubmitLoading();
+                        services.addError(submitted.error.message);
+                        return;
+                    }
+                }
+
                 const returnUrl = new URL(data.returnUrl || window.location.href);
                 returnUrl.searchParams.set('origin', window.location.href);
 
@@ -381,7 +456,12 @@ export const stripeModule = definePaymentModule<StripeProviderOptions, StripeIns
                     elements,
                     clientSecret: data.clientSecret,
                     redirect: 'if_required',
-                    confirmParams: { return_url: returnUrl.toString() },
+                    confirmParams: {
+                        return_url: returnUrl.toString(),
+                        ...(field.__formieStripePostalCodeHidden ? {
+                            payment_method_data: { billing_details: { address: { postal_code: field.__formieStripePostalCode || '' } } },
+                        } : {}),
+                    },
                 });
 
                 if (result?.error) {

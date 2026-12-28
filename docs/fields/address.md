@@ -50,6 +50,7 @@ Provider setup is documented on the address provider integration pages:
 - [Address Finder](/integrations/address-providers/addressfinder)
 - [Google Places](/integrations/address-providers/google-places)
 - [Loqate](/integrations/address-providers/loqate)
+- [Mapbox](/integrations/address-providers/mapbox)
 - [PlaceKit](/integrations/address-providers/placekit)
 
 Current-location support depends on the selected provider. If you are building a custom provider, see [Address Provider Integration](/developers/custom-integration/address-provider-integration).

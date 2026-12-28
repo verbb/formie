@@ -5,6 +5,7 @@ export const builtinPaymentModuleLoaders: Record<string, () => Promise<BrowserMo
     // the payment SDK wrapper code they actually declare in their manifest.
     'bpoint': () => import('#modules/payments/bpoint').then((module) => module.bpointModule),
     'eway': () => import('#modules/payments/eway').then((module) => module.ewayModule),
+    'global-payments': () => import('#modules/payments/global-payments').then((module) => module.globalPaymentsModule),
     'go-cardless': () => import('#modules/payments/go-cardless').then((module) => module.goCardlessModule),
     'mollie': () => import('#modules/payments/mollie').then((module) => module.mollieModule),
     'moneris': () => import('#modules/payments/moneris').then((module) => module.monerisModule),

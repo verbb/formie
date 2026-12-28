@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Added the Global Payments payment integration, which charges cards through Global Payments’ GP API with its hosted card fields. 3D Secure isn’t supported. See [Global Payments](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/global-payments). ([#2722](https://github.com/verbb/formie/issues/2722))
+- Added promotion codes to Stripe Payment fields. Visitors enter a code from your Stripe Dashboard in a field you select, and a once-off payment is charged the discounted amount, while a subscription gets the code’s coupon from Stripe. See [Stripe](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/stripe#promotion-codes). ([#2808](https://github.com/verbb/formie/issues/2808))
+- Added **Payment Methods**, **Hide Link** and **Hide Apple Pay and Google Pay** settings to Stripe Payment fields, so a form can offer only some payment methods, such as cards. See [Stripe](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/stripe#payment-methods). ([#2887](https://github.com/verbb/formie/issues/2887))
+- Added mapping rows for each part of Craft Addresses fields and Google Maps Address fields to element integrations, so an Address field’s subfields can be saved as an address. See [Entry](https://verbb.io/craft-plugins/formie/docs/v4/integrations/elements/entry#address-fields). ([#2765](https://github.com/verbb/formie/issues/2765))
+- Added communication preferences to the HubSpot integration, so a contact can be subscribed to the subscription types you select, with a legal basis for accounts with data privacy settings on. This needs two more private app scopes, only for forms that use it. See [HubSpot](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/hubspot#communication-preferences). ([#2891](https://github.com/verbb/formie/issues/2891))
+- Added the Mapbox address provider, which suggests addresses from Mapbox’s Search Box API as visitors type in an Address field, optionally limited to some countries. See [Mapbox](https://verbb.io/craft-plugins/formie/docs/v4/integrations/address-providers/mapbox). ([#1671](https://github.com/verbb/formie/issues/1671))
+- Added the Mautic email marketing integration, which creates or updates a contact with your mapped contact fields and adds it to a segment. See [Mautic](https://verbb.io/craft-plugins/formie/docs/v4/integrations/email-marketing/mautic). ([#2633](https://github.com/verbb/formie/issues/2633))
+- Added mapping rows for each part of a contact’s **Primary Address** and **Billing Address** to the CiviCRM integration, such as **Primary Address: City**. Mapping a whole address before made CiviCRM refuse the contact. See [CiviCRM](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/civicrm#addresses).
+- Added groups and mailing lists to the CiviCRM integration, so a new contact can be added to the groups you select. See [CiviCRM](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/civicrm#groups-and-mailing-lists). ([#2274](https://github.com/verbb/formie/issues/2274))
+- Added the Smartsheet miscellaneous integration, which adds a row to a sheet for each submission, mapped to its columns. See [Smartsheet](https://verbb.io/craft-plugins/formie/docs/v4/integrations/miscellaneous/smartsheet). ([#2590](https://github.com/verbb/formie/issues/2590))
+- Added the LeadSquared CRM integration, which creates or updates leads with your mapped lead fields, matching existing leads on email or phone. See [LeadSquared](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/leadsquared). ([#2596](https://github.com/verbb/formie/issues/2596))
+- Added the Flodesk email marketing integration, which adds subscribers to a segment with your mapped standard and custom fields, and can use Flodesk’s double opt-in. See [Flodesk](https://verbb.io/craft-plugins/formie/docs/v4/integrations/email-marketing/flodesk). ([#2607](https://github.com/verbb/formie/issues/2607))
+
+### Fixed
+- Fixed **Hide ZIP / Postal Code** on Stripe Payment fields doing nothing. Stripe’s postal code field is now hidden when the field has a **Billing Address** mapped, and the postal code is taken from there. It still shows without one, as Stripe needs the postal code to take the payment. See [Stripe](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/stripe#payment-methods).
+
+### Removed
+- Removed **Hide Icon** from Stripe Payment fields. It has done nothing since Formie moved to Stripe’s Payment Element, which has no setting for its card icons.
+
 ## 4.7.0 - 2026-12-28
 
 ### Added

@@ -82,7 +82,7 @@ class PaymentFieldValue extends BaseFieldValue
         return array_diff_key($this->parts, array_flip([
             'cardName', 'cardNumber', 'cardExpiry', 'cardCvc',
             'ewayTokenData', 'bpointToken', 'opayoTokenId', 'opayoSessionKey',
-            'monerisTokenId', 'paywayTokenId', 'squarePaymentId',
+            'monerisTokenId', 'paywayTokenId', 'squarePaymentId', 'globalPaymentsTokenId',
         ]));
     }
 

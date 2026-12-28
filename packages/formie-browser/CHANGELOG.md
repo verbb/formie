@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+- Added the `formie:global-payments` payment module, which mounts Global Payments’ hosted card form with an access token from Formie. Visitors confirm their card with the form’s own button before submitting. ([#2722](https://github.com/verbb/formie/issues/2722))
+- Added an `amount` to the `formie:payment:stripe:confirm` event data. When it differs from the form’s amount, such as after a promotion code, the `formie:stripe` module updates the Payment Element to the PaymentIntent’s amount and submits it again before confirming. ([#2808](https://github.com/verbb/formie/issues/2808))
+- Added `paymentMethodTypes`, `hideLink` and `hideWallets` options to the `formie:stripe` module. The Payment Element is limited to the payment methods the server limits the PaymentIntent or subscription to, and Link and the Apple Pay and Google Pay buttons can be hidden. ([#2887](https://github.com/verbb/formie/issues/2887))
+- Added the `formie:mapbox` address provider module, which lists Mapbox Search Box suggestions under the Address field’s auto-complete input as an accessible combobox and fills the sub-fields from the picked address, with `formie:address:mapbox:before-init` and `formie:address:mapbox:populate` events. ([#1671](https://github.com/verbb/formie/issues/1671))
+
+### Fixed
+- Fixed the `formie:stripe` module ignoring its `hidePostalCode` option. Stripe’s postal code field is now hidden when `billingDetails.billingAddress` can supply the value, which is passed to Stripe when confirming the payment. The unused `hideIcon` option is no longer sent.
+
 ## 4.7.0 - 2026-12-27
 
 ### Changed

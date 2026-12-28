@@ -13,6 +13,8 @@ export type PaymentProvider = {
     name: string;
     // Fake SDK scripts, by URL glob. The test app can't reach the providers.
     scripts: Record<string, string>;
+    // Set up before the page loads, such as faking a Formie endpoint the provider's UI needs to mount.
+    prepare?: (page: Page) => Promise<void>;
     // Resolves once the provider's UI has mounted in the payment field.
     mounted: (field: Locator, page: Page) => Promise<void>;
     // What the visitor does in the provider's UI before submitting, such as filling card fields.

@@ -1,0 +1,61 @@
+{% extends 'formie/_layouts/integrations/plugin-settings' %}
+
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{% block content %}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'App ID' | t('formie'),
+    instructions: 'Enter your {name} {label} here.' | t('formie'),
+    name: 'appId',
+    required: true,
+    suggestEnvVars: true,
+    value: integration.settings.appId ?? '',
+    warning: macros.configWarning('appId', 'formie'),
+    errors: integration.getErrors('appId'),
+}) }}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'App Key' | t('formie'),
+    instructions: 'Enter your {name} {label} here.' | t('formie'),
+    name: 'appKey',
+    required: true,
+    suggestEnvVars: true,
+    value: integration.settings.appKey ?? '',
+    warning: macros.configWarning('appKey', 'formie'),
+    errors: integration.getErrors('appKey'),
+}) }}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'Country' | t('formie'),
+    instructions: 'Enter the two-letter code of the country your {name} account is in, such as US.' | t('formie'),
+    name: 'country',
+    required: true,
+    suggestEnvVars: true,
+    value: integration.settings.country ?? '',
+    warning: macros.configWarning('country', 'formie'),
+    errors: integration.getErrors('country'),
+}) }}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'Account Name' | t('formie'),
+    instructions: 'Enter the name of the transaction processing account to use. Leave blank to use the app’s first one.' | t('formie'),
+    name: 'accountName',
+    suggestEnvVars: true,
+    value: integration.settings.accountName ?? '',
+    warning: macros.configWarning('accountName', 'formie'),
+    errors: integration.getErrors('accountName'),
+}) }}
+
+{{ macros.proxyField(fieldVariables, 'booleanMenuField', {
+    label: 'Use Sandbox' | t('formie'),
+    instructions: 'Whether to use the {name} sandbox.' | t('formie'),
+    name: 'useSandbox',
+    includeEnvVars: true,
+    value: integration.settings.useSandbox ?? false,
+    warning: macros.configWarning('useSandbox', 'formie'),
+    errors: integration.getErrors('useSandbox'),
+}) }}
+
+{% endblock %}

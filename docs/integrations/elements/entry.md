@@ -35,6 +35,15 @@ The attribute mapping supports entry attributes like:
 
 Each row takes either a form field or a **Custom Value**. Choosing a form field sends its value in the shape the entry field expects, so a Link field keeps its label and a Table field keeps its rows. A Custom Value is text, made from anything you type plus variables from the variable picker, which suits combining values, such as a title made from a business name and a town. If a Custom Value holds a single field and nothing else, choose **Switch to Field Value** instead. As text, a Link field's label is replaced by its URL, and a Table field is left out, since it only takes a whole Table.
 
+### Address Fields
+Craft’s Addresses field and the [Google Maps](https://plugins.craftcms.com/google-maps) plugin’s Address field each list a mapping row for every part of the address, such as **Location: Address Line 1** and **Location: Locality**. Map a Formie Address field’s subfields to these rows to save the whole address. Click **Refresh** on the mapping to show these rows for an existing integration.
+
+- For a Craft Addresses field, a new entry gets one address. When an existing entry is updated, its first address is updated and any others are kept. A new address is labelled with the field’s name unless you map **Label**.
+- For a Google Maps Address field, parts you don’t map keep their current values when an existing entry is updated.
+- Map the Address field’s **Country** to the **Country** or **Country Code** row. Country names are converted to two-letter codes.
+
+The same rows are available when mapping to users, products and events.
+
 ### Updating Existing Entries
 Turn on **Update Entries** to update an entry that already exists instead of creating a new one for every submission. Use **Update Element Mapping** to choose how Formie finds it. For example, a business directory form might map the entry's Title to its Business Name field, so a business that submits the form again updates its own listing.
 

@@ -147,6 +147,7 @@ Connect forms to third-party services, or create your own integrations through t
 - Address Finder (AU/NZ)
 - Google Places
 - Loqate
+- Mapbox
 - PlaceKit
 
 ### Automations
@@ -190,6 +191,7 @@ Connect forms to third-party services, or create your own integrations through t
 - Insightly
 - Iterable
 - Klaviyo
+- LeadSquared
 - Marketo
 - Maximizer
 - Mercury
@@ -236,6 +238,7 @@ Connect forms to third-party services, or create your own integrations through t
 - Drip
 - Ecomail
 - EmailOctopus
+- Flodesk
 - GetResponse
 - iContact
 - Iterable
@@ -244,6 +247,7 @@ Connect forms to third-party services, or create your own integrations through t
 - Mailcoach
 - MailerLite
 - Mailjet
+- Mautic
 - Moosend
 - Omnisend
 - Ontraport
@@ -275,12 +279,14 @@ Connect forms to third-party services, or create your own integrations through t
 - Google Sheets
 - Monday
 - Recruitee
+- Smartsheet
 - Trello
 
 ### Payments
 
 - BPOINT
 - Eway
+- Global Payments
 - GoCardless
 - Mollie
 - Moneris

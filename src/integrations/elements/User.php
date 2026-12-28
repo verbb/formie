@@ -332,7 +332,7 @@ class User extends Element
                 $fieldValues = $this->withoutEmptyMappedValues($fieldValues);
             }
 
-            $user->setFieldValues($fieldValues);
+            $user->setFieldValues($this->prepareCompoundFieldValues($user, $fieldValues));
 
             // Although empty, because we pass via reference, we need variables
             $endpoint = '';
