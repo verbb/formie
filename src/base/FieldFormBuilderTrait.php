@@ -369,9 +369,14 @@ trait FieldFormBuilderTrait
             return null;
         }
 
+        // Changing type is another way to choose one, so leave out types turned off in the field palette.
+        $compatibleFieldTypes = array_filter(static::compatibleFieldTypes(), static function(string $fieldType): bool {
+            return Formie::$plugin->getFieldPalette()->isFieldClassEnabled($fieldType);
+        });
+
         $fieldTypes = array_values(array_unique(array_filter(array_merge([
             static::class,
-        ], static::compatibleFieldTypes()))));
+        ], $compatibleFieldTypes))));
 
         if (count($fieldTypes) <= 1) {
             return null;

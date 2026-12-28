@@ -210,6 +210,20 @@ class FieldPalette extends Component
         return true;
     }
 
+    public function getDisabledFieldClasses(?Form $form = null): array
+    {
+        $disabledFieldClasses = [];
+
+        // A form group with its own palette replaces the global one for its forms.
+        foreach ($this->_iteratePaletteEntries($this->getResolvedPalette($form)) as $entry) {
+            if (($entry['enabled'] ?? true) === false && !empty($entry['fieldClass'])) {
+                $disabledFieldClasses[] = $entry['fieldClass'];
+            }
+        }
+
+        return $disabledFieldClasses;
+    }
+
     public function buildFormBuilderFieldTypeGroups(array $fullConfigTypes = [], ?Form $form = null): array
     {
         $palette = $this->getResolvedPalette($form);
@@ -885,10 +899,6 @@ class FieldPalette extends Component
         $fields = [];
 
         foreach ($entries as $entry) {
-            if (($entry['enabled'] ?? true) === false) {
-                continue;
-            }
-
             $fieldClass = $entry['fieldClass'] ?? null;
 
             if (!$fieldClass) {
@@ -906,6 +916,11 @@ class FieldPalette extends Component
 
             if ($labelOverride !== null) {
                 $fieldConfig['label'] = $labelOverride;
+            }
+
+            // The builder leaves these out of its field list, but needs their config to preview and edit existing fields.
+            if (($entry['enabled'] ?? true) === false) {
+                $fieldConfig['isPickable'] = false;
             }
 
             if ($fullConfigTypes !== [] && !in_array($fieldClass, $fullConfigTypes, true)) {

@@ -11,6 +11,11 @@
 ### Fixed
 - Fixed the `formie:stripe` module ignoring its `hidePostalCode` option. Stripe’s postal code field is now hidden when `billingDetails.billingAddress` can supply the value, which is passed to Stripe when confirming the payment. The unused `hideIcon` option is no longer sent.
 
+## 4.7.0 - 2026-12-27
+
+### Changed
+- Released alongside Formie 4.7.0 with no changes to this package.
+
 ## 4.6.2 - 2026-12-24
 
 ### Changed

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.7.0 - 2026-12-27
+
 ### Fixed
 - Fixed the GraphQL transport returning `payment` on a submit result as a JSON string instead of an object, so payment steps such as 3D Secure didn’t start.
 

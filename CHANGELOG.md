@@ -15,6 +15,16 @@
 - Added the Smartsheet miscellaneous integration, which adds a row to a sheet for each submission, mapped to its columns. See [Smartsheet](https://verbb.io/craft-plugins/formie/docs/v4/integrations/miscellaneous/smartsheet). ([#2590](https://github.com/verbb/formie/issues/2590))
 - Added the LeadSquared CRM integration, which creates or updates leads with your mapped lead fields, matching existing leads on email or phone. See [LeadSquared](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/leadsquared). ([#2596](https://github.com/verbb/formie/issues/2596))
 - Added the Flodesk email marketing integration, which adds subscribers to a segment with your mapped standard and custom fields, and can use Flodesk’s double opt-in. See [Flodesk](https://verbb.io/craft-plugins/formie/docs/v4/integrations/email-marketing/flodesk). ([#2607](https://github.com/verbb/formie/issues/2607))
+
+### Fixed
+- Fixed **Hide ZIP / Postal Code** on Stripe Payment fields doing nothing. Stripe’s postal code field is now hidden when the field has a **Billing Address** mapped, and the postal code is taken from there. It still shows without one, as Stripe needs the postal code to take the payment. See [Stripe](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/stripe#payment-methods).
+
+### Removed
+- Removed **Hide Icon** from Stripe Payment fields. It has done nothing since Formie moved to Stripe’s Payment Element, which has no setting for its card icons.
+
+## 4.7.0 - 2026-12-28
+
+### Added
 - Added OAuth to the Zendesk integration, as Zendesk turns off API tokens on April 30, 2027. Existing integrations keep using their API token until you change the new **Authentication** setting to **OAuth**. See [Zendesk](https://verbb.io/craft-plugins/formie/docs/v4/integrations/help-desk/zendesk).
 
 ### Changed
@@ -34,6 +44,9 @@
 - Fixed Global Set references in **Spam Keywords**, such as `{forms.spamKeywords}`, not being replaced with the field’s keywords.
 - Fixed `NOT` in a **Spam Keywords** `[match:]` rule being treated as part of the keyword. A rule such as `[match: NOT client]` now marks submissions without “client” as spam, so check any rules that use it. `NOT` must be in capitals.
 - Fixed the blocked and free email domain rules in **Spam Protection** not checking Email fields inside a Group or Repeater.
+- Fixed fields already on a form becoming a **Missing Field**, with no input on the front end, when their type is turned off in **Settings → Field Types and Restrictions**. This also happened to types turned off with **Disabled Field Types** before upgrading from Formie 3. Turning a type off now only stops the form builder offering it, so fields hidden this way show again. Remove any you don’t want from the form.
+- Fixed **Add existing fields** in the form builder still listing fields whose type is turned off, and Groups and Repeaters that contain one.
+- Fixed the form builder showing “Unable to find component class” for fields whose type is turned off in their form group’s field palette.
 - Fixed File Upload fields still offering volumes with public URLs when **Allow Public Asset Volumes** is off. Fields that already use one aren’t changed.
 - Fixed client event templates, such as **GA4 — Generate Lead**, not offering any of the form’s fields to map.
 - Fixed the **Price** and **SKU** references for a Products field always being empty. They now use the product’s default variant. **Quantity** is no longer offered, as a product doesn’t have one.
@@ -41,7 +54,6 @@
 - Fixed `form.getRenderId()` not matching the rendered form on sites other than the form’s own.
 - Fixed Payment fields having an input type as their output type in GraphQL, which caused an error when reading one from a submission.
 - Fixed payment steps such as 3D Secure not starting in client-rendered forms that submit through GraphQL.
-- Fixed **Hide ZIP / Postal Code** on Stripe Payment fields doing nothing. Stripe’s postal code field is now hidden when the field has a **Billing Address** mapped, and the postal code is taken from there. It still shows without one, as Stripe needs the postal code to take the payment. See [Stripe](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/stripe#payment-methods).
 - Fixed an error when an email or PDF template is saved or deleted while an event handler is listening, as `EmailTemplateEvent` and `PdfTemplateEvent` didn’t accept the template.
 - Fixed the `--batch-size` option for the `formie/migrate/freeform4` and `formie/migrate/freeform5` console commands not being recognised.
 - Fixed SharpSpring form submissions being sent to a URL with a double slash when the form URL ends with a slash.
@@ -51,9 +63,6 @@
 
 ### Deprecated
 - Deprecated API tokens in the Zendesk integration. Craft now shows a deprecation warning for each integration that still uses one. Change its **Authentication** setting to **OAuth** before April 30, 2027.
-
-### Removed
-- Removed **Hide Icon** from Stripe Payment fields. It has done nothing since Formie moved to Stripe’s Payment Element, which has no setting for its card icons.
 
 ## 4.6.2 - 2026-12-24
 

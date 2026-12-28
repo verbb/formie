@@ -30,7 +30,7 @@ Use the **Allowed Submission Statuses** control in **General** to restrict which
 
 ### Custom Field Palette
 
-Open the **Field Palette** tab and enable **Use custom field palette**. Forms in this group use that palette instead of the global one. When disabled, the group inherits the global palette from **Settings → Field Types and Restrictions**.
+Open the **Field Palette** tab and enable **Use custom field palette**. Forms in this group use that palette instead of the global one. When disabled, the group inherits the global palette from **Settings → Field Types and Restrictions**. Turning a field type off in either palette only stops the form builder offering it, including under **Add existing fields**, so forms that already use it keep their fields.
 
 ### Submission Limits
 

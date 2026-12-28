@@ -13,7 +13,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "@verbb/vitepress-theme": "1.0.2",
-    "@verbb/formie-browser": "4.6.2",
+    "@verbb/formie-browser": "4.7.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite": "6.4.6",

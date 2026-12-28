@@ -317,7 +317,7 @@ This setting only covers Formie’s logs. Craft’s own logs also record request
 
 **Type:** `array` · **Default:** `[]`
 
-Is an array of field classes that should be disabled and unavailable in the form builder.
+Sets which field types the form builder leaves out of its field list, as an array of field class names. It only applies until the site has a saved field palette, such as after saving **Settings → Field Types and Restrictions**, which then controls the list instead. Turning a field type off only stops the builder offering it, including under **Add existing fields**, where Groups and Repeaters that contain that type are left out too. Forms that already use it keep their fields, and those fields can still be edited, saved and submitted.
 :::
 
 

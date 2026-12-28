@@ -19,7 +19,7 @@ class FieldGenerator implements GeneratorInterface
 
     public static function generateTypes(mixed $context = null): array
     {
-        $fields = Formie::$plugin->getFields()->getRegisteredFields();
+        $fields = Formie::$plugin->getFields()->getRegisteredFields(false);
 
         $gqlTypes = [];
 
@@ -28,6 +28,7 @@ class FieldGenerator implements GeneratorInterface
         } catch (GqlException $e) {
             Craft::warning("Could not get the active GraphQL schema: {$e->getMessage()}", __METHOD__);
             Craft::$app->getErrorHandler()->logException($e);
+
             return [];
         }
 
@@ -35,6 +36,7 @@ class FieldGenerator implements GeneratorInterface
             if ($field instanceof MissingField) {
                 continue;
             }
+
             $typeName = $field->getGqlTypeName();
             $contentFieldGqlTypes = $field->getSettingGqlTypes();
 

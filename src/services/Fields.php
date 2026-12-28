@@ -4,6 +4,7 @@ namespace verbb\formie\services;
 use verbb\formie\Formie;
 use verbb\formie\base\Field;
 use verbb\formie\base\FieldInterface;
+use verbb\formie\base\FixedParentField;
 use verbb\formie\base\ParentFieldInterface;
 use verbb\formie\cache\FieldGqlCache;
 use verbb\formie\cache\FieldLookupCache;
@@ -429,6 +430,7 @@ class Fields extends Component
         $allFields = [];
         $syncedDefinitionIds = [];
         $existingFields = [];
+        $disabledFieldClasses = Formie::$plugin->getFieldPalette()->getDisabledFieldClasses($excludeForm);
 
         foreach ($forms as $form) {
             $formPages = [];
@@ -440,6 +442,11 @@ class Fields extends Component
                 ArrayHelper::multisort($fields, 'label', SORT_ASC, SORT_STRING);
 
                 foreach ($fields as $field) {
+                    // Picking an existing field is another way to add its type, so leave out types turned off for this form.
+                    if ($this->_fieldUsesTypes($field, $disabledFieldClasses)) {
+                        continue;
+                    }
+
                     // Only include one instance of a synced field.
                     if ($field->isSynced && $field->definitionId && in_array($field->definitionId, $syncedDefinitionIds, true)) {
                         continue;
@@ -617,6 +624,16 @@ class Fields extends Component
             ->innerJoin(['f' => Table::FORMIE_FIELDS], '[[f.id]] = [[ff.fieldId]]')
             ->leftJoin(['usage' => $usageQuery], '[[usage.fieldId]] = [[ff.fieldId]]')
             ->where(['ff.layoutId' => $layoutIds]);
+
+        // Picking an existing field is another way to add its type, so leave out types turned off for this form.
+        if ($disabledFieldClasses = Formie::$plugin->getFieldPalette()->getDisabledFieldClasses($excludeForm)) {
+            $fieldQuery->andWhere(['not', ['f.type' => $disabledFieldClasses]]);
+
+            // Groups and Repeaters bring their nested fields with them.
+            if ($containerDefinitionIds = $this->_getContainerDefinitionIdsUsingTypes($disabledFieldClasses)) {
+                $fieldQuery->andWhere(['not', ['f.id' => $containerDefinitionIds]]);
+            }
+        }
 
         if ($trimmedSearch !== '') {
             $fieldQuery->andWhere([
@@ -922,7 +939,8 @@ class Fields extends Component
 
         unset($config['class'], $config['syncedDefinitionHandle'], $config['syncedDefinitionId'], $config['formHandle'], $config['gqlParentHandles']);
 
-        if (!in_array($type, $this->_getResolvedRegisteredFieldTypes(true), true)) {
+        // Include types turned off in the field palette. That only stops the builder offering them, so fields already using one still load.
+        if (!in_array($type, $this->_getResolvedRegisteredFieldTypes(false), true)) {
             $identity = array_intersect_key($config, array_flip(['id', 'uid', 'reference', 'definitionId', 'definitionUid', 'layoutId', 'pageId', 'rowId', 'sortOrder', 'label', 'handle', 'required', 'isSynced', 'usageCount']));
             $field = new MissingField($identity + [
                 'expectedType' => $type,
@@ -1094,6 +1112,76 @@ class Fields extends Component
         }
 
         return (int)($fieldConfig['nestedLayoutId'] ?? $settings['nestedLayoutId'] ?? 0);
+    }
+
+    private function _isContainerFieldType(string $type): bool
+    {
+        // Name, Address and Date fields have fixed sub-fields, which aren't types an editor picks.
+        return is_subclass_of($type, ParentFieldInterface::class) && !is_subclass_of($type, FixedParentField::class);
+    }
+
+    private function _fieldUsesTypes(FieldInterface $field, array $types): bool
+    {
+        if (in_array($field::class, $types, true)) {
+            return true;
+        }
+
+        if (!$types || !$field instanceof ParentFieldInterface || !$this->_isContainerFieldType($field::class)) {
+            return false;
+        }
+
+        foreach ($field->getFields() as $nestedField) {
+            if ($this->_fieldUsesTypes($nestedField, $types)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function _getContainerDefinitionIdsUsingTypes(array $types): array
+    {
+        $containerTypes = array_values(array_filter($this->_getResolvedRegisteredFieldTypes(false), fn(string $type): bool => $this->_isContainerFieldType($type)));
+
+        if (!$containerTypes) {
+            return [];
+        }
+
+        // Nested fields belong to their own layout, which their parent's definition points to.
+        $containerIdsByLayoutId = [];
+
+        foreach ((new Query())->select(['id', 'type', 'settings'])->from(Table::FORMIE_FIELDS)->where(['type' => $containerTypes])->all() as $container) {
+            if ($nestedLayoutId = $this->_getPreloadNestedLayoutId($container)) {
+                $containerIdsByLayoutId[$nestedLayoutId][] = (int)$container['id'];
+            }
+        }
+
+        $definitionIds = [];
+        $condition = ['f.type' => $types];
+
+        // Work outwards from the nested fields, as a container can sit inside another one.
+        while ($containerIdsByLayoutId) {
+            $layoutIds = (new Query())
+                ->select(['ff.layoutId'])
+                ->distinct()
+                ->from(['ff' => Table::FORMIE_FORM_FIELDS])
+                ->innerJoin(['f' => Table::FORMIE_FIELDS], '[[f.id]] = [[ff.fieldId]]')
+                ->where($condition)
+                ->andWhere(['ff.layoutId' => array_keys($containerIdsByLayoutId)])
+                ->column();
+
+            $foundIds = array_merge(...array_values(array_intersect_key($containerIdsByLayoutId, array_flip($layoutIds))));
+
+            if (!$foundIds) {
+                break;
+            }
+
+            $definitionIds = [...$definitionIds, ...$foundIds];
+            $containerIdsByLayoutId = array_diff_key($containerIdsByLayoutId, array_flip($layoutIds));
+            $condition = ['f.id' => $foundIds];
+        }
+
+        return $definitionIds;
     }
 
     private function _getPreloadNestedLayoutId(array $fieldConfig): int

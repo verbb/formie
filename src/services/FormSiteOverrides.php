@@ -628,7 +628,7 @@ class FormSiteOverrides extends Component
 
     public function filterFieldTranslationProperties(string $fieldType, array $overrides, bool $preserveUnavailable = false): array
     {
-        if ($fieldType === MissingField::class || !in_array($fieldType, Formie::$plugin->getFields()->getResolvedRegisteredFieldTypes(), true)) {
+        if ($fieldType === MissingField::class || !in_array($fieldType, Formie::$plugin->getFields()->getResolvedRegisteredFieldTypes(false), true)) {
             // Portable writes retain missing-type data; application paths keep it inert.
             return $preserveUnavailable ? $overrides : [];
         }
@@ -1800,7 +1800,7 @@ class FormSiteOverrides extends Component
     {
         $map = [];
 
-        foreach (Formie::$plugin->getFields()->getResolvedRegisteredFieldTypes() as $fieldType) {
+        foreach (Formie::$plugin->getFields()->getResolvedRegisteredFieldTypes(false) as $fieldType) {
             if (!is_subclass_of($fieldType, FieldInterface::class)) {
                 continue;
             }
