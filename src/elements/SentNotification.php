@@ -27,12 +27,14 @@ class SentNotification extends Element
 
     public static function displayName(): string
     {
-        return Craft::t('formie', 'Sent Notification');
+        // Craft’s own jobs, such as a queued resave, use this in their names, where an error would stop the rest of the queue.
+        // Formie’s translations aren’t available while it’s disabled.
+        return Formie::$plugin ? Craft::t('formie', 'Sent Notification') : 'Sent Notification';
     }
 
     public static function pluralDisplayName(): string
     {
-        return Craft::t('formie', 'Sent Notifications');
+        return Formie::$plugin ? Craft::t('formie', 'Sent Notifications') : 'Sent Notifications';
     }
 
     public static function find(): SentNotificationQuery

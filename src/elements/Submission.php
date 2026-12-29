@@ -82,7 +82,9 @@ class Submission extends Element
 
     public static function displayName(): string
     {
-        return Craft::t('formie', 'Submission');
+        // Craft’s own jobs, such as a queued resave, use this in their names, where an error would stop the rest of the queue.
+        // Formie’s translations aren’t available while it’s disabled.
+        return Formie::$plugin ? Craft::t('formie', 'Submission') : 'Submission';
     }
 
     public static function refHandle(): ?string

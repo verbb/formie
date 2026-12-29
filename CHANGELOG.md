@@ -18,6 +18,7 @@
 
 ### Fixed
 - Fixed **Hide ZIP / Postal Code** on Stripe Payment fields doing nothing. Stripe’s postal code field is now hidden when the field has a **Billing Address** mapped, and the postal code is taken from there. It still shows without one, as Stripe needs the postal code to take the payment. See [Stripe](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/stripe#payment-methods).
+- Fixed waiting Formie jobs stopping the rest of Craft’s queue while Formie is disabled. Those jobs now fail instead, and can be retried from the queue manager once Formie is enabled again.
 
 ### Removed
 - Removed **Hide Icon** from Stripe Payment fields. It has done nothing since Formie moved to Stripe’s Payment Element, which has no setting for its card icons.

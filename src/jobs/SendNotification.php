@@ -90,6 +90,8 @@ class SendNotification extends BaseJob implements DeliveryJobInterface, Retryabl
 
     protected function defaultDescription(): string
     {
-        return Craft::t('formie', 'Sending form notification.');
+        // Craft also asks for this just before running the job, where an error would stop the rest of the queue. Formie’s
+        // translations aren’t available while it’s disabled.
+        return Formie::$plugin ? Craft::t('formie', 'Sending form notification.') : 'Sending form notification.';
     }
 }

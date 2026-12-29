@@ -112,7 +112,9 @@ class Form extends Element implements FormInterface
 
     public static function displayName(): string
     {
-        return Craft::t('formie', 'Form');
+        // Craft’s own jobs, such as a queued resave, use this in their names, where an error would stop the rest of the queue.
+        // Formie’s translations aren’t available while it’s disabled.
+        return Formie::$plugin ? Craft::t('formie', 'Form') : 'Form';
     }
 
     public static function refHandle(): ?string

@@ -129,6 +129,8 @@ class UpdateSubmissionContent extends BaseJob
 
     protected function defaultDescription(): string
     {
-        return Craft::t('formie', 'Updating form submission content.');
+        // Craft also asks for this just before running the job, where an error would stop the rest of the queue. Formie’s
+        // translations aren’t available while it’s disabled.
+        return Formie::$plugin ? Craft::t('formie', 'Updating form submission content.') : 'Updating form submission content.';
     }
 }

@@ -45,6 +45,7 @@ class ExportReport extends CraftBaseJob
                 }
 
                 $this->setProgress($queue, 1);
+
                 return;
             }
 
@@ -64,6 +65,7 @@ class ExportReport extends CraftBaseJob
                 }
 
                 Formie::error('Report export failed: ' . $e->getMessage());
+
                 throw $e;
             }
 
@@ -91,6 +93,8 @@ class ExportReport extends CraftBaseJob
 
     protected function defaultDescription(): ?string
     {
-        return Craft::t('formie', 'Exporting report');
+        // Craft also asks for this just before running the job, where an error would stop the rest of the queue. Formie’s
+        // translations aren’t available while it’s disabled.
+        return Formie::$plugin ? Craft::t('formie', 'Exporting report') : 'Exporting report';
     }
 }

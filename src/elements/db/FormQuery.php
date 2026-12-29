@@ -139,6 +139,17 @@ class FormQuery extends ElementQuery
         return parent::prepare($builder);
     }
 
+    public function count($q = '*', $db = null): bool|int|string|null
+    {
+        // Craft counts forms to name its own jobs for them, such as a queued resave, where an error would stop the rest of
+        // the queue. Forms can’t be loaded while Formie is disabled, so the job itself still fails and can be retried.
+        if (!Formie::$plugin) {
+            return 0;
+        }
+
+        return parent::count($q, $db);
+    }
+
 
     // Protected Methods
     // =========================================================================

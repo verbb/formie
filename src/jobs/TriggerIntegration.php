@@ -53,6 +53,8 @@ class TriggerIntegration extends BaseJob implements DeliveryJobInterface, Retrya
 
     protected function defaultDescription(): string
     {
-        return Craft::t('formie', 'Delivering form integrations.');
+        // Craft also asks for this just before running the job, where an error would stop the rest of the queue. Formie’s
+        // translations aren’t available while it’s disabled.
+        return Formie::$plugin ? Craft::t('formie', 'Delivering form integrations.') : 'Delivering form integrations.';
     }
 }
