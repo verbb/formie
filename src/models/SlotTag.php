@@ -180,8 +180,18 @@ class SlotTag extends Model
     private function _composeAttributes(array $themeAttributes, array $renderAttributes = []): array
     {
         $emptyValue = ($renderAttributes['value'] ?? null) === '';
-        $attributes = Html::mergeAttributes($themeAttributes, $this->instanceAttributes);
-        $attributes = Html::mergeAttributes($attributes, ArrayHelper::filterEmptyFalse($renderAttributes));
+        $renderAttributes = ArrayHelper::filterEmptyFalse($renderAttributes);
+        $attributes = $themeAttributes;
+
+        // Merging an empty layer only normalizes the attributes, which merging the core layer does as well
+        if ($this->instanceAttributes) {
+            $attributes = Html::mergeAttributes($attributes, $this->instanceAttributes);
+        }
+
+        if ($renderAttributes) {
+            $attributes = Html::mergeAttributes($attributes, $renderAttributes);
+        }
+
         $attributes = Html::mergeAttributes($attributes, $this->coreAttributes);
 
         // Event changes are deliberate expert overrides. Assign changed top-level
