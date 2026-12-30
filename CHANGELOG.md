@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Fixed a low-severity information disclosure vulnerability. (GHSA-fmhr-293q-vg4x)
 - Fixed `data-hx-*` and `data-ng-*` attributes, such as htmx’s `data-hx-get`, going missing when they’re added to the **Container Attributes** or **Input Attributes** of a field or page.
 
 ## 3.4.0 - 2026-12-28

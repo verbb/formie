@@ -620,8 +620,9 @@ class Emails extends Component
         $parsed = trim((string)App::parseEnv($email));
         $validator = new EmailValidator(['enableIDN' => function_exists('idn_to_ascii')]);
 
-        // Local addresses are used for testing, but aren't valid to the validator
-        if ($validator->validate($parsed) || preg_match('/^[^\s@]+@localhost$/i', $parsed)) {
+        // Local addresses are used for testing, but aren't valid to the validator. Only plain names are allowed before the
+        // `@`, as a connection string can also end in `@localhost`.
+        if ($validator->validate($parsed) || preg_match('/^[a-z0-9._+-]+@localhost$/i', $parsed)) {
             return $parsed;
         }
 
