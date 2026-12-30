@@ -36,8 +36,8 @@ class Html extends CraftHtmlHelper
     public static function mergeAttributes(array $attrs, array $extraAttrs, array $options = []): array
     {
         // Ensure to normalise both arrays
-        $attrs = static::normalizeTagAttributes($attrs);
-        $extraAttrs = static::normalizeTagAttributes($extraAttrs);
+        $attrs = self::_normalizeMergeAttributes($attrs);
+        $extraAttrs = self::_normalizeMergeAttributes($extraAttrs);
 
         // Only `class`, `data`, 'style', 'aria' should recursively merge
         $class = ArrayHelper::remove($attrs, 'class', []);
@@ -165,6 +165,26 @@ class Html extends CraftHtmlHelper
         }
 
         return $tagAttributes;
+    }
+
+    private static function _normalizeMergeAttributes(array $attributes): array
+    {
+        // Craft groups `data-hx-*` and `data-ng-*` attributes under `data-hx` and `data-ng`. Attributes are merged several
+        // times, and normalizing those groups again would treat them as `data` attributes and lose them, so keep them ungrouped.
+        return self::_ungroupDataAttributes(static::normalizeTagAttributes(self::_ungroupDataAttributes($attributes)));
+    }
+
+    private static function _ungroupDataAttributes(array $attributes): array
+    {
+        foreach (['data-hx', 'data-ng'] as $group) {
+            if (is_array($attributes[$group] ?? null)) {
+                foreach (ArrayHelper::remove($attributes, $group) as $name => $value) {
+                    $attributes["$group-$name"] = $value;
+                }
+            }
+        }
+
+        return $attributes;
     }
 
     private static function _normalizeNames($names)
