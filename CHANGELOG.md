@@ -16,6 +16,9 @@
 - Added the LeadSquared CRM integration, which creates or updates leads with your mapped lead fields, matching existing leads on email or phone. See [LeadSquared](https://verbb.io/craft-plugins/formie/docs/v4/integrations/crm/leadsquared). ([#2596](https://github.com/verbb/formie/issues/2596))
 - Added the Flodesk email marketing integration, which adds subscribers to a segment with your mapped standard and custom fields, and can use Flodesk’s double opt-in. See [Flodesk](https://verbb.io/craft-plugins/formie/docs/v4/integrations/email-marketing/flodesk). ([#2607](https://github.com/verbb/formie/issues/2607))
 
+### Changed
+- Changed the **Maximum Email Attachment Size** setting to accept decimals, such as `0.5` for 512 KB. See [`maxEmailAttachmentSizeMb`](https://verbb.io/craft-plugins/formie/docs/v4/get-started/configuration#maxemailattachmentsizemb).
+
 ### Fixed
 - Fixed **Hide ZIP / Postal Code** on Stripe Payment fields doing nothing. Stripe’s postal code field is now hidden when the field has a **Billing Address** mapped, and the postal code is taken from there. It still shows without one, as Stripe needs the postal code to take the payment. See [Stripe](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/stripe#payment-methods).
 - Fixed waiting Formie jobs stopping the rest of Craft’s queue while Formie is disabled. Those jobs now fail instead, and can be retried from the queue manager once Formie is enabled again.

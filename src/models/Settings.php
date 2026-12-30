@@ -166,7 +166,7 @@ class Settings extends Model
     public ?array $integrationAlertEmails = null;
     public ?string $integrationAlertEmailsUserGroup = null;
     public string $emptyValuePlaceholder = 'No response.';
-    public int $maxEmailAttachmentSizeMb = 15;
+    public float $maxEmailAttachmentSizeMb = 15;
     // PDFs
     public string $pdfPaperSize = 'letter';
     public string $pdfPaperOrientation = 'portrait';
@@ -468,7 +468,7 @@ class Settings extends Model
             return null;
         }
 
-        return $this->maxEmailAttachmentSizeMb * 1024 * 1024;
+        return (int)round($this->maxEmailAttachmentSizeMb * 1024 * 1024);
     }
 
 
@@ -488,7 +488,7 @@ class Settings extends Model
         $rules[] = [['reportAsyncExportRowThreshold'], 'number', 'integerOnly' => true, 'min' => 1];
         $rules[] = [['reportInteractiveExportExpiryHours', 'reportScheduledExportExpiryHours'], 'number', 'integerOnly' => true, 'min' => 1];
         $rules[] = [['reportExportSingleUseDownload'], 'boolean'];
-        $rules[] = [['maxEmailAttachmentSizeMb'], 'number', 'integerOnly' => true, 'min' => 0];
+        $rules[] = [['maxEmailAttachmentSizeMb'], 'number', 'min' => 0];
         $rules[] = [['submissionStateRetentionDays'], 'number', 'integerOnly' => true, 'min' => 1];
         $rules[] = [['deliveryEvidenceRetentionDays'], 'number', 'integerOnly' => true, 'min' => 1];
         $rules[] = [['saveResumeTokenTtlDays'], 'number', 'integerOnly' => true, 'min' => 1];

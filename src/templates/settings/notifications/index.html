@@ -37,8 +37,13 @@
             label: 'Maximum Email Attachment Size' | t('formie'),
             instructions: 'The maximum size in megabytes for assets attached to email notifications. Set to 0 for no limit.' | t('formie'),
             name: 'maxEmailAttachmentSizeMb',
+            type: 'number',
+            min: 0,
+            step: 'any',
+            unit: 'MB',
             value: settings.maxEmailAttachmentSizeMb,
-            size: 5,
+            size: 6,
+            errors: settings.getErrors('maxEmailAttachmentSizeMb'),
             warning: macros.configWarning('maxEmailAttachmentSizeMb', 'formie'),
         }) }}
 

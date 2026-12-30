@@ -770,9 +770,9 @@ Optionally sends alert emails to every user in a Craft user group. Additional `a
 ::: reference
 #### `maxEmailAttachmentSizeMb`
 
-**Type:** `int` · **Default:** `15`
+**Type:** `float` · **Default:** `15`
 
-Sets the largest file, in megabytes, that Formie attaches to an email. A scheduled report over the limit is sent as a download link instead. Set to `0` for no limit.
+Sets the largest file, in megabytes, that Formie attaches to an email. A scheduled report over the limit is sent as a download link instead. Use a decimal for less than 1 MB, such as `0.5` for 512 KB, or set to `0` for no limit.
 :::
 
 
