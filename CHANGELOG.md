@@ -18,6 +18,7 @@
 
 ### Changed
 - Changed the **Maximum Email Attachment Size** setting to accept decimals, such as `0.5` for 512 KB. See [`maxEmailAttachmentSizeMb`](https://verbb.io/craft-plugins/formie/docs/v4/get-started/configuration#maxemailattachmentsizemb).
+- Changed form rendering to skip merging empty attribute layers, so forms render slightly faster. ([#3228](https://github.com/verbb/formie/issues/3228))
 
 ### Fixed
 - Fixed **Hide ZIP / Postal Code** on Stripe Payment fields doing nothing. Stripe’s postal code field is now hidden when the field has a **Billing Address** mapped, and the postal code is taken from there. It still shows without one, as Stripe needs the postal code to take the payment. See [Stripe](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/stripe#payment-methods).

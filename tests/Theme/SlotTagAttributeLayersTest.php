@@ -97,3 +97,10 @@ it('normalizes theme attributes when every other layer is empty', function(): vo
         'aria' => [],
     ]);
 });
+
+it('keeps an instance layer that was set with nothing empty, so it is skipped', function(): void {
+    $tag = SlotTag::make('input')->core(['type' => 'text'])->instanceAttributes([])->instanceAttributes(['title' => '', 'hidden' => false]);
+
+    expect($tag->instanceAttributes)->toBe([])
+        ->and($tag->instanceAttributes(['title' => 'Name'])->instanceAttributes([])->attributesForRender()['title'])->toBe('Name');
+});

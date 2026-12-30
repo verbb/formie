@@ -142,7 +142,13 @@ class SlotTag extends Model
 
     public function mergeInstanceAttributes(array $attributes): self
     {
-        $this->instanceAttributes = Html::mergeAttributes($this->instanceAttributes, ArrayHelper::filterEmptyFalse($attributes));
+        $attributes = ArrayHelper::filterEmptyFalse($attributes);
+
+        // Merging nothing would still add empty `class`, `data`, `style` and `aria` arrays, so the layer wouldn't be skipped
+        if ($attributes) {
+            $this->instanceAttributes = Html::mergeAttributes($this->instanceAttributes, $attributes);
+        }
+
         $this->_syncAttributes();
 
         return $this;
