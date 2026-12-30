@@ -114,6 +114,8 @@ Each form stores a **source site** — the site it was created on. That site hol
 
 When you need different text on another enabled site — a translated title, label, or success message — you add a **site override**. The override applies only to that site. Values you leave unchanged continue to use the source site’s defaults.
 
+The form’s **Submission Message** and **Error Message** don’t need an override when you’re happy with Formie’s own text. Leave them blank, and each site shows the default message in its own language.
+
 On the front end, Formie applies the current site’s overrides to the shared form. You do not need separate forms per language for label changes.
 
 Craft’s global primary site is only relevant when it is also the form’s source site. Regional forms created on non-primary sites use their creation site for their default content.

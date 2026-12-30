@@ -238,6 +238,7 @@ class FormSettings extends Model implements TranslatablePropertiesInterface
     public bool $disableCaptchas = false;
 
     private ?Form $_form = null;
+    private array $_defaultMessages = [];
 
 
     // Public Methods
@@ -308,13 +309,7 @@ class FormSettings extends Model implements TranslatablePropertiesInterface
         /* @var Settings $settings */
         $settings = Formie::$plugin->getSettings();
 
-        if ($this->errorMessage->isEmpty()) {
-            $this->errorMessage = RichText::from('<p>' . Craft::t('formie', 'Couldn’t save submission due to errors.') . '</p>');
-        }
-
-        if ($this->successMessage->isEmpty()) {
-            $this->successMessage = RichText::from('<p>' . Craft::t('formie', 'Submission saved.') . '</p>');
-        }
+        $this->applyDefaultMessages();
 
         if (!$this->defaultLabelPosition) {
             $this->defaultLabelPosition = $settings->defaultLabelPosition;
@@ -352,6 +347,37 @@ class FormSettings extends Model implements TranslatablePropertiesInterface
         parent::setAttributes($values, $safeOnly);
     }
 
+    /** Fills blank messages with Formie's defaults in the current language, which `toStorageArray()` leaves out again. */
+    public function applyDefaultMessages(): void
+    {
+        $defaults = [
+            'errorMessage' => Craft::t('formie', 'Couldn’t save submission due to errors.'),
+            'successMessage' => Craft::t('formie', 'Submission saved.'),
+        ];
+
+        foreach ($defaults as $attribute => $message) {
+            if ($this->{$attribute}->isEmpty()) {
+                $this->{$attribute} = RichText::from('<p>' . $message . '</p>');
+                $this->_defaultMessages[$attribute] = $this->{$attribute}->getSchema();
+            }
+        }
+    }
+
+    /** Returns the settings to save, with default messages blank so each site shows them in its own language. */
+    public function toStorageArray(): array
+    {
+        $config = $this->toArray();
+
+        foreach ($this->_defaultMessages as $attribute => $schema) {
+            // Compare the content, as the default can be copied to another object or edited in place.
+            if ($this->{$attribute}->getSchema() === $schema) {
+                $config[$attribute] = [];
+            }
+        }
+
+        return $config;
+    }
+
     public function getForm(): ?Form
     {
         return $this->_form;
@@ -364,7 +390,7 @@ class FormSettings extends Model implements TranslatablePropertiesInterface
 
     public function getFormBuilderConfig(): array
     {
-        $config = $this->toArray();
+        $config = $this->toStorageArray();
         $config = $this->_serializeRichTextAttributes($config);
         $config = $this->_serializeBuilderDateTimeAttributes($config);
         $config['errors'] = $this->getErrors();
@@ -774,7 +800,7 @@ class FormSettings extends Model implements TranslatablePropertiesInterface
             'limitSubmissionsMessage',
             'limitSubmissionsIpAddressMessage',
         ] as $attribute) {
-            $config[$attribute] = $this->{$attribute}->getSchema();
+            $config[$attribute] = RichText::from($config[$attribute])->getSchema();
         }
 
         return $config;

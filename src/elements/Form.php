@@ -2142,7 +2142,7 @@ class Form extends Element implements FormInterface
         $serializer = new FormSerializer();
         $data = $serializer->prepareCopy([
             'pages' => $serializer->serializeLayout($this->getFormLayout()),
-            'settings' => $this->settings->toArray(),
+            'settings' => $this->settings->toStorageArray(),
             'notifications' => StencilData::getSerializedNotifications($this->getNotifications()),
             // Site overrides are keyed by layout identities, so they're remapped with the copied layout.
             'translations' => Formie::$plugin->getStencils()->getCopyTranslationBundles($this),
@@ -2274,7 +2274,7 @@ class Form extends Element implements FormInterface
         }
 
         $record->handle = $this->handle;
-        $storedSettings = $this->getSettings()->toArray();
+        $storedSettings = $this->getSettings()->toStorageArray();
         $record->settings = $storedSettings;
         $record->layoutId = $this->getFormLayout()->id;
         $record->templateId = $this->templateId;
@@ -2805,7 +2805,7 @@ class Form extends Element implements FormInterface
                     ]),
                     SchemaHelper::richTextField(array_merge([
                         'label' => Craft::t('formie', 'Submission Message'),
-                        'instructions' => Craft::t('formie', 'This text will be shown after submission, as a success message.'),
+                        'instructions' => Craft::t('formie', 'This text will be shown after submission, as a success message. Leave blank to use “{message}”, translated to each site’s language.', ['message' => Craft::t('formie', 'Submission saved.')]),
                         'name' => 'settings.successMessage',
                     ], RichTextHelper::getRichTextConfig('forms.successMessage'))),
                     SchemaHelper::numberField([
@@ -2959,7 +2959,7 @@ class Form extends Element implements FormInterface
             ]),
             SchemaHelper::richTextField(array_merge([
                 'label' => Craft::t('formie', 'Error Message'),
-                'instructions' => Craft::t('formie', 'This text will be shown when an error on the submission occurs.'),
+                'instructions' => Craft::t('formie', 'This text will be shown when an error on the submission occurs. Leave blank to use “{message}”, translated to each site’s language.', ['message' => Craft::t('formie', 'Couldn’t save submission due to errors.')]),
                 'name' => 'settings.errorMessage',
             ], RichTextHelper::getRichTextConfig('forms.errorMessage'))),
             SchemaHelper::selectField([

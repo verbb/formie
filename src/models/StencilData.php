@@ -58,7 +58,7 @@ class StencilData extends Model
     public static function getSerializedFormSettings(array|FormSettings $settings): array
     {
         if ($settings instanceof FormSettings) {
-            $settings = $settings->toArray();
+            $settings = $settings->toStorageArray();
         }
 
         $integrations = $settings['integrations'] ?? [];
@@ -196,7 +196,7 @@ class StencilData extends Model
     {
         $notifications = $form->getNotifications();
         $layout = $form->getFormLayout();
-        $settings = $form->getSettings()->toArray();
+        $settings = $form->getSettings()->toStorageArray();
 
         // Serialize the data first, then convert back to proper models. This just strips out things like IDs, etc
         // because we are duplicating them from a form. This is run either when saving a stencil (and we have a temp

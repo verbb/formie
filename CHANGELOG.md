@@ -21,6 +21,7 @@
 
 ### Fixed
 - Fixed **Hide ZIP / Postal Code** on Stripe Payment fields doing nothing. Stripe’s postal code field is now hidden when the field has a **Billing Address** mapped, and the postal code is taken from there. It still shows without one, as Stripe needs the postal code to take the payment. See [Stripe](https://verbb.io/craft-plugins/formie/docs/v4/integrations/payments/stripe#payment-methods).
+- Fixed new forms saving the default **Submission Message** and **Error Message** in the control panel language of the person creating them, so every site showed that language. The default is now left blank and shown in each site’s language. Forms that already have the text saved keep it until you clear the setting. ([#3230](https://github.com/verbb/formie/issues/3230))
 - Fixed waiting Formie jobs stopping the rest of Craft’s queue while Formie is disabled. Those jobs now fail instead, and can be retried from the queue manager once Formie is enabled again.
 
 ### Removed

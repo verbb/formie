@@ -330,7 +330,7 @@ class Forms extends Component
             'dateUpdated' => $canonicalForm->dateUpdated->format('Y-m-d H:i:s'),
             'createdById' => $canonicalForm->createdById,
             'updatedById' => $canonicalForm->updatedById,
-            'settings' => $canonicalForm->settings,
+            'settings' => $canonicalForm->settings->toStorageArray(),
             'notifications' => $canonicalNotificationsConfig,
             'integrations' => Formie::$plugin->getIntegrations()->getGroupedBuilderIntegrationSummaries(),
             'pages' => $canonicalForm->getFormLayout()->getFormBuilderConfig(),
@@ -989,6 +989,9 @@ class Forms extends Component
             $newSettings['integrations'] = array_merge($oldIntegrationSettings, $newIntegrationSettings);
 
             $form->settings->setAttributes($newSettings, false);
+
+            // The builder posts default messages as blank, but previews still show them.
+            $form->settings->applyDefaultMessages();
         }
 
         if ($canManageNotifications) {
