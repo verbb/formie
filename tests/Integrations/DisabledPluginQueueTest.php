@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use craft\elements\User;
+use craft\queue\jobs\ReplaceRelations;
 use craft\queue\jobs\ResaveElements;
 use verbb\formie\elements\Form;
 use verbb\formie\elements\SentNotification;
@@ -84,3 +86,33 @@ it('doesn’t stop the queue when Craft resaves its elements while Formie is dis
     'forms' => [Form::class, true],
     'sent notifications' => [SentNotification::class, false],
 ]);
+
+it('keeps a waiting job that replaces relations to its elements while Formie is disabled', function (string $elementType): void {
+    $queue = Craft::$app->getQueue();
+    // Any element will do as the source, as the job has to fail before it looks for relation fields.
+    $id = $queue->push(new ReplaceRelations([
+        'sourceElementType' => User::class,
+        'targetElementType' => $elementType,
+        'sourceIds' => [User::find()->status(null)->one()->id],
+        'oldTargetIds' => [999998],
+        'newTargetId' => 999999,
+    ]));
+
+    try {
+        whileFormieIsDisabled(function () use ($queue, $id): void {
+            expect($queue->executeJob($id))->toBeTrue()
+                ->and($queue->isFailed($id))->toBeTrue('The job is kept, rather than finishing without replacing anything.');
+        });
+
+        $queue->retry($id);
+        $queue->executeJob($id);
+
+        expect($queue->isFailed($id))->toBeFalse('The job can finish once Formie is enabled.');
+    } finally {
+        $queue->release($id);
+    }
+})->with([[Form::class], [Submission::class]])->skip(fn(): bool => !class_exists(ReplaceRelations::class), 'This Craft version doesn’t replace relations in the queue.');
+
+it('can still render a submission while Formie is disabled', function (): void {
+    expect(whileFormieIsDisabled(fn(): string => (string)(new Submission(['title' => 'Kept']))->render()))->toContain('Kept');
+})->skip(fn(): bool => !method_exists(Submission::class, 'render'), 'This Craft version doesn’t render elements.');

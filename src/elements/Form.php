@@ -80,6 +80,7 @@ use craft\elements\conditions\ElementConditionInterface;
 use craft\elements\Entry;
 use craft\elements\User;
 use craft\enums\CmsEdition;
+use craft\errors\InvalidPluginException;
 use craft\events\DefineElementHtmlEvent;
 use craft\helpers\Cp;
 use craft\helpers\DateTimeHelper;
@@ -119,6 +120,12 @@ class Form extends Element implements FormInterface
 
     public static function refHandle(): ?string
     {
+        // Craft doesn’t load the Forms field or form links while Formie is disabled, so its waiting “Replacing form relations” jobs
+        // would finish without replacing anything. Craft asks for this in each one, so they fail here instead and can be retried.
+        if (!Formie::$plugin) {
+            throw new InvalidPluginException('formie', 'Form relations can’t be replaced while Formie is disabled.');
+        }
+
         return 'form';
     }
 

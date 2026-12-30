@@ -56,6 +56,7 @@ use craft\elements\conditions\ElementConditionInterface;
 use craft\elements\db\ElementQuery;
 use craft\elements\db\ElementQueryInterface;
 use craft\elements\User;
+use craft\errors\InvalidPluginException;
 use craft\events\DefineElementHtmlEvent;
 use craft\events\PopulateElementsEvent;
 use craft\helpers\Cp;
@@ -64,6 +65,7 @@ use craft\helpers\Html;
 use craft\helpers\Json;
 use craft\helpers\Template;
 use craft\helpers\UrlHelper;
+use craft\queue\jobs\ReplaceRelations;
 use craft\validators\SiteIdValidator;
 
 use yii\base\Exception;
@@ -89,6 +91,13 @@ class Submission extends Element
 
     public static function refHandle(): ?string
     {
+        // Craft doesn’t load the Submissions field while Formie is disabled, so its waiting “Replacing submission relations” jobs
+        // would finish without replacing anything. Craft asks for this in each one, so they fail here instead and can be retried.
+        // Submissions can still be rendered while Formie is disabled, which needs this too, so only that job is stopped.
+        if (!Formie::$plugin && (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1]['class'] ?? null) === ReplaceRelations::class) {
+            throw new InvalidPluginException('formie', 'Submission relations can’t be replaced while Formie is disabled.');
+        }
+
         return 'submission';
     }
 
