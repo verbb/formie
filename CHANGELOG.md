@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed `data-hx-*` and `data-ng-*` attributes, such as htmx’s `data-hx-get`, going missing when they’re added to the **Container Attributes** or **Input Attributes** of a field or page.
+
 ## 2.3.0 - 2026-12-28
 
 ### Added
