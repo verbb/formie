@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a low-severity information disclosure vulnerability. (GHSA-fmhr-293q-vg4x)
+
 ## 1.8.0 - 2026-12-28 [CRITICAL]
 
 ### Changed
