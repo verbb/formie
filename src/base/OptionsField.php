@@ -896,7 +896,7 @@ abstract class OptionsField extends Field implements OptionsFieldInterface, Opti
         return $value instanceof MultiOptionFieldValue ? $value->values() : $value?->value;
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $value instanceof MultiOptionFieldValue ? $value->values() : ($value?->value ?? ($this->multi ? [] : null));
     }
@@ -938,7 +938,7 @@ abstract class OptionsField extends Field implements OptionsFieldInterface, Opti
         return $rules;
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         if ($value instanceof MultiOptionFieldValue) {
             return implode(', ', $value->values());
@@ -951,7 +951,7 @@ abstract class OptionsField extends Field implements OptionsFieldInterface, Opti
         return '';
     }
 
-    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ElementInterface $element = null, string $fieldKey = ''): mixed
+    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ?ElementInterface $element = null, string $fieldKey = ''): mixed
     {
         // If mapping to an array, extract just the values
         if ($integrationField->getType() === IntegrationField::TYPE_ARRAY) {
@@ -1038,7 +1038,7 @@ abstract class OptionsField extends Field implements OptionsFieldInterface, Opti
         return $this->defineValueAsString($value, $element);
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): string
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): string
     {
         if ($value instanceof MultiOptionFieldValue) {
             return implode(', ', $value->labels());

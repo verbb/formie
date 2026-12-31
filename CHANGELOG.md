@@ -25,6 +25,7 @@
 - Fixed new forms saving the default **Submission Message** and **Error Message** in the control panel language of the person creating them, so every site showed that language. The default is now left blank and shown in each site’s language. Forms that already have the text saved keep it until you clear the setting. ([#3230](https://github.com/verbb/formie/issues/3230))
 - Fixed waiting Formie jobs stopping the rest of Craft’s queue while Formie is disabled. Those jobs now fail instead, and can be retried from the queue manager once Formie is enabled again.
 - Fixed `data-hx-*` and `data-ng-*` attributes, such as htmx’s `data-hx-get`, going missing when they’re added to the **Container Attributes** or **Input Attributes** of a field or page, or through theme config.
+- Fixed code that’s deprecated in PHP 8.4 and later.
 
 ### Removed
 - Removed **Hide Icon** from Stripe Payment fields. It has done nothing since Formie moved to Stripe’s Payment Element, which has no setting for its card icons.

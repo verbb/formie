@@ -196,7 +196,7 @@ class Submission extends Element
         }
     }
 
-    protected static function defineSources(string $context = null): array
+    protected static function defineSources(?string $context = null): array
     {
         $currentUser = Craft::$app->getUser()->getIdentity();
         $activeSiteId = Formie::$plugin->getFormSiteOverrides()->getActiveSiteId();
@@ -346,7 +346,7 @@ class Submission extends Element
         return self::$_sourcesCache[$cacheKey] = $sources;
     }
 
-    protected static function defineActions(string $source = null): array
+    protected static function defineActions(?string $source = null): array
     {
         $elementsService = Craft::$app->getElements();
 

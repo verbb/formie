@@ -104,7 +104,7 @@ class ReportsController extends Controller
         return $this->_renderDashboard($reportHandle);
     }
 
-    public function actionEdit(int $id = null, Report $report = null): Response
+    public function actionEdit(?int $id = null, ?Report $report = null): Response
     {
         if (!$report && !$id) {
             return $this->redirect(UrlHelper::cpUrl('formie/reports/create'));

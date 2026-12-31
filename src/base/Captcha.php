@@ -97,7 +97,7 @@ abstract class Captcha extends Integration
         return $handle !== '' ? "icons/captchas/{$handle}.svg" : '';
     }
 
-    public function renderHtml(Form $form, FieldLayoutPage $page = null): string
+    public function renderHtml(Form $form, ?FieldLayoutPage $page = null): string
     {
         return '';
     }
@@ -113,13 +113,13 @@ abstract class Captcha extends Integration
     }
 
     /** @deprecated Use getRefreshData(). */
-    public function getRefreshJsVariables(Form $form, FieldLayoutPage $page = null): array
+    public function getRefreshJsVariables(Form $form, ?FieldLayoutPage $page = null): array
     {
         return $this->callCanonicalIntegrationMethod('getRefreshJsVariables', fn() => $this->getRefreshData($form, $page));
     }
 
     /** @deprecated Legacy caller API; Formie does not use this hook to build GraphQL mutations. */
-    public function getGqlVariables(Form $form, FieldLayoutPage $page = null): ?array
+    public function getGqlVariables(Form $form, ?FieldLayoutPage $page = null): ?array
     {
         return null;
     }

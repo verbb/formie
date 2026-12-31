@@ -59,7 +59,7 @@ class CaptchaEu extends Captcha
         return Craft::$app->getView()->renderTemplate('formie/integrations/captchas/captcha-eu/_plugin-settings', $variables);
     }
 
-    public function renderHtml(Form $form, FieldLayoutPage $page = null): string
+    public function renderHtml(Form $form, ?FieldLayoutPage $page = null): string
     {
         return Html::tag('div', null, [
             'class' => 'formie-captcha formie-captcha-eu-placeholder',
@@ -124,7 +124,7 @@ class CaptchaEu extends Captcha
         return true;
     }
 
-    public function getGqlVariables(Form $form, FieldLayoutPage $page = null): ?array
+    public function getGqlVariables(Form $form, ?FieldLayoutPage $page = null): ?array
     {
         return $this->getFrontEndJsVariables($form, $page);
     }

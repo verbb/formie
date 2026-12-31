@@ -320,37 +320,37 @@ class CustomField extends Field implements SortableFieldInterface, PreviewableFi
         return array_merge(parent::defineBrowserModules(), $this->getAdapter()->getBrowserModules($this));
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         return $this->getAdapter()->getValueAsString($value, $this, $element);
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $this->getAdapter()->getValueAsData($value, $this, $element);
     }
 
-    protected function defineValueForExport(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForExport(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $this->getAdapter()->getValueForExport($value, $this, $element);
     }
 
-    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ElementInterface $element = null, string $fieldKey = ''): mixed
+    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ?ElementInterface $element = null, string $fieldKey = ''): mixed
     {
         return $this->getAdapter()->getValueForIntegration($value, $this, $integrationField, $integration, $element, $fieldKey);
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $this->getAdapter()->getValueForSummary($value, $this, $element);
     }
 
-    protected function defineValueForReference(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForReference(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $this->getAdapter()->getValueForReference($value, $this, $element);
     }
 
-    protected function defineValueForReferenceBlock(mixed $value, Notification $notification, ElementInterface $element = null): mixed
+    protected function defineValueForReferenceBlock(mixed $value, Notification $notification, ?ElementInterface $element = null): mixed
     {
         return $this->getAdapter()->getValueForReferenceBlock($value, $this, $notification, $element);
     }

@@ -99,7 +99,7 @@ class Formie
         return FormiePlugin::$plugin->getRendering()->renderForm($form, $renderOptions);
     }
 
-    public function renderPage(Form|string|null $form, FieldLayoutPage $page = null, array $renderOptions = []): ?Markup
+    public function renderPage(Form|string|null $form, ?FieldLayoutPage $page = null, array $renderOptions = []): ?Markup
     {
         return FormiePlugin::$plugin->getRendering()->renderPage($form, $page, $renderOptions);
     }
@@ -109,7 +109,7 @@ class Formie
         return FormiePlugin::$plugin->getRendering()->renderField($form, $field, $fieldOptions);
     }
 
-    public function renderCaptchas(Form|string|null $form, FieldLayoutPage $page = null): ?Markup
+    public function renderCaptchas(Form|string|null $form, ?FieldLayoutPage $page = null): ?Markup
     {
         if (!$form) {
             return null;

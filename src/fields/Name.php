@@ -543,13 +543,13 @@ class Name extends FixedParentField implements ReportSubfieldsInterface, Sortabl
         ]);
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         // Always return a string for the "full name" value.
         return (string)$value;
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $this->normalizeValue($value, $element)->toArray();
     }
@@ -566,7 +566,7 @@ class Name extends FixedParentField implements ReportSubfieldsInterface, Sortabl
         return $this->defineValueAsString($value, $element);
     }
 
-    protected function defineValueForExport(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForExport(mixed $value, ?ElementInterface $element = null): mixed
     {
         if ($this->useMultipleFields) {
             return parent::defineValueForExport($value, $element);
@@ -575,7 +575,7 @@ class Name extends FixedParentField implements ReportSubfieldsInterface, Sortabl
         return (string)$value;
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): string
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): string
     {
         // Always return a string for the summary, which makes sense given a "name" value.
         return (string)$value;

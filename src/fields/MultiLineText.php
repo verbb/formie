@@ -415,7 +415,7 @@ class MultiLineText extends Field implements SortableFieldInterface, Previewable
         ]);
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         $stringValue = StringValueCoercer::asString($value);
 
@@ -426,7 +426,7 @@ class MultiLineText extends Field implements SortableFieldInterface, Previewable
         return $stringValue;
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): mixed
     {
         $stringValue = $this->defineValueAsString($value, $element);
 

@@ -327,7 +327,7 @@ class Payment extends Field
         return FieldValueType::object(PaymentFieldValue::class);
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $this->normalizeValue($value, $element)->getSafeAttributes();
     }
@@ -412,13 +412,13 @@ class Payment extends Field
         ]);
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): mixed
     {
         // Summaries are shown to the person submitting, and these are only provider IDs.
         return false;
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         return Json::encode($this->normalizeValue($value, $element)->getSafeAttributes());
     }

@@ -25,7 +25,7 @@ class FormGroupsController extends SettingsAccessController
         return $this->renderTemplate('formie/settings/form-groups', compact('formGroups'));
     }
 
-    public function actionEdit(int $id = null, FormGroup $formGroup = null): Response
+    public function actionEdit(?int $id = null, ?FormGroup $formGroup = null): Response
     {
         $routeParams = Craft::$app->getUrlManager()->getRouteParams();
         $postedSettings = $routeParams['postedSettings'] ?? null;

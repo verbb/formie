@@ -58,7 +58,7 @@ class ScheduledReportsController extends SettingsAccessController
         return $this->renderTemplate('formie/settings/scheduled-reports/index', compact('scheduledReports', 'reportsById'));
     }
 
-    public function actionEdit(int $id = null, ScheduledReport $scheduledReport = null): Response
+    public function actionEdit(?int $id = null, ?ScheduledReport $scheduledReport = null): Response
     {
         $reportId = (int)$this->request->getParam('reportId');
 

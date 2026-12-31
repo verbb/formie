@@ -56,7 +56,7 @@ class Hcaptcha extends Captcha
         return Craft::$app->getView()->renderTemplate('formie/integrations/captchas/hcaptcha/_plugin-settings', $variables);
     }
 
-    public function renderHtml(Form $form, FieldLayoutPage $page = null): string
+    public function renderHtml(Form $form, ?FieldLayoutPage $page = null): string
     {
         return Html::tag('div', null, [
             'class' => 'formie-captcha formie-hcaptcha-placeholder',
@@ -88,7 +88,7 @@ class Hcaptcha extends Captcha
         ]);
     }
 
-    public function getGqlVariables(Form $form, FieldLayoutPage $page = null): array
+    public function getGqlVariables(Form $form, ?FieldLayoutPage $page = null): array
     {
         return [
             'formId' => $form->getRenderId(),

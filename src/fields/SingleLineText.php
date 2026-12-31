@@ -288,12 +288,12 @@ class SingleLineText extends Field implements SortableFieldInterface, Previewabl
         ]);
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         return StringValueCoercer::asString($value);
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return StringValueCoercer::asString($value);
     }

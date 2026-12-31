@@ -24,6 +24,7 @@ trait FieldDeprecations
     public static function getFrontEndInputTemplatePath(): string
     {
         Craft::$app->getDeprecator()->log(static::class . '::getFrontEndInputTemplatePath', 'Use getInputTemplatePath().');
+
         return FieldCompatibility::withLegacyCall(static::class, 'getFrontEndInputTemplatePath', fn() => static::getInputTemplatePath());
     }
 
@@ -78,6 +79,7 @@ trait FieldDeprecations
     public function getConditionsJson(): ?string
     {
         Craft::$app->getDeprecator()->log(__METHOD__, 'Use getBrowserConditionsJson().');
+
         return FieldCompatibility::withLegacyCall($this, 'getConditionsJson', fn() => $this->getBrowserConditionsJson());
     }
 
@@ -270,9 +272,10 @@ trait FieldDeprecations
         $this->trigger(static::EVENT_MODIFY_VALUE_FOR_EMAIL, $event);
     }
 
-    protected function defineValueAsJson(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsJson(mixed $value, ?ElementInterface $element = null): mixed
     {
         Craft::$app->getDeprecator()->log(__METHOD__, 'Implement defineValueAsData() instead.');
+
         return FieldCompatibility::withLegacyCall($this, 'defineValueAsJson', fn() => $this->defineValueAsData($value, $element));
     }
 
@@ -292,7 +295,7 @@ trait FieldDeprecations
         return FieldCompatibility::withLegacyCall($this, 'defineValueForVariableRaw', fn() => $this->defineValueForReference($value, $submission));
     }
 
-    protected function defineValueForEmail(mixed $value, Notification $notification, ElementInterface $element = null): mixed
+    protected function defineValueForEmail(mixed $value, Notification $notification, ?ElementInterface $element = null): mixed
     {
         // Deprecated in 4.0.0
         Craft::$app->getDeprecator()->log(__METHOD__, 'Field `defineValueForEmail()` has been deprecated. Use `defineValueForReferenceBlock()` instead.');

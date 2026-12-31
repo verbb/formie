@@ -837,7 +837,7 @@ class Recipients extends Field implements DisplayTypeFieldInterface, Previewable
         return $this->serializeValueForClientInput($value, $submission);
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $value?->multiple ? $value->values() : ($value?->value ?? ($this->displayType === 'checkboxes' ? [] : null));
     }

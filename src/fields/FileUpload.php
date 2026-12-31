@@ -1131,7 +1131,7 @@ class FileUpload extends ElementField
         return parent::defineSlotTag($key, $context);
     }
 
-    protected function cpInputTemplateVariables(array|ElementQueryInterface $value = null, ?ElementInterface $element = null): array
+    protected function cpInputTemplateVariables(array|ElementQueryInterface|null $value = null, ?ElementInterface $element = null): array
     {
         $variables = parent::cpInputTemplateVariables($value, $element);
 
@@ -1173,7 +1173,7 @@ class FileUpload extends ElementField
         return ['uploadLocationSource', 'displayType', 'assetDataRetention', 'assetDataRetentionValue'];
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         return implode(', ', array_map(function($item) {
             // Handle when volumes don't have a public URL
@@ -1181,7 +1181,7 @@ class FileUpload extends ElementField
         }, (clone $value)->all()));
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return array_map(static fn($asset) => [
             'id' => (int)$asset->id,
@@ -1191,7 +1191,7 @@ class FileUpload extends ElementField
         ], (clone $value)->all());
     }
 
-    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ElementInterface $element = null, string $fieldKey = ''): mixed
+    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ?ElementInterface $element = null, string $fieldKey = ''): mixed
     {
         if ($integrationField->getType() === IntegrationField::TYPE_ARRAY) {
             // For any element integrations, always return IDs (default behaviour)
@@ -1211,7 +1211,7 @@ class FileUpload extends ElementField
         return parent::defineValueForIntegration($value, $integrationField, $integration, $element);
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): mixed
     {
         $html = '';
 

@@ -829,7 +829,7 @@ class Survey extends OptionsField implements SortableFieldInterface, Questionnai
         }
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         if ($value instanceof LikertMultipleRowsFieldValue) {
             return (string)$value;
@@ -838,7 +838,7 @@ class Survey extends OptionsField implements SortableFieldInterface, Questionnai
         return !$this->usesOptions() ? $this->getDisplayTypeField()->defineValueAsString($value, $element) : parent::defineValueAsString($value, $element);
     }
 
-    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ElementInterface $element = null, string $fieldKey = ''): mixed
+    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ?ElementInterface $element = null, string $fieldKey = ''): mixed
     {
         if ($value instanceof LikertMultipleRowsFieldValue) {
             return Integration::convertValueForIntegration(
@@ -852,7 +852,7 @@ class Survey extends OptionsField implements SortableFieldInterface, Questionnai
             : parent::defineValueForIntegration($value, $integrationField, $integration, $element, $fieldKey);
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): string
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): string
     {
         if (!$this->usesOptions() || $value instanceof LikertMultipleRowsFieldValue) {
             return $this->defineValueAsString($value, $element);
@@ -986,7 +986,7 @@ class Survey extends OptionsField implements SortableFieldInterface, Questionnai
         return !$this->usesOptions() ? $this->getDisplayTypeField()->getValueForCondition($value, $submission) : parent::defineValueForCondition($value, $submission);
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         // A Likert scale with rows answers each row, as `{ row: column }`.
         if ($value instanceof LikertMultipleRowsFieldValue) {

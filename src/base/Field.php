@@ -258,12 +258,12 @@ abstract class Field extends SavableComponent implements FieldInterface, Searcha
         ];
     }
 
-    protected static function valueSql(array $instances, string $key = null): ?string
+    protected static function valueSql(array $instances, ?string $key = null): ?string
     {
         return FieldValueQueryHelper::resolveCoalescedValueSql($instances, $key);
     }
 
-    protected static function valueColumnType(array $instances, string $key = null): ?string
+    protected static function valueColumnType(array $instances, ?string $key = null): ?string
     {
         return FieldValueQueryHelper::resolveCoalescedColumnType($instances, $key);
     }

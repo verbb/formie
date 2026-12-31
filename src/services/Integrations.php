@@ -1502,7 +1502,7 @@ class Integrations extends Component
         return $this->_getLookupCache()->captchaArgumentsByForm[$cacheKey] = $captchaArguments;
     }
 
-    public function getAllEnabledCaptchasForForm(Form $form, FieldLayoutPage $page = null, bool $force = false): array
+    public function getAllEnabledCaptchasForForm(Form $form, ?FieldLayoutPage $page = null, bool $force = false): array
     {
         $captchas = [];
 
@@ -1540,7 +1540,7 @@ class Integrations extends Component
         return $captchas;
     }
 
-    public function getCaptchasHtmlForForm(Form $form, FieldLayoutPage $page = null): string
+    public function getCaptchasHtmlForForm(Form $form, ?FieldLayoutPage $page = null): string
     {
         $html = '';
 

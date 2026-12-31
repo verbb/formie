@@ -105,17 +105,17 @@ class NamePrefix extends Dropdown implements ChildFieldInterface
     // Protected Methods
     // =========================================================================
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         return $this->_getValueLabel($value);
     }
 
-    protected function defineValueForExport(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForExport(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $this->_getValueLabel($value);
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): string
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): string
     {
         return $this->_getValueLabel($value);
     }

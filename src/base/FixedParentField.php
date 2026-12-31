@@ -314,7 +314,7 @@ abstract class FixedParentField extends ContainerParentField implements FixedPar
         return array_values([...$normalizedRows, ...array_values($missingRows)]);
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         $values = parent::defineValueAsData($value, $element);
 

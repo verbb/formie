@@ -230,17 +230,17 @@ trait FieldValueTrait
     // Protected Methods
     // =========================================================================
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         return ScalarValueCoercer::toScalarString($value);
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return FieldStorageCodec::assertSafe($value);
     }
 
-    protected function defineValueForExport(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForExport(mixed $value, ?ElementInterface $element = null): mixed
     {
         // A string-representation will largely suit our needs
         return $this->defineValueAsString($value, $element);
@@ -252,7 +252,7 @@ trait FieldValueTrait
         return $this->defineValueAsString($value, $element);
     }
 
-    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ElementInterface $element = null, string $fieldKey = ''): mixed
+    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ?ElementInterface $element = null, string $fieldKey = ''): mixed
     {
         $fieldValue = $integrationField->getType() === IntegrationField::TYPE_ARRAY
             ? $this->resolveValueAsData($value, $element)
@@ -261,18 +261,18 @@ trait FieldValueTrait
         return Integration::convertValueForIntegration($fieldValue, $integrationField);
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): mixed
     {
         // A string-representation will largely suit our needs
         return $this->defineValueAsString($value, $element);
     }
 
-    protected function defineValueForReference(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForReference(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $this->defineValueAsString($value, $element);
     }
 
-    protected function defineValueForReferenceBlock(mixed $value, Notification $notification, ElementInterface $element = null): mixed
+    protected function defineValueForReferenceBlock(mixed $value, Notification $notification, ?ElementInterface $element = null): mixed
     {
         return $this->_copyProjectionValue($value);
     }
@@ -282,7 +282,7 @@ trait FieldValueTrait
         return $this->resolveValueAsData($value, $submission);
     }
 
-    protected function defineValueForMcp(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForMcp(mixed $value, ?ElementInterface $element = null): mixed
     {
         // The structured data projection, including its events and legacy field overrides.
         return $this->getValueAsData($value, $element);

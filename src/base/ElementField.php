@@ -1146,7 +1146,7 @@ abstract class ElementField extends Field implements DisplayTypeFieldInterface, 
         return $rules;
     }
 
-    protected function cpInputTemplateVariables(array|ElementQueryInterface $value = null, ?ElementInterface $element = null): array
+    protected function cpInputTemplateVariables(array|ElementQueryInterface|null $value = null, ?ElementInterface $element = null): array
     {
         return [
             'id' => Html::id($this->handle),
@@ -1227,7 +1227,7 @@ abstract class ElementField extends Field implements DisplayTypeFieldInterface, 
         return $this->normalizeValue($value, $element);
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         return implode(', ', array_map(function($item) {
             return $this->getElementLabel($item);
@@ -1239,7 +1239,7 @@ abstract class ElementField extends Field implements DisplayTypeFieldInterface, 
         return (clone $this->normalizeValue($value, $submission))->ids();
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return array_map(static fn($item) => [
             'id' => (int)$item->id,
@@ -1248,13 +1248,13 @@ abstract class ElementField extends Field implements DisplayTypeFieldInterface, 
         ], (clone $this->normalizeValue($value, $element))->all());
     }
 
-    protected function defineValueForMcp(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForMcp(mixed $value, ?ElementInterface $element = null): mixed
     {
         // Craft's MCP serializer summarizes the query and drops elements the acting user can't view.
         return clone $this->normalizeValue($value, $element);
     }
 
-    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ElementInterface $element = null, string $fieldKey = ''): mixed
+    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ?ElementInterface $element = null, string $fieldKey = ''): mixed
     {
         // Project a query copy so consumer criteria never alter the normalized value.
         $value = clone $value;

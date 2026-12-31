@@ -285,7 +285,7 @@ abstract class RepeatableParentField extends ParentField implements RepeatablePa
         return $this->serializeNestedRows($value, $element, self::NESTED_KEY_UID);
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         $values = [];
 
@@ -329,12 +329,12 @@ abstract class RepeatableParentField extends ParentField implements RepeatablePa
         return array_values($values);
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $this->projectChildValues($value, $element, fn($field, $child) => $field->getValueAsData($field->normalizeFieldValue($child, $element), $element));
     }
 
-    protected function defineValueForMcp(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForMcp(mixed $value, ?ElementInterface $element = null): mixed
     {
         // Children keep their own MCP projection, so masked and element values stay that way when nested.
         return $this->projectChildValues($value, $element, fn($field, $child) => $field->getValueForMcp($field->normalizeFieldValue($child, $element), $element));
@@ -362,7 +362,7 @@ abstract class RepeatableParentField extends ParentField implements RepeatablePa
         return implode(', ', $values);
     }
 
-    protected function defineValueForExport(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForExport(mixed $value, ?ElementInterface $element = null): mixed
     {
         $values = [];
 
@@ -390,7 +390,7 @@ abstract class RepeatableParentField extends ParentField implements RepeatablePa
         return $values;
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): mixed
     {
         $values = '';
 

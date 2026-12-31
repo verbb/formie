@@ -22,7 +22,7 @@ class FormStatusesController extends SettingsAccessController
         return $this->renderTemplate('formie/settings/form-statuses', compact('statuses'));
     }
 
-    public function actionEdit(int $id = null, FormStatus $status = null): Response
+    public function actionEdit(?int $id = null, ?FormStatus $status = null): Response
     {
         $variables = compact('id', 'status');
 
@@ -50,6 +50,7 @@ class FormStatusesController extends SettingsAccessController
     public function actionSave(): void
     {
         $this->requirePostRequest();
+
         $request = $this->request;
 
         $status = new FormStatus();
@@ -74,6 +75,7 @@ class FormStatusesController extends SettingsAccessController
     {
         $this->requirePostRequest();
         $this->requireAcceptsJson();
+
         $ids = Json::decode($this->request->getRequiredBodyParam('ids'));
 
         if (Formie::$plugin->getFormStatuses()->reorderStatuses($ids)) {

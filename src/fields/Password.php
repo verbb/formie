@@ -423,7 +423,7 @@ class Password extends Field implements SortableFieldInterface, PreviewableField
         return '';
     }
 
-    protected function defineValueForReference(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForReference(mixed $value, ?ElementInterface $element = null): mixed
     {
         // References can reach emails and other destinations, which must never see the hash.
         return '';
@@ -440,7 +440,7 @@ class Password extends Field implements SortableFieldInterface, PreviewableField
         return $this->getValueForSummary($value, $element);
     }
 
-    protected function defineValueForMcp(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForMcp(mixed $value, ?ElementInterface $element = null): mixed
     {
         // The data projection is the stored hash, so MCP gets the same mask as exports.
         return $this->getValueForSummary($value, $element);

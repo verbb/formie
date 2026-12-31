@@ -2118,7 +2118,7 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
         ]);
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         $value = $this->normalizeValue($value, $element);
 
@@ -2129,7 +2129,7 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
         return $value ? ($value->isValid() ? $this->formatPartsForDisplay($value->getParts()) : (string)$value) : '';
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $value?->toArray();
     }
@@ -2144,7 +2144,7 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
         return $this->defineValueAsString($value, $element);
     }
 
-    protected function defineValueForExport(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForExport(mixed $value, ?ElementInterface $element = null): mixed
     {
         if ($this->getCollectsRange()) {
             $rangeValue = $value instanceof DateRangeFieldValue
@@ -2164,12 +2164,12 @@ class Date extends FixedParentField implements SortableFieldInterface, Previewab
         return $this->defineValueAsString($value, $element);
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): string
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): string
     {
         return $this->defineValueAsString($value, $element);
     }
 
-    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ElementInterface $element = null, string $fieldKey = ''): mixed
+    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ?ElementInterface $element = null, string $fieldKey = ''): mixed
     {
         if ($value instanceof DateFieldValue) {
             $date = $value->isValid() ? DateFieldValue::partsToDateTime($value->getParts()) : null;

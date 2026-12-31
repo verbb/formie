@@ -46,7 +46,7 @@ class Question extends Captcha
         return Craft::t('formie', 'Presents a simple security question for human verification.');
     }
 
-    public function renderHtml(Form $form, FieldLayoutPage $page = null): string
+    public function renderHtml(Form $form, ?FieldLayoutPage $page = null): string
     {
         $questions = $this->_getConfiguredQuestions();
 
@@ -106,7 +106,7 @@ class Question extends Captcha
         ]);
     }
 
-    public function getGqlVariables(Form $form, FieldLayoutPage $page = null): array
+    public function getGqlVariables(Form $form, ?FieldLayoutPage $page = null): array
     {
         return $this->getRefreshData($form, $page);
     }

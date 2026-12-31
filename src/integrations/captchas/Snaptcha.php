@@ -42,7 +42,7 @@ class Snaptcha extends Captcha
         return 'Snaptcha is an invisible CAPTCHA that automatically validates forms and prevents spam bots from submitting to your Craft CMS site. Find out more via [Snaptcha Plugin](https://plugins.craftcms.com/snaptcha).';
     }
 
-    public function renderHtml(Form $form, FieldLayoutPage $page = null): string
+    public function renderHtml(Form $form, ?FieldLayoutPage $page = null): string
     {
         return Html::tag('div', null, [
             'class' => 'formie-snaptcha-captcha-placeholder',
@@ -71,7 +71,7 @@ class Snaptcha extends Captcha
         ]);
     }
 
-    public function getGqlVariables(Form $form, FieldLayoutPage $page = null): array
+    public function getGqlVariables(Form $form, ?FieldLayoutPage $page = null): array
     {
         return $this->getRefreshData($form, $page);
     }

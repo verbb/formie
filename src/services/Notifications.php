@@ -421,7 +421,7 @@ class Notifications extends Component
         return $notificationsConfig;
     }
 
-    public function getExistingNotifications(FormInterface $excludeForm = null): array
+    public function getExistingNotifications(?FormInterface $excludeForm = null): array
     {
         if ($this->_existingNotifications !== null) {
             return $this->_existingNotifications;
@@ -506,7 +506,7 @@ class Notifications extends Component
         return $this->_existingNotifications = $event->notifications;
     }
 
-    public function getExistingNotificationFormOptions(FormInterface $excludeForm = null): array
+    public function getExistingNotificationFormOptions(?FormInterface $excludeForm = null): array
     {
         $sources = $this->_getExistingNotificationSources($excludeForm);
         $formsWithNotifications = array_values(array_filter($sources['forms'], function(array $source): bool {
@@ -555,7 +555,7 @@ class Notifications extends Component
         return $options;
     }
 
-    public function getExistingNotificationSummaries(FormInterface $excludeForm = null, ?string $formKey = null, string $search = ''): array
+    public function getExistingNotificationSummaries(?FormInterface $excludeForm = null, ?string $formKey = null, string $search = ''): array
     {
         $sources = $this->_getExistingNotificationSources($excludeForm);
         $trimmedSearch = trim($search);
@@ -1242,7 +1242,7 @@ class Notifications extends Component
             ->from([Table::FORMIE_NOTIFICATIONS]);
     }
 
-    private function _getExistingNotificationSources(FormInterface $excludeForm = null): array
+    private function _getExistingNotificationSources(?FormInterface $excludeForm = null): array
     {
         $query = Form::find()->orderBy('title ASC');
 

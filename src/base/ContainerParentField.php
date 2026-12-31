@@ -208,7 +208,7 @@ abstract class ContainerParentField extends ParentField implements ParentFieldIn
             ->withPartFieldResolver(fn() => $this->getEnabledFields());
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         $values = [];
 
@@ -225,12 +225,12 @@ abstract class ContainerParentField extends ParentField implements ParentFieldIn
         return implode(', ', $values);
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $this->projectChildValues($value, $element, fn($field, $child) => $field->getValueAsData($field->normalizeFieldValue($child, $element), $element));
     }
 
-    protected function defineValueForMcp(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForMcp(mixed $value, ?ElementInterface $element = null): mixed
     {
         // Children keep their own MCP projection, so masked and element values stay that way when nested.
         return $this->projectChildValues($value, $element, fn($field, $child) => $field->getValueForMcp($field->normalizeFieldValue($child, $element), $element));
@@ -258,7 +258,7 @@ abstract class ContainerParentField extends ParentField implements ParentFieldIn
         return implode(', ', $values);
     }
 
-    protected function defineValueForExport(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForExport(mixed $value, ?ElementInterface $element = null): mixed
     {
         if ($this->isValueEmpty($value, $element)) {
             return [];
@@ -301,7 +301,7 @@ abstract class ContainerParentField extends ParentField implements ParentFieldIn
         return $values;
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): mixed
     {
         if ($this->isValueEmpty($value, $element)) {
             return '';
@@ -327,7 +327,7 @@ abstract class ContainerParentField extends ParentField implements ParentFieldIn
         return Template::raw($values);
     }
 
-    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ElementInterface $element = null, string $fieldKey = ''): mixed
+    protected function defineValueForIntegration(mixed $value, IntegrationField $integrationField, IntegrationInterface $integration, ?ElementInterface $element = null, string $fieldKey = ''): mixed
     {
         // Check if we're trying to get a sub-field value
         if ($fieldKey) {

@@ -409,7 +409,7 @@ class Fields extends Component
         return $fields;
     }
 
-    public function getExistingFields(Form $excludeForm = null): array
+    public function getExistingFields(?Form $excludeForm = null): array
     {
         $cacheKey = $excludeForm?->id ?: 'all';
 
@@ -494,7 +494,7 @@ class Fields extends Component
         return $this->_getFieldLookupCache()->existingFieldsByExcludeFormId[$cacheKey] = $event->fields;
     }
 
-    public function getExistingFieldFormOptions(Form $excludeForm = null): array
+    public function getExistingFieldFormOptions(?Form $excludeForm = null): array
     {
         $query = Form::find()->orderBy('title ASC');
 
@@ -527,7 +527,7 @@ class Fields extends Component
         return $options;
     }
 
-    public function getExistingFieldSummaries(Form $excludeForm = null, ?string $formKey = null, string $search = ''): array
+    public function getExistingFieldSummaries(?Form $excludeForm = null, ?string $formKey = null, string $search = ''): array
     {
         $query = Form::find()->orderBy('title ASC');
 
@@ -831,7 +831,7 @@ class Fields extends Component
         return $report;
     }
 
-    public function getExistingFieldConfigs(array $fieldIds, Form $excludeForm = null): array
+    public function getExistingFieldConfigs(array $fieldIds, ?Form $excludeForm = null): array
     {
         $ids = array_values(array_unique(array_filter(array_map('intval', $fieldIds))));
 
@@ -2084,7 +2084,7 @@ class Fields extends Component
         return true;
     }
 
-    public function getFieldOptions(FieldInterface $field, array $options = null): array
+    public function getFieldOptions(FieldInterface $field, ?array $options = null): array
     {
         if (empty($options)) {
             return [];
@@ -2101,7 +2101,7 @@ class Fields extends Component
         return $fieldOptions;
     }
 
-    public function getLabelPositions(FieldInterface $field = null): array
+    public function getLabelPositions(?FieldInterface $field = null): array
     {
         $labelPositions = [
             AboveInput::class,
@@ -2132,7 +2132,7 @@ class Fields extends Component
         return $event->options;
     }
 
-    public function getLabelPositionsOptions(FieldInterface $field = null): array
+    public function getLabelPositionsOptions(?FieldInterface $field = null): array
     {
         // Registration hooks can leave keyed arrays; editor options must serialize as lists.
         return array_map(function($class) {
@@ -2143,7 +2143,7 @@ class Fields extends Component
         }, array_values($this->getLabelPositions($field)));
     }
 
-    public function getInstructionsPositions(FieldInterface $field = null): array
+    public function getInstructionsPositions(?FieldInterface $field = null): array
     {
         $instructionsPositions = [
             AboveInput::class,
@@ -2171,7 +2171,7 @@ class Fields extends Component
         return $event->options;
     }
 
-    public function getInstructionsPositionsOptions(FieldInterface $field = null): array
+    public function getInstructionsPositionsOptions(?FieldInterface $field = null): array
     {
         return array_map(function($class) {
             return [
@@ -2181,7 +2181,7 @@ class Fields extends Component
         }, array_values($this->getInstructionsPositions($field)));
     }
 
-    public function getErrorMessagePositions(FieldInterface $field = null): array
+    public function getErrorMessagePositions(?FieldInterface $field = null): array
     {
         $errorMessagePositions = [
             AboveInput::class,
@@ -2209,7 +2209,7 @@ class Fields extends Component
         return $event->options;
     }
 
-    public function getErrorMessagePositionsOptions(FieldInterface $field = null): array
+    public function getErrorMessagePositionsOptions(?FieldInterface $field = null): array
     {
         return array_map(function($class) {
             return [

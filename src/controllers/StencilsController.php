@@ -49,7 +49,7 @@ class StencilsController extends Controller
         return $this->renderTemplate('formie/stencils/index', compact('stencils', 'allowAdminChanges'));
     }
 
-    public function actionNew(Stencil $stencil = null): ?Response
+    public function actionNew(?Stencil $stencil = null): ?Response
     {
         $requestedScope = $this->request->getParam('scope');
         $scope = StencilsService::resolveScopeForNew($requestedScope);
@@ -95,7 +95,7 @@ class StencilsController extends Controller
         return $this->renderTemplate('formie/stencils/_new');
     }
 
-    public function actionEdit(mixed $segments = null, Stencil $stencil = null): Response
+    public function actionEdit(mixed $segments = null, ?Stencil $stencil = null): Response
     {
         $stencilId = explode('/', $segments)[0] ?? null;
 

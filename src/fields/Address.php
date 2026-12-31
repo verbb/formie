@@ -476,7 +476,7 @@ class Address extends FixedParentField implements ReportSubfieldsInterface, Prev
         return FieldValueType::object(AddressFieldValue::class);
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $value?->toArray();
     }
@@ -495,7 +495,7 @@ class Address extends FixedParentField implements ReportSubfieldsInterface, Prev
         return $stored;
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         return $this->_onlyAutoComplete($value, $element) ?? parent::defineValueAsString($value, $element);
     }
@@ -505,7 +505,7 @@ class Address extends FixedParentField implements ReportSubfieldsInterface, Prev
         return $this->_onlyAutoComplete($value, $element) ?? parent::defineValueForReport($value, $element, $useOptionLabels);
     }
 
-    protected function defineValueForExport(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForExport(mixed $value, ?ElementInterface $element = null): mixed
     {
         $values = parent::defineValueForExport($value, $element);
         $autoComplete = $this->_onlyAutoComplete($value, $element);
@@ -517,7 +517,7 @@ class Address extends FixedParentField implements ReportSubfieldsInterface, Prev
         return $values;
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): mixed
     {
         $autoComplete = $this->_onlyAutoComplete($value, $element);
 

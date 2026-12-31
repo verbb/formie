@@ -59,7 +59,7 @@ class Forms extends Component
     // Public Methods
     // =========================================================================
 
-    public function getFormById(int $id, int $siteId = null): ?Form
+    public function getFormById(int $id, ?int $siteId = null): ?Form
     {
         if (!$id) {
             return null;
@@ -81,7 +81,7 @@ class Forms extends Component
         return $this->_cacheFormLookup($form, $siteId);
     }
 
-    public function getFormByHandle(string $handle, int $siteId = null): ?Form
+    public function getFormByHandle(string $handle, ?int $siteId = null): ?Form
     {
         if ($handle === '') {
             return null;
@@ -104,7 +104,7 @@ class Forms extends Component
         return $this->_cacheFormLookup($form, $siteId);
     }
 
-    public function getFormByUid(string $uid, int $siteId = null): ?Form
+    public function getFormByUid(string $uid, ?int $siteId = null): ?Form
     {
         if ($uid === '') {
             return null;
@@ -127,7 +127,7 @@ class Forms extends Component
         return $this->_cacheFormLookup($form, $siteId);
     }
 
-    public function getFormByLayoutId(int $layoutId, int $siteId = null): ?Form
+    public function getFormByLayoutId(int $layoutId, ?int $siteId = null): ?Form
     {
         if (!$layoutId) {
             return null;

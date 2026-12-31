@@ -55,7 +55,7 @@ class FriendlyCaptcha extends Captcha
         return Craft::$app->getView()->renderTemplate('formie/integrations/captchas/friendly-captcha/_plugin-settings', $variables);
     }
 
-    public function renderHtml(Form $form, FieldLayoutPage $page = null): string
+    public function renderHtml(Form $form, ?FieldLayoutPage $page = null): string
     {
         return Html::tag('div', null, [
             'class' => 'formie-captcha formie-friendly-captcha-placeholder',
@@ -87,7 +87,7 @@ class FriendlyCaptcha extends Captcha
         ]);
     }
 
-    public function getGqlVariables(Form $form, FieldLayoutPage $page = null): array
+    public function getGqlVariables(Form $form, ?FieldLayoutPage $page = null): array
     {
         return [
             'formId' => $form->getRenderId(),

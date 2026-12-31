@@ -178,7 +178,7 @@ abstract class ParentField extends Field implements ParentFieldInterface
         return null;
     }
 
-    public function getVisibleFields(ElementInterface $element = null): array
+    public function getVisibleFields(?ElementInterface $element = null): array
     {
         $fields = [];
 
@@ -193,7 +193,7 @@ abstract class ParentField extends Field implements ParentFieldInterface
         return $fields;
     }
 
-    public function getEnabledFields(ElementInterface $element = null): array
+    public function getEnabledFields(?ElementInterface $element = null): array
     {
         $fields = [];
 
@@ -208,7 +208,7 @@ abstract class ParentField extends Field implements ParentFieldInterface
         return $fields;
     }
 
-    public function getVisibleEnabledFields(ElementInterface $element = null): array
+    public function getVisibleEnabledFields(?ElementInterface $element = null): array
     {
         $fields = [];
 
@@ -368,7 +368,7 @@ abstract class ParentField extends Field implements ParentFieldInterface
         ]);
     }
 
-    public function getNestedFieldHandleUidMap(array $fields = null, string $handlePrefix = '', string $uidPrefix = ''): array
+    public function getNestedFieldHandleUidMap(?array $fields = null, string $handlePrefix = '', string $uidPrefix = ''): array
     {
         if ($fields === null) {
             // Fetch the top-level fields

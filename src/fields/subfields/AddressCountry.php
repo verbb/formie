@@ -173,17 +173,17 @@ class AddressCountry extends Dropdown implements ChildFieldInterface
     // Protected Methods
     // =========================================================================
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         return $this->getLabelForValue($value);
     }
 
-    protected function defineValueForExport(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForExport(mixed $value, ?ElementInterface $element = null): mixed
     {
         return $this->getLabelForValue($value);
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): string
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): string
     {
         return $this->getLabelForValue($value);
     }
@@ -194,7 +194,7 @@ class AddressCountry extends Dropdown implements ChildFieldInterface
         return $useOptionLabels ? $this->getLabelForValue($value) : parent::defineValueForReport($value, $element, false);
     }
 
-    protected function defineValueForReferenceBlock(mixed $value, Notification $notification, ElementInterface $element = null): mixed
+    protected function defineValueForReferenceBlock(mixed $value, Notification $notification, ?ElementInterface $element = null): mixed
     {
         $value = parent::defineValueForReferenceBlock($value, $notification, $element);
 

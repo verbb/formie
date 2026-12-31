@@ -671,7 +671,7 @@ class Table extends Field
         return FieldValueType::array();
     }
 
-    protected function defineValueAsData(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueAsData(mixed $value, ?ElementInterface $element = null): mixed
     {
         $rows = [];
 
@@ -1146,7 +1146,7 @@ class Table extends Field
         ]);
     }
 
-    protected function defineValueAsString(mixed $value, ElementInterface $element = null): string
+    protected function defineValueAsString(mixed $value, ?ElementInterface $element = null): string
     {
         $values = [];
 
@@ -1167,7 +1167,7 @@ class Table extends Field
         return implode(', ', $values);
     }
 
-    protected function defineValueForExport(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForExport(mixed $value, ?ElementInterface $element = null): mixed
     {
         $values = [];
 
@@ -1188,7 +1188,7 @@ class Table extends Field
         return $values;
     }
 
-    protected function defineValueForSummary(mixed $value, ElementInterface $element = null): mixed
+    protected function defineValueForSummary(mixed $value, ?ElementInterface $element = null): mixed
     {
         $headValues = '';
         $bodyValues = '';
@@ -1363,7 +1363,7 @@ class Table extends Field
         return $rows;
     }
 
-    private function _validateCellValue(string $type, mixed $value, string &$error = null, ?string $label = null): bool
+    private function _validateCellValue(string $type, mixed $value, ?string &$error = null, ?string $label = null): bool
     {
         if ($value === null || $value === '') {
             return true;

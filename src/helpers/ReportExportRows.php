@@ -8,7 +8,6 @@ use craft\db\QueryAbortedException;
 use craft\elements\db\ElementQueryInterface;
 
 use Generator;
-use PDO;
 use RuntimeException;
 use Throwable;
 
@@ -83,13 +82,16 @@ class ReportExportRows
                 $ids->select(['elements.id'])->limit(null)->offset(null);
                 $reader = null;
                 $pdo = $db->getMasterPdo();
-                $buffered = $db->getDriverName() === 'mysql' ? $pdo->getAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY) : null;
+                // PHP 8.5 deprecates the `PDO::MYSQL_*` constants, but their replacements need PHP 8.4 or later.
+                // Neither exists without the MySQL driver, so only look one up when it's in use.
+                $bufferedAttribute = $db->getDriverName() === 'mysql' ? constant(PHP_VERSION_ID >= 80400 ? 'Pdo\\Mysql::ATTR_USE_BUFFERED_QUERY' : 'PDO::MYSQL_ATTR_USE_BUFFERED_QUERY') : null;
+                $buffered = $bufferedAttribute !== null ? $pdo->getAttribute($bufferedAttribute) : null;
 
                 try {
                     // No nested database queries run while this cursor is open.
                     // Avoid PDO retaining every matching ID on MySQL as well.
                     if ($buffered !== null) {
-                        $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
+                        $pdo->setAttribute($bufferedAttribute, false);
                     }
 
                     $reader = $ids->createCommand($db)->query();
@@ -109,7 +111,7 @@ class ReportExportRows
                     $reader?->close();
 
                     if ($buffered !== null) {
-                        $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, $buffered);
+                        $pdo->setAttribute($bufferedAttribute, $buffered);
                     }
                 }
             });
@@ -121,6 +123,7 @@ class ReportExportRows
             return [$snapshot, $count];
         } catch (Throwable $e) {
             fclose($snapshot);
+
             throw $e;
         }
     }

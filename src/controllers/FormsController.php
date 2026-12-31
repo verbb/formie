@@ -154,7 +154,7 @@ class FormsController extends Controller
         ]);
     }
 
-    public function actionNew(Form $form = null): Response
+    public function actionNew(?Form $form = null): Response
     {
         $this->requirePermission('formie-createForms');
 
@@ -208,7 +208,7 @@ class FormsController extends Controller
         return $this->renderTemplate('formie/forms/_new');
     }
 
-    public function actionEdit(mixed $segments = null, Form $form = null): Response
+    public function actionEdit(mixed $segments = null, ?Form $form = null): Response
     {
         $formId = explode('/', $segments)[0] ?? null;
 

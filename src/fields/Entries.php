@@ -390,7 +390,7 @@ class Entries extends ElementField
         return $query;
     }
 
-    protected function cpInputTemplateVariables(array|ElementQueryInterface $value = null, ?ElementInterface $element = null): array
+    protected function cpInputTemplateVariables(array|ElementQueryInterface|null $value = null, ?ElementInterface $element = null): array
     {
         $variables = parent::cpInputTemplateVariables($value, $element);
 

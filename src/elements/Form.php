@@ -183,7 +183,7 @@ class Form extends Element implements FormInterface
         return ['formieForms.' . $context->uid];
     }
 
-    public static function defineSources(string $context = null): array
+    public static function defineSources(?string $context = null): array
     {
         $currentUser = Craft::$app->getUser()->getIdentity();
         $permissions = Formie::$plugin->getPermissions();
@@ -290,7 +290,7 @@ class Form extends Element implements FormInterface
         $event->html = str_replace(['data-editable'], [''], $event->html);
     }
 
-    protected static function defineActions(string $source = null): array
+    protected static function defineActions(?string $source = null): array
     {
         $actions = [];
 
@@ -1170,7 +1170,7 @@ class Form extends Element implements FormInterface
         return $pages[0];
     }
 
-    public function getPreviousPage(FieldLayoutPage $currentPage = null, Submission $submission = null, bool $defaultToFirst = false): ?FieldLayoutPage
+    public function getPreviousPage(?FieldLayoutPage $currentPage = null, ?Submission $submission = null, bool $defaultToFirst = false): ?FieldLayoutPage
     {
         $pages = $this->getPages();
 
@@ -1203,7 +1203,7 @@ class Form extends Element implements FormInterface
         return $prev ?: null;
     }
 
-    public function getNextPage(FieldLayoutPage $currentPage = null, Submission $submission = null): ?FieldLayoutPage
+    public function getNextPage(?FieldLayoutPage $currentPage = null, ?Submission $submission = null): ?FieldLayoutPage
     {
         $pages = $this->getPages();
 
@@ -1231,7 +1231,7 @@ class Form extends Element implements FormInterface
         return $next ?: null;
     }
 
-    public function getCurrentPageIndex(FieldLayoutPage $currentPage = null): int
+    public function getCurrentPageIndex(?FieldLayoutPage $currentPage = null): int
     {
         $pages = $this->getPages();
 
@@ -1251,7 +1251,7 @@ class Form extends Element implements FormInterface
         return 0;
     }
 
-    public function getPageProgressPercent(FieldLayoutPage $page = null): int
+    public function getPageProgressPercent(?FieldLayoutPage $page = null): int
     {
         $pages = $this->getPages();
         $totalPages = count($pages);
@@ -1270,7 +1270,7 @@ class Form extends Element implements FormInterface
         return (int)round(($pageIndex / $totalPages) * 100);
     }
 
-    public function getPageIndex(FieldLayoutPage $page = null): ?int
+    public function getPageIndex(?FieldLayoutPage $page = null): ?int
     {
         $pages = $this->getPages();
 
@@ -1282,7 +1282,7 @@ class Form extends Element implements FormInterface
         return null;
     }
 
-    public function setCurrentPage(FieldLayoutPage $page = null): void
+    public function setCurrentPage(?FieldLayoutPage $page = null): void
     {
         $this->_currentPage = $page;
     }
@@ -1301,7 +1301,7 @@ class Form extends Element implements FormInterface
      * that decide final submit / full validation can wrongly treat a last
      * *visible* page as mid-flow (#2927).
      */
-    public function isLastPage(FieldLayoutPage $currentPage = null, Submission $submission = null): bool
+    public function isLastPage(?FieldLayoutPage $currentPage = null, ?Submission $submission = null): bool
     {
         return !((bool)$this->getNextPage($currentPage, $submission));
     }
@@ -1311,7 +1311,7 @@ class Form extends Element implements FormInterface
      *
      * Same submission contract as {@see isLastPage()} / {@see getPreviousPage()}.
      */
-    public function isFirstPage(FieldLayoutPage $currentPage = null, Submission $submission = null): bool
+    public function isFirstPage(?FieldLayoutPage $currentPage = null, ?Submission $submission = null): bool
     {
         return !((bool)$this->getPreviousPage($currentPage, $submission));
     }

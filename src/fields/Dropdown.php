@@ -419,7 +419,7 @@ class Dropdown extends OptionsField implements SortableFieldInterface
         ]);
     }
 
-    protected function defineValueForReferenceBlock(mixed $value, Notification $notification, ElementInterface $element = null): mixed
+    protected function defineValueForReferenceBlock(mixed $value, Notification $notification, ?ElementInterface $element = null): mixed
     {
         // Address and Name store their dropdown sub-fields as plain strings, but the template reads an option.
         if (is_scalar($value)) {
