@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a high-severity information disclosure vulnerability. (GHSA-4x8h-p52c-6m37)
+
 ## 3.4.1 - 2026-12-31
 
 ### Fixed
