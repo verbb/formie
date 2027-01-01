@@ -8,7 +8,6 @@ use verbb\formie\fields\formfields\Signature;
 use verbb\formie\fields\formfields\Summary;
 
 use Craft;
-use craft\helpers\Db;
 use craft\web\Controller;
 
 use yii\web\BadRequestHttpException;
@@ -49,6 +48,7 @@ class FieldsController extends Controller
         $this->requireCpRequest();
         $this->requirePostRequest();
         $this->requireAcceptsJson();
+
         $this->_requireFormAuthoringPermission();
 
         $elements = [];
@@ -96,11 +96,8 @@ class FieldsController extends Controller
     public function actionGetSummaryHtml(): string
     {
         $fieldId = (int)$this->request->getParam('fieldId');
-        $submissionUid = $this->request->getParam('submissionUid');
+        $submissionUid = $this->_getSubmissionUid();
 
-        // Ensure things are properly escaped
-        $submissionUid = Db::escapeParam($submissionUid);
-        
         // Use UID to prevent easy-guessing of submission to scrape data
         if ($submissionUid && $fieldId) {
             $submission = Submission::find()->uid($submissionUid)->isIncomplete(null)->one();
@@ -123,10 +120,7 @@ class FieldsController extends Controller
     public function actionGetSignatureImage(): ?Response
     {
         $fieldId = (int)$this->request->getParam('fieldId');
-        $submissionUid = $this->request->getParam('submissionUid');
-        
-        // Ensure things are properly escaped
-        $submissionUid = Db::escapeParam($submissionUid);
+        $submissionUid = $this->_getSubmissionUid();
 
         // Use UID to prevent easy-guessing of submission to scrape data
         if ($submissionUid && $fieldId) {
@@ -162,7 +156,7 @@ class FieldsController extends Controller
                     $response = Craft::$app->getResponse();
                     $response->setCacheHeaders();
                     $response->getHeaders()->set('Content-Type', 'image/png');
-                    
+
                     return $this->asRaw($image);
                 }
             }
@@ -174,6 +168,25 @@ class FieldsController extends Controller
 
     // Private Methods
     // =========================================================================
+
+    private function _getSubmissionUid(): ?string
+    {
+        $submissionUid = $this->request->getParam('submissionUid');
+
+        if (!is_string($submissionUid)) {
+            return null;
+        }
+
+        $submissionUid = trim($submissionUid);
+
+        // The UID can be the only secret in these URLs, and Craft's UID criterion also accepts search operators.
+        // `Db::escapeParam()` isn't enough, as it misses an operator that comes after whitespace.
+        if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i', $submissionUid)) {
+            return null;
+        }
+
+        return $submissionUid;
+    }
 
     private function _getRegisteredElementField(string $type): object
     {
